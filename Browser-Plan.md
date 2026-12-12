@@ -82,7 +82,7 @@ JS classes and constructor-shaped objects would gain most from being .NET types 
 - **Preset layouts:** a family of generic object classes with N typed slots plus an overflow dictionary, chosen per allocation site. This works everywhere today.
 - **Real types:** add type definition to os.net's runtime.
 
-The recommendation is preset layouts first. Real types only if measurements show the slots cost a lot.
+Decided (SP1, 2026-12-12): preset layouts, sized per allocation site (§4.1). Real types only if measurements show the slots cost a lot.
 
 ### 3.6 Regular expressions
 
@@ -127,10 +127,13 @@ The browser's network layer (§4.4) sits above `HttpClient`: cookies, the cache,
   3. Infer types within a function, and across a script for classes and functions called directly.
   4. Lower generators, `async`, destructuring, spread, iteration, optional chaining and classes to control flow and helper calls.
   5. Emit IL, one `DynamicMethod` per function, compiled at its first call.
-- **Emit typed IL where types are proven,** a struct value where not. Where a type is only likely, emit a cheap guard with a generic path in the same method: a built-in prototype's epoch, an object's layout. There is no deoptimisation; the generic path is the fallback. Hot polymorphic paths are left to the JIT's PGO and guarded devirtualisation.
+- **The value is a 16-byte struct** (a double and an object reference; SP1, 2026-12-12). A class value allocated for nearly every computed number: 7.4 GB an iteration on nbody, and 3–7× slower on numeric code.
+- **Objects use preset layouts with shapes and inline caches** (SP1): 2–7× faster than dictionary objects. The slot count fits each allocation site (binarytrees ran in 254 ms with 2 slots, 391 with 8, 792 with 16); the prototype lives in the shape, not in each object; prototype hits are cached against a counter that any prototype change bumps; each access site keeps up to four extra entries (SP3: a single-entry cache made a DOM walk 8× slower); globals and `Math` are direct handles in compiled code. Double-typed slots come with JS6.
+- **Emit typed IL where types are proven,** a struct value where not. SP1's typed numeric locals took a numeric kernel from 24.6 to 6.6 ms (Node 6.3) and mandelbrot from 186 to 89 ms. Where a type is only likely, emit a cheap guard with a generic path in the same method: a built-in prototype's epoch, an object's layout. There is no deoptimisation; the generic path is the fallback. Hot polymorphic paths are left to the JIT's PGO and guarded devirtualisation.
 - **Variables:** IL locals unless captured; environment objects otherwise. A per-iteration environment for `let` in loops only when a closure captures it.
 - **Features that turn off static resolution** (direct `eval`, `with`, sloppy-mode mapped `arguments`) affect only the function that uses them. That function keeps its variables in environments with lookup by name. Other functions are unaffected.
-- **Calls between compiled functions** are as direct as the runtime allows: a direct call when the callee is known at compile time, else `calli` through a cached function pointer, else a delegate.
+- **Calls between compiled functions** (SP1): a direct `call` when the callee is known at compile time (15–35% faster than a delegate), a delegate otherwise. `calli` gained only 10–30% over delegates and is not designed around: CoreCLR refuses `ldftn` on a `DynamicMethod`, so its entry point is reachable only through private reflection. The JIT never inlines one `DynamicMethod` into another, so the compiler inlines small known callees itself.
+- **Compile tiering is the runtime's** (the user's direction: optimisation is the JIT's job). The compiler's own cost, parsing, analysis and IL emission, was 30–70 µs a function (SP1). CoreCLR always compiles a `DynamicMethod` fully optimised, 1.1–2.3 ms a function; the same IL at tier 0 costs 0.11–0.24 ms but runs 4–5× slower. So `DynamicMethod`s tier as other methods do on os.net (Browser-Platform-Plan BP1), and the compiler does not tier by itself. On the development machine pages compile slower, which correctness work tolerates.
 - **Deep recursion** throws JS `RangeError` before the .NET stack overflows.
 - **Source positions** are kept for error stacks and `Function.prototype.toString`. A map from IL offsets to source is kept per method.
 - **A code cache:** the emitted IL per script hash, so repeat visits skip parsing and emission.
@@ -191,7 +194,7 @@ On the development machine (Linux), all of these exist already, so browser work 
 
 ## 5. Risks and failure modes
 
-- **Compile latency.** Pages ship megabytes of JS, and a large share of their functions run during load: of 689 on React TodoMVC 44%, of 46,133 on YouTube 18%, about 8,600 functions (SP0). At 1 ms a function that is 9 s, so lazy parsing, compiling at first call, tier 0 for new `DynamicMethod`s (§4.3) and the code cache are requirements, not optimisations. Budget: at most 0.2 ms a function at JS1, 0.1 ms once os.net's tier 0 for `DynamicMethod`s lands. Measured from JS1 on.
+- **Compile latency.** Pages ship megabytes of JS, and a large share of their functions run during load: of 689 on React TodoMVC 44%, of 46,133 on YouTube 18%, about 8,600 functions (SP0). At 1 ms a function that is 9 s, so lazy parsing, compiling at first call, tier 0 for new `DynamicMethod`s (§4.3) and the code cache are requirements, not optimisations. Budget: the compiler's own work at most 0.1 ms a function, measured from JS1 on everywhere; translation and the JIT's first compile together at most 0.2 ms a function on os.net once its tier 0 for `DynamicMethod`s lands (BP1). Today os.net compiles a `DynamicMethod` at 0.67–1.1 ms, CoreCLR at 1.1–2.3 ms (SP1).
 - **GC pressure.** Numbers boxed by mistake, environment objects and closures allocate. The struct value and escape-free lowering limit it. os.net has no background GC yet.
 - **No deoptimisation.** Code with types that change after a guard runs the generic path from then on. Recompiling a function whose guards keep failing is the remedy; whether it is needed is measured.
 - **The code heap,** until E49's collection lands on os.net. Long sessions would grow it. The development machine is unaffected.
@@ -219,7 +222,7 @@ Spikes first. Each spike is throwaway work in `.tmp/`, with its findings recorde
 | Stage | What | Decides |
 |---|---|---|
 | SP0 | Target sites and benchmark set chosen; test262 and the benchmarks running on Node as the baseline | §2's milestones; §6's benchmark set. **Done 2026-12-12** |
-| SP1 | A JS-to-IL translator for a strict subset (numbers, strings, functions, closures, objects, arrays, classes, `try`) over a minimal runtime, emitting `DynamicMethod`s. Run on the development machine and on os.net, against Node | The value representation; the call convention; preset object layouts (§3.5); compile cost per function |
+| SP1 | A JS-to-IL translator for a strict subset (numbers, strings, functions, closures, objects, arrays, classes, `try`) over a minimal runtime, emitting `DynamicMethod`s. Run on the development machine and on os.net, against Node | The value representation; the call convention; preset object layouts (§3.5); compile cost per function. **Done 2026-12-12:** a struct value, direct calls else delegates, preset layouts with inline caches; tiering left to the runtime. All 11 JS1 benchmarks ran and passed their checks: within 1–2× of Node on fib, numeric loops and strings, 2–7× on most (richards 6.9×), over 8× on crypto, hash-map and nbody (11.6×, its fields not yet unboxed). In QEMU on os.net 10 of 11 ran, 1.2–5× slower than on CoreCLR; splay exhausted the managed heap and panicked the kernel (os.net's Browser-Platform-Plan) |
 | SP2 | Jint's object model and built-ins without its evaluator, driving SP1's compiled functions; YantraJS reviewed the same way | §3.4: reuse, or our own runtime. **Done 2026-12-12:** our own |
 | SP3 | One DOM interface (`Node`/`Element`/`EventTarget`) generated from Web IDL over Blazor Native's DOM, driven by compiled JS | §3.7: the generator's shape; one object or a pair per node. **Done 2026-12-12:** webref's JSON, a pair |
 | SP4 | A JS regex corpus translated to .NET `Regex`, compiled and compared | §3.6: how far translation goes. **Done 2026-12-12:** translation with a small fallback |
@@ -229,7 +232,7 @@ Spikes first. Each spike is throwaway work in `.tmp/`, with its findings recorde
 | Stage | What | Gate |
 |---|---|---|
 | B0 | The project: layout, build, tree check, CLAUDE.md, Tech-Debt, a test project; Blazor Native consumed as packages | Builds and tests on the development machine |
-| JS1 | The compiler for strict-mode ES5 plus `let`/`const`, arrows, template literals and classes; the runtime's core objects and functions | SP0's JS1 subset of test262 (7,212 strict-mode language tests; Node 99.1%) at 90% or more, never dropping (Tech-Debt C1); the 11 benchmarks that need only JS1 run and pass their own checks, none more than 10× slower than Node unexplained; at most 0.2 ms compile cost a function; the lazy pre-parse at 50 MB/s |
+| JS1 | The compiler for strict-mode ES5 plus `let`/`const`, arrows, template literals and classes; the runtime's core objects and functions | SP0's JS1 subset of test262 (7,212 strict-mode language tests; Node 99.1%) at 90% or more, never dropping (Tech-Debt C1); the 11 benchmarks that need only JS1 run and pass their own checks, none more than 10× slower than Node unexplained; the compiler's own work at most 0.1 ms a function; the lazy pre-parse at 50 MB/s |
 | JS2 | Built-ins: Object, Function, Array, String, Number, Math, JSON, Error, Symbol, Map, Set, WeakMap, WeakSet, Date; Proxy and Reflect (Vue 3, target L2, needs them) | test262 for each built-in; the JS1 subset at 97% |
 | JS3 | Iteration protocols, destructuring, spread, rest, generators, `async`/`await`, Promise, async generators | test262 for each |
 | JS4 | Modules: static and dynamic `import`, the module graph, top-level `await` | test262 module tests |
@@ -274,7 +277,6 @@ Order:
 
 ## 8. Open decisions
 
-- Spike outcomes: the value representation and the call convention (SP1, run again after its first attempt stopped early on 2026-12-12).
 - How the runtime represents strings: .NET `string`, or a representation that slices without copying (SP4's `split`) and concatenates without copying (ropes).
 - Regex details (SP4): follow the spec where V8 reports matches inside a surrogate pair in `u` mode, or V8; whether to support ES2025's inline modifiers and duplicate named groups, which Node 22 rejects.
 - The licence of the root certificates (§4.3).
