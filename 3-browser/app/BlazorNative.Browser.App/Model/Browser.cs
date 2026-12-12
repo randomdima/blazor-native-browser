@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using BlazorNative.Browser.Web.Network;
 
 namespace BlazorNative.Browser.App.Model;
 
@@ -35,7 +36,7 @@ public sealed class Browser
     public Browser(IPageLoader loader, IContentArea content, Uri home)
     {
         (_loader, _content, Home) = (loader ?? throw new ArgumentNullException(nameof(loader)), content ?? throw new ArgumentNullException(nameof(content)), home);
-        _content.LinkFollowed += url => Dispatch(() => NavigateAsync(url));
+        _content.LinkFollowed += url => Dispatch(() => GoAsync(url, Move.Push, State == PageState.Shown ? Url : null));
     }
 
     /// <summary>Runs work on the UI thread: the page's <c>InvokeAsync</c>; at once where there is no dispatcher (tests).</summary>
@@ -60,6 +61,9 @@ public sealed class Browser
     /// <summary>How long the last page took from the request to being ready to show.</summary>
     public TimeSpan LoadTime { get; private set; }
 
+    /// <summary>Where the last page's document came from: the network, or the HTTP cache.</summary>
+    public CacheOutcome LoadedFrom { get; private set; }
+
     public bool CanGoBack => History.CanGoBack;
 
     /// <summary>The state changed: the page renders again.</summary>
@@ -83,14 +87,14 @@ public sealed class Browser
 
     public Task HomeAsync() => NavigateAsync(Home);
 
-    /// <summary>Loads the current page again, from the network (nothing is cached).</summary>
+    /// <summary>Loads the current page again, its stored response revalidated with the server first.</summary>
     public Task ReloadAsync() => History.Current is { } current ? GoAsync(current, Move.Reload) : Url is { } url ? NavigateAsync(url) : Task.CompletedTask;
 
     public Task BackAsync() => History.Peek(-1) is { } previous ? GoAsync(previous, Move.Back) : Task.CompletedTask;
 
     private enum Move { None, Push, Reload, Back }
 
-    private async Task GoAsync(Uri url, Move move)
+    private async Task GoAsync(Uri url, Move move, Uri referrer = null)
     {
         int generation = ++_generation;
         _loading?.Cancel();
@@ -102,7 +106,8 @@ public sealed class Browser
         PreparedPage page;
         try
         {
-            response = await _loader.LoadAsync(url, loading.Token);
+            PageLoad load = move switch { Move.Reload => PageLoad.Reload, Move.Back => PageLoad.History, _ => PageLoad.Navigate };
+            response = await _loader.LoadAsync(new PageRequest(url, load, referrer), loading.Token);
             if (generation != _generation)
                 return;
             if (!response.IsSuccess && response.Body.Length == 0)
@@ -130,7 +135,7 @@ public sealed class Browser
         }
         if (generation != _generation)
             return;
-        LoadTime = Stopwatch.GetElapsedTime(start);
+        (LoadTime, LoadedFrom) = (Stopwatch.GetElapsedTime(start), response.Cache);
         if (page.Refused)
         {
             Fail(new PageError("This page cannot be shown yet",

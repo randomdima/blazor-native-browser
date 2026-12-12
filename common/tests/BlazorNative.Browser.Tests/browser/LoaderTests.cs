@@ -1,11 +1,15 @@
 using System.Text;
 using BlazorNative.Browser.App.Model;
+using BlazorNative.Browser.Web.Network;
 
 namespace BlazorNative.Browser.Tests.Browser;
 
 public sealed class LoaderTests : IDisposable
 {
-    private readonly SimplePageLoader _loader = new SimplePageLoader(TimeSpan.FromSeconds(10));
+    private readonly WebNetwork _network = new WebNetwork();
+    private readonly IPageLoader _loader;
+
+    public LoaderTests() => _loader = new NetworkPageLoader(_network);
     private readonly TestServer _server = new TestServer();
     private readonly string _folder = Directory.CreateTempSubdirectory("browser-loader-").FullName;
 
@@ -102,7 +106,7 @@ public sealed class LoaderTests : IDisposable
 
     public void Dispose()
     {
-        _loader.Dispose();
+        _network.Dispose();
         _server.Dispose();
         Directory.Delete(_folder, recursive: true);
     }

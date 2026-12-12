@@ -1,5 +1,6 @@
 using System.Text;
 using BlazorNative.Browser.App.Model;
+using BlazorNative.Browser.Web.Network;
 using BlazorNative.Components;
 using BlazorNative.Css;
 using BlazorNative.Dom;
@@ -11,10 +12,12 @@ namespace BlazorNative.Browser.App.Native;
 /// <summary>
 /// <see cref="IContentArea"/> on Blazor Native: the browser page's <c>iframe</c> shows documents this resolves its
 /// <c>src</c> to, fetched through the page's <see cref="PageResources"/>. In a window it is the engine's
-/// <see cref="FrameResolver"/> (Mirror-Plan N1), each document loaded by the engine's <see cref="DocumentLoader"/>; run as
+/// <see cref="FrameResolver"/> (Mirror-Plan N1), each document loaded by the engine's <see cref="DocumentLoader.LoadAsync"/>
+/// over the asynchronous port (Web-Pages-Plan WE1): shown once its sheets and fonts arrived, its images as they come; run as
 /// a view of another app's page (os.net's desktop tab), the browser's document is mirrored into that page, and its frame's
 /// documents are supplied through the view's mirror (<see cref="MirrorGuest.FrameResolver"/>, Mirror-Plan N10), which
-/// mirrors each into the host, where it is laid out.
+/// mirrors each into the host, where it is laid out; there the page's sheets and images are fetched before it shows, as
+/// the mirror's guest side reads synchronously (Blazor Native's Tech-Debt S131).
 /// </summary>
 /// <remarks>
 /// A shown document's <c>src</c> is <c>browser-page:N</c>, a new N each time, so the frame resolves it anew. Any other
@@ -27,7 +30,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     public const string SourcePrefix = "browser-page:";
 
     private readonly UiWindow _window;
-    private readonly IPageLoader _loader;
+    private readonly WebNetwork _network;
     private readonly IPageScripts _scripts;
     private readonly MirrorGuest _mirror;
     private readonly Dictionary<string, Entry> _pending = new Dictionary<string, Entry>(StringComparer.Ordinal);
@@ -45,9 +48,9 @@ public sealed class NativeContentArea : IContentArea, IDisposable
         public MirrorFrameDocument Frame { get; set; }
     }
 
-    public NativeContentArea(UiWindow window, IPageLoader loader, IPageScripts scripts)
+    public NativeContentArea(UiWindow window, WebNetwork network, IPageScripts scripts)
     {
-        (_window, _loader, _scripts) = (window, loader, scripts);
+        (_window, _network, _scripts) = (window, network, scripts);
         _mirror = window.Mirror;
         if (_mirror != null)
         {
@@ -75,28 +78,65 @@ public sealed class NativeContentArea : IContentArea, IDisposable
         _ready.TrySetResult();
     }
 
-    public Task<PreparedPage> PrepareAsync(Uri url, string markup, CancellationToken cancellation) => Prepare(_loader, url, markup, cancellation);
+    public Task<PreparedPage> PrepareAsync(Uri url, string markup, CancellationToken cancellation)
+        => _mirror != null ? Prepare(_network, url, markup, cancellation) : PrepareView(url, markup, cancellation);
 
-    /// <summary><see cref="PrepareAsync"/>, which needs no window.</summary>
-    internal static Task<PreparedPage> Prepare(IPageLoader loader, Uri url, string markup, CancellationToken cancellation) => Task.Run(async () =>
+    /// <summary>In a window: the engine's view of the page, made off the UI thread once what blocks its rendering arrived.</summary>
+    private async Task<PreparedPage> PrepareView(Uri url, string markup, CancellationToken cancellation)
     {
+        await _ready.Task.WaitAsync(cancellation);
+        BlazorNative.Text.TextPort text = _window.Page.Text;
+        var resources = new PageResources(_network, url);
         var diagnostics = new Diagnostics();
-        Document document = MarkupParser.Parse(markup, NameOf(url), new AtomTable(), diagnostics);
+        DocumentView view;
+        try
+        {
+            view = await Task.Run(() => DocumentLoader.LoadAsync(url.AbsoluteUri, markup, text, resources, diagnostics, cancellation), cancellation);
+        }
+        catch (OperationCanceledException)
+        {
+            resources.Cancel();
+            throw;
+        }
+        List<string> errors = Errors(diagnostics, NameOf(url));
+        if (view == null)
+            return new PreparedPage(url, null, Refused: true, errors, null);
+        // The page's own iframes: resolved synchronously by the engine, so through the port's blocking reads, as before
+        // NET1 (over the asynchronous port they would show nothing; Blazor Native's Tech-Debt S131, Tech-Debt B4).
+        view.Frames.Resolver = DocumentLoader.Resolver(url.AbsoluteUri, text, resources, diagnostics);
+        return new PreparedPage(url, TitleOf(view.Document), Refused: false, errors, new Prepared(markup, resources, view));
+    }
+
+    /// <summary>The errors, located; one the engine named by a URL's last segment, empty for a directory, is named <paramref name="name"/>.</summary>
+    private static List<string> Errors(Diagnostics diagnostics, string name = null)
+    {
         var errors = new List<string>();
         foreach (Diagnostic diagnostic in diagnostics)
         {
             if (diagnostic.Severity == DiagnosticSeverity.Error)
-                errors.Add(diagnostic.ToString());
+                errors.Add(name != null && diagnostic.Location.Source.Length == 0 ? (diagnostic with { Location = diagnostic.Location with { Source = name } }).ToString() : diagnostic.ToString());
         }
+        return errors;
+    }
+
+    /// <summary>
+    /// As a view (and in tests, with no window): the page parsed off the UI thread, and its sheets (with their imports and
+    /// fonts) and images fetched for the mirror's synchronous reads.
+    /// </summary>
+    internal static Task<PreparedPage> Prepare(WebNetwork network, Uri url, string markup, CancellationToken cancellation) => Task.Run(async () =>
+    {
+        var diagnostics = new Diagnostics();
+        Document document = MarkupParser.Parse(markup, NameOf(url), new AtomTable(), diagnostics);
+        List<string> errors = Errors(diagnostics);
         if (document == null)
             return new PreparedPage(url, null, Refused: true, errors, null);
-        var resources = new PageResources(loader);
+        var resources = new PageResources(network, url);
         await Prefetch(document, url.AbsoluteUri, resources).WaitAsync(cancellation);
-        return new PreparedPage(url, TitleOf(document), Refused: false, errors, new Prepared(markup, resources));
+        return new PreparedPage(url, TitleOf(document), Refused: false, errors, new Prepared(markup, resources, null));
     }, cancellation);
 
-    /// <summary>What <see cref="Show"/> loads: the markup, and its resources fetched.</summary>
-    internal sealed record Prepared(string Markup, PageResources Resources);
+    /// <summary>What <see cref="Show"/> shows: the markup and the page's port; in a window the engine's view of it, made.</summary>
+    internal sealed record Prepared(string Markup, PageResources Resources, DocumentView View);
 
     public string Show(PreparedPage page)
     {
@@ -117,14 +157,13 @@ public sealed class NativeContentArea : IContentArea, IDisposable
         }
         else
         {
-            DocumentView view = DocumentLoader.Load(location, prepared.Markup, _window.Page.Text, prepared.Resources, diagnostics)
-                ?? throw new PageLoadException($"{location}: the parser refused the document it had accepted.");
+            DocumentView view = prepared.View ?? throw new PageLoadException($"{location}: the page was prepared for a view, not a window.");
             shown = new PageDocument(page.Url, view.Document, ScriptsOf(view.Document), view);
         }
         _scripts.DocumentLoaded(shown);
         string source = SourcePrefix + ++_next;
         foreach (Entry stale in _pending.Values)
-            _scripts.DocumentUnloaded(stale.Page);
+            Unload(stale);
         _pending.Clear();
         _pending[source] = new Entry(shown, prepared.Resources);
         return source;
@@ -147,7 +186,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
         if (_pending.Remove(source, out Entry next))
         {
             if (_shown != null)
-                _scripts.DocumentUnloaded(_shown.Page);
+                Unload(_shown);
             _shown = next;
             return next;
         }
@@ -233,12 +272,21 @@ public sealed class NativeContentArea : IContentArea, IDisposable
 
     private static string NameOf(Uri url) => Path.GetFileName(url.AbsolutePath) is { Length: > 0 } name ? name : url.Host;
 
+    /// <summary>A document no longer shown: its scripts told, its loads still on their way ended.</summary>
+    private void Unload(Entry entry)
+    {
+        _scripts.DocumentUnloaded(entry.Page);
+        entry.Resources.Cancel();
+        if (entry.Page.View?.Sheets?.Resources is FetchedResources fetched)
+            fetched.Cancel();
+    }
+
     public void Dispose()
     {
         if (_shown != null)
-            _scripts.DocumentUnloaded(_shown.Page);
+            Unload(_shown);
         foreach (Entry pending in _pending.Values)
-            _scripts.DocumentUnloaded(pending.Page);
+            Unload(pending);
         _pending.Clear();
         _shown = null;
         if (_frames != null)

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The browser's network layer (Browser-Plan.md §3.8, §4.4, NET1): requests over HttpClient with redirects reported,
+       the cookie jar, the HTTP cache and a connection pool per origin; file: and data: URLs. Portable .NET, nothing of
+       Blazor Native or os.net. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="BlazorNative.Browser.Tests" />
+  </ItemGroup>
+</Project>

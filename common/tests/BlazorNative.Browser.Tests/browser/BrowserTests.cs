@@ -1,4 +1,5 @@
 using BlazorNative.Browser.App.Model;
+using BlazorNative.Browser.Web.Network;
 using BlazorNative.Browser.App.Native;
 
 namespace BlazorNative.Browser.Tests.Browser;
@@ -6,14 +7,16 @@ namespace BlazorNative.Browser.Tests.Browser;
 /// <summary>Navigation, history and the error page, over the real loader and parser, with a content area that shows nothing.</summary>
 public sealed class BrowserTests : IDisposable
 {
-    private readonly SimplePageLoader _loader = new SimplePageLoader(TimeSpan.FromSeconds(10));
+    private readonly WebNetwork _network = new WebNetwork();
+    private readonly IPageLoader _loader;
     private readonly TestServer _server = new TestServer();
     private readonly FakeContentArea _content;
     private readonly App.Model.Browser _browser;
 
     public BrowserTests()
     {
-        _content = new FakeContentArea(_loader);
+        _loader = new NetworkPageLoader(_network);
+        _content = new FakeContentArea(_network);
         _browser = new App.Model.Browser(_loader, _content, new Uri("about:home"));
         _server.Add("a.html", "text/html", Page("A", "<a href=\"b.html\">b</a>"))
             .Add("b.html", "text/html", Page("B", ""))
@@ -142,7 +145,7 @@ public sealed class BrowserTests : IDisposable
     }
 
     /// <summary>Prepares through the native content area's parser and prefetch, and shows nothing.</summary>
-    private sealed class FakeContentArea(IPageLoader loader) : IContentArea
+    private sealed class FakeContentArea(WebNetwork network) : IContentArea
     {
         private int _shown;
 
@@ -152,7 +155,7 @@ public sealed class BrowserTests : IDisposable
 
         public event Action<Uri> LinkFollowed;
 
-        public Task<PreparedPage> PrepareAsync(Uri url, string markup, CancellationToken cancellation) => NativeContentArea.Prepare(loader, url, markup, cancellation);
+        public Task<PreparedPage> PrepareAsync(Uri url, string markup, CancellationToken cancellation) => NativeContentArea.Prepare(network, url, markup, cancellation);
 
         public string Show(PreparedPage page) => Unavailable != null ? throw new PageLoadException(Unavailable) : "frame:" + ++_shown;
 
@@ -166,16 +169,16 @@ public sealed class BrowserTests : IDisposable
 
         public void Release() => _gate.SetResult();
 
-        public async Task<PageResponse> LoadAsync(Uri url, CancellationToken cancellation = default)
+        public async Task<PageResponse> LoadAsync(PageRequest request, CancellationToken cancellation = default)
         {
             await _gate.Task;
-            return await inner.LoadAsync(url, cancellation);
+            return await inner.LoadAsync(request, cancellation);
         }
     }
 
     public void Dispose()
     {
-        _loader.Dispose();
+        _network.Dispose();
         _server.Dispose();
     }
 }

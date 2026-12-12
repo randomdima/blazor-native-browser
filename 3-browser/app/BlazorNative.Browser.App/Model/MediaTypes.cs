@@ -6,22 +6,6 @@ namespace BlazorNative.Browser.App.Model;
 /// <summary>What a response is, and the markup the content area shows for it.</summary>
 public static class MediaTypes
 {
-    /// <summary>A file's media type by its extension, as a server would send it; null for one the browser does not know.</summary>
-    public static string OfFile(string path) => Path.GetExtension(path).ToLowerInvariant() switch
-    {
-        ".html" or ".htm" => "text/html",
-        ".xhtml" => "application/xhtml+xml",
-        ".txt" or ".md" or ".log" => "text/plain",
-        ".css" => "text/css",
-        ".js" or ".mjs" => "text/javascript",
-        ".png" => "image/png",
-        ".svg" => "image/svg+xml",
-        ".jpg" or ".jpeg" => "image/jpeg",
-        ".gif" => "image/gif",
-        ".webp" => "image/webp",
-        _ => null,
-    };
-
     /// <summary>
     /// The markup the content area shows for <paramref name="response"/>: an HTML body decoded by its charset (UTF-8 when it
     /// names none, a BOM winning), plain text in a <c>pre</c>, an image the engine decodes (PNG, SVG) in an <c>img</c>; null

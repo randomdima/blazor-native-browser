@@ -1,6 +1,7 @@
 using BlazorNative.Browser.App.Components;
 using BlazorNative.Browser.App.Model;
 using BlazorNative.Browser.App.Native;
+using BlazorNative.Browser.Web.Network;
 using BlazorNative.Components;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +13,7 @@ BrowserStartup.Configure(builder);
 int seconds = builder.Configuration.GetValue("Seconds", 0);
 return builder.Build().Run(seconds);
 
-/// <summary>The browser's services: the loader, the content area on the engine, the JS seam and the page's options.</summary>
+/// <summary>The browser's services: the network layer and the loader over it, the content area on the engine, the JS seam and the page's options.</summary>
 public static class BrowserStartup
 {
     public static void Configure(BlazorNativeHostBuilder builder)
@@ -24,7 +25,8 @@ public static class BrowserStartup
             Home = Address.Parse(configuration["Browser:Home"]) ?? new Uri("about:home"),
             Start = Address.Parse(configuration["Browser:Url"]),
         });
-        builder.Services.AddSingleton<IPageLoader, SimplePageLoader>();
+        builder.Services.AddSingleton(_ => new WebNetwork());
+        builder.Services.AddSingleton<IPageLoader, NetworkPageLoader>();
         builder.Services.AddSingleton<IPageScripts, NoPageScripts>();
         builder.Services.AddSingleton<IContentArea, NativeContentArea>();
         builder.Services.AddSingleton<IBrowserLog, ConsoleBrowserLog>();
@@ -37,7 +39,7 @@ public sealed class ConsoleBrowserLog : IBrowserLog
     public void Navigated(Browser browser)
     {
         string line = browser.State == PageState.Shown
-            ? $"browser: shown {browser.Url} \"{browser.Title}\" in {browser.LoadTime.TotalMilliseconds:F0} ms"
+            ? $"browser: shown {browser.Url} \"{browser.Title}\" in {browser.LoadTime.TotalMilliseconds:F0} ms{(browser.LoadedFrom is CacheOutcome.Hit or CacheOutcome.Revalidated ? $" (cache: {browser.LoadedFrom})" : "")}"
             : $"browser: failed {browser.Url}: {browser.Error?.Heading}: {browser.Error?.Message}";
         Console.WriteLine(line);
         foreach (string diagnostic in browser.Error?.Diagnostics ?? [])

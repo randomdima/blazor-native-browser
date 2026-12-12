@@ -1,4 +1,5 @@
 using BlazorNative.Browser.App.Model;
+using BlazorNative.Browser.Web.Network;
 using BlazorNative.Browser.App.Native;
 
 namespace BlazorNative.Browser.Tests.Browser;
@@ -6,7 +7,7 @@ namespace BlazorNative.Browser.Tests.Browser;
 /// <summary>The native content area's preparation: the strict parse, the title, and the resources fetched against the page's URL.</summary>
 public sealed class ContentAreaTests : IDisposable
 {
-    private readonly SimplePageLoader _loader = new SimplePageLoader(TimeSpan.FromSeconds(10));
+    private readonly WebNetwork _network = new WebNetwork();
     private readonly TestServer _server = new TestServer();
 
     [Fact]
@@ -27,7 +28,7 @@ public sealed class ContentAreaTests : IDisposable
             <body><img src="/dot.svg" alt="" /><img src="data:image/png;base64,AA==" alt="" /></body>
             </html>
             """;
-        PreparedPage page = await NativeContentArea.Prepare(_loader, _server["site/page.html"], markup, default);
+        PreparedPage page = await NativeContentArea.Prepare(_network, _server["site/page.html"], markup, default);
         Assert.False(page.Refused);
         Assert.Equal("Spaced title", page.Title);
         var resources = ((NativeContentArea.Prepared)page.Content).Resources;
@@ -44,7 +45,7 @@ public sealed class ContentAreaTests : IDisposable
     [Fact]
     public async Task RefusedMarkupGivesLocatedErrors()
     {
-        PreparedPage page = await NativeContentArea.Prepare(_loader, new Uri("https://a.test/dir/x.html"), "<html><body><div></body></html>", default);
+        PreparedPage page = await NativeContentArea.Prepare(_network, new Uri("https://a.test/dir/x.html"), "<html><body><div></body></html>", default);
         Assert.True(page.Refused);
         Assert.Null(page.Content);
         Assert.NotEmpty(page.Diagnostics);
@@ -54,7 +55,7 @@ public sealed class ContentAreaTests : IDisposable
     [Fact]
     public void ResourcesResolveAsBrowsersDo()
     {
-        var resources = new PageResources(_loader);
+        var resources = new PageResources(_network, _server["page.html"]);
         Assert.Equal("https://a.test/dir/b.css", resources.Locate("b.css", "https://a.test/dir/page.html"));
         Assert.Equal("https://a.test/b.css", resources.Locate("/b.css", "https://a.test/dir/page.html"));
         Assert.Equal("https://a.test/b.css", resources.Locate("../b.css", "https://a.test/dir/page.html"));
@@ -66,14 +67,14 @@ public sealed class ContentAreaTests : IDisposable
     [Fact]
     public void AMissingResourceIsAnIOException()
     {
-        var resources = new PageResources(_loader);
-        Assert.Throws<IOException>(() => resources.Load("missing.css", _server["page.html"].AbsoluteUri));
-        Assert.Throws<IOException>(() => resources.Load("ftp://a.test/x", null));
+        var resources = new PageResources(_network, _server["page.html"]);
+        Assert.ThrowsAny<IOException>(() => resources.Load("missing.css", _server["page.html"].AbsoluteUri));
+        Assert.ThrowsAny<IOException>(() => resources.Load("ftp://a.test/x", null));
     }
 
     public void Dispose()
     {
-        _loader.Dispose();
+        _network.Dispose();
         _server.Dispose();
     }
 }

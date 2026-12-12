@@ -8,7 +8,10 @@ namespace BlazorNative.Browser.Tests.Browser;
 public sealed class TestServer : IDisposable
 {
     private readonly HttpListener _listener = new HttpListener();
-    private readonly Dictionary<string, (string Type, byte[] Body, int Status)> _files = new Dictionary<string, (string, byte[], int)>(StringComparer.Ordinal);
+    private readonly Dictionary<string, File> _files = new Dictionary<string, File>(StringComparer.Ordinal);
+
+    /// <summary>A file served: its type, body and status, headers of its own, and how long the server waits before answering.</summary>
+    private sealed record File(string Type, byte[] Body, int Status, (string Name, string Value)[] Headers, int DelayMilliseconds);
     private readonly List<string> _requests = new List<string>();
 
     public TestServer()
@@ -34,12 +37,13 @@ public sealed class TestServer : IDisposable
         }
     }
 
-    public TestServer Add(string path, string type, string body, int status = 200) => Add(path, type, Encoding.UTF8.GetBytes(body), status);
+    public TestServer Add(string path, string type, string body, int status = 200, int delayMilliseconds = 0, params (string Name, string Value)[] headers)
+        => Add(path, type, Encoding.UTF8.GetBytes(body), status, delayMilliseconds, headers);
 
-    public TestServer Add(string path, string type, byte[] body, int status = 200)
+    public TestServer Add(string path, string type, byte[] body, int status = 200, int delayMilliseconds = 0, params (string Name, string Value)[] headers)
     {
         lock (_files)
-            _files["/" + path.TrimStart('/')] = (type, body, status);
+            _files["/" + path.TrimStart('/')] = new File(type, body, status, headers, delayMilliseconds);
         return this;
     }
 
@@ -56,27 +60,39 @@ public sealed class TestServer : IDisposable
             {
                 return;
             }
-            string path = context.Request.Url!.AbsolutePath;
-            lock (_requests)
-                _requests.Add(path);
-            (string Type, byte[] Body, int Status) file;
-            bool found;
-            lock (_files)
-                found = _files.TryGetValue(path, out file);
-            if (!found)
-                file = ("text/plain", Encoding.UTF8.GetBytes("not found"), 404);
+            _ = Task.Run(() => AnswerAsync(context));
+        }
+    }
+
+    private async Task AnswerAsync(HttpListenerContext context)
+    {
+        string path = context.Request.Url!.AbsolutePath;
+        lock (_requests)
+            _requests.Add(path);
+        File file;
+        lock (_files)
+            file = _files.GetValueOrDefault(path) ?? new File("text/plain", Encoding.UTF8.GetBytes("not found"), 404, [], 0);
+        try
+        {
             if (path.StartsWith("/redirect/", StringComparison.Ordinal))
             {
                 context.Response.StatusCode = 302;
                 context.Response.RedirectLocation = path["/redirect".Length..];
                 context.Response.Close();
-                continue;
+                return;
             }
+            if (file.DelayMilliseconds > 0)
+                await Task.Delay(file.DelayMilliseconds);
             context.Response.StatusCode = file.Status;
             context.Response.ContentType = file.Type;
+            foreach ((string name, string value) in file.Headers)
+                context.Response.AddHeader(name, value);
             context.Response.ContentLength64 = file.Body.Length;
             await context.Response.OutputStream.WriteAsync(file.Body);
             context.Response.Close();
+        }
+        catch (Exception e) when (e is HttpListenerException or ObjectDisposedException or IOException)
+        {
         }
     }
 

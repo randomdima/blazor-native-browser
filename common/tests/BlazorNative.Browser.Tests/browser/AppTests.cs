@@ -60,6 +60,44 @@ public sealed class AppTests : IDisposable
         Assert.InRange(Count(frame, Green), 19_000, 20_100);
     }
 
+    /// <summary>
+    /// Browser-Plan NET1 in the app: a page shows before its slow image arrives, which then shows, as does a background
+    /// image only paint asks for (Blazor Native's asynchronous port, Web-Pages-Plan WE1); Back shows the page from the HTTP
+    /// cache, its sheet not asked for again.
+    /// </summary>
+    [Fact]
+    public void APageShowsBeforeItsSlowImageAndBackComesFromTheCache()
+    {
+        (string, string) cached = ("Cache-Control", "max-age=600");
+        _server.Add("progressive.html", "text/html", """
+            <!DOCTYPE html>
+            <html>
+            <head><title>Progressive</title><link rel="stylesheet" href="progressive.css" /></head>
+            <body><div class="bg"></div><img src="slow.svg" alt="" /></body>
+            </html>
+            """, headers: cached)
+            .Add("progressive.css", "text/css", "body { margin: 0; } .bg { width: 100px; height: 50px; background-image: url(bg.svg); }", headers: cached)
+            .Add("bg.svg", "image/svg+xml", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"50\"><rect width=\"100\" height=\"50\" fill=\"#0969da\"/></svg>", headers: cached)
+            .Add("slow.svg", "image/svg+xml", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"60\" height=\"60\"><rect width=\"60\" height=\"60\" fill=\"#cf222e\"/></svg>", delayMilliseconds: 1500, headers: cached);
+        string input = $"wait 2500; click 600,22; key End; key Shift+Home; type {_server["index.html"]}; key Enter; wait 1200; click 24,22; wait 1500";
+        (string output, DecodedImage frame) = Run("progressive", _server["progressive.html"], input, seconds: 7);
+        string[] shown = output.Split('\n').Where(line => line.StartsWith("browser: shown", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(3, shown.Length);
+        int milliseconds = int.Parse(System.Text.RegularExpressions.Regex.Match(shown[0], @" in (\d+) ms").Groups[1].Value);
+        Assert.True(milliseconds < 1200, $"the page waited for its slow image: {shown[0]}");
+        Assert.EndsWith("(cache: Hit)", shown[2].TrimEnd('\r'));
+        Assert.Single(_server.Requests, path => path == "/progressive.html");
+        Assert.Single(_server.Requests, path => path == "/progressive.css");
+        Assert.InRange(Count(frame, 0x0969DA), 4_800, 5_100);      // the background, 100 × 50
+        Assert.InRange(Count(frame, 0xCF222E), 3_400, 3_700);      // the slow image, 60 × 60
+
+        // On a first visit alone too: the slow image placed after the page showed, with no input to wake the app.
+        _server.Add("slow.svg", "image/svg+xml", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"60\" height=\"60\"><rect width=\"60\" height=\"60\" fill=\"#cf222e\"/></svg>", delayMilliseconds: 1500);
+        (output, frame) = Run("progressive-first", new Uri(_server["progressive.html"] + "?again"), input: null, seconds: 4);
+        Assert.Contains("\"Progressive\" in", output);
+        Assert.InRange(Count(frame, 0xCF222E), 3_400, 3_700);
+    }
+
     [Fact]
     public void TheErrorPageIsDrawn()
     {

@@ -1,21 +1,31 @@
 using System.Collections.Concurrent;
-using BlazorNative.Browser.App.Model;
+using BlazorNative.Browser.Web.Network;
 using BlazorNative.Images;
 
 namespace BlazorNative.Browser.App.Native;
 
 /// <summary>
-/// The engine's resource port for one page: URLs resolved against the page's (<see cref="Locate"/>), bytes from what was
-/// fetched before the page was shown (<see cref="PrefetchAsync"/>), else fetched through the loader there and then.
+/// One page's resources as the engine's asynchronous port (Blazor Native's Web-Pages-Plan WE1, Browser-Requirements WR11):
+/// URLs resolved against the page's (<see cref="Locate"/>), fetched through the network layer as the page's requests
+/// (its origin the initiator, its URL the referrer and the top level), each response's final URL and media type given
+/// to the engine with its bytes. The engine's <see cref="BlazorNative.FetchedResources"/> keeps them per document.
 /// </summary>
 /// <remarks>
-/// The engine's port is synchronous (Blazor Native's Browser-Requirements WR11), so a resource not fetched beforehand (a
-/// background image, a font, an image a later change adds) blocks the thread that asks for it, the UI thread at worst, for
-/// one request (Tech-Debt B1). Thread-safe: the engine decodes images on worker threads.
+/// <see cref="Load"/>, synchronous, is for the mirror's guest side (a desktop tab), which reads on the browser's UI
+/// thread: there the page's sheets and images are fetched beforehand (<see cref="PrefetchAsync"/>) and anything else
+/// blocks for its request (Blazor Native's Tech-Debt S131). Thread-safe. <see cref="Cancel"/> ends what is on its way
+/// when the page goes.
 /// </remarks>
-public sealed class PageResources(IPageLoader loader) : IResourcePort
+public sealed class PageResources(WebNetwork network, Uri page) : IResourcePort
 {
     private readonly ConcurrentDictionary<string, Task<byte[]>> _fetched = new ConcurrentDictionary<string, Task<byte[]>>(StringComparer.Ordinal);
+    private readonly CancellationTokenSource _cancel = new CancellationTokenSource();
+    private int _requests;
+
+    /// <summary>The page the resources are for.</summary>
+    public Uri Page => page;
+
+    public bool Asynchronous => true;
 
     /// <summary>The absolute URL <paramref name="url"/> names, relative to <paramref name="documentLocation"/> (an absolute URL itself).</summary>
     public string Locate(string url, string documentLocation)
@@ -36,50 +46,76 @@ public sealed class PageResources(IPageLoader loader) : IResourcePort
 
     private static readonly System.Buffers.SearchValues<char> Scheme = System.Buffers.SearchValues.Create("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+.-");
 
-    public byte[] Load(string url, string documentLocation)
+    /// <summary>How many requests the page made through this port (each location once on the synchronous path).</summary>
+    public int Requests => Volatile.Read(ref _requests);
+
+    public async Task<ResourceResponse> FetchAsync(string url, string documentLocation, ResourceDestination destination, CancellationToken cancellation)
     {
         string location = Locate(url, documentLocation);
+        if (!Uri.TryCreate(location, UriKind.Absolute, out Uri absolute))
+            throw new IOException($"'{location}' is not a URL.");
+        Interlocked.Increment(ref _requests);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, _cancel.Token);
+        var request = new WebRequest(absolute)
+        {
+            Destination = destination switch
+            {
+                ResourceDestination.Style => RequestDestination.Style,
+                ResourceDestination.Font => RequestDestination.Font,
+                ResourceDestination.Image => RequestDestination.Image,
+                ResourceDestination.Frame => RequestDestination.Frame,
+                _ => RequestDestination.Document,
+            },
+            Initiator = Origin.Of(page),
+            Referrer = page,
+            TopLevel = page,
+        };
         try
         {
-            return Fetch(location).GetAwaiter().GetResult();
+            using WebResponse response = await network.FetchAsync(request, linked.Token).ConfigureAwait(false);
+            if (!response.IsSuccess)
+                throw new IOException($"{location}: HTTP {response.Status}");
+            byte[] body = await response.ReadAllAsync(linked.Token).ConfigureAwait(false);
+            return new ResourceResponse(response.Url.AbsoluteUri, body) { Status = response.Status, ContentType = response.MediaType, Charset = response.Charset };
         }
-        catch (PageLoadException e)
+        catch (OperationCanceledException) when (_cancel.IsCancellationRequested && !cancellation.IsCancellationRequested)
         {
-            throw new IOException(e.Message, e);
+            throw new IOException($"{location}: the page is gone");
         }
     }
 
-    /// <summary>Fetches <paramref name="url"/> (relative to <paramref name="documentLocation"/>) ahead of its use; failures are left for <see cref="Load"/> to report.</summary>
+    public byte[] Load(string url, string documentLocation)
+    {
+        Task<byte[]> fetch = Fetch(Locate(url, documentLocation));
+        try
+        {
+            return fetch.GetAwaiter().GetResult();
+        }
+        catch (Exception e) when (e is not IOException)
+        {
+            throw new IOException($"{Locate(url, documentLocation)}: {e.Message}", e);
+        }
+    }
+
+    // Off the caller's context: Load blocks on it, perhaps on the UI thread, whose dispatcher must not be needed to finish it.
+    private Task<byte[]> Fetch(string location)
+        => _fetched.GetOrAdd(location, at => Task.Run(async () => (await FetchAsync(at, null, ResourceDestination.Image, default).ConfigureAwait(false)).Body));
+
+    /// <summary>Fetches <paramref name="url"/> (relative to <paramref name="documentLocation"/>) for <see cref="Load"/> ahead of its use; failures are left for it to report.</summary>
     public async Task PrefetchAsync(string url, string documentLocation)
     {
         try
         {
-            await Fetch(Locate(url, documentLocation));
-        }
-        catch (PageLoadException)
-        {
+            await Fetch(Locate(url, documentLocation)).ConfigureAwait(false);
         }
         catch (IOException)
         {
         }
     }
 
-    /// <summary>How many resources were asked for, prefetched or not.</summary>
-    public int Count => _fetched.Count;
-
-    /// <summary>The absolute URLs asked for.</summary>
+    /// <summary>The absolute URLs <see cref="Load"/> was asked for.</summary>
     public IEnumerable<string> Locations => _fetched.Keys;
 
-    // Off the caller's context: Load blocks on it, perhaps on the UI thread, whose dispatcher must not be needed to finish it.
-    private Task<byte[]> Fetch(string location) => _fetched.GetOrAdd(location, at => Task.Run(() => FetchAsync(at)));
-
-    private async Task<byte[]> FetchAsync(string location)
-    {
-        if (!Uri.TryCreate(location, UriKind.Absolute, out Uri url))
-            throw new PageLoadException($"'{location}' is not a URL.");
-        PageResponse response = await loader.LoadAsync(url);
-        if (!response.IsSuccess)
-            throw new PageLoadException($"{location}: HTTP {response.Status}");
-        return response.Body;
-    }
+    /// <summary>Ends the fetches still on their way: the page is no longer shown.</summary>
+    public void Cancel() => _cancel.Cancel();
 }

@@ -12,6 +12,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="BlazorNative.Components" />
+    <ProjectReference Include="../../../2-web/network/BlazorNative.Browser.Web.Network/BlazorNative.Browser.Web.Network.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="BuiltIn/*.html" LogicalName="BuiltIn/%(Filename)%(Extension)" />

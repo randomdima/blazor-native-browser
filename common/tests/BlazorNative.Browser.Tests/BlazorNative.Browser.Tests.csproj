@@ -4,9 +4,12 @@
   <ItemGroup>
     <ProjectReference Include="../../../1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
     <ProjectReference Include="../Test262/Test262.csproj" />
+    <ProjectReference Include="../../../2-web/network/BlazorNative.Browser.Web.Network/BlazorNative.Browser.Web.Network.csproj" />
     <ProjectReference Include="../../../3-browser/app/BlazorNative.Browser.App/BlazorNative.Browser.App.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Kestrel, the network layer's test server (HTTPS with a test-made CA). -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />

@@ -3,6 +3,9 @@
     <Project Path="1-javascript/common/BlazorNative.Browser.JavaScript.Runtime/BlazorNative.Browser.JavaScript.Runtime.csproj" />
     <Project Path="1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
   </Folder>
+  <Folder Name="/2-web/">
+    <Project Path="2-web/network/BlazorNative.Browser.Web.Network/BlazorNative.Browser.Web.Network.csproj" />
+  </Folder>
   <Folder Name="/3-browser/">
     <Project Path="3-browser/app/BlazorNative.Browser.App/BlazorNative.Browser.App.csproj" />
   </Folder>

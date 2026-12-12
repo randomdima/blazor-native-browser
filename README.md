@@ -18,7 +18,7 @@ Layers that depend only on those below them, split into feature slices (Browser-
 | Folder | Holds |
 |---|---|
 | [1-javascript/](1-javascript/) | The JavaScript engine: the runtime library (`common/`) and the compiler (`compiler/`) |
-| `2-web/` (from WP1) | The web platform: event loop, DOM bindings, web APIs, the network layer |
+| [2-web/](2-web/) | The web platform: the network layer (`network/`, from NET1); the event loop, DOM bindings and web APIs from WP1 |
 | [3-browser/](3-browser/) | The browser app (from BR0) |
 | [common/](common/) | `build/` (the build's targets), `tools/` (the tree check), `tests/` (the unit tests, the test262 runner with its subsets and baselines, the benchmarks and their runner `JsBench`) |
 
@@ -52,7 +52,7 @@ The toolbar has Back, Reload, the address (Enter goes there: a URL, a host such 
 
 Headless, as Blazor Native's apps run (its README, Building): `BLAZOR_NATIVE_PLATFORM=Headless` draws off screen, `BLAZOR_NATIVE_HEADLESS_PNG=FILE` writes the last frame, `BLAZOR_NATIVE_HEADLESS_INPUT="wait 800; click 600,22; key End; key Shift+Home; type localhost:8080; key Enter"` drives it.
 
-What shows: well-formed pages (Blazor Native's strict parser; most real sites show the error page with its diagnostics until its spec HTML parser, Browser-Plan §4.2), their stylesheets and PNG and SVG images. No JavaScript runs yet.
+What shows: well-formed pages (Blazor Native's strict parser; most real sites show the error page with its diagnostics until its spec HTML parser, Browser-Plan §4.2), their stylesheets and PNG and SVG images, the page as soon as its sheets arrived and its images as they come. Pages, sheets and images go through the network layer (Browser-Plan NET1): cookies, the HTTP cache (Reload revalidates, Back shows what was shown), redirects; a page from the cache logs `(cache: Hit)` or `(cache: Revalidated)`. No JavaScript runs yet.
 
 On os.net: pack it here (`-t:Pack`), then in os.net `dotnet run --project common/tools/qemu -- --image=browser` boots into it full screen (os.net's `4-apps/ui/README.md`). From the desktop's home screen it opens as a tab, a view of the desktop's page, where pages show as well (Blazor Native's Mirror-Plan N10).
 
