@@ -549,7 +549,8 @@ sealed partial class FunctionEmitter
         var operands = StackOperands(e).ToList();
         int last = operands.FindLastIndex(NeedsSpill);
         // A literal, template or super call pushes its own state before its first operand; others only operands.
-        bool carriesFromStart = e is ArrayExpression or ObjectExpression or TemplateLiteral or TaggedTemplateExpression or CallExpression { Callee: Super };
+        bool carriesFromStart = e is ArrayExpression or ObjectExpression or TemplateLiteral or TaggedTemplateExpression or CallExpression { Callee: Super }
+            or BinaryExpression { Left: PrivateIdentifier };
         if (last < (carriesFromStart ? 0 : 1))
             return null;
         spilled ??= [];

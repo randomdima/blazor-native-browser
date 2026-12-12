@@ -36,6 +36,8 @@ public sealed class Shape
     public readonly int InlineCapacity;
     public readonly int Count;
     public readonly ShapeKind Kind;
+    /// <summary>Only for a dictionary shape: its object has [[IsHTMLDDA]] (Annex B §B.3.6, <c>document.all</c>).</summary>
+    public bool HtmlDda;
     /// <summary>Only for a dictionary shape: whether properties may be added (shared and prototype shapes always allow it).</summary>
     public bool Extensible = true;
     public readonly PropertyMap Map;

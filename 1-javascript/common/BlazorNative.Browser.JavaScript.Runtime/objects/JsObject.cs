@@ -366,6 +366,13 @@ public class JsObject
         Shape.Epoch++;
     }
 
+    /// <summary>Gives the object [[IsHTMLDDA]] (Annex B §B.3.6): for a host's <c>document.all</c>.</summary>
+    public void MarkHtmlDda()
+    {
+        ToDictionary();
+        Shape.HtmlDda = true;
+    }
+
     /// <summary>Marks the object as some shape's prototype: from now on every change to it bumps <see cref="Shape.Epoch"/>.</summary>
     internal void BecomePrototype()
     {

@@ -110,10 +110,10 @@ public static partial class Op
         f.O is JsFunction fn && fn.IsConstructor ? new JsValue(fn.Construct([a0, a1, a2], fn)) : throw NotConstructor(f);
 
     /// <summary>
-    /// <c>eval(...)</c>: when the name is still %eval%, a direct eval with the caller's strictness. The code runs in the
-    /// global scope: a direct eval cannot yet see the caller's local bindings (Browser-Plan JS7, Tech-Debt J2).
+    /// <c>eval(...)</c>: when the name is still %eval%, a direct eval: compiled against the caller's scopes at
+    /// <paramref name="site"/>, run over the caller's environment there (Browser-Plan JS7).
     /// </summary>
-    public static JsValue CallEval(JsValue f, JsValue[] args, bool strict, ModuleCode referrer, Realm realm)
+    public static JsValue CallEval(JsValue f, JsValue[] args, bool strict, object site, JsValue[] env, ScriptFunction current, ModuleCode referrer, Realm realm)
     {
         if (f.O is JsFunction fn && fn == realm.EvalFunction)
         {
@@ -121,7 +121,7 @@ public static partial class Op
                 return JsValue.Undefined;
             if (args[0].O is not string code)
                 return args[0];
-            return realm.EvalEvaluator(realm, code, strict, referrer.BaseUrl);
+            return realm.EvalEvaluator(realm, code, strict, referrer.BaseUrl, new EvalScope(site, env, current));
         }
         return CallN(f, JsValue.Undefined, args);
     }

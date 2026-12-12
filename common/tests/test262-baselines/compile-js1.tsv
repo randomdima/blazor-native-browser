@@ -1,41 +1,41 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	language	7116	7212
+dir	language	7182	7212
 dir	language/arguments-object	91	91
 dir	language/asi	102	102
 dir	language/block-scope	94	94
 dir	language/comments	18	20
 dir	language/computed-property-names	43	43
-dir	language/expressions	3440	3484
-dir	language/function-code	107	108
+dir	language/expressions	3469	3484
+dir	language/function-code	108	108
 dir	language/future-reserved-words	48	48
 dir	language/global-code	36	36
 dir	language/identifier-resolution	7	8
 dir	language/identifiers	267	267
 dir	language/keywords	25	25
 dir	language/line-terminators	41	41
-dir	language/literals	246	250
+dir	language/literals	247	250
 dir	language/punctuators	11	11
 dir	language/reserved-words	26	26
 dir	language/rest-parameters	11	11
 dir	language/source-text	1	1
 dir	language/statementList	80	80
-dir	language/statements	2257	2301
+dir	language/statements	2292	2301
 dir	language/types	100	100
 dir	language/white-space	65	65
-feature	(none)	4707	4738
+feature	(none)	4713	4738
 feature	arrow-function	52	52
-feature	class	1968	2032
-feature	class-fields-private	757	783
-feature	class-fields-public	1283	1330
-feature	class-methods-private	421	427
+feature	class	2028	2032
+feature	class-fields-private	781	783
+feature	class-fields-public	1325	1330
+feature	class-methods-private	427	427
 feature	class-static-block	64	64
-feature	class-static-fields-private	196	197
-feature	class-static-fields-public	257	259
-feature	class-static-methods-private	215	218
+feature	class-static-fields-private	197	197
+feature	class-static-fields-public	259	259
+feature	class-static-methods-private	218	218
 feature	computed-property-names	277	277
 feature	let	29	29
-feature	new.target	35	47
+feature	new.target	47	47
 feature	super	6	6
 feature	template	1	1
 fail	language/comments/S7.4_A5.js	strict
@@ -46,88 +46,22 @@ fail	language/expressions/assignment/destructuring/target-assign-throws-iterator
 fail	language/expressions/assignment/fn-name-lhs-cover.js	strict
 fail	language/expressions/assignment/target-super-computed-reference.js	strict
 fail	language/expressions/class/constructor-this-tdz-during-initializers.js	strict
-fail	language/expressions/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/expressions/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-2.js	strict
 fail	language/expressions/class/elements/arrow-body-direct-eval-err-contains-arguments.js	strict
-fail	language/expressions/class/elements/arrow-body-direct-eval-err-contains-newtarget.js	strict
-fail	language/expressions/class/elements/arrow-body-private-derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/expressions/class/elements/arrow-body-private-derived-cls-direct-eval-contains-superproperty-2.js	strict
 fail	language/expressions/class/elements/arrow-body-private-direct-eval-err-contains-arguments.js	strict
-fail	language/expressions/class/elements/arrow-body-private-direct-eval-err-contains-newtarget.js	strict
-fail	language/expressions/class/elements/derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/expressions/class/elements/derived-cls-direct-eval-contains-superproperty-2.js	strict
-fail	language/expressions/class/elements/direct-eval-err-contains-arguments.js	strict
-fail	language/expressions/class/elements/direct-eval-err-contains-newtarget.js	strict
-fail	language/expressions/class/elements/nested-derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/expressions/class/elements/nested-derived-cls-direct-eval-contains-superproperty-2.js	strict
-fail	language/expressions/class/elements/nested-direct-eval-err-contains-arguments.js	strict
-fail	language/expressions/class/elements/nested-direct-eval-err-contains-newtarget.js	strict
-fail	language/expressions/class/elements/nested-private-derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/expressions/class/elements/nested-private-derived-cls-direct-eval-contains-superproperty-2.js	strict
-fail	language/expressions/class/elements/nested-private-direct-eval-err-contains-arguments.js	strict
-fail	language/expressions/class/elements/nested-private-direct-eval-err-contains-newtarget.js	strict
-fail	language/expressions/class/elements/private-derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/expressions/class/elements/private-derived-cls-direct-eval-contains-superproperty-2.js	strict
-fail	language/expressions/class/elements/private-direct-eval-err-contains-arguments.js	strict
-fail	language/expressions/class/elements/private-direct-eval-err-contains-newtarget.js	strict
-fail	language/expressions/class/elements/static-field-init-with-this.js	strict
-fail	language/expressions/function/named-strict-error-reassign-fn-name-in-body-in-eval.js	strict
-fail	language/expressions/super/prop-dot-cls-val-from-eval.js	strict
-fail	language/expressions/super/prop-dot-obj-val-from-eval.js	strict
-fail	language/expressions/super/prop-expr-cls-val-from-eval.js	strict
 fail	language/expressions/super/prop-expr-getsuperbase-before-topropertykey-getvalue.js	strict
 fail	language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue-compound-assign.js	strict
 fail	language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue-increment.js	strict
 fail	language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue.js	strict
-fail	language/expressions/super/prop-expr-obj-val-from-eval.js	strict
 fail	language/expressions/super/prop-expr-uninitialized-this-putvalue-compound-assign.js	strict
 fail	language/expressions/super/prop-expr-uninitialized-this-putvalue-increment.js	strict
 fail	language/expressions/super/prop-expr-uninitialized-this-putvalue.js	strict
-fail	language/expressions/tagged-template/cache-eval-inner-function.js	strict
-fail	language/function-code/10.4.3-1-17-s.js	strict
 fail	language/identifier-resolution/assign-to-global-undefined.js	strict
 fail	language/literals/regexp/S7.8.5_A1.1_T2.js	strict
 fail	language/literals/regexp/S7.8.5_A1.4_T2.js	strict
-fail	language/literals/regexp/S7.8.5_A2.1_T2.js	strict
 fail	language/literals/regexp/S7.8.5_A2.4_T2.js	strict
 fail	language/statements/class/definition/this-access-restriction.js	strict
-fail	language/statements/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/statements/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-2.js	strict
 fail	language/statements/class/elements/arrow-body-direct-eval-err-contains-arguments.js	strict
-fail	language/statements/class/elements/arrow-body-direct-eval-err-contains-newtarget.js	strict
-fail	language/statements/class/elements/arrow-body-private-derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/statements/class/elements/arrow-body-private-derived-cls-direct-eval-contains-superproperty-2.js	strict
 fail	language/statements/class/elements/arrow-body-private-direct-eval-err-contains-arguments.js	strict
-fail	language/statements/class/elements/arrow-body-private-direct-eval-err-contains-newtarget.js	strict
-fail	language/statements/class/elements/derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/statements/class/elements/derived-cls-direct-eval-contains-superproperty-2.js	strict
-fail	language/statements/class/elements/direct-eval-err-contains-arguments.js	strict
-fail	language/statements/class/elements/direct-eval-err-contains-newtarget.js	strict
-fail	language/statements/class/elements/nested-derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/statements/class/elements/nested-derived-cls-direct-eval-contains-superproperty-2.js	strict
-fail	language/statements/class/elements/nested-direct-eval-err-contains-arguments.js	strict
-fail	language/statements/class/elements/nested-direct-eval-err-contains-newtarget.js	strict
-fail	language/statements/class/elements/nested-private-derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/statements/class/elements/nested-private-derived-cls-direct-eval-contains-superproperty-2.js	strict
-fail	language/statements/class/elements/nested-private-direct-eval-err-contains-arguments.js	strict
-fail	language/statements/class/elements/nested-private-direct-eval-err-contains-newtarget.js	strict
-fail	language/statements/class/elements/private-derived-cls-direct-eval-contains-superproperty-1.js	strict
-fail	language/statements/class/elements/private-derived-cls-direct-eval-contains-superproperty-2.js	strict
-fail	language/statements/class/elements/private-direct-eval-err-contains-arguments.js	strict
-fail	language/statements/class/elements/private-direct-eval-err-contains-newtarget.js	strict
-fail	language/statements/class/elements/private-field-visible-to-direct-eval-on-initializer.js	strict
-fail	language/statements/class/elements/private-field-visible-to-direct-eval.js	strict
-fail	language/statements/class/elements/private-getter-visible-to-direct-eval-on-initializer.js	strict
-fail	language/statements/class/elements/private-getter-visible-to-direct-eval.js	strict
-fail	language/statements/class/elements/private-method-visible-to-direct-eval-on-initializer.js	strict
-fail	language/statements/class/elements/private-method-visible-to-direct-eval.js	strict
-fail	language/statements/class/elements/private-setter-visible-to-direct-eval-on-initializer.js	strict
-fail	language/statements/class/elements/private-setter-visible-to-direct-eval.js	strict
-fail	language/statements/class/elements/private-static-field-visible-to-direct-eval.js	strict
-fail	language/statements/class/elements/private-static-getter-visible-to-direct-eval.js	strict
-fail	language/statements/class/elements/private-static-method-visible-to-direct-eval.js	strict
-fail	language/statements/class/elements/private-static-setter-visible-to-direct-eval.js	strict
-fail	language/statements/class/elements/static-field-init-with-this.js	strict
 fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/regular-subclassing.js	strict
 fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/super-must-be-called.js	strict
 fail	language/statements/class/subclass/builtin-objects/DataView/regular-subclassing.js	strict

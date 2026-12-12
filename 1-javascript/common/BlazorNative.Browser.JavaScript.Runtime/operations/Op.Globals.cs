@@ -164,12 +164,12 @@ public static partial class Op
     }
 
     /// <summary>CreateGlobalFunctionBinding.</summary>
-    public static void DeclareGlobalFunction(Realm realm, string name, JsValue fn)
+    public static void DeclareGlobalFunction(Realm realm, string name, JsValue fn, bool deletable)
     {
         var g = realm.GlobalObject;
         bool fresh = !g.TryGetOwnSlot(name, out _, out var flags) || (flags & PropertyFlags.Configurable) != 0;
         var desc = fresh
-            ? PropertyDescriptor.Data(fn, PropertyFlags.Writable | PropertyFlags.Enumerable)
+            ? PropertyDescriptor.Data(fn, deletable ? PropertyFlags.Default : PropertyFlags.Writable | PropertyFlags.Enumerable)
             : new PropertyDescriptor { Value = fn, Present = PropertyDescriptor.Fields.Value };
         if (!g.DefineOwnProperty(name, desc))
             throw JsException.TypeError($"Cannot redefine global function '{name}'");

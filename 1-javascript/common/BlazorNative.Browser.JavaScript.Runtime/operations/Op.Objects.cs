@@ -127,6 +127,13 @@ public static partial class Op
             AddGeneratorPrototype(f, realm);
         else if (code.Kind == FunctionKind.Normal && !code.IsAsync)
         {
+            if (!code.Strict)
+            {
+                // Sloppy functions' own legacy properties, as web engines define them (null: no caller is exposed),
+                // instead of %Function.prototype%'s throwing accessors (Tech-Debt J9).
+                f.AddProperty("arguments", JsValue.Null, PropertyFlags.None);
+                f.AddProperty("caller", JsValue.Null, PropertyFlags.None);
+            }
             var proto = new Preset2(realm.EmptyFunctionPrototypeShape);
             proto.AddProperty("constructor", new JsValue(f), PropertyFlags.Hidden);
             f.AddProperty("prototype", new JsValue(proto), PropertyFlags.Writable);
@@ -314,6 +321,22 @@ public static partial class Op
         o.AddProperty("length", new JsValue((double)args.Length), PropertyFlags.Hidden);
         o.AddProperty(JsSymbol.Iterator, new JsValue(realm.ArrayProtoValues), PropertyFlags.Hidden);
         o.AddProperty("callee", new JsValue(new Accessor(realm.ThrowTypeError, realm.ThrowTypeError)), PropertyFlags.Accessor);
+        return new JsValue(o);
+    }
+
+    /// <summary>A mapped arguments object (CreateMappedArgumentsObject): <paramref name="slots"/> gives each parameter
+    /// index its environment slot (-1 for a name a later parameter repeats).</summary>
+    public static JsValue CreateMappedArguments(JsValue[] args, Realm realm, JsValue[] env, int[] slots, ScriptFunction callee)
+    {
+        var map = new int[args.Length];
+        for (int i = 0; i < map.Length; i++)
+            map[i] = i < slots.Length ? slots[i] : -1;
+        var o = new MappedArgumentsObject(Shape.Root(realm.ObjectPrototype, 0), env, map);
+        for (int i = 0; i < args.Length; i++)
+            o.AddProperty(Conversions.IndexToString((uint)i), args[i], PropertyFlags.Default);
+        o.AddProperty("length", new JsValue((double)args.Length), PropertyFlags.Hidden);
+        o.AddProperty(JsSymbol.Iterator, new JsValue(realm.ArrayProtoValues), PropertyFlags.Hidden);
+        o.AddProperty("callee", new JsValue(callee), PropertyFlags.Hidden);
         return new JsValue(o);
     }
 

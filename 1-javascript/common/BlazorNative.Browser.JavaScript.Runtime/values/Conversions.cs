@@ -21,7 +21,8 @@ public static class Conversions
             return false;
         if (o is string s)
             return s.Length != 0;
-        return true;
+        // An [[IsHTMLDDA]] object (Annex B §B.3.6) is the one falsy object; the rest of the references are symbols.
+        return o is JsSymbol || !System.Runtime.CompilerServices.Unsafe.As<JsObject>(o).Shape.HtmlDda;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

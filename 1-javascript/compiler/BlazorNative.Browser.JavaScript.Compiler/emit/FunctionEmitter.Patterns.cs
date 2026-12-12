@@ -49,6 +49,17 @@ sealed partial class FunctionEmitter
     /// <summary>Stores the value on the stack into an identifier target.</summary>
     void StoreIdentifier(Identifier id, PatternMode mode)
     {
+        if (mode is PatternMode.Assign or PatternMode.Var && DynamicChain(id.UserData as Binding) is not null)
+        {
+            var value = Temp(typeof(JsValue));
+            il.Emit(OpCodes.Stloc, value);
+            var r = EvaluateReference(id);
+            il.Emit(OpCodes.Ldloc, value);
+            WriteReference(r, Kind.Value);
+            FreeReference(r);
+            Free(value);
+            return;
+        }
         if (id.UserData is Binding b)
         {
             if (mode == PatternMode.Assign)

@@ -44,7 +44,7 @@ public static class Operators
             if (x.O is null && y.O is null)
                 return x.D == y.D;
             if (x.IsNullish || y.IsNullish)
-                return x.IsNullish && y.IsNullish;
+                return x.IsNullish && y.IsNullish || IsHtmlDda(x) || IsHtmlDda(y);
             if (SameType(x, y))
                 return StrictEquals(x, y);
             if (x.O is null && y.O is string ys)
@@ -85,12 +85,16 @@ public static class Operators
         _ => y.IsBoolean,
     };
 
+    /// <summary>An object with [[IsHTMLDDA]] (Annex B §B.3.6, <c>document.all</c>): falsy, typeof undefined, loosely
+    /// equal to null and undefined.</summary>
+    public static bool IsHtmlDda(JsValue v) => v.O is JsObject o && o.Shape.HtmlDda;
+
     public static string TypeOf(JsValue v) => v.O switch
     {
         null => "number",
         string => "string",
         JsSymbol => "symbol",
-        JsObject o => o.IsCallable ? "function" : "object",
+        JsObject o => o.Shape.HtmlDda ? "undefined" : o.IsCallable ? "function" : "object",
         _ when v.IsUndefined => "undefined",
         _ when v.IsNull => "object",
         _ => "boolean",

@@ -1,0 +1,5 @@
+# The JS7 gate subset (Browser-Plan JS7): every test of test/language and test/annexB, sloppy and strict (module tests
+# once), so the sloppy scenarios of all language tests are gated too: sloppy mode, Annex B, with, mapped arguments,
+# direct eval's scope. Tests that need a later stage (typed arrays, BigInt) fail until it lands.
+language/
+annexB/

@@ -224,6 +224,13 @@ sealed partial class FunctionEmitter
 
     Kind EmitIdentifier(Identifier id)
     {
+        if (DynamicChain(id.UserData as Binding) is not null)
+        {
+            var r = EvaluateReference(id);
+            var k = ReadReference(r);
+            FreeReference(r);
+            return k;
+        }
         if (id.UserData is Binding b)
             return LoadBinding(b);
         switch (id.Name)
@@ -662,6 +669,17 @@ sealed partial class FunctionEmitter
             chainNull = savedNull;
             return;
         }
+        if (callee is Identifier dynamic && DynamicChain(dynamic.UserData as Binding) is not null)
+        {
+            // A name found on a with object is called with that object as this (WithBaseObject).
+            var r = EvaluateReference(dynamic);
+            Convert(ReadReference(r), Kind.Value);
+            il.Emit(OpCodes.Ldloc, r.Holder);
+            Call(nameof(Op.DynamicThis));
+            il.Emit(OpCodes.Stloc, thisValue);
+            FreeReference(r);
+            return;
+        }
         EmitValue(callee);
         Undefined();
         il.Emit(OpCodes.Stloc, thisValue);
@@ -714,6 +732,9 @@ sealed partial class FunctionEmitter
             EmitIdentifier(evalName);
             EmitArgumentArray(ce.Arguments);
             il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+            EmitConstant(new EvalSite { Scope = info.EvalSites.GetValueOrDefault(ce, scope), Function = info, Strict = strict, Position = ce.Start });
+            EmitParentEnvironment();
+            il.Emit(OpCodes.Ldarg_0);
             EmitConstant(unit.Referrer);
             LoadRealm();
             Call(nameof(Op.CallEval));
@@ -773,6 +794,8 @@ sealed partial class FunctionEmitter
     {
         // A runtime-async body is a MethodBuilder's: it cannot refer to a DynamicMethod.
         if (!unit.Options.DirectCalls || runtimeAsync)
+            return false;
+        if (ce.Callee is Identifier dynamicCallee && DynamicChain(dynamicCallee.UserData as Binding) is not null)
             return false;
         if (ce.Callee is Identifier { UserData: null } global && unit.TopLevelFunctions.TryGetValue(global.Name, out var top))
             return TryEmitGuardedDirectCall(ce, global.Name, top);
@@ -1091,7 +1114,30 @@ sealed partial class FunctionEmitter
                 Undefined();
                 return Kind.Value;
             case Operator.TypeOf:
-                if (ue.Argument is Identifier { UserData: null } gid && gid.Name is not ("undefined" or "NaN" or "Infinity"))
+                if (ue.Argument is Identifier tid && DynamicChain(tid.UserData as Binding) is { } typeofChain)
+                {
+                    var holder = EmitResolveHolder(typeofChain, tid.Name);
+                    var isStatic = il.DefineLabel();
+                    var end = il.DefineLabel();
+                    EmitBranchIfStatic(holder, isStatic);
+                    il.Emit(OpCodes.Ldloc, holder);
+                    il.Emit(OpCodes.Ldstr, tid.Name);
+                    il.Emit(OpCodes.Ldc_I4_0);
+                    Call(nameof(Op.DynamicGet));
+                    il.Emit(OpCodes.Br, end);
+                    il.MarkLabel(isStatic);
+                    if (tid.UserData is Binding tb)
+                        Convert(LoadBinding(tb), Kind.Value);
+                    else
+                    {
+                        EmitConstant(new GlobalSite(tid.Name, strict));
+                        LoadRealm();
+                        Call(nameof(Op.GetGlobalForTypeof));
+                    }
+                    il.MarkLabel(end);
+                    Free(holder);
+                }
+                else if (ue.Argument is Identifier { UserData: null } gid && gid.Name is not ("undefined" or "NaN" or "Infinity"))
                 {
                     EmitConstant(new GlobalSite(gid.Name, strict));
                     LoadRealm();
@@ -1158,6 +1204,29 @@ sealed partial class FunctionEmitter
                 il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
                 Call(nameof(Op.DeleteElement));
                 return Kind.Bool;
+            case Identifier did when DynamicChain(did.UserData as Binding) is { } deleteChain:
+            {
+                var holder = EmitResolveHolder(deleteChain, did.Name);
+                var isStatic = il.DefineLabel();
+                var end = il.DefineLabel();
+                EmitBranchIfStatic(holder, isStatic);
+                il.Emit(OpCodes.Ldloc, holder);
+                il.Emit(OpCodes.Ldstr, did.Name);
+                Call(nameof(Op.DynamicDelete));
+                il.Emit(OpCodes.Br, end);
+                il.MarkLabel(isStatic);
+                if (did.UserData is null)
+                {
+                    il.Emit(OpCodes.Ldstr, did.Name);
+                    LoadRealm();
+                    Call(nameof(Op.DeleteGlobal));
+                }
+                else
+                    il.Emit(OpCodes.Ldc_I4_0);
+                il.MarkLabel(end);
+                Free(holder);
+                return Kind.Bool;
+            }
             case Identifier { UserData: null } id:
                 il.Emit(OpCodes.Ldstr, id.Name);
                 LoadRealm();
@@ -1297,7 +1366,7 @@ sealed partial class FunctionEmitter
                     // x == null, x === undefined and the like: a test of the value's tag, no call.
                     EmitValue(literal == be.Right ? be.Left : be.Right);
                     if (loose)
-                        Call(nameof(Op.IsNullish));
+                        Call(nameof(Op.LooselyNullish));
                     else
                     {
                         il.Emit(OpCodes.Ldfld, R.O);

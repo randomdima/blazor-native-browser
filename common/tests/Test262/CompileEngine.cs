@@ -216,6 +216,10 @@ sealed class CompileEngine : IEngine
         });
         realm.Method(dollar262, "detachArrayBuffer", 1, (_, _) => throw JsException.TypeError("ArrayBuffer is not supported yet (JS8)"));
         dollar262.FastSet("global", realm.GlobalObject);
+        // $262.IsHTMLDDA: an [[IsHTMLDDA]] object, null when called with no argument or "" (test262 INTERPRETING.md).
+        var dda = realm.Function("IsHTMLDDA", 0, (_, a) => a.Length == 0 || a[0].O is "" ? JsValue.Null : JsValue.Undefined);
+        dda.MarkHtmlDda();
+        dollar262.FastSet("IsHTMLDDA", dda);
         realm.GlobalObject.FastSet("$262", dollar262);
         realm.Method(realm.GlobalObject, "print", 1, (_, a) =>
         {

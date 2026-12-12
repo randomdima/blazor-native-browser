@@ -67,8 +67,8 @@ public sealed partial class Realm
     /// <summary>Compiles source for <c>$262.evalScript</c> and the like; set by the compiler's host.</summary>
     public Func<Realm, string, JsValue> ScriptEvaluator;
     /// <summary>Evaluates eval code (the source, whether the caller is strict, the base URL its <c>import()</c> resolves
-    /// against); set by the compiler's host.</summary>
-    public Func<Realm, string, bool, string, JsValue> EvalEvaluator;
+    /// against, and for a direct eval its caller's scope); set by the compiler's host.</summary>
+    public Func<Realm, string, bool, string, EvalScope, JsValue> EvalEvaluator;
     /// <summary>%eval%: a call to it by the name <c>eval</c> is a direct eval.</summary>
     public JsFunction EvalFunction;
     /// <summary>Compiles <c>new Function(params, body)</c> and its generator and async kinds (the keyword prefix:

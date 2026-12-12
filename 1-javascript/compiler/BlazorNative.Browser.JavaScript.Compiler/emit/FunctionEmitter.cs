@@ -103,7 +103,7 @@ sealed partial class FunctionEmitter
         storeTemp = DeclareLocal(typeof(JsValue));
         storeTempNumber = DeclareLocal(typeof(double));
         returnLabel = il.DefineLabel();
-        if (unit.Options.InferNumbers && !bodyMode)
+        if (unit.Options.InferNumbers && !bodyMode && !info.HasDynamicScope)
             NumericInference.Run(info);
         if (info.Code.IsConstructorKind && !bodyMode)
             info.Code.ThisProperties = ThisProperties.Count(info);
@@ -145,6 +145,9 @@ sealed partial class FunctionEmitter
         {
             case not null when info.IsSuspending:
                 EmitStart();
+                break;
+            case Script script when info.IsEval:
+                EmitEvalBody(script);
                 break;
             case Script script:
                 EmitScriptBody(script);
@@ -237,11 +240,32 @@ sealed partial class FunctionEmitter
             StoreBinding(nt, Kind.Value);
         }
         bool array = info.Code.Signature == FunctionCode.ArraySignature;
+        // Eval's vars object is empty before anything (a parameter's default may already run eval).
+        if (fs.Find(Analyzer.EvalVarsBinding) is { } evalVars)
+        {
+            Undefined();
+            StoreBinding(evalVars, Kind.Value);
+        }
         if (info.Arguments is { } args)
         {
             il.Emit(OpCodes.Ldarg_3);
             LoadRealm();
-            Call(nameof(Op.CreateArguments));
+            if (info.HasMappedArguments)
+            {
+                // Each parameter index maps to its binding's slot; a name repeated maps only its last occurrence.
+                var slots = new int[info.Parameters.Count];
+                for (int i = 0; i < slots.Length; i++)
+                    slots[i] = info.Parameters.LastIndexOf(info.Parameters[i]) == i ? info.Parameters[i].Slot : -1;
+                if (fs.EnvironmentLocal is null)
+                    il.Emit(OpCodes.Ldnull);
+                else
+                    il.Emit(OpCodes.Ldloc, fs.EnvironmentLocal);
+                EmitConstant(slots);
+                il.Emit(OpCodes.Ldarg_0);
+                Call(nameof(Op.CreateMappedArguments));
+            }
+            else
+                Call(nameof(Op.CreateArguments));
             StoreBinding(args, Kind.Value);
         }
         if (info.HasParameterExpressions && info.Node is IFunction complex)
@@ -391,6 +415,8 @@ sealed partial class FunctionEmitter
     {
         foreach (var b in s.Bindings)
         {
+            if (b.Name == Analyzer.EvalVarsBinding)
+                continue;
             switch (b.Kind)
             {
                 case BindingKind.Var:
@@ -428,6 +454,7 @@ sealed partial class FunctionEmitter
                 LoadRealm();
                 il.Emit(OpCodes.Ldstr, fd.Id.Name);
                 il.Emit(OpCodes.Ldloc, storeTemp);
+                il.Emit(unit.Options.IsEval ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
                 Call(nameof(Op.DeclareGlobalFunction));
             }
             else
@@ -704,16 +731,21 @@ sealed partial class FunctionEmitter
         LoadRealm();
         EmitStringArray(g.Vars);
         EmitStringArray(g.Functions);
-        EmitStringArray(g.Lets);
-        EmitStringArray(g.Consts);
-        Call(nameof(Op.DeclareGlobals));
+        if (unit.Options.IsEval && info.Scope.Kind == ScopeKind.Script)
+            Call(nameof(Op.EvalDeclareGlobals));
+        else
+        {
+            EmitStringArray(g.Lets);
+            EmitStringArray(g.Consts);
+            Call(nameof(Op.DeclareGlobals));
+        }
         HoistFunctions(info.Scope);
         EmitStatements(script.Body);
     }
 
     /// <summary>A script's (and eval code's) statements keep its completion value in <c>returnLocal</c>: an expression
     /// statement sets it, and a statement that UpdateEmpty gives undefined resets it first (ECMA-262 §14).</summary>
-    bool TracksCompletion => info.Kind == FunctionKind.Script;
+    bool TracksCompletion => info.Kind == FunctionKind.Script || info.IsEval;
 
     void ResetCompletion()
     {
@@ -746,7 +778,10 @@ sealed partial class FunctionEmitter
     {
         switch (s)
         {
-            case EmptyStatement or DebuggerStatement or FunctionDeclaration:
+            case FunctionDeclaration fd:
+                EmitFunctionDeclarationStatement(fd);
+                return;
+            case EmptyStatement or DebuggerStatement:
                 return;
             case ExpressionStatement es when TracksCompletion:
                 EmitValue(es.Expression);
@@ -757,7 +792,7 @@ sealed partial class FunctionEmitter
             case ExpressionStatement es:
                 EmitDiscard(es.Expression);
                 return;
-            case IfStatement or WhileStatement or DoWhileStatement or ForStatement or ForInStatement or ForOfStatement or SwitchStatement or TryStatement when TracksCompletion && completionReset != s:
+            case IfStatement or WhileStatement or DoWhileStatement or ForStatement or ForInStatement or ForOfStatement or SwitchStatement or TryStatement or WithStatement when TracksCompletion && completionReset != s:
                 ResetCompletion();
                 completionReset = s;
                 EmitStatement(s);
@@ -891,8 +926,9 @@ sealed partial class FunctionEmitter
                     Call(nameof(Op.InitGlobalLexical));
                 }
                 return;
-            case WithStatement:
-                throw new NotSupportedException("with (JS7)");
+            case WithStatement ws:
+                EmitWith(ws);
+                return;
         }
         throw new NotSupportedException("statement " + s.Type);
     }
@@ -915,6 +951,58 @@ sealed partial class FunctionEmitter
                 break;
         }
         StoreBinding(info.Module.Default, Kind.Value);
+    }
+
+    /// <summary>A function declaration where it stands: hoisted already, but in sloppy code a block's function also sets
+    /// its Annex B var (B.3.2), and an <c>if</c> clause's makes its own block (B.3.3).</summary>
+    void EmitFunctionDeclarationStatement(FunctionDeclaration fd)
+    {
+        Scope clause = null;
+        if (info.ClauseFunctionScopes?.TryGetValue(fd, out clause) == true)
+            EnterScope(clause);
+        if (info.AnnexBFunctions?.TryGetValue(fd, out var var) == true)
+        {
+            Convert(LoadBinding((Binding)fd.Id.UserData), Kind.Value);
+            if (var is not null)
+                StoreBinding(var, Kind.Value);
+            else
+            {
+                il.Emit(OpCodes.Stloc, storeTemp);
+                EmitConstant(new GlobalSite(fd.Id.Name, strict));
+                LoadRealm();
+                il.Emit(OpCodes.Ldloc, storeTemp);
+                Call(nameof(Op.SetGlobal));
+            }
+        }
+        if (info.AnnexBEvalTargets?.TryGetValue(fd, out var target) == true)
+        {
+            Convert(LoadBinding((Binding)fd.Id.UserData), Kind.Value);
+            if (target.Binding is { } caller)
+                StoreBinding(caller, Kind.Value);
+            else
+            {
+                var value = Temp(typeof(JsValue));
+                il.Emit(OpCodes.Stloc, value);
+                if (target.Vars is { } vars)
+                {
+                    LoadBinding(vars, checkTdz: false);
+                    il.Emit(OpCodes.Ldstr, fd.Id.Name);
+                    il.Emit(OpCodes.Ldloc, value);
+                    il.Emit(OpCodes.Ldc_I4_0);
+                    Call(nameof(Op.DynamicSet));
+                }
+                else
+                {
+                    EmitConstant(new GlobalSite(fd.Id.Name, strict));
+                    LoadRealm();
+                    il.Emit(OpCodes.Ldloc, value);
+                    Call(nameof(Op.SetGlobal));
+                }
+                Free(value);
+            }
+        }
+        if (clause is not null)
+            ExitScope(clause);
     }
 
     static bool IsLoop(Statement s) => s is WhileStatement or DoWhileStatement or ForStatement or ForInStatement or ForOfStatement;
@@ -950,6 +1038,13 @@ sealed partial class FunctionEmitter
                     Undefined();
                     StoreBinding(b, Kind.Value);
                 }
+                continue;
+            }
+            if (vd.Kind == VariableDeclarationKind.Var && DynamicChain(b) is not null)
+            {
+                // A var's initializer stores through any with object or eval vars that have the name.
+                var init = d.Init;
+                EmitAssignTo(id, () => { EmitNamed(init, id.Name); return Kind.Value; }, false);
                 continue;
             }
             if (b is null)
@@ -1029,6 +1124,8 @@ sealed partial class FunctionEmitter
         var loopScope = fi.UserData as Scope;
         var set = PushLabels(true);
         var iterator = Temp(typeof(Op.ForInIterator));
+        if (fi.Left is VariableDeclaration { Kind: VariableDeclarationKind.Var, Declarations: [{ Init: not null }] } initialized)
+            EmitVariableDeclaration(initialized);
         EnterScope(loopScope);
         EmitValue(fi.Right);
         Call(nameof(Op.ForInStart));
@@ -1065,7 +1162,9 @@ sealed partial class FunctionEmitter
             case VariableDeclaration vd:
             {
                 var id = (Identifier)vd.Declarations[0].Id;
-                if (id.UserData is Binding b)
+                if (vd.Kind == VariableDeclarationKind.Var && DynamicChain(id.UserData as Binding) is not null)
+                    EmitAssignTo(id, () => { il.Emit(OpCodes.Ldloc, value); return Kind.Value; }, false);
+                else if (id.UserData is Binding b)
                 {
                     il.Emit(OpCodes.Ldloc, value);
                     StoreBinding(b, Kind.Value);

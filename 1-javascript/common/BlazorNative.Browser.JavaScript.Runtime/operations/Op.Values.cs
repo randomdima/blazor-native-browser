@@ -80,6 +80,9 @@ public static partial class Op
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsNullish(JsValue v) => v.IsNullish;
 
+    /// <summary><c>x == null</c>: null, undefined, or an [[IsHTMLDDA]] object (Annex B §B.3.6.2).</summary>
+    public static bool LooselyNullish(JsValue v) => v.IsNullish || v.O is JsObject o && o.Shape.HtmlDda;
+
     /// <summary>A regular expression literal's evaluation: a new RegExp over the program its site keeps.</summary>
     public static JsValue RegExpLiteral(RegExpSite site, Realm realm) => RegExpBuiltins.CreateLiteral(realm, site);
 

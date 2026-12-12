@@ -27,7 +27,7 @@ enum BindingKind
     Import,
 }
 
-enum ScopeKind { Script, Function, Block, Catch, Class, Switch, Loop }
+enum ScopeKind { Script, Function, Block, Catch, Class, Switch, Loop, With }
 
 /// <summary>A declared name and where it lives: an IL local or argument, or a slot of its scope's environment array
 /// when a nested function captures it.</summary>
@@ -127,6 +127,13 @@ sealed class FunctionInfo
     public Binding This, NewTarget, Arguments;
     public bool UsesArguments;
     public bool IsGenerator, IsAsync;
+    /// <summary>Eval code compiled against its caller's scopes (a direct eval): arrow-like, its caller's <c>this</c>.</summary>
+    public bool IsEval;
+    /// <summary>Holds a direct <c>eval</c> or a <c>with</c>: its bindings are reached by name at run time.</summary>
+    public bool HasDynamicScope;
+    /// <summary>A sloppy function with simple parameters that uses <c>arguments</c>: its elements alias the parameters
+    /// (ECMA-262 §10.4.4), which therefore live in its environment.</summary>
+    public bool HasMappedArguments => Arguments is not null && !Strict && !HasParameterExpressions && !IsArrow && Kind == FunctionKind.Normal;
     /// <summary>A generator or async function: its body runs in a method of its own that suspends (Browser-Plan §4.1).</summary>
     public bool IsSuspending => IsGenerator || IsAsync;
     /// <summary>The last parameter is a rest element.</summary>
@@ -141,6 +148,17 @@ sealed class FunctionInfo
     public bool UsesRuntimeAsync(CompileOptions options) => IsAsync && !IsGenerator && options.RuntimeAsync;
     /// <summary>A class constructor with no source: <c>constructor(...args) { super(...args) }</c> or empty.</summary>
     public bool IsDefaultConstructor;
+    /// <summary>Annex B's block functions of sloppy code (B.3.2): the var binding each also sets, null for a global.</summary>
+    public Dictionary<FunctionDeclaration, Binding> AnnexBFunctions;
+    /// <summary>B.3.2.3, sloppy direct eval code's block functions: the caller's binding each sets, or its eval-vars
+    /// object (both null: a global).</summary>
+    public Dictionary<FunctionDeclaration, (Binding Binding, Binding Vars)> AnnexBEvalTargets;
+    /// <summary>B.3.3's <c>if (x) function f() {}</c>: the block scope each such declaration gets.</summary>
+    public Dictionary<FunctionDeclaration, Scope> ClauseFunctionScopes;
+    /// <summary>For sloppy direct eval code: what it declares in its caller's var scope.</summary>
+    public EvalDeclarations EvalDeclarations;
+    /// <summary>For a function with a direct eval: the call sites' scopes, kept for the eval code's compilation.</summary>
+    public readonly Dictionary<CallExpression, Scope> EvalSites = [];
     /// <summary>For a module's top level: its imports and exports.</summary>
     public ModuleAnalysis Module;
     /// <summary>For a class constructor or initializer: the class.</summary>

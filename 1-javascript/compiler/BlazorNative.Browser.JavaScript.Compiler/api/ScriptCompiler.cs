@@ -21,6 +21,9 @@ public sealed class CompileOptions
     public string SourceName { get; init; } = "script";
     /// <summary>The URL <c>import()</c> in a script resolves against (the host's module loader decides what null means).</summary>
     public string BaseUrl { get; init; }
+    /// <summary>Indirect eval code (or a direct one's fallback): its lexical declarations are its own, its vars and
+    /// functions deletable globals (EvalDeclarationInstantiation).</summary>
+    public bool IsEval { get; init; }
     /// <summary>Strict eval code: parsed as strict code, its top-level declarations its own, not the global object's.</summary>
     public bool StrictEval { get; init; }
 }
@@ -174,18 +177,27 @@ public static class ScriptCompiler
             InterruptChecks = options?.InterruptChecks ?? false,
         });
         realm.ScriptEvaluator = (r, text) => Evaluate(r, text, options);
-        realm.EvalEvaluator = (r, text, strict, baseUrl) => Evaluate(r, text, new CompileOptions
+        realm.EvalEvaluator = (r, text, strict, baseUrl, scope) =>
         {
-            BaseUrl = baseUrl,
-            Lazy = false,
-            InterruptChecks = options?.InterruptChecks ?? false,
-            StrictEval = strict || HasUseStrict(text),
-        });
+            var evalOptions = new CompileOptions
+            {
+                IsEval = true,
+                BaseUrl = baseUrl,
+                Lazy = false,
+                InterruptChecks = options?.InterruptChecks ?? false,
+                StrictEval = strict || HasUseStrict(text),
+            };
+            if (scope?.Site is not EvalSite site)
+                return Evaluate(r, text, evalOptions);
+            var code = new CompilationUnit(r, text, evalOptions).CompileEval(site);
+            var f = (ScriptFunction)Op.MakeArrow(code, scope.Env, scope.Function, "").O;
+            return f.Call0(JsValue.Undefined);
+        };
         realm.EvalFunction = realm.Method(realm.GlobalObject, "eval", 1, (_, a) =>
         {
             if (a.Length == 0)
                 return JsValue.Undefined;
-            return a[0].O is string code ? realm.EvalEvaluator(realm, code, false, options?.BaseUrl) : a[0];
+            return a[0].O is string code ? realm.EvalEvaluator(realm, code, false, options?.BaseUrl, null) : a[0];
         });
         realm.DynamicFunction = (r, kind, parameters, body) =>
         {

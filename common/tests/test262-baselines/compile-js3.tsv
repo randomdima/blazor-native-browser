@@ -9,14 +9,14 @@ dir	built-ins/AsyncIteratorPrototype	6	8
 dir	built-ins/GeneratorFunction	46	46
 dir	built-ins/GeneratorPrototype	122	122
 dir	built-ins/Promise	1272	1280
-dir	language	24937	25038
+dir	language	24987	25038
 dir	language/arguments-object	232	232
 dir	language/block-scope	102	102
 dir	language/destructuring	34	37
-dir	language/expressions	11665	11704
+dir	language/expressions	11702	11704
 dir	language/rest-parameters	42	42
-dir	language/statements	12862	12921
-feature	(none)	931	941
+dir	language/statements	12875	12921
+feature	(none)	933	941
 feature	AggregateError	6	6
 feature	BigInt	2	2
 feature	Map	10	10
@@ -30,15 +30,15 @@ feature	Reflect.construct	54	54
 feature	Set	10	10
 feature	Symbol	180	180
 feature	Symbol.asyncIterator	1070	1072
-feature	Symbol.iterator	3346	3354
+feature	Symbol.iterator	3352	3354
 feature	Symbol.species	22	22
 feature	Symbol.toStringTag	16	16
-feature	Symbol.unscopables	0	18
+feature	Symbol.unscopables	18	18
 feature	TypedArray	0	36
 feature	__proto__	2	2
 feature	arrow-function	317	317
-feature	async-functions	1192	1206
-feature	async-iteration	9769	9782
+feature	async-functions	1206	1206
+feature	async-iteration	9780	9782
 feature	class	5092	5092
 feature	class-fields-private	592	592
 feature	class-fields-public	1384	1384
@@ -50,16 +50,16 @@ feature	class-static-methods-private	2412	2412
 feature	computed-property-names	89	89
 feature	const	20	20
 feature	cross-realm	16	16
-feature	default-parameters	4562	4578
+feature	default-parameters	4578	4578
 feature	destructuring-assignment	213	213
 feature	destructuring-binding	13201	13201
 feature	dynamic-import	86	86
 feature	for-of	8	8
-feature	generators	8008	8021
-feature	globalThis	0	18
+feature	generators	8021	8021
+feature	globalThis	18	18
 feature	import-attributes	8	8
 feature	import.meta	6	6
-feature	let	42	45
+feature	let	45	45
 feature	new.target	2	2
 feature	object-rest	712	712
 feature	object-spread	238	238
@@ -82,53 +82,8 @@ fail	built-ins/Promise/race/resolve-throws-iterator-return-is-not-callable.js	st
 fail	language/destructuring/binding/keyed-destructuring-property-reference-target-evaluation-order-with-bindings.js	sloppy
 fail	language/destructuring/binding/typedarray-backed-by-resizable-buffer.js	sloppy
 fail	language/destructuring/binding/typedarray-backed-by-resizable-buffer.js	strict
-fail	language/expressions/arrow-function/eval-var-scope-syntax-err.js	sloppy
 fail	language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js	sloppy
 fail	language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js	strict
-fail	language/expressions/async-arrow-function/eval-var-scope-syntax-err.js	sloppy
-fail	language/expressions/async-arrow-function/unscopables-with-in-nested-fn.js	sloppy
-fail	language/expressions/async-arrow-function/unscopables-with.js	sloppy
-fail	language/expressions/async-function/named-eval-var-scope-syntax-err.js	sloppy
-fail	language/expressions/async-function/named-strict-error-reassign-fn-name-in-body-in-eval.js	strict
-fail	language/expressions/async-function/named-unscopables-with-in-nested-fn.js	sloppy
-fail	language/expressions/async-function/named-unscopables-with.js	sloppy
-fail	language/expressions/async-function/nameless-eval-var-scope-syntax-err.js	sloppy
-fail	language/expressions/async-function/nameless-unscopables-with-in-nested-fn.js	sloppy
-fail	language/expressions/async-function/nameless-unscopables-with.js	sloppy
-fail	language/expressions/async-generator/eval-var-scope-syntax-err.js	sloppy
-fail	language/expressions/async-generator/named-eval-var-scope-syntax-err.js	sloppy
-fail	language/expressions/async-generator/named-strict-error-reassign-fn-name-in-body-in-eval.js	strict
-fail	language/expressions/async-generator/named-unscopables-with-in-nested-fn.js	sloppy
-fail	language/expressions/async-generator/named-unscopables-with.js	sloppy
-fail	language/expressions/async-generator/unscopables-with-in-nested-fn.js	sloppy
-fail	language/expressions/async-generator/unscopables-with.js	sloppy
-fail	language/expressions/call/eval-spread-empty-leading.js	sloppy
-fail	language/expressions/call/eval-spread-empty-leading.js	strict
-fail	language/expressions/call/eval-spread-empty-trailing.js	sloppy
-fail	language/expressions/call/eval-spread-empty-trailing.js	strict
-fail	language/expressions/call/eval-spread.js	sloppy
-fail	language/expressions/call/eval-spread.js	strict
-fail	language/expressions/function/eval-var-scope-syntax-err.js	sloppy
-fail	language/expressions/generators/eval-var-scope-syntax-err.js	sloppy
-fail	language/expressions/generators/named-strict-error-reassign-fn-name-in-body-in-eval.js	strict
-fail	language/expressions/generators/scope-body-lex-distinct.js	sloppy
-fail	language/expressions/generators/unscopables-with-in-nested-fn.js	sloppy
-fail	language/expressions/generators/unscopables-with.js	sloppy
-fail	language/expressions/object/method-definition/async-gen-meth-eval-var-scope-syntax-err.js	sloppy
-fail	language/expressions/object/method-definition/async-meth-eval-var-scope-syntax-err.js	sloppy
-fail	language/expressions/object/method-definition/gen-meth-eval-var-scope-syntax-err.js	sloppy
-fail	language/expressions/object/method-definition/meth-eval-var-scope-syntax-err.js	sloppy
-fail	language/expressions/object/scope-gen-meth-body-lex-distinct.js	sloppy
-fail	language/expressions/yield/formal-parameters-after-reassignment-non-strict.js	sloppy
-fail	language/expressions/yield/from-with.js	sloppy
-fail	language/statements/async-function/eval-var-scope-syntax-err.js	sloppy
-fail	language/statements/async-function/evaluation-mapped-arguments.js	sloppy
-fail	language/statements/async-function/unscopables-with-in-nested-fn.js	sloppy
-fail	language/statements/async-function/unscopables-with.js	sloppy
-fail	language/statements/async-generator/eval-var-scope-syntax-err.js	sloppy
-fail	language/statements/async-generator/unscopables-with-in-nested-fn.js	sloppy
-fail	language/statements/async-generator/unscopables-with.js	sloppy
-fail	language/statements/for-of/arguments-mapped-aliasing.js	sloppy
 fail	language/statements/for-of/float32array-mutate.js	sloppy
 fail	language/statements/for-of/float32array-mutate.js	strict
 fail	language/statements/for-of/float32array.js	sloppy
@@ -175,8 +130,3 @@ fail	language/statements/for-of/uint8clampedarray-mutate.js	sloppy
 fail	language/statements/for-of/uint8clampedarray-mutate.js	strict
 fail	language/statements/for-of/uint8clampedarray.js	sloppy
 fail	language/statements/for-of/uint8clampedarray.js	strict
-fail	language/statements/function/eval-var-scope-syntax-err.js	sloppy
-fail	language/statements/generators/eval-var-scope-syntax-err.js	sloppy
-fail	language/statements/generators/scope-body-lex-distinct.js	sloppy
-fail	language/statements/generators/unscopables-with-in-nested-fn.js	sloppy
-fail	language/statements/generators/unscopables-with.js	sloppy

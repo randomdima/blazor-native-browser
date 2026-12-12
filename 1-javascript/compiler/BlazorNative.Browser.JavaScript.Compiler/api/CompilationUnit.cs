@@ -224,6 +224,52 @@ sealed class CompilationUnit
         return code;
     }
 
+    /// <summary>Some function of this unit has a direct eval or a <c>with</c>: identifiers may be resolved at run time.</summary>
+    public bool HasDynamicScopes;
+
+    /// <summary>Direct eval code: parsed (strict as its caller or its directive makes it), analysed against the caller's
+    /// scopes at <paramref name="site"/>, and emitted as an arrow-like function over the caller's environment.</summary>
+    public FunctionCode CompileEval(EvalSite site)
+    {
+        // The caller's context decides what eval code may name (§19.2.1.1 PerformEval): new.target in a function,
+        // super in a method, private names the enclosing classes declare (checked by the analysis).
+        var owner = site.Function.ThisOwner;
+        bool inFunction = owner.Kind is not (FunctionKind.Script or FunctionKind.Module);
+        bool inMethod = owner.Kind is FunctionKind.Method or FunctionKind.Getter or FunctionKind.Setter or FunctionKind.BaseConstructor
+            or FunctionKind.DerivedConstructor or FunctionKind.Initializer;
+        var evalParser = new Parser(new ParserOptions
+        {
+            EcmaVersion = EcmaVersion.Latest,
+            OnRegExp = ValidateRegExp,
+            CheckPrivateFields = false,
+            AllowNewTargetOutsideFunction = inFunction,
+            AllowSuperOutsideMethod = inMethod,
+        });
+        Script script;
+        try
+        {
+            script = evalParser.ParseScript(Source, Options.SourceName, site.Strict);
+        }
+        catch (ParseErrorException e)
+        {
+            throw JsException.SyntaxError(e.Message);
+        }
+        var declarations = new EvalDeclarations();
+        var skeleton = PreParser.Build(Source, 0, Source.Length, []);
+        currentSkeleton = skeleton;
+        var info = new Analyzer(this, skeleton).AnalyzeEval(script, site, declarations);
+        info.EvalDeclarations = declarations;
+        LayOutTree(info);
+        lock (gate)
+        {
+            DirectCallBudget = 32;
+            Emit(info);
+            Flush();
+        }
+        Script = info;
+        return info.Code;
+    }
+
     /// <summary>The skeleton the analysis in progress reads (for source positions of the functions it finds).</summary>
     internal Skeleton currentSkeleton;
 

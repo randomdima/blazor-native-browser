@@ -18,12 +18,24 @@ sealed partial class FunctionEmitter
         public bool Private, Super;
         public Node PrivateName;
         public Binding This;
+        /// <summary>For a name resolved at run time: the holder that has it (a hole for none) and the name.</summary>
+        public LocalBuilder Holder;
+        public string Name;
+        /// <summary>A call as an assignment target (sloppy code, Annex B §B.3.6.1): evaluated, then a ReferenceError.</summary>
+        public bool Invalid;
     }
 
     Reference EvaluateReference(Expression target)
     {
         switch (target)
         {
+            case Identifier id when DynamicChain(id.UserData as Binding) is { } chain:
+            {
+                var r = id.UserData is Binding sb ? new Reference { Binding = sb } : new Reference { Global = new GlobalSite(id.Name, strict) };
+                r.Name = id.Name;
+                r.Holder = EmitResolveHolder(chain, id.Name);
+                return r;
+            }
             case Identifier { UserData: Binding b }:
                 return new Reference { Binding = b };
             case Identifier id:
@@ -56,7 +68,19 @@ sealed partial class FunctionEmitter
                 return r;
             }
         }
+        if (target is CallExpression call && !strict)
+        {
+            EmitValue(call);
+            il.Emit(OpCodes.Pop);
+            return new Reference { Invalid = true };
+        }
         throw new NotSupportedException("assignment target " + target.Type);
+    }
+
+    void ThrowInvalidReference()
+    {
+        il.Emit(OpCodes.Ldstr, "Invalid left-hand side in assignment");
+        Call(nameof(Op.ThrowSuperDelete));
     }
 
     /// <summary>The computed key on the stack, converted once (after the base is checked) into the reference's key.</summary>
@@ -73,6 +97,8 @@ sealed partial class FunctionEmitter
 
     void FreeReference(Reference r)
     {
+        if (r.Holder is not null)
+            Free(r.Holder);
         if (r.Base is not null)
             Free(r.Base);
         if (r.Key is not null)
@@ -81,6 +107,32 @@ sealed partial class FunctionEmitter
 
     /// <summary>GetValue of an evaluated reference.</summary>
     Kind ReadReference(Reference r)
+    {
+        if (r.Invalid)
+        {
+            ThrowInvalidReference();
+            Undefined();
+            return Kind.Value;
+        }
+        if (r.Holder is { } holder)
+        {
+            var isStatic = il.DefineLabel();
+            var end = il.DefineLabel();
+            EmitBranchIfStatic(holder, isStatic);
+            il.Emit(OpCodes.Ldloc, holder);
+            il.Emit(OpCodes.Ldstr, r.Name);
+            il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+            Call(nameof(Op.DynamicGet));
+            il.Emit(OpCodes.Br, end);
+            il.MarkLabel(isStatic);
+            Convert(ReadStatic(r), Kind.Value);
+            il.MarkLabel(end);
+            return Kind.Value;
+        }
+        return ReadStatic(r);
+    }
+
+    Kind ReadStatic(Reference r)
     {
         if (r.Binding is { } b)
             return LoadBinding(b);
@@ -120,6 +172,38 @@ sealed partial class FunctionEmitter
 
     /// <summary>PutValue of the value on the stack (of <paramref name="kind"/>) into an evaluated reference.</summary>
     void WriteReference(Reference r, Kind kind)
+    {
+        if (r.Invalid)
+        {
+            il.Emit(OpCodes.Pop);
+            ThrowInvalidReference();
+            return;
+        }
+        if (r.Holder is { } holder)
+        {
+            Convert(kind, Kind.Value);
+            var value = Temp(typeof(JsValue));
+            il.Emit(OpCodes.Stloc, value);
+            var isStatic = il.DefineLabel();
+            var end = il.DefineLabel();
+            EmitBranchIfStatic(holder, isStatic);
+            il.Emit(OpCodes.Ldloc, holder);
+            il.Emit(OpCodes.Ldstr, r.Name);
+            il.Emit(OpCodes.Ldloc, value);
+            il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+            Call(nameof(Op.DynamicSet));
+            il.Emit(OpCodes.Br, end);
+            il.MarkLabel(isStatic);
+            il.Emit(OpCodes.Ldloc, value);
+            WriteStatic(r, Kind.Value);
+            il.MarkLabel(end);
+            Free(value);
+            return;
+        }
+        WriteStatic(r, kind);
+    }
+
+    void WriteStatic(Reference r, Kind kind)
     {
         if (r.Binding is { } b)
         {
@@ -229,7 +313,7 @@ sealed partial class FunctionEmitter
         var target = (Expression)ae.Left;
         if (ae.Operator == Operator.Assignment)
         {
-            if (target is Identifier { UserData: Binding b } id)
+            if (target is Identifier { UserData: Binding b } id && DynamicChain(b) is null)
             {
                 Kind k;
                 if (b.IsNumber)

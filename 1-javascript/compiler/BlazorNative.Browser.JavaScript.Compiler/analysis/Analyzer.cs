@@ -36,6 +36,7 @@ sealed partial class Analyzer
             HoistVarNames(s, info.Scope);
         foreach (var s in script.Body)
             DeclareLexical(s, info.Scope);
+        PreDeclareAnnexB(script.Body, info.Scope);
         foreach (var s in script.Body)
             Visit(s);
         Finish(info);
@@ -48,6 +49,9 @@ sealed partial class Analyzer
     {
         info.Node = (Node)node;
         info.Lazy = null;
+        // The skipped body hid its directive prologue: a "use strict" there makes the function strict.
+        if (node.Body is FunctionBody { Strict: true })
+            info.Strict = info.Code.Strict = true;
         function = info.Parent;
         scope = info.DefinitionScope;
         AnalyzeFunctionBody(info, node);
@@ -135,7 +139,7 @@ sealed partial class Analyzer
                 foreach (var d in vd.Declarations)
                 foreach (var id in BoundNames(d.Id))
                 {
-                    if (target.Kind == ScopeKind.Script)
+                    if (target.Kind == ScopeKind.Script && !unit.Options.IsEval)
                     {
                         var g = unit.Globals(function);
                         (vd.Kind == VariableDeclarationKind.Const ? g.Consts : g.Lets).Add(id.Name);
@@ -145,7 +149,7 @@ sealed partial class Analyzer
                 }
                 break;
             case ClassDeclaration cd:
-                if (target.Kind == ScopeKind.Script)
+                if (target.Kind == ScopeKind.Script && !unit.Options.IsEval)
                     unit.Globals(function).Lets.Add(cd.Id.Name);
                 else
                     target.Declare(cd.Id.Name, BindingKind.Class, cd.End);
@@ -169,6 +173,8 @@ sealed partial class Analyzer
                     }
                     if (b.Kind == BindingKind.Function)
                         b.DeclarationEnd = fd.Start;
+                    if (target.Kind is not ScopeKind.Function)
+                        HoistAnnexBFunction(fd, target);
                 }
                 break;
             case LabeledStatement { Body: FunctionDeclaration lfd }:
@@ -182,6 +188,8 @@ sealed partial class Analyzer
     /// <summary>The binding <paramref name="name"/> refers to from the current scope, or null for a global.</summary>
     Binding Resolve(string name, int position)
     {
+        if (name == "arguments" && function.IsEval && function.ThisOwner.Kind == FunctionKind.Initializer)
+            throw JsException.SyntaxError("'arguments' is not allowed in class field initializer or static initialization block");
         for (var s = scope; s is not null; s = s.Parent)
         {
             if (s.Names.TryGetValue(name, out var b))
@@ -226,6 +234,8 @@ sealed partial class Analyzer
     /// so it is captured (and checked for the TDZ if the function can be made before the binding is initialized).</summary>
     void CaptureFromLazy(string name, int creationPosition, bool assigned)
     {
+        if (name == "eval")
+            DirectEvalSite();
         for (var s = scope; s is not null; s = s.Parent)
         {
             if (s.Names.TryGetValue(name, out var b))
@@ -316,7 +326,7 @@ sealed partial class Analyzer
                 sup.UserData = ResolveThis(sup.Start);
                 return;
             case PrivateIdentifier pid:
-                pid.UserData = Resolve("#" + pid.Name, pid.Start) ?? throw new NotSupportedException("undeclared private name #" + pid.Name);
+                pid.UserData = Resolve("#" + pid.Name, pid.Start) ?? throw JsException.SyntaxError($"Private field '#{pid.Name}' must be declared in an enclosing class");
                 return;
             case VariableDeclaration vd:
                 foreach (var d in vd.Declarations)
@@ -331,6 +341,26 @@ sealed partial class Analyzer
                         Write(id, d, declaration: true);
                     else
                         id.UserData = Resolve(id.Name, id.Start);
+                }
+                return;
+            case IfStatement ifs when ifs.Consequent is FunctionDeclaration || ifs.Alternate is FunctionDeclaration:
+                Visit(ifs.Test);
+                foreach (var clause in (Statement[])[ifs.Consequent, ifs.Alternate])
+                {
+                    if (clause is FunctionDeclaration clauseFunction)
+                    {
+                        // B.3.3: `if (x) function f() {}` as if the declaration were in a block of its own.
+                        var saved = scope;
+                        var s = new Scope { Kind = ScopeKind.Block, Parent = scope, Function = function, Node = clauseFunction };
+                        function.AllScopes.Add(s);
+                        (function.ClauseFunctionScopes ??= [])[clauseFunction] = s;
+                        scope = s;
+                        DeclareLexical(clauseFunction, s);
+                        Visit(clauseFunction);
+                        scope = saved;
+                    }
+                    else
+                        Visit(clause);
                 }
                 return;
             case FunctionDeclaration fd:
@@ -481,8 +511,29 @@ sealed partial class Analyzer
                 Use(thisOwner.NewTarget, superCall.Start);
                 VisitAll(superCall.Arguments);
                 return;
-            case WithStatement:
-                throw new NotSupportedException("with (JS7)");
+            case WithStatement ws:
+            {
+                // with (o) body: names in the body look in o first; the object is a hidden binding of the with scope.
+                Visit(ws.Object);
+                var saved = scope;
+                var s = Push(ScopeKind.With, ws);
+                var holder = s.Declare(WithBinding, BindingKind.Let, 0);
+                holder.Captured = true;
+                MarkDynamic();
+                Visit(ws.Body);
+                scope = saved;
+                return;
+            }
+            case CallExpression { Callee: Identifier { Name: "eval" } evalCallee, Optional: false } evalCall:
+                Visit(evalCallee);
+                foreach (var a in evalCall.Arguments)
+                    Visit(a);
+                if (evalCallee.UserData is null)
+                {
+                    DirectEvalSite();
+                    function.EvalSites[evalCall] = scope;
+                }
+                return;
         }
         foreach (var c in n.ChildNodes)
             Visit(c);
@@ -503,8 +554,9 @@ sealed partial class Analyzer
         if (left is VariableDeclaration decl)
         {
             var d = decl.Declarations[0];
+            // B.3.5: `for (var x = init in o)` in sloppy code initializes x first.
             if (d.Init is not null)
-                throw new NotSupportedException("for-in initializer (Annex B, JS7)");
+                Visit(d.Init);
             if (d.Id is Identifier id)
                 Write(id, loop, declaration: true);
             else
@@ -600,6 +652,7 @@ sealed partial class Analyzer
                 HoistVarNames(s, info.Scope);
             foreach (var s in body.Body)
                 DeclareLexical(s, info.Scope);
+            PreDeclareAnnexB(body.Body, info.Scope);
             foreach (var s in body.Body)
                 Visit(s);
         }
@@ -629,6 +682,9 @@ sealed partial class Analyzer
                     foreach (var b in s.Bindings)
                         if (b.Kind != BindingKind.Import)
                             b.Captured = true;
+        if (info.HasMappedArguments)
+            foreach (var p in info.Parameters)
+                p.Captured = true;
         foreach (var s in info.AllScopes)
         {
             foreach (var b in s.Bindings)

@@ -1,25 +1,25 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	built-ins	21381	21841
+dir	built-ins	21418	21841
 dir	built-ins/Array	5757	5943
 dir	built-ins/Boolean	101	101
 dir	built-ins/Date	1204	1204
 dir	built-ins/Error	92	92
-dir	built-ins/Function	790	893
+dir	built-ins/Function	811	893
 dir	built-ins/JSON	278	290
 dir	built-ins/Map	336	340
 dir	built-ins/Math	634	634
 dir	built-ins/NativeErrors	188	188
 dir	built-ins/Number	676	680
-dir	built-ins/Object	6734	6802
-dir	built-ins/Proxy	597	607
+dir	built-ins/Object	6740	6802
+dir	built-ins/Proxy	606	607
 dir	built-ins/Reflect	306	306
 dir	built-ins/Set	718	764
-dir	built-ins/String	2416	2443
+dir	built-ins/String	2417	2443
 dir	built-ins/Symbol	180	180
 dir	built-ins/WeakMap	204	204
 dir	built-ins/WeakSet	170	170
-feature	(none)	16834	16921
+feature	(none)	16841	16921
 feature	AggregateError	2	2
 feature	Array.prototype.at	24	24
 feature	Array.prototype.flat	30	30
@@ -35,7 +35,7 @@ feature	Object.fromEntries	50	50
 feature	Object.hasOwn	124	124
 feature	Object.is	4	4
 feature	Promise	2	2
-feature	Proxy	829	841
+feature	Proxy	838	841
 feature	Reflect	509	511
 feature	Reflect.construct	616	616
 feature	Reflect.set	54	54
@@ -79,7 +79,7 @@ feature	array-grouping	56	56
 feature	arrow-function	512	514
 feature	async-functions	18	28
 feature	async-iteration	10	20
-feature	caller	0	21
+feature	caller	21	21
 feature	change-array-by-copy	178	180
 feature	class	24	26
 feature	class-fields-private	2	2
@@ -293,27 +293,6 @@ fail	built-ins/Array/prototype/values/resizable-buffer-shrink-mid-iteration.js	s
 fail	built-ins/Array/prototype/values/resizable-buffer-shrink-mid-iteration.js	strict
 fail	built-ins/Array/prototype/values/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/values/resizable-buffer.js	strict
-fail	built-ins/Function/15.3.5.4_2-12gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-14gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-75gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-76gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-77gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-78gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-79gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-80gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-81gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-82gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-83gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-84gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-85gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-86gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-87gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-88gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-89gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-90gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-91gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-92gs.js	sloppy
-fail	built-ins/Function/15.3.5.4_2-93gs.js	sloppy
 fail	built-ins/Function/internals/Call/class-ctor-realm.js	sloppy
 fail	built-ins/Function/internals/Call/class-ctor-realm.js	strict
 fail	built-ins/Function/prototype/apply/argarray-not-object-realm.js	sloppy
@@ -424,12 +403,6 @@ fail	built-ins/Object/defineProperties/property-description-must-be-an-object-no
 fail	built-ins/Object/defineProperties/property-description-must-be-an-object-not-bigint.js	strict
 fail	built-ins/Object/defineProperties/typedarray-backed-by-resizable-buffer.js	sloppy
 fail	built-ins/Object/defineProperties/typedarray-backed-by-resizable-buffer.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-4-292-1.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-4-293-2.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-4-293-3.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-4-294-1.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-4-295-1.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-4-296-1.js	sloppy
 fail	built-ins/Object/defineProperty/coerced-P-grow.js	sloppy
 fail	built-ins/Object/defineProperty/coerced-P-grow.js	strict
 fail	built-ins/Object/defineProperty/coerced-P-shrink.js	sloppy
@@ -484,15 +457,6 @@ fail	built-ins/Object/seal/seal-weakref.js	sloppy
 fail	built-ins/Object/seal/seal-weakref.js	strict
 fail	built-ins/Object/setPrototypeOf/bigint.js	sloppy
 fail	built-ins/Object/setPrototypeOf/bigint.js	strict
-fail	built-ins/Proxy/has/call-with.js	sloppy
-fail	built-ins/Proxy/has/null-handler-using-with.js	sloppy
-fail	built-ins/Proxy/has/return-false-target-not-extensible-using-with.js	sloppy
-fail	built-ins/Proxy/has/return-false-target-prop-exists-using-with.js	sloppy
-fail	built-ins/Proxy/has/return-false-targetdesc-not-configurable-using-with.js	sloppy
-fail	built-ins/Proxy/has/return-is-abrupt-with.js	sloppy
-fail	built-ins/Proxy/has/return-true-target-prop-exists-using-with.js	sloppy
-fail	built-ins/Proxy/has/trap-is-not-callable-using-with.js	sloppy
-fail	built-ins/Proxy/has/trap-is-undefined-using-with.js	sloppy
 fail	built-ins/Proxy/revocable/tco-fn-realm.js	strict
 fail	built-ins/Set/bigint-number-same-value.js	sloppy
 fail	built-ins/Set/bigint-number-same-value.js	strict
@@ -540,7 +504,6 @@ fail	built-ins/Set/prototype/union/size-is-a-number.js	sloppy
 fail	built-ins/Set/prototype/union/size-is-a-number.js	strict
 fail	built-ins/Set/valid-values.js	sloppy
 fail	built-ins/Set/valid-values.js	strict
-fail	built-ins/String/S15.5.5.1_A4_T1.js	sloppy
 fail	built-ins/String/fromCharCode/touint16-tonumber-throws-bigint.js	sloppy
 fail	built-ins/String/fromCharCode/touint16-tonumber-throws-bigint.js	strict
 fail	built-ins/String/prototype/indexOf/position-tointeger-bigint.js	sloppy

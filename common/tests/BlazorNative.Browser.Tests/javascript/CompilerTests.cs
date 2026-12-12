@@ -36,6 +36,12 @@ public class CompilerTests
     [InlineData("function* g() { var x = yield 1; try { yield x; } finally { return 9; } } var it = g(); it.next(); it.next(5).value + it.return(0).value", "14")]
     [InlineData("function* inner() { yield 1; return 2; } function* outer() { var r = yield* inner(); yield r; } [...outer()].join()", "1,2")]
     [InlineData("function* g() { var s = 1; s += yield 2; s *= yield 3; return s; } var it = g(); it.next(); it.next(4); it.next(5).value", "25")]
+    [InlineData("function f(a, b) { arguments[0] = 9; b = 7; return [a, arguments[1], arguments.length].join(); } f(1, 2, 3)", "9,7,3")]
+    [InlineData("function f(a) { var x = 1; let y = 2; eval('var z = x + y + a; x = 10'); return [x, z].join(); } f(5)", "10,8")]
+    [InlineData("function g() { eval('var q = 3'); function h() { return q; } return h(); } g()", "3")]
+    [InlineData("var o = { p: 1, m() { return this === o; } }; var r; with (o) { r = [p, m()].join(); p = 2; } r + o.p", "1,true2")]
+    [InlineData("(function () { var r = typeof f; { function f() {} } return r + typeof f; })()", "undefinedfunction")]
+    [InlineData("(function () { 'use strict'; eval('var s = 1'); return typeof s; })()", "undefined")]
     public void Runs(string source, string expected)
     {
         Assert.Equal(expected, Run(source, lazy: false));
