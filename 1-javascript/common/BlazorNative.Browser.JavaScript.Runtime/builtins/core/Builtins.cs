@@ -16,6 +16,7 @@ static class Builtins
         FunctionBuiltins.Install(r);
         SymbolBuiltins.Install(r);
         IteratorBuiltins.Install(r);
+        AsyncIteratorBuiltins.Install(r);
         ArrayBuiltins.Install(r);
         StringBuiltins.Install(r);
         NumberBuiltins.Install(r);
@@ -24,6 +25,7 @@ static class Builtins
         JsonBuiltins.Install(r);
         DateBuiltins.Install(r);
         Collections.Install(r);
+        PromiseBuiltins.Install(r);
         GlobalBuiltins.Install(r);
         UriBuiltins.Install(r);
         AnnexB.InstallEscape(r);

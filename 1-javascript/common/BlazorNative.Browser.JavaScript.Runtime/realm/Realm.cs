@@ -39,6 +39,12 @@ public sealed partial class Realm
     public JsFunction ArrayProtoValues;
     /// <summary>%ArrayIteratorPrototype%.next as installed: a <c>for-of</c> over an array walks it directly while it is.</summary>
     public JsFunction ArrayIteratorNext;
+    public JsObject PromisePrototype, AsyncIteratorPrototype, AsyncFromSyncIteratorPrototype;
+    public JsFunction PromiseConstructor;
+    /// <summary>Where this realm's promise jobs go; realms of one agent share one.</summary>
+    public IJobQueue Jobs = new MicrotaskQueue();
+    /// <summary>HostPromiseRejectionTracker (§27.2.1.9); null when the host does not track rejections.</summary>
+    public Action<JsObject, PromiseRejectionOperation> PromiseRejectionTracker;
     /// <summary>%ThrowTypeError%: the accessor of strict arguments' <c>callee</c>.</summary>
     public NativeFunction ThrowTypeError;
     public readonly JsObject GlobalObject;

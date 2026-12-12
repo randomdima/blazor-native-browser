@@ -7,7 +7,8 @@ namespace Test262;
 /// <summary>
 /// Compiles and runs each scenario in-process through the browser's engine (Browser-Plan JS1): a fresh realm per scenario,
 /// test262's <c>assert.js</c>, <c>sta.js</c> and the test's includes run first, then the test. A test expecting an error
-/// passes when that error's constructor has the expected name, at the expected phase. Parsing is eager, so early
+/// passes when that error's constructor has the expected name, at the expected phase; an asynchronous test passes when it
+/// printed <c>Test262:AsyncTestComplete</c> once the promise jobs ran out (test262 INTERPRETING.md). Parsing is eager, so early
 /// errors are found at load as test262 requires; code that runs past <see cref="TimeoutMs"/> is stopped.
 /// </summary>
 sealed class CompileEngine : IEngine
@@ -25,15 +26,28 @@ sealed class CompileEngine : IEngine
     {
         if (scenario == Scenario.Module)
             return Outcome.Fail("modules are not supported yet (JS4)");
-        if (test.HasFlag("async"))
-            return Outcome.Fail("asynchronous tests are not supported yet (JS3)");
-        var realm = NewRealm();
+        var host = new Host();
+        var realm = NewRealm(host);
         ScriptCompiler.Deadline = Environment.TickCount64 + TimeoutMs;
+        try
+        {
+            return Run(test, scenario, realm, host);
+        }
+        finally
+        {
+            ScriptCompiler.Deadline = 0;
+        }
+    }
+
+    Outcome Run(TestFile test, Scenario scenario, Realm realm, Host host)
+    {
+        bool isAsync = test.HasFlag("async");
         try
         {
             if (!test.HasFlag("raw"))
             {
-                foreach (string include in (IEnumerable<string>)["assert.js", "sta.js", .. test.Includes])
+                IEnumerable<string> asyncHarness = isAsync ? ["doneprintHandle.js"] : [];
+                foreach (string include in (IEnumerable<string>)["assert.js", "sta.js", .. asyncHarness, .. test.Includes])
                     ScriptCompiler.Evaluate(realm, Harness(include), Options);
             }
         }
@@ -60,6 +74,7 @@ sealed class CompileEngine : IEngine
         try
         {
             script.Run();
+            host.Drain();
         }
         catch (JsException e)
         {
@@ -74,37 +89,72 @@ sealed class CompileEngine : IEngine
         {
             return Outcome.Fail(Describe(e, realm));
         }
-        finally
-        {
-            ScriptCompiler.Deadline = 0;
-        }
-        return test.NegativePhase is null ? Outcome.Pass : Outcome.Fail($"completed; expected {test.NegativeType} at {test.NegativePhase}");
+        if (test.NegativePhase is not null)
+            return Outcome.Fail($"completed; expected {test.NegativeType} at {test.NegativePhase}");
+        if (!isAsync)
+            return Outcome.Pass;
+        if (host.Output.FirstOrDefault(line => line.StartsWith(AsyncFailure, StringComparison.Ordinal)) is { } failure)
+            return Outcome.Fail(failure[AsyncFailure.Length..]);
+        return host.Output.Contains(AsyncComplete) ? Outcome.Pass : Outcome.Fail("asynchronous test never called $DONE");
     }
 
-    static Realm NewRealm()
+    const string AsyncComplete = "Test262:AsyncTestComplete";
+    const string AsyncFailure = "Test262:AsyncTestFailure:";
+
+    /// <summary>What a test's realms share as one agent: the job queue and what <c>print</c> was given.</summary>
+    sealed class Host
     {
-        var realm = new Realm();
+        public readonly MicrotaskQueue Jobs = new();
+        public readonly List<string> Output = [];
+
+        /// <summary>Runs the promise jobs to the end, within the test's deadline (a job that is a native loop does not
+        /// check it itself). An error a job lets escape is reported to nobody, as HostReportErrors would.</summary>
+        public void Drain()
+        {
+            while (true)
+            {
+                if (Environment.TickCount64 > ScriptCompiler.Deadline)
+                    throw new TimeoutException("promise jobs ran past the deadline");
+                try
+                {
+                    if (!Jobs.RunOne())
+                        return;
+                }
+                catch (JsException)
+                {
+                }
+            }
+        }
+    }
+
+    static Realm NewRealm(Host host)
+    {
+        var realm = new Realm { Jobs = host.Jobs };
         ScriptCompiler.Install(realm, Options);
-        var host = realm.NewObject();
-        realm.Method(host, "evalScript", 1, (_, a) =>
+        var dollar262 = realm.NewObject();
+        realm.Method(dollar262, "evalScript", 1, (_, a) =>
         {
             var source = Conversions.ToString(a.Length > 0 ? a[0] : JsValue.Undefined);
             return ScriptCompiler.Evaluate(realm, source, Options);
         });
-        realm.Method(host, "createRealm", 0, (_, _) =>
+        realm.Method(dollar262, "createRealm", 0, (_, _) =>
         {
-            var other = NewRealm();
+            var other = NewRealm(host);
             return other.GlobalObject.Get("$262");
         });
-        realm.Method(host, "gc", 0, (_, _) =>
+        realm.Method(dollar262, "gc", 0, (_, _) =>
         {
             GC.Collect();
             return JsValue.Undefined;
         });
-        realm.Method(host, "detachArrayBuffer", 1, (_, _) => throw JsException.TypeError("ArrayBuffer is not supported yet (JS8)"));
-        host.FastSet("global", realm.GlobalObject);
-        realm.GlobalObject.FastSet("$262", host);
-        realm.Method(realm.GlobalObject, "print", 1, (_, _) => JsValue.Undefined);
+        realm.Method(dollar262, "detachArrayBuffer", 1, (_, _) => throw JsException.TypeError("ArrayBuffer is not supported yet (JS8)"));
+        dollar262.FastSet("global", realm.GlobalObject);
+        realm.GlobalObject.FastSet("$262", dollar262);
+        realm.Method(realm.GlobalObject, "print", 1, (_, a) =>
+        {
+            host.Output.Add(Conversions.ToString(a.Length > 0 ? a[0] : JsValue.Undefined));
+            return JsValue.Undefined;
+        });
         return realm;
     }
 

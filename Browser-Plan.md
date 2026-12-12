@@ -172,6 +172,7 @@ On the development machine (Linux), all of these exist already, so browser work 
 
 - **The event loop:** one per tab, on the tab's UI thread, through Blazor Native's dispatcher. It runs:
   - tasks, then the microtask queue drained after each;
+  - the microtask queue is the realm's `IJobQueue` (`Realm.Jobs`, HostEnqueuePromiseJob; JS3): one queue set on every realm of a tab, its default `MicrotaskQueue` drained by `RunJobs`; HostPromiseRejectionTracker is `Realm.PromiseRejectionTracker`;
   - timers;
   - `requestAnimationFrame` before a frame the engine was going to draw anyway, so an idle page still costs nothing.
 - **Workers** are threads, each with its own realm, messages copied between them.
