@@ -1,6 +1,6 @@
 namespace BlazorNative.Browser.JavaScript;
 
-public enum ErrorKind { Error, TypeError, RangeError, ReferenceError, SyntaxError, EvalError, URIError }
+public enum ErrorKind { Error, TypeError, RangeError, ReferenceError, SyntaxError, EvalError, URIError, AggregateError }
 
 /// <summary>
 /// A JavaScript exception crossing .NET frames. The runtime throws errors by kind and message, with no realm at hand;

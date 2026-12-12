@@ -15,7 +15,7 @@ static class StringBuiltins
             (a, nt) =>
             {
                 string s = a.Length == 0 ? "" : Conversions.ToString(a[0]);
-                var p = nt == r.StringConstructor ? r.StringPrototype : ScriptFunction.PrototypeFrom(nt, r);
+                var p = nt == r.StringConstructor ? r.StringPrototype : PrototypeFrom(nt, r, static realm => realm.StringPrototype);
                 return new PrimitiveObject(Shape.Root(p, 0), s);
             });
 
@@ -153,10 +153,27 @@ static class StringBuiltins
             double end = Math.Min(start + Math.Max(length, 0), s.Length);
             return start >= end ? "" : s.Substring((int)start, (int)(end - start));
         });
-        r.Method(proto, "toUpperCase", 0, (t, _) => This(t, "toUpperCase").ToUpperInvariant());
-        r.Method(proto, "toLowerCase", 0, (t, _) => This(t, "toLowerCase").ToLowerInvariant());
-        r.Method(proto, "toLocaleUpperCase", 0, (t, _) => This(t, "toLocaleUpperCase").ToUpperInvariant());
-        r.Method(proto, "toLocaleLowerCase", 0, (t, _) => This(t, "toLocaleLowerCase").ToLowerInvariant());
+        r.Method(proto, "toUpperCase", 0, (t, _) => StringCase.ToUpper(This(t, "toUpperCase")));
+        r.Method(proto, "toLowerCase", 0, (t, _) => StringCase.ToLower(This(t, "toLowerCase")));
+        r.Method(proto, "toLocaleUpperCase", 0, (t, _) => StringCase.ToUpper(This(t, "toLocaleUpperCase")));
+        r.Method(proto, "toLocaleLowerCase", 0, (t, _) => StringCase.ToLower(This(t, "toLocaleLowerCase")));
+        r.Method(proto, "isWellFormed", 0, (t, _) => LoneSurrogate(This(t, "isWellFormed")) < 0);
+        r.Method(proto, "toWellFormed", 0, (t, _) =>
+        {
+            string s = This(t, "toWellFormed");
+            int i = LoneSurrogate(s);
+            if (i < 0)
+                return s;
+            var chars = s.ToCharArray();
+            for (; i < chars.Length; i++)
+            {
+                if (char.IsHighSurrogate(chars[i]) && i + 1 < chars.Length && char.IsLowSurrogate(chars[i + 1]))
+                    i++;
+                else if (char.IsSurrogate(chars[i]))
+                    chars[i] = '\uFFFD';
+            }
+            return new string(chars);
+        });
         r.Method(proto, "trim", 0, (t, _) => Conversions.TrimJs(This(t, "trim")));
         var trimStart = r.Method(proto, "trimStart", 0, (t, _) =>
         {
@@ -176,8 +193,8 @@ static class StringBuiltins
         });
         proto.AddProperty("trimLeft", new JsValue(trimStart), PropertyFlags.Hidden);
         proto.AddProperty("trimRight", new JsValue(trimEnd), PropertyFlags.Hidden);
-        r.Method(proto, "padStart", 2, (t, a) => Pad(This(t, "padStart"), Arg(a, 0), Arg(a, 1), start: true));
-        r.Method(proto, "padEnd", 2, (t, a) => Pad(This(t, "padEnd"), Arg(a, 0), Arg(a, 1), start: false));
+        r.Method(proto, "padStart", 1, (t, a) => Pad(This(t, "padStart"), Arg(a, 0), Arg(a, 1), start: true));
+        r.Method(proto, "padEnd", 1, (t, a) => Pad(This(t, "padEnd"), Arg(a, 0), Arg(a, 1), start: false));
         r.Method(proto, "repeat", 1, (t, a) =>
         {
             string s = This(t, "repeat");
@@ -201,7 +218,7 @@ static class StringBuiltins
         {
             RequireObjectCoercible(t, "String.prototype.split");
             var separator = Arg(a, 0);
-            if (!separator.IsNullish && Operators.GetMethod(separator, JsSymbol.Split) is { } splitter)
+            if (separator.IsObject && Operators.GetMethod(separator, JsSymbol.Split) is { } splitter)
                 return splitter.Call2(separator, t, Arg(a, 1));
             string s = Conversions.ToString(t);
             uint limit = Arg(a, 1).IsUndefined ? uint.MaxValue : Conversions.ToUint32(a[1]);
@@ -234,6 +251,16 @@ static class StringBuiltins
             result.Push(s[p..]);
             return result;
         });
+        r.Method(proto, "match", 1, (t, a) => RegExpMethod(r, t, Arg(a, 0), JsSymbol.Match, "match", null));
+        r.Method(proto, "matchAll", 1, (t, a) =>
+        {
+            RequireObjectCoercible(t, "String.prototype.matchAll");
+            var regexp = Arg(a, 0);
+            if (!regexp.IsNullish)
+                RequireGlobalIfRegExp(regexp, "matchAll");
+            return RegExpMethod(r, t, regexp, JsSymbol.MatchAll, "matchAll", "g");
+        });
+        r.Method(proto, "search", 1, (t, a) => RegExpMethod(r, t, Arg(a, 0), JsSymbol.Search, "search", null));
         r.Method(proto, "replace", 2, (t, a) => Replace(t, a, all: false));
         r.Method(proto, "replaceAll", 2, (t, a) => Replace(t, a, all: true));
         r.Method(proto, "localeCompare", 1, (t, a) =>
@@ -243,7 +270,8 @@ static class StringBuiltins
             // Lowercase letters and digits collate as their code units in the invariant culture: no culture compare.
             if (LowerAlphanumeric(s) && LowerAlphanumeric(other))
                 return Math.Sign(string.CompareOrdinal(s, other));
-            return Math.Sign(string.Compare(s, other, CultureInfo.InvariantCulture, CompareOptions.None));
+            // Canonically equivalent strings must compare equal (§22.1.3.12).
+            return Math.Sign(string.Compare(Normalized(s), Normalized(other), CultureInfo.InvariantCulture, CompareOptions.None));
         });
         r.Method(proto, "normalize", 0, (t, a) =>
         {
@@ -259,8 +287,89 @@ static class StringBuiltins
             };
             return s.Normalize(f);
         });
+        InstallHtmlMethods(r, proto);
         var iterator = new NativeFunction(r, "[Symbol.iterator]", 0, (t, _) => IteratorBuiltins.CreateStringIterator(r, This(t, "[Symbol.iterator]")));
         proto.AddProperty(JsSymbol.Iterator, new JsValue(iterator), PropertyFlags.Hidden);
+    }
+
+    /// <summary>The Annex B HTML methods (§B.2.2.2–14), CreateHTML each.</summary>
+    static void InstallHtmlMethods(Realm r, JsObject proto)
+    {
+        foreach (var (name, tag, attribute) in (ReadOnlySpan<(string, string, string)>)[
+            ("anchor", "a", "name"), ("big", "big", null), ("blink", "blink", null), ("bold", "b", null), ("fixed", "tt", null),
+            ("fontcolor", "font", "color"), ("fontsize", "font", "size"), ("italics", "i", null), ("link", "a", "href"),
+            ("small", "small", null), ("strike", "strike", null), ("sub", "sub", null), ("sup", "sup", null)])
+        {
+            r.Method(proto, name, attribute is null ? 0 : 1, (t, a) =>
+            {
+                string s = This(t, name);
+                string open = attribute is null ? "<" + tag : $"<{tag} {attribute}=\"{Conversions.ToString(Arg(a, 0)).Replace("\"", "&quot;")}\"";
+                return open + ">" + s + "</" + tag + ">";
+            });
+        }
+    }
+
+    static string Normalized(string s) => s.IsNormalized(NormalizationForm.FormC) ? s : s.Normalize(NormalizationForm.FormC);
+
+    /// <summary>The index of the first lone surrogate, or -1 for a well-formed string.</summary>
+    static int LoneSurrogate(string s)
+    {
+        for (int i = 0; i < s.Length; i++)
+        {
+            if (char.IsHighSurrogate(s[i]) && i + 1 < s.Length && char.IsLowSurrogate(s[i + 1]))
+                i++;
+            else if (char.IsSurrogate(s[i]))
+                return i;
+        }
+        return -1;
+    }
+
+    /// <summary>IsRegExp (§7.2.8).</summary>
+    static bool IsRegExp(JsValue v)
+    {
+        if (v.O is not JsObject o)
+            return false;
+        var match = o.Get(JsSymbol.Match);
+        return match.IsUndefined ? o.BuiltinTag == "RegExp" : Conversions.ToBoolean(match);
+    }
+
+    /// <summary>matchAll's and replaceAll's check that a regular expression argument has the <c>g</c> flag.</summary>
+    static void RequireGlobalIfRegExp(JsValue v, string method)
+    {
+        if (!IsRegExp(v))
+            return;
+        var flags = ((JsObject)v.O).Get("flags");
+        RequireObjectCoercible(flags, $"String.prototype.{method} flags");
+        if (!Conversions.ToString(flags).Contains('g'))
+            throw JsException.TypeError($"String.prototype.{method} called with a non-global RegExp argument");
+    }
+
+    /// <summary>match, matchAll and search: the argument's own method if it is an object that has one, else a new RegExp's.</summary>
+    static JsValue RegExpMethod(Realm r, JsValue t, JsValue regexp, JsSymbol symbol, string method, string flags)
+    {
+        RequireObjectCoercible(t, "String.prototype." + method);
+        if (regexp.IsObject && Operators.GetMethod(regexp, symbol) is { } own)
+            return own.Call1(regexp, t);
+        string s = Conversions.ToString(t);
+        string pattern = regexp.IsUndefined ? "" : Conversions.ToString(regexp);
+        if (r.RegExpConstructor is null && flags is null && pattern.AsSpan().IndexOfAny(@"^$\.*+?()[]{}|") < 0)
+        {
+            // A pattern without syntax matches itself: what a RegExp would give, before RegExp exists.
+            int index = s.IndexOf(pattern, StringComparison.Ordinal);
+            if (symbol == JsSymbol.Search)
+                return index;
+            if (index < 0)
+                return JsValue.Null;
+            var match = r.NewArray([pattern]);
+            match.CreateDataProperty("index", index);
+            match.CreateDataProperty("input", s);
+            match.CreateDataProperty("groups", JsValue.Undefined);
+            return match;
+        }
+        if (r.RegExpConstructor is null)
+            throw JsException.SyntaxError($"String.prototype.{method} needs RegExp, which is not supported yet (Browser-Plan JS5)");
+        var rx = r.RegExpConstructor.Construct([pattern, flags is null ? JsValue.Undefined : flags], r.RegExpConstructor);
+        return Operators.Call(rx.Get(symbol), rx, [s]);
     }
 
     static bool LowerAlphanumeric(string s)
@@ -290,12 +399,8 @@ static class StringBuiltins
 
     static string NotRegExp(JsValue v, string method)
     {
-        if (v.O is JsObject o)
-        {
-            var match = o.Get(JsSymbol.Match);
-            if (match.IsUndefined ? o.BuiltinTag == "RegExp" : Conversions.ToBoolean(match))
-                throw JsException.TypeError($"First argument to String.prototype.{method} must not be a regular expression");
-        }
+        if (IsRegExp(v))
+            throw JsException.TypeError($"First argument to String.prototype.{method} must not be a regular expression");
         return Conversions.ToString(v);
     }
 
@@ -320,7 +425,9 @@ static class StringBuiltins
         RequireObjectCoercible(t, all ? "String.prototype.replaceAll" : "String.prototype.replace");
         var search = Arg(a, 0);
         var replace = Arg(a, 1);
-        if (!search.IsNullish && Operators.GetMethod(search, JsSymbol.Replace) is { } replacer)
+        if (all && search.IsObject)
+            RequireGlobalIfRegExp(search, "replaceAll");
+        if (search.IsObject && Operators.GetMethod(search, JsSymbol.Replace) is { } replacer)
             return replacer.Call2(search, t, replace);
         string s = Conversions.ToString(t);
         string pattern = Conversions.ToString(search);

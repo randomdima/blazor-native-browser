@@ -29,6 +29,11 @@ public static class IteratorBuiltins
         var iterProto = r.IteratorPrototype = r.NewObject();
         var self = new NativeFunction(r, "[Symbol.iterator]", 0, (t, _) => t);
         iterProto.AddProperty(JsSymbol.Iterator, new JsValue(self), PropertyFlags.Hidden);
+        r.Getter(iterProto, JsSymbol.ToStringTag, static (_, _) => "Iterator", (t, a) =>
+        {
+            SetIgnoringPrototype(RequireObject(t, "set Iterator.prototype[Symbol.toStringTag]"), r.IteratorPrototype, JsSymbol.ToStringTag, Arg(a, 0));
+            return JsValue.Undefined;
+        });
 
         var arrayIter = r.ArrayIteratorPrototype = new JsObject(Shape.Root(iterProto, 0));
         r.ArrayIteratorNext = r.Method(arrayIter, "next", 0, (t, _) =>
@@ -37,13 +42,15 @@ public static class IteratorBuiltins
                 throw JsException.TypeError("next method called on incompatible receiver");
             if (it.Target is null)
                 return Result(r, JsValue.Undefined, true);
+            // The index is read before the length, whose getter may itself advance this iterator (§23.1.5.2.1).
+            uint i = it.Next;
             double length = Operators.LengthOf(it.Target);
-            if (it.Next >= length)
+            if (i >= length)
             {
                 it.Target = null;
                 return Result(r, JsValue.Undefined, true);
             }
-            uint i = it.Next++;
+            it.Next = i + 1;
             return it.Kind switch
             {
                 0 => Result(r, new JsValue((double)i), false),

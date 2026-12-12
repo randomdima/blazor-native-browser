@@ -5,6 +5,9 @@ namespace BlazorNative.Browser.JavaScript;
 /// <summary>Symbol and Symbol.prototype (ECMA-262 §20.4).</summary>
 static class SymbolBuiltins
 {
+    /// <summary>The GlobalSymbolRegistry: shared by every realm of the agent, as <c>Symbol.for</c> must be.</summary>
+    static readonly Dictionary<string, JsSymbol> Registry = new(StringComparer.Ordinal);
+
     public static void Install(Realm r)
     {
         var proto = r.SymbolPrototype = r.NewObject();
@@ -16,10 +19,10 @@ static class SymbolBuiltins
         r.Method(ctor, "for", 1, (_, a) =>
         {
             string key = Conversions.ToString(Arg(a, 0));
-            lock (r.SymbolRegistry)
+            lock (Registry)
             {
-                if (!r.SymbolRegistry.TryGetValue(key, out var s))
-                    r.SymbolRegistry[key] = s = new JsSymbol(key, key);
+                if (!Registry.TryGetValue(key, out var s))
+                    Registry[key] = s = new JsSymbol(key, key);
                 return new JsValue(s);
             }
         });

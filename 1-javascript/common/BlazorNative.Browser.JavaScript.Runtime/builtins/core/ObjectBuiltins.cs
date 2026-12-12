@@ -13,7 +13,7 @@ static class ObjectBuiltins
             (args, nt) =>
             {
                 if (nt != r.ObjectConstructor)
-                    return new JsObject(Shape.Root(ScriptFunction.PrototypeFrom(nt, r), 0));
+                    return new JsObject(Shape.Root(PrototypeFrom(nt, r, static realm => realm.ObjectPrototype), 0));
                 return Arg(args, 0).IsNullish ? r.NewObject() : Conversions.ToObject(args[0]);
             });
         r.ObjectConstructor = ctor;
@@ -114,11 +114,21 @@ static class ObjectBuiltins
             {
                 if (entry.O is not JsObject e)
                     throw JsException.TypeError("Iterator value is not an entry object");
-                result.CreateDataProperty(Conversions.ToPropertyKey(e.Get("0")), e.Get("1"));
+                var key = e.Get("0");
+                var value = e.Get("1");
+                result.CreateDataProperty(Conversions.ToPropertyKey(key), value);
             });
             return result;
         });
         r.Method(ctor, "hasOwn", 2, (_, a) => Conversions.ToObject(Arg(a, 0)).HasOwnProperty(Conversions.ToPropertyKey(Arg(a, 1))));
+        r.Method(ctor, "groupBy", 2, (_, a) =>
+        {
+            var result = new JsObject(Shape.Root(null, 0));
+            foreach (var (key, items) in GroupBy(Arg(a, 0), Arg(a, 1), static k => Conversions.ToPropertyKey(k), EqualityComparer<object>.Default))
+                result.CreateDataProperty(key, r.NewArray(items));
+            return result;
+        });
+        AnnexB.InstallLegacyAccessors(r, proto);
 
         r.Method(proto, "hasOwnProperty", 1, (t, a) =>
         {
@@ -160,6 +170,27 @@ static class ObjectBuiltins
     }
 
     static JsValue Proto(JsObject p) => p is null ? JsValue.Null : new JsValue(p);
+
+    /// <summary>GroupBy (§7.3.35): the groups in first-seen order, keyed by <paramref name="toKey"/> of the callback's results.</summary>
+    public static List<(TKey Key, List<JsValue> Items)> GroupBy<TKey>(JsValue items, JsValue callback, Func<JsValue, TKey> toKey, IEqualityComparer<TKey> comparer)
+    {
+        RequireObjectCoercible(items, "groupBy");
+        var f = RequireCallable(callback, "groupBy");
+        var groups = new List<(TKey, List<JsValue>)>();
+        var index = new Dictionary<TKey, int>(comparer);
+        double k = 0;
+        IteratorBuiltins.ForEach(items, value =>
+        {
+            var key = toKey(f.Call2(JsValue.Undefined, value, k++));
+            if (!index.TryGetValue(key, out int i))
+            {
+                index[key] = i = groups.Count;
+                groups.Add((key, []));
+            }
+            groups[i].Item2.Add(value);
+        });
+        return groups;
+    }
 
     public static IEnumerable<object> EnumerableOwn(JsObject o)
     {

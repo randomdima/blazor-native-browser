@@ -17,7 +17,7 @@ static class NumberBuiltins
             (a, nt) =>
             {
                 double n = a.Length == 0 ? 0.0 : Conversions.ToNumber(Conversions.ToNumeric(a[0]));
-                var p = nt == r.NumberConstructor ? r.NumberPrototype : ScriptFunction.PrototypeFrom(nt, r);
+                var p = nt == r.NumberConstructor ? r.NumberPrototype : PrototypeFrom(nt, r, static realm => realm.NumberPrototype);
                 return new PrimitiveObject(Shape.Root(p, 0), n);
             });
         ctor.AddProperty("MAX_VALUE", double.MaxValue, PropertyFlags.None);
@@ -122,7 +122,7 @@ static class NumberBuiltins
             (_, a) => Conversions.ToBoolean(Arg(a, 0)),
             (a, nt) =>
             {
-                var p = nt == r.BooleanConstructor ? r.BooleanPrototype : ScriptFunction.PrototypeFrom(nt, r);
+                var p = nt == r.BooleanConstructor ? r.BooleanPrototype : PrototypeFrom(nt, r, static realm => realm.BooleanPrototype);
                 return new PrimitiveObject(Shape.Root(p, 0), Conversions.ToBoolean(Arg(a, 0)));
             });
         r.Method(boolProto, "toString", 0, (t, _) => ThisBoolean(t, "toString") ? "true" : "false");
@@ -183,17 +183,18 @@ static class NumberBuiltins
     {
         var (num, shift) = Exact(x);
         BigInteger den = BigInteger.One << shift;
+        // e exactly: 10^e <= x < 10^(e+1); Log10 of a double can round across a power of ten.
         int e = (int)Math.Floor(Math.Log10(x));
-        for (int attempt = 0; attempt < 3; attempt++)
-        {
-            int scale = e - precision + 1;
-            BigInteger n = scale >= 0 ? RoundDiv(num, den * BigInteger.Pow(10, scale)) : RoundDiv(num * BigInteger.Pow(10, -scale), den);
-            string digits = n.ToString(CultureInfo.InvariantCulture);
-            if (digits.Length == precision)
-                return (digits, e);
-            e += digits.Length > precision ? 1 : -1;
-        }
-        throw new InvalidOperationException("no digits for " + x.ToString("R", CultureInfo.InvariantCulture));
+        bool Below(int power) => power >= 0 ? num < den * BigInteger.Pow(10, power) : num * BigInteger.Pow(10, -power) < den;
+        while (Below(e))
+            e--;
+        while (!Below(e + 1))
+            e++;
+        int scale = e - precision + 1;
+        BigInteger n = scale >= 0 ? RoundDiv(num, den * BigInteger.Pow(10, scale)) : RoundDiv(num * BigInteger.Pow(10, -scale), den);
+        string digits = n.ToString(CultureInfo.InvariantCulture);
+        // Rounding up to 10^precision carries into the next power.
+        return digits.Length > precision ? (digits[..precision], e + 1) : (digits, e);
     }
 
     /// <summary>Number::toString with a radix other than 10: the integer part exactly, the fraction to the precision

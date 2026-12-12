@@ -5,7 +5,7 @@ namespace BlazorNative.Browser.JavaScript;
 
 /// <summary>Array and Array.prototype (ECMA-262 §23.1). Each method is the spec's generic algorithm over any array-like;
 /// a dense <see cref="JsArray"/> takes a direct path where the result cannot differ.</summary>
-static class ArrayBuiltins
+static partial class ArrayBuiltins
 {
     public static void Install(Realm r)
     {
@@ -27,19 +27,23 @@ static class ArrayBuiltins
 
         r.Method(proto, "push", 1, (t, a) =>
         {
-            if (t.O is JsArray arr && !arr.IsSparse)
-            {
-                foreach (var v in a)
-                    arr.Push(v);
-                return arr.Length;
-            }
             var o = Conversions.ToObject(t);
             double n = Operators.LengthOf(o);
-            if (n + a.Length > 9007199254740991.0)
+            if (n + a.Length > MaxSafeInteger)
                 throw JsException.TypeError("Pushing too many elements");
             foreach (var v in a)
-                SetOrThrow(o, Key(n++), v);
-            SetOrThrow(o, "length", n);
+            {
+                // The element store's fast path appends when no prototype has elements (no setter to call first).
+                if (o is JsArray arr && n < uint.MaxValue - 1)
+                    Op.SetElementSlow(arr, n, v, strict: true);
+                else
+                    SetOrThrow(o, Key(n), v);
+                n++;
+            }
+            // Setting a writable length to what it already is cannot fail or change anything (a read-only length makes
+            // the array sparse).
+            if (o is not JsArray { IsSparse: false, Length: var length } || length != n)
+                SetOrThrow(o, "length", n);
             return n;
         });
         r.Method(proto, "pop", 0, (t, _) =>
@@ -441,6 +445,7 @@ static class ArrayBuiltins
                 DeleteOrThrow(o, Key(k));
             return o;
         });
+        InstallCopying(r, proto);
         r.Method(proto, "keys", 0, (t, _) => IteratorBuiltins.CreateArrayIterator(r, Conversions.ToObject(t), 0));
         r.Method(proto, "entries", 0, (t, _) => IteratorBuiltins.CreateArrayIterator(r, Conversions.ToObject(t), 2));
         var values = r.ArrayProtoValues = r.Method(proto, "values", 0, (t, _) => IteratorBuiltins.CreateArrayIterator(r, Conversions.ToObject(t), 1));
@@ -454,7 +459,7 @@ static class ArrayBuiltins
 
     static JsObject Construct(Realm r, ReadOnlySpan<JsValue> a, JsObject newTarget)
     {
-        var proto = newTarget is null || newTarget == r.ArrayConstructor ? r.ArrayPrototype : ScriptFunction.PrototypeFrom(newTarget, r);
+        var proto = newTarget is null || newTarget == r.ArrayConstructor ? r.ArrayPrototype : PrototypeFrom(newTarget, r, static realm => realm.ArrayPrototype);
         var shape = Shape.Root(proto, 0);
         if (a.Length == 1 && a[0].IsNumber)
         {
@@ -617,7 +622,7 @@ static class ArrayBuiltins
 
     static JsArray ArrayCreate(Realm r, double length)
     {
-        if (length > uint.MaxValue - 1)
+        if (length > uint.MaxValue)
             throw JsException.RangeError("Invalid array length");
         var arr = r.NewArray((int)Math.Min(length, 1024));
         arr.SetLengthValue((uint)length);

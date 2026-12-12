@@ -31,9 +31,10 @@ static class MathBuiltins
         Unary(r, math, "cos", Math.Cos);
         Unary(r, math, "cosh", Math.Cosh);
         Unary(r, math, "exp", Math.Exp);
-        Unary(r, math, "expm1", x => Math.Abs(x) < 1e-5 ? x + x * x / 2 + x * x * x / 6 : Math.Exp(x) - 1);
+        Unary(r, math, "expm1", x => x == 0 ? x : Math.Abs(x) < 1e-5 ? x + x * x / 2 + x * x * x / 6 : Math.Exp(x) - 1);
         Unary(r, math, "floor", Math.Floor);
         Unary(r, math, "fround", x => (double)(float)x);
+        Unary(r, math, "f16round", x => (double)(Half)x);
         Unary(r, math, "log", Math.Log);
         Unary(r, math, "log1p", x => Math.Abs(x) < 1e-5 ? x - x * x / 2 + x * x * x / 3 : Math.Log(1 + x));
         Unary(r, math, "log10", Math.Log10);
@@ -93,6 +94,14 @@ static class MathBuiltins
             double sum = xs.Sum(x => (x / max) * (x / max));
             return max * Math.Sqrt(sum);
         });
+        r.Method(math, "sumPrecise", 1, (_, a) =>
+        {
+            if (!Arg(a, 0).IsObject)
+                throw JsException.TypeError("Math.sumPrecise requires an iterable object");
+            var sum = new PreciseSum();
+            IteratorBuiltins.ForEach(a[0], v => sum.Add(v.IsNumber ? v.D : throw JsException.TypeError("Math.sumPrecise: " + Conversions.ToDisplayString(v) + " is not a number")));
+            return sum.Result;
+        });
         r.Method(math, "random", 0, (_, _) => r.Random.NextDouble());
     }
 
@@ -109,5 +118,66 @@ static class MathBuiltins
             return -0.0;
         double f = Math.Floor(x);
         return x - f >= 0.5 ? f + 1 : f;
+    }
+
+    /// <summary>The exact sum of doubles (Math.sumPrecise), as an integer count of 2^-1074, rounded once at the end.</summary>
+    sealed class PreciseSum
+    {
+        System.Numerics.BigInteger exact;
+        bool any, positiveInfinity, negativeInfinity, nan;
+
+        public void Add(double x)
+        {
+            if (double.IsNaN(x))
+                nan = true;
+            else if (double.IsPositiveInfinity(x))
+                positiveInfinity = true;
+            else if (double.IsNegativeInfinity(x))
+                negativeInfinity = true;
+            else if (!(x == 0 && double.IsNegative(x)))
+            {
+                any = true;
+                long bits = BitConverter.DoubleToInt64Bits(x);
+                int exponent = (int)(bits >> 52) & 0x7FF;
+                long mantissa = bits & 0xFFFFFFFFFFFFFL;
+                if (exponent != 0)
+                    mantissa |= 1L << 52;
+                var scaled = (System.Numerics.BigInteger)mantissa << Math.Max(exponent - 1, 0);
+                exact += x < 0 ? -scaled : scaled;
+            }
+        }
+
+        public double Result
+        {
+            get
+            {
+                if (nan || positiveInfinity && negativeInfinity)
+                    return double.NaN;
+                if (positiveInfinity)
+                    return double.PositiveInfinity;
+                if (negativeInfinity)
+                    return double.NegativeInfinity;
+                if (!any)
+                    return -0.0;
+                if (exact.IsZero)
+                    return 0.0;
+                var magnitude = System.Numerics.BigInteger.Abs(exact);
+                long length = (long)magnitude.GetBitLength();
+                double result;
+                if (length <= 53)
+                    result = Math.ScaleB((double)magnitude, -1074);
+                else
+                {
+                    int shift = (int)(length - 53);
+                    var q = magnitude >> shift;
+                    var rest = magnitude - (q << shift);
+                    var half = System.Numerics.BigInteger.One << (shift - 1);
+                    if (rest > half || rest == half && !q.IsEven)
+                        q += 1;
+                    result = Math.ScaleB((double)q, shift - 1074);
+                }
+                return exact.Sign < 0 ? -result : result;
+            }
+        }
     }
 }

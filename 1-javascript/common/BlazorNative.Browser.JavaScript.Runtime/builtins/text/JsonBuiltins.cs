@@ -16,40 +16,72 @@ static class JsonBuiltins
         r.Method(json, "parse", 2, (_, a) =>
         {
             string text = Conversions.ToString(Arg(a, 0));
-            var value = new Parser(r, text).ParseTop();
-            if (Arg(a, 1).O is JsFunction reviver)
-            {
-                var root = r.NewObject();
-                root.CreateDataProperty("", value);
-                return Revive(r, root, "", reviver);
-            }
-            return value;
+            var reviver = Arg(a, 1).O as JsFunction;
+            var parser = new Parser(r, text, recordSources: reviver is not null);
+            var value = parser.ParseTop();
+            if (reviver is null)
+                return value;
+            var root = r.NewObject();
+            root.CreateDataProperty("", value);
+            return Revive(r, root, "", reviver, parser.Root);
         });
+        r.Method(json, "rawJSON", 1, (_, a) =>
+        {
+            string text = Conversions.ToString(Arg(a, 0));
+            if (text.Length == 0 || text[0] is '\t' or '\n' or '\r' or ' ' || text[^1] is '\t' or '\n' or '\r' or ' ')
+                throw JsException.SyntaxError("Invalid value for JSON.rawJSON");
+            if (text[0] is '{' or '[')
+                throw JsException.SyntaxError("JSON.rawJSON cannot make an object or array");
+            new Parser(r, text, recordSources: false).ParseTop();
+            var raw = new RawJson(Shape.Root(null, 0));
+            raw.AddProperty("rawJSON", text, PropertyFlags.Enumerable);
+            raw.PreventExtensions();
+            return raw;
+        });
+        r.Method(json, "isRawJSON", 1, (_, a) => Arg(a, 0).O is RawJson);
     }
 
-    static JsValue Revive(Realm r, JsObject holder, object key, JsFunction reviver)
+    /// <summary>An object made by <c>JSON.rawJSON</c> (its [[IsRawJSON]] slot): stringified as its text.</summary>
+    sealed class RawJson(Shape shape) : JsObject(shape);
+
+    /// <summary>A parsed value with its source text (a primitive's) or its parts (JSON.parse source text access).</summary>
+    sealed class ParseNode
+    {
+        public JsValue Value;
+        public string Source;
+        public List<ParseNode> Elements;
+        public Dictionary<string, ParseNode> Properties;
+    }
+
+    /// <summary>InternalizeJSONProperty; a reviver's third argument has <c>source</c> while the value is still the parsed primitive.</summary>
+    static JsValue Revive(Realm r, JsObject holder, object key, JsFunction reviver, ParseNode node)
     {
         var value = holder.Get(key);
+        if (node is not null && !Operators.SameValue(value, node.Value))
+            node = null;
         if (value.O is JsObject o)
         {
             if (o.IsArray)
             {
                 double n = Operators.LengthOf(o);
                 for (double i = 0; i < n; i++)
-                    Update(r, o, Key(i), reviver);
+                    Update(r, o, Key(i), reviver, node?.Elements is { } e && i < e.Count ? e[(int)i] : null);
             }
             else
             {
                 foreach (var k in ObjectBuiltins.EnumerableOwn(o).ToList())
-                    Update(r, o, k, reviver);
+                    Update(r, o, k, reviver, node?.Properties is { } p && p.TryGetValue((string)k, out var child) ? child : null);
             }
         }
-        return reviver.Call2(holder, key is string s ? s : new JsValue(key), value);
+        var context = r.NewObject();
+        if (node?.Source is { } source)
+            context.CreateDataProperty("source", source);
+        return reviver.Call(holder, [key is string s ? s : new JsValue(key), value, context]);
     }
 
-    static void Update(Realm r, JsObject o, object key, JsFunction reviver)
+    static void Update(Realm r, JsObject o, object key, JsFunction reviver, ParseNode node)
     {
-        var v = Revive(r, o, key, reviver);
+        var v = Revive(r, o, key, reviver, node);
         if (v.IsUndefined)
             o.Delete(key);
         else
@@ -122,6 +154,8 @@ static class JsonBuiltins
                     _ => value,
                 };
             }
+            if (value.O is RawJson raw)
+                return Conversions.ToString(raw.Get("rawJSON"));
             if (value.IsNull)
                 return "null";
             if (ReferenceEquals(value.O, Tag.True))
@@ -214,17 +248,22 @@ static class JsonBuiltins
     {
         readonly Realm realm;
         readonly string s;
+        readonly bool record;
         int i;
 
-        public Parser(Realm r, string text)
+        /// <summary>The top value's parse record, when the sources are recorded (for a reviver).</summary>
+        public ParseNode Root;
+
+        public Parser(Realm r, string text, bool recordSources)
         {
             realm = r;
             s = text;
+            record = recordSources;
         }
 
         public JsValue ParseTop()
         {
-            var v = Value();
+            var v = Value(out Root);
             Space();
             if (i != s.Length)
                 Fail();
@@ -239,25 +278,30 @@ static class JsonBuiltins
                 i++;
         }
 
-        JsValue Value()
+        JsValue Value(out ParseNode node)
         {
             Space();
             if (i >= s.Length)
                 Fail();
+            int start = i;
             char c = s[i];
+            JsValue v;
             switch (c)
             {
-                case '{': return Object();
-                case '[': return Array();
-                case '"': return String();
-                case 't': Literal("true"); return JsValue.True;
-                case 'f': Literal("false"); return JsValue.False;
-                case 'n': Literal("null"); return JsValue.Null;
+                case '{': return Object(out node);
+                case '[': return Array(out node);
+                case '"': v = String(); break;
+                case 't': Literal("true"); v = JsValue.True; break;
+                case 'f': Literal("false"); v = JsValue.False; break;
+                case 'n': Literal("null"); v = JsValue.Null; break;
+                default:
+                    if (c != '-' && !char.IsAsciiDigit(c))
+                        Fail();
+                    v = Number();
+                    break;
             }
-            if (c == '-' || char.IsAsciiDigit(c))
-                return Number();
-            Fail();
-            return default;
+            node = record ? new ParseNode { Value = v, Source = s[start..i] } : null;
+            return v;
         }
 
         void Literal(string word)
@@ -349,10 +393,11 @@ static class JsonBuiltins
             }
         }
 
-        JsValue Array()
+        JsValue Array(out ParseNode node)
         {
             i++;
             var arr = realm.NewArray();
+            node = record ? new ParseNode { Value = arr, Elements = [] } : null;
             Space();
             if (i < s.Length && s[i] == ']')
             {
@@ -361,7 +406,8 @@ static class JsonBuiltins
             }
             while (true)
             {
-                arr.Push(Value());
+                arr.Push(Value(out var element));
+                node?.Elements.Add(element);
                 Space();
                 if (i < s.Length && s[i] == ',')
                 {
@@ -377,10 +423,11 @@ static class JsonBuiltins
             }
         }
 
-        JsValue Object()
+        JsValue Object(out ParseNode node)
         {
             i++;
             var o = realm.NewObject();
+            node = record ? new ParseNode { Value = o, Properties = new(StringComparer.Ordinal) } : null;
             Space();
             if (i < s.Length && s[i] == '}')
             {
@@ -397,7 +444,9 @@ static class JsonBuiltins
                 if (i >= s.Length || s[i] != ':')
                     Fail();
                 i++;
-                o.CreateDataProperty(key, Value());
+                o.CreateDataProperty(key, Value(out var property));
+                if (node is not null)
+                    node.Properties[key] = property;
                 Space();
                 if (i < s.Length && s[i] == ',')
                 {

@@ -6,6 +6,9 @@ static class Builtins
     public static void Install(Realm r)
     {
         r.ThrowTypeError = new NativeFunction(r, "", 0, static (_, _) => throw JsException.TypeError("'caller', 'callee', and 'arguments' properties may not be accessed on strict mode functions or the arguments objects for calls to them"));
+        var frozen = new PropertyDescriptor { Configurable = false, Present = PropertyDescriptor.Fields.Configurable };
+        r.ThrowTypeError.DefineOwnProperty("length", frozen);
+        r.ThrowTypeError.DefineOwnProperty("name", frozen);
         r.ThrowTypeError.PreventExtensions();
         ObjectBuiltins.Install(r);
         ReflectBuiltins.Install(r);
@@ -22,9 +25,28 @@ static class Builtins
         DateBuiltins.Install(r);
         Collections.Install(r);
         GlobalBuiltins.Install(r);
+        UriBuiltins.Install(r);
+        AnnexB.InstallEscape(r);
     }
 
     public static JsValue Arg(ReadOnlySpan<JsValue> args, int i) => i < args.Length ? args[i] : JsValue.Undefined;
+
+    /// <summary>GetFunctionRealm: a bound function's is its target's.</summary>
+    public static Realm FunctionRealm(JsObject f, Realm fallback)
+    {
+        while (f is BoundFunction bound)
+            f = bound.Target;
+        return JsFunction.RealmOf(f, fallback);
+    }
+
+    /// <summary>GetPrototypeFromConstructor: <paramref name="intrinsic"/> of <paramref name="newTarget"/>'s realm when its
+    /// <c>prototype</c> is not an object.</summary>
+    public static JsObject PrototypeFrom(JsObject newTarget, Realm realm, Func<Realm, JsObject> intrinsic)
+    {
+        if (newTarget is null)
+            return intrinsic(realm);
+        return newTarget.Get("prototype").O as JsObject ?? intrinsic(FunctionRealm(newTarget, realm));
+    }
 
     public static JsObject RequireObject(JsValue v, string what) =>
         v.O as JsObject ?? throw JsException.TypeError($"{what} called on non-object");
@@ -112,6 +134,17 @@ static class Builtins
     {
         if (!o.DefineOwnProperty(key, desc))
             throw JsException.TypeError($"Cannot redefine property: {JsFunction.NameFor(key)}");
+    }
+
+    /// <summary>SetterThatIgnoresPrototypeProperties: an own data property on the receiver, never one on <paramref name="home"/>.</summary>
+    public static void SetIgnoringPrototype(JsObject o, JsObject home, object key, JsValue v)
+    {
+        if (o == home)
+            throw JsException.TypeError($"Cannot assign to read only property '{JsFunction.NameFor(key)}' of the prototype");
+        if (o.GetOwnProperty(key, out _))
+            SetOrThrow(o, key, v);
+        else if (!o.CreateDataProperty(key, v))
+            throw JsException.TypeError($"Cannot define property {JsFunction.NameFor(key)}, object is not extensible");
     }
 
     public static void DeleteOrThrow(JsObject o, object key)

@@ -44,8 +44,7 @@ static class FunctionBuiltins
         r.Method(proto, "toString", 0, (t, _) => t.O switch
         {
             ScriptFunction f => f.Code.SourceText,
-            ProxyFunction => "function () { [native code] }",
-            JsFunction f => $"function {(f.Get("name").O as string ?? "")}() {{ [native code] }}",
+            JsObject { IsCallable: true } f => NativeSource(f),
             _ => throw JsException.TypeError("Function.prototype.toString requires that 'this' be a Function"),
         });
         var hasInstance = new NativeFunction(r, "[Symbol.hasInstance]", 1, (t, a) => t.O is JsObject f && Operators.OrdinaryHasInstance(f, Arg(a, 0)));
@@ -53,6 +52,27 @@ static class FunctionBuiltins
         var thrower = new Accessor(r.ThrowTypeError, r.ThrowTypeError);
         proto.AddProperty("caller", new JsValue(thrower), PropertyFlags.Accessor | PropertyFlags.Configurable);
         proto.AddProperty("arguments", new JsValue(new Accessor(r.ThrowTypeError, r.ThrowTypeError)), PropertyFlags.Accessor | PropertyFlags.Configurable);
+    }
+
+    /// <summary>The NativeFunction syntax (§20.2.3.5): the name only where it parses as
+    /// <c>NativeFunctionAccessor? PropertyName</c> (a bound function's <c>bound f</c> does not).</summary>
+    static string NativeSource(JsObject f)
+    {
+        string name = f is NativeFunction && f.GetOwnProperty("name", out var d) && d.IsData ? d.Value.O as string ?? "" : "";
+        string property = name.StartsWith("get ", StringComparison.Ordinal) || name.StartsWith("set ", StringComparison.Ordinal) ? name[4..] : name;
+        bool valid = property.Length > 2 && property[0] == '[' && property[^1] == ']' && IsIdentifierName(property[1..^1].Replace("Symbol.", ""))
+            || IsIdentifierName(property);
+        return $"function {(valid ? name : "")}() {{ [native code] }}";
+    }
+
+    static bool IsIdentifierName(string s)
+    {
+        if (s.Length == 0 || !(char.IsLetter(s[0]) || s[0] is '$' or '_'))
+            return false;
+        foreach (char c in s)
+            if (!(char.IsLetterOrDigit(c) || c is '$' or '_'))
+                return false;
+        return true;
     }
 
     static JsObject CreateDynamic(Realm r, ReadOnlySpan<JsValue> args, JsObject newTarget)
@@ -64,8 +84,8 @@ static class FunctionBuiltins
         if (r.DynamicFunction is null)
             throw JsException.Error(ErrorKind.EvalError, "Code generation from strings is not available");
         var f = r.DynamicFunction(r, parameters, body);
-        if (newTarget is not null && newTarget != r.FunctionConstructor && newTarget.Get("prototype").O is JsObject p)
-            f.SetPrototypeOf(p);
+        if (newTarget is not null && newTarget != r.FunctionConstructor)
+            f.SetPrototypeOf(PrototypeFrom(newTarget, r, static realm => realm.FunctionPrototype));
         return f;
     }
 }
