@@ -3,27 +3,24 @@ using BlazorNative.Browser.App.Model;
 using BlazorNative.Components;
 using BlazorNative.Css;
 using BlazorNative.Dom;
+using BlazorNative.Mirror;
 using BlazorNative.Parsing;
 
 namespace BlazorNative.Browser.App.Native;
 
 /// <summary>
 /// <see cref="IContentArea"/> on Blazor Native: the browser page's <c>iframe</c> shows documents this resolves its
-/// <c>src</c> to (the engine's <see cref="FrameResolver"/>, Mirror-Plan N1), each loaded by the engine's
-/// <see cref="DocumentLoader"/> through the page's <see cref="PageResources"/>.
+/// <c>src</c> to, fetched through the page's <see cref="PageResources"/>. In a window it is the engine's
+/// <see cref="FrameResolver"/> (Mirror-Plan N1), each document loaded by the engine's <see cref="DocumentLoader"/>; run as
+/// a view of another app's page (os.net's desktop tab), the browser's document is mirrored into that page, and its frame's
+/// documents are supplied through the view's mirror (<see cref="MirrorGuest.FrameResolver"/>, Mirror-Plan N10), which
+/// mirrors each into the host, where it is laid out.
 /// </summary>
 /// <remarks>
-/// <para>
 /// A shown document's <c>src</c> is <c>browser-page:N</c>, a new N each time, so the frame resolves it anew. Any other
 /// source the resolver is asked for is a link followed in the shown document (the engine's frame navigation, which hands
 /// the resolver the link's absolute URL): the frame keeps its document and the browser is told; a link to a fragment of
 /// the same document scrolls there, as the engine does on load.
-/// </para>
-/// <para>
-/// The frame needs the page's own view, which a window has. An app run as a view of another app's page (os.net's desktop
-/// tab) is rendered headless into a mirrored document that the host resolves frames for, and so cannot show one: Browser-Plan
-/// §4.2 asks Blazor Native for a guest's content frames.
-/// </para>
 /// </remarks>
 public sealed class NativeContentArea : IContentArea, IDisposable
 {
@@ -32,24 +29,35 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     private readonly UiWindow _window;
     private readonly IPageLoader _loader;
     private readonly IPageScripts _scripts;
-    private readonly bool _asView;
-    private readonly Dictionary<string, PageDocument> _pending = new Dictionary<string, PageDocument>(StringComparer.Ordinal);
-    private PageDocument _shown;
+    private readonly MirrorGuest _mirror;
+    private readonly Dictionary<string, Entry> _pending = new Dictionary<string, Entry>(StringComparer.Ordinal);
+    private Entry _shown;
     private DocumentFrames _frames;
     private FrameResolver _before;
     private int _next;
     private readonly TaskCompletionSource _ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    /// <summary>A document shown or to be shown, with the port its resources come through; as a view, what its frame's mirror is given.</summary>
+    private sealed class Entry(PageDocument page, PageResources resources)
+    {
+        public PageDocument Page { get; } = page;
+        public PageResources Resources { get; } = resources;
+        public MirrorFrameDocument Frame { get; set; }
+    }
+
     public NativeContentArea(UiWindow window, IPageLoader loader, IPageScripts scripts)
     {
         (_window, _loader, _scripts) = (window, loader, scripts);
-        _asView = UiViewConnection.Current != null;
-        if (_asView)
+        _mirror = window.Mirror;
+        if (_mirror != null)
+        {
+            _mirror.FrameResolver = ResolveAsView;
             _ready.SetResult();
+        }
         // A page rendered as a whole document is made after its first render, which makes this.
-        if (window.Page != null)
+        else if (window.Page != null)
             Attach();
-        else if (!_asView)
+        else
             window.RequestAnimationFrame(_ => Attach());
     }
 
@@ -92,46 +100,62 @@ public sealed class NativeContentArea : IContentArea, IDisposable
 
     public string Show(PreparedPage page)
     {
-        if (_asView)
-            throw new PageLoadException("The browser runs as a view of another app's page (a desktop tab), whose frames that app resolves: Blazor Native does not yet let a view show documents of its own in a frame (Browser-Plan §4.2).");
-        Attach();
-        if (_frames == null)
+        if (_mirror == null)
+            Attach();
+        if (_mirror == null && _frames == null)
             throw new PageLoadException("The browser's window has no page yet.");
         var prepared = (Prepared)page.Content;
         var diagnostics = new Diagnostics();
         string location = page.Url.AbsoluteUri;
-        DocumentView view = DocumentLoader.Load(location, prepared.Markup, _window.Page.Text, prepared.Resources, diagnostics)
-            ?? throw new PageLoadException($"{location}: the parser refused the document it had accepted.");
-        var shown = new PageDocument(page.Url, view.Document, ScriptsOf(view.Document), view);
+        PageDocument shown;
+        if (_mirror != null)
+        {
+            // As a view the host styles and lays the document out: only the document is made here.
+            Document document = MarkupParser.Parse(prepared.Markup, NameOf(page.Url), new AtomTable(), diagnostics)
+                ?? throw new PageLoadException($"{location}: the parser refused the document it had accepted.");
+            shown = new PageDocument(page.Url, document, ScriptsOf(document), null);
+        }
+        else
+        {
+            DocumentView view = DocumentLoader.Load(location, prepared.Markup, _window.Page.Text, prepared.Resources, diagnostics)
+                ?? throw new PageLoadException($"{location}: the parser refused the document it had accepted.");
+            shown = new PageDocument(page.Url, view.Document, ScriptsOf(view.Document), view);
+        }
         _scripts.DocumentLoaded(shown);
         string source = SourcePrefix + ++_next;
-        foreach (PageDocument stale in _pending.Values)
-            _scripts.DocumentUnloaded(stale);
+        foreach (Entry stale in _pending.Values)
+            _scripts.DocumentUnloaded(stale.Page);
         _pending.Clear();
-        _pending[source] = shown;
+        _pending[source] = new Entry(shown, prepared.Resources);
         return source;
     }
 
     private DocumentView Resolve(Element frame, string source)
+        => Pick(source) is { } entry ? entry.Page.View
+            : _shown == null && !source.StartsWith(SourcePrefix, StringComparison.Ordinal) ? _before?.Invoke(frame, source) : null;
+
+    /// <summary>As a view: the document the frame shows, which the view's mirror mirrors into the host's page.</summary>
+    private MirrorFrameDocument ResolveAsView(Element frame, string source)
+        => Pick(source) is { } entry ? entry.Frame ??= new MirrorFrameDocument(entry.Page.Document, entry.Page.Url.AbsoluteUri, entry.Resources) : null;
+
+    /// <summary>
+    /// The document the frame shows for <paramref name="source"/>: a new one <see cref="Show"/> named, else the one shown,
+    /// for its own source or a link followed in it (a link to another document is told to the browser); null before any.
+    /// </summary>
+    private Entry Pick(string source)
     {
-        if (_pending.Remove(source, out PageDocument next))
+        if (_pending.Remove(source, out Entry next))
         {
             if (_shown != null)
-                _scripts.DocumentUnloaded(_shown);
+                _scripts.DocumentUnloaded(_shown.Page);
             _shown = next;
-            return next.View;
+            return next;
         }
-        if (source.StartsWith(SourcePrefix, StringComparison.Ordinal))
-            return _shown?.View;
-        if (_shown == null)
-            return _before?.Invoke(frame, source);
-        if (Uri.TryCreate(source, UriKind.Absolute, out Uri url))
-        {
-            if (url.Fragment.Length > 0 && SameDocument(url, _shown.Url))
-                return _shown.View;
+        if (_shown == null || source.StartsWith(SourcePrefix, StringComparison.Ordinal))
+            return _shown;
+        if (Uri.TryCreate(source, UriKind.Absolute, out Uri url) && !(url.Fragment.Length > 0 && SameDocument(url, _shown.Page.Url)))
             LinkFollowed?.Invoke(url);
-        }
-        return _shown.View;
+        return _shown;
     }
 
     private static bool SameDocument(Uri a, Uri b) => string.Equals(a.GetLeftPart(UriPartial.Query), b.GetLeftPart(UriPartial.Query), StringComparison.Ordinal);
@@ -212,12 +236,14 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     public void Dispose()
     {
         if (_shown != null)
-            _scripts.DocumentUnloaded(_shown);
-        foreach (PageDocument pending in _pending.Values)
-            _scripts.DocumentUnloaded(pending);
+            _scripts.DocumentUnloaded(_shown.Page);
+        foreach (Entry pending in _pending.Values)
+            _scripts.DocumentUnloaded(pending.Page);
         _pending.Clear();
         _shown = null;
         if (_frames != null)
             _frames.Resolver = _before;
+        if (_mirror != null && _mirror.FrameResolver == ResolveAsView)
+            _mirror.FrameResolver = null;
     }
 }

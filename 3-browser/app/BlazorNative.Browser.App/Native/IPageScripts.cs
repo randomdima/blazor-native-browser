@@ -25,7 +25,10 @@ public interface IPageScripts
 /// <param name="Url">Its URL after redirects: its origin and what its relative URLs resolve against.</param>
 /// <param name="Document">The engine's DOM, which the bindings call directly.</param>
 /// <param name="Scripts">Its <c>script</c> elements in document order; an element's <c>src</c> or text says what it runs.</param>
-/// <param name="View">The document's view: its style, layout and frames.</param>
+/// <param name="View">
+/// The document's view: its style, layout and frames. Null when the browser runs as a view of another app's page, where
+/// that page styles and lays the document out (Blazor Native's Mirror-Plan N10).
+/// </param>
 public sealed record PageDocument(Uri Url, Document Document, IReadOnlyList<Element> Scripts, DocumentView View);
 
 /// <summary>BR0's script engine: none. Scripts are left as text.</summary>

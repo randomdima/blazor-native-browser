@@ -22,7 +22,7 @@ Findings, gotchas, tools and environment facts that are not decisions (those are
 - **Reading its screen in QEMU:** os.net's `/screen` cannot read back an app's Venus scanout (`Unreadable: browser's lease of the virtio-gpu scanout`); QEMU's VNC (127.0.0.1:5900 with `--headless`) can. On the device `/screen` (`osnet-remote screen FILE`) reads the AMD scanout.
 - **Driving it:** `osnet-remote input -` takes `click X Y`, `key end`, `key shift+home`, `type TEXT`, `key enter`, `wait MS` lines, in device px (the device's 200 % doubles the CSS px: the address at about (1200, 44), Back at (48, 44)).
 - **A test server for the device:** the development machine's firewall refuses the LAN's connections to an ad-hoc port, so the device's pages were files put on its `/disk` (`osnet-remote put`) and `http://example.com/` over the internet; QEMU's guest reaches the development machine's loopback as `10.0.2.2`.
-- **Trying a change on os.net without an image:** `osnet-remote put` the new `browser.dll` over `/disk/apps/browser.dll` and `start browser`; os.net builds the reflection metadata of a changed assembly at its start.
+- **Trying a change on os.net without an image:** `osnet-remote put` the new `browser.dll` over `/disk/apps/browser.dll` and `start browser`; os.net builds the reflection metadata of a changed assembly at its start. Not for Blazor Native's assemblies, which every UI app shares: put by hand over the device's own image (2026-12-12), the desktop restarted on them but the browser's view failed with `AmbiguousMatchException` naming `BlazorNative.Mirror`; `osnet-remote reload --image=desktop-device` from os.net (its data disk and metadata of one build) ran them.
 
 ## The JavaScript engine
 

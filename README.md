@@ -54,5 +54,5 @@ Headless, as Blazor Native's apps run (its README, Building): `BLAZOR_NATIVE_PLA
 
 What shows: well-formed pages (Blazor Native's strict parser; most real sites show the error page with its diagnostics until its spec HTML parser, Browser-Plan §4.2), their stylesheets and PNG and SVG images. No JavaScript runs yet.
 
-On os.net: pack it here (`-t:Pack`), then in os.net `dotnet run --project common/tools/qemu -- --image=browser` boots into it full screen (os.net's `4-apps/ui/README.md`). From the desktop's home screen it opens as a tab, where the content area cannot show pages yet (Browser-Plan §4.2, Tech-Debt B2).
+On os.net: pack it here (`-t:Pack`), then in os.net `dotnet run --project common/tools/qemu -- --image=browser` boots into it full screen (os.net's `4-apps/ui/README.md`). From the desktop's home screen it opens as a tab, a view of the desktop's page, where pages show as well (Blazor Native's Mirror-Plan N10).
 
