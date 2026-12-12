@@ -18,6 +18,7 @@ static class Builtins
         ErrorBuiltins.Install(r);
         JsonBuiltins.Install(r);
         DateBuiltins.Install(r);
+        Collections.Install(r);
         GlobalBuiltins.Install(r);
     }
 

@@ -29,6 +29,7 @@ public sealed partial class Realm
     public JsArray ArrayPrototype;
     public JsObject StringPrototype, NumberPrototype, BooleanPrototype, SymbolPrototype, DatePrototype;
     public JsObject IteratorPrototype, ArrayIteratorPrototype, StringIteratorPrototype;
+    public JsObject MapPrototype, SetPrototype, WeakMapPrototype, WeakSetPrototype, MapIteratorPrototype, SetIteratorPrototype;
     public JsObject ErrorPrototype;
     public readonly JsObject[] ErrorPrototypes = new JsObject[7];
     public readonly JsFunction[] ErrorConstructors = new JsFunction[7];
