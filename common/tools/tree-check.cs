@@ -171,7 +171,7 @@ static class Folders
 {
     const int MaxSubfolders = 6;
     const int MaxFiles = 15;
-    static readonly string[] RootOnly = ["LICENSE", "global.json"];
+    static readonly string[] RootOnly = ["LICENSE", "global.json", "NuGet.config"];
 
     /// <summary>A file a folder with subfolders may hold: its README and docs, the build manifests that compose its
     /// subfolders, and dot-files.</summary>

@@ -1,0 +1,23 @@
+@* The settings menu: placeholders until BR2's settings, history and downloads pages. *@
+<div class="menu" role="menu">
+    <button class="item" role="menuitem" @onclick="OnHome">
+        <span class="label">Home page</span>
+        <span class="detail">@Home</span>
+    </button>
+    <div class="separator"></div>
+    <button class="item" role="menuitem" disabled="disabled">
+        <span class="label">Settings</span>
+        <span class="detail">To come</span>
+    </button>
+    <button class="item" role="menuitem" @onclick="OnAbout">
+        <span class="label">About</span>
+    </button>
+</div>
+
+@code {
+    [Parameter] public Uri Home { get; set; }
+
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    [Parameter] public EventCallback OnAbout { get; set; }
+}

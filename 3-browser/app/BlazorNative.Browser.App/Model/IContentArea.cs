@@ -1,0 +1,30 @@
+namespace BlazorNative.Browser.App.Model;
+
+/// <summary>
+/// What shows a page's document (Hosting-Model-Plan §2's contract: the page's own needs behind its own interface): a frame
+/// in the browser's document, implemented at native startup on Blazor Native's engine.
+/// </summary>
+public interface IContentArea
+{
+    /// <summary>
+    /// Off the UI thread: <paramref name="markup"/> parsed as the document at <paramref name="url"/>, and the resources it
+    /// names fetched through the loader, so that <see cref="Show"/> waits on none of them.
+    /// </summary>
+    Task<PreparedPage> PrepareAsync(Uri url, string markup, CancellationToken cancellation);
+
+    /// <summary>Completes once <see cref="Show"/> can be called: the browser's page exists.</summary>
+    Task Ready { get; }
+
+    /// <summary>On the UI thread: the prepared document made the frame's next one; the frame's <c>src</c> that shows it.</summary>
+    /// <exception cref="PageLoadException">The content area cannot show documents here (its message says why).</exception>
+    string Show(PreparedPage page);
+
+    /// <summary>A link followed in the shown document, to the absolute URL given: the browser navigates there or not.</summary>
+    event Action<Uri> LinkFollowed;
+}
+
+/// <summary>A document ready to show, or the parser's reasons for refusing it (<see cref="Refused"/>).</summary>
+/// <param name="Title">The document's <c>title</c>, trimmed; null for none.</param>
+/// <param name="Diagnostics">The parser's errors, located; the error page lists them.</param>
+/// <param name="Content">The content area's own state for <see cref="IContentArea.Show"/>.</param>
+public sealed record PreparedPage(Uri Url, string Title, bool Refused, IReadOnlyList<string> Diagnostics, object Content);

@@ -1,0 +1,145 @@
+using System.Diagnostics;
+using BlazorNative.Images;
+
+namespace BlazorNative.Browser.Tests.Browser;
+
+/// <summary>
+/// The app itself, headless (Blazor Native's off-screen platform, through Vulkan): a page from a local server shown in the
+/// content frame, an address typed and entered, the error page, Back. Its frames are kept in <c>build/test-results/browser/</c>.
+/// </summary>
+public sealed class AppTests : IDisposable
+{
+    private const uint Green = 0x2DA44E;
+    private readonly TestServer _server = new TestServer();
+
+    public AppTests()
+    {
+        _server.Add("index.html", "text/html", """
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="utf-8" />
+                <title>Local test page</title>
+                <link rel="stylesheet" href="css/style.css" />
+            </head>
+            <body>
+                <h1>Hello from a local server</h1>
+                <div class="block"></div>
+                <p><img src="/dot.svg" alt="dot" /> An image by a root-relative URL, a sheet by a relative one.</p>
+                <script>document.title = "not run yet";</script>
+            </body>
+            </html>
+            """)
+            .Add("css/style.css", "text/css", "body { font-family: sans-serif; margin: 24px; } .block { width: 200px; height: 100px; background: #2da44e; }")
+            .Add("dot.svg", "image/svg+xml", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\" width=\"40\" height=\"40\"><circle cx=\"5\" cy=\"5\" r=\"5\" fill=\"#cf222e\"/></svg>")
+            .Add("bad.html", "text/html", "<html><head><title>Bad</title></head><body><p>open <b>bold</p></body></html>");
+    }
+
+    [Fact]
+    public void ShowsAPageAndItsResources()
+    {
+        (string output, DecodedImage frame) = Run("loaded", _server["index.html"], input: null, seconds: 3);
+        Assert.Contains($"browser: shown {_server["index.html"]} \"Local test page\"", output);
+        // The sheet's block, 200 x 100 CSS px at ratio 1, in the content frame below the toolbar.
+        Assert.InRange(Count(frame, Green), 19_000, 20_100);
+        Assert.Contains("/dot.svg", _server.Requests);
+    }
+
+    [Fact]
+    public void EnterNavigatesTheErrorPageShowsAndBackReturns()
+    {
+        string input = $"wait 1200; click 600,22; key End; key Shift+Home; type {_server["bad.html"]}; key Enter; wait 1000; click 24,22; wait 1000";
+        (string output, DecodedImage frame) = Run("back", _server["index.html"], input, seconds: 5);
+        string[] lines = output.Split('\n').Select(line => line.TrimEnd('\r')).Where(line => line.StartsWith("browser: shown", StringComparison.Ordinal) || line.StartsWith("browser: failed", StringComparison.Ordinal) || line.StartsWith("browser:   ", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(4, lines.Length);
+        Assert.StartsWith($"browser: shown {_server["index.html"]}", lines[0]);
+        Assert.StartsWith($"browser: failed {_server["bad.html"]}: This page cannot be shown yet", lines[1]);
+        Assert.StartsWith("browser:   bad.html:1:", lines[2]);
+        Assert.EndsWith("error: </p> closes <b>", lines[2]);
+        Assert.StartsWith($"browser: shown {_server["index.html"]}", lines[3]);
+        Assert.InRange(Count(frame, Green), 19_000, 20_100);
+    }
+
+    [Fact]
+    public void TheErrorPageIsDrawn()
+    {
+        (string output, DecodedImage frame) = Run("error", _server["bad.html"], input: null, seconds: 3);
+        Assert.Contains("browser: failed", output);
+        // The error page's background, and the diagnostics' red text.
+        Assert.Equal(0xF6F8FAu, Pixel(frame, 640, 700));
+        Assert.True(CountNear(frame, 0xCF222E) > 50);
+    }
+
+    private static (string Output, DecodedImage Frame) Run(string name, Uri url, string input, int seconds)
+    {
+        string results = Path.Combine(Repository, "build", "test-results", "browser");
+        Directory.CreateDirectory(results);
+        string png = Path.Combine(results, name + ".png");
+        File.Delete(png);
+        var start = new ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = AppDirectory };
+        start.ArgumentList.Add(Path.Combine(AppDirectory, "browser.dll"));
+        start.ArgumentList.Add($"--Browser:Url={url}");
+        start.ArgumentList.Add($"--Seconds={seconds}");
+        start.Environment["BLAZOR_NATIVE_PLATFORM"] = "Headless";
+        start.Environment["BLAZOR_NATIVE_HEADLESS_PNG"] = png;
+        start.Environment["BLAZOR_NATIVE_RATIO"] = "1";
+        if (input != null)
+            start.Environment["BLAZOR_NATIVE_HEADLESS_INPUT"] = input;
+        using Process app = Process.Start(start)!;
+        Task<string> error = app.StandardError.ReadToEndAsync();
+        string output = app.StandardOutput.ReadToEnd();
+        Assert.True(app.WaitForExit(TimeSpan.FromSeconds(seconds + 60)), "the browser did not end");
+        Assert.True(app.ExitCode == 0, $"the browser exited with {app.ExitCode} (3: no Vulkan device)\n{output}\n{error.Result}");
+        File.WriteAllText(Path.Combine(results, name + ".log"), output);
+        return (output, PngDecoder.Decode(File.ReadAllBytes(png)));
+    }
+
+    private static uint Pixel(DecodedImage image, int x, int y)
+    {
+        int at = (y * image.Width + x) * 4;
+        return (uint)(image.Rgba[at] << 16 | image.Rgba[at + 1] << 8 | image.Rgba[at + 2]);
+    }
+
+    private static int Count(DecodedImage image, uint rgb) => CountWhere(image, (r, g, b) => (uint)(r << 16 | g << 8 | b) == rgb);
+
+    private static int CountNear(DecodedImage image, uint rgb)
+        => CountWhere(image, (r, g, b) => Math.Abs(r - (int)(rgb >> 16)) < 40 && Math.Abs(g - (int)(rgb >> 8 & 0xFF)) < 40 && Math.Abs(b - (int)(rgb & 0xFF)) < 40);
+
+    private static int CountWhere(DecodedImage image, Func<int, int, int, bool> match)
+    {
+        int count = 0;
+        for (int at = 0; at < image.Rgba.Length; at += 4)
+        {
+            if (match(image.Rgba[at], image.Rgba[at + 1], image.Rgba[at + 2]))
+                count++;
+        }
+        return count;
+    }
+
+    /// <summary>The repository's root, above the test assembly's build folder.</summary>
+    private static string Repository
+    {
+        get
+        {
+            for (string dir = AppContext.BaseDirectory; dir != null; dir = Path.GetDirectoryName(dir))
+            {
+                if (File.Exists(Path.Combine(dir, "BlazorNative.Browser.proj")))
+                    return dir;
+            }
+            throw new InvalidOperationException("not inside the repository");
+        }
+    }
+
+    /// <summary>The app's own build, in the configuration the tests were built in (build/host/NAME/CONFIGURATION/TFM/).</summary>
+    private static string AppDirectory
+    {
+        get
+        {
+            string here = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            string framework = Path.GetFileName(here), configuration = Path.GetFileName(Path.GetDirectoryName(here));
+            return Path.Combine(Repository, "build", "bin", "BlazorNative.Browser.App", configuration!, framework!);
+        }
+    }
+
+    public void Dispose() => _server.Dispose();
+}

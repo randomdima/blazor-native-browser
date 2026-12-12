@@ -1,0 +1,34 @@
+@* The error page: in the browser's own document, as the page it stands for could not be. *@
+<section class="error">
+    <h1>@Error.Heading</h1>
+    @if (Url != null)
+    {
+        <p class="url">@Url</p>
+    }
+    <p class="message">@Error.Message</p>
+    @if (Error.Diagnostics.Count > 0)
+    {
+        <h2>What the parser reported</h2>
+        <ul class="diagnostics">
+            @foreach (string diagnostic in Error.Diagnostics.Take(MaxShown))
+            {
+                <li>@diagnostic</li>
+            }
+        </ul>
+        @if (Error.Diagnostics.Count > MaxShown)
+        {
+            <p class="more">and @(Error.Diagnostics.Count - MaxShown) more</p>
+        }
+    }
+    <button class="retry" @onclick="OnReload">Try again</button>
+</section>
+
+@code {
+    private const int MaxShown = 20;
+
+    [Parameter] public PageError Error { get; set; }
+
+    [Parameter] public Uri Url { get; set; }
+
+    [Parameter] public EventCallback OnReload { get; set; }
+}

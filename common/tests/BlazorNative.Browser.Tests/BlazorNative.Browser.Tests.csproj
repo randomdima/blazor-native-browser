@@ -4,6 +4,7 @@
   <ItemGroup>
     <ProjectReference Include="../../../1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
     <ProjectReference Include="../Test262/Test262.csproj" />
+    <ProjectReference Include="../../../3-browser/app/BlazorNative.Browser.App/BlazorNative.Browser.App.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

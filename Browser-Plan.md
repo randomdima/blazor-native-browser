@@ -149,7 +149,8 @@ Handed to Blazor Native as a requirements list (as its Embedding-Requirements.md
 - events named by string, synthetic dispatch, the spec's propagation and default-action rules, and passive listeners;
 - the DOM surface the bindings need: the full node and element API, `classList`, `dataset`, the CSSOM (`element.style`, `getComputedStyle`), geometry (`getBoundingClientRect`, offsets, scroll), ranges and selection, forms and their controls' values;
 - incremental layout (Blazor Native Tech-Debt S51), as scripts change the DOM every frame;
-- a frame or view hook for the browser's content area, built on `FrameResolver`, with navigation inside the frame.
+- a frame or view hook for the browser's content area, built on `FrameResolver`, with navigation inside the frame (Browser-Requirements WR36–WR38). BR0 found today's resolver enough for a first shell, used as it is: it is synchronous, so the browser fetches a page and its linked resources before it changes the frame's `src`; a link followed in the frame reaches the resolver as its absolute URL, which the browser takes as a navigation request; the frame tells the host nothing (title, progress), which the browser reads from its own parse;
+- **content frames in a view** (found at BR0): an app started as a view of another app's page (os.net's desktop tab, Mirror-Plan N6) renders into a mirrored document the host lays out, and the host resolves its frames, so the browser running as a desktop tab cannot show a page in its content frame. It needs the guest to supply its frames' documents (or their views) to the host.
 
 ### 4.3 What the browser needs from os.net
 
@@ -183,7 +184,7 @@ On the development machine (Linux), all of these exist already, so browser work 
 
 - **Layout follows Blazor Native's:** layers that depend only on those below them, feature slices, a tree check, and host tools under `tools/`. **Decided at B0 (2026-12-12):**
   - `1-javascript/`: the runtime library in the layer's `common/` slice (`BlazorNative.Browser.JavaScript.Runtime`, the base the compiler emits calls into), the compiler in `compiler/` (`BlazorNative.Browser.JavaScript.Compiler`); a slice per later area (regex, say) as it comes;
-  - `2-web/`: the web platform (§4.4), from WP1; `3-browser/`: the browser app, from BR1;
+  - `2-web/`: the web platform (§4.4), from WP1; `3-browser/`: the browser app (`app/`, `BlazorNative.Browser.App`, assembly `browser`), from BR0;
   - the root `common/`: `build/` (the targets of `BlazorNative.Browser.proj`), `tools/` (`tree-check.cs`), `tests/` (`BlazorNative.Browser.Tests`, one unit-test runner for every layer, and the test262 runner `Test262`);
   - the project-wide docs stay at the root.
 
@@ -264,13 +265,23 @@ Spikes first. Each spike is throwaway work in `.tmp/`, with its findings recorde
 
 | Stage | What | Gate |
 |---|---|---|
-| BR1 | The app in Razor on Blazor Native: an address bar, a content area hosting the page, back, forward and reload; an image definition for os.net | Static target sites load on the development machine and in QEMU |
+| BR0 | The UI shell, to integrate the JS engine into: the app in Razor on Blazor Native with its toolbar (back, reload, the address, a settings menu), a content frame showing the document at the URL through the engine's `FrameResolver`, the history, the page's title, an error page with the strict parser's diagnostics; `file:`, `http:` and `https:` through a temporary loader behind `IPageLoader` (NET1 replaces it); the JS seam (`IPageScripts`) with a no-op; runs in a window and headless | Unit tests of the address, history, loader, navigation and error page against local files and a local HTTP server; the app headless, its frames looked at. **Done 2026-12-12** (results below) |
+| BR1 | Real sites over the full network layer: the content area on NET1's asynchronous port and Blazor Native's content-area hook (WR36–WR38), forward; an image definition for os.net | Static target sites load on the development machine and in QEMU |
 | BR2 | Tabs, each with its own event loop and realm, released when closed; the downloads, history and settings pages | Ten tabs open and closed without growth on the development machine; on os.net once E49's collection lands |
 | BR3 | All target sites on the device through `osnet-remote`, with the benchmarks | §2's criteria on the device |
+
+**BR0's results (2026-12-12).** `3-browser/app/BlazorNative.Browser.App` (assembly `browser`): `Components/` (`BrowserPage.razor`, the whole document: the toolbar, a 2 px progress bar, the content frame, the settings menu over a scrim, the error panel) and `Model/` (`Browser`, the navigation; `BrowserHistory`; `Address`, the address bar's text to a URL; `SimplePageLoader`; `MediaTypes`) name nothing of Blazor Native; `Native/` holds the startup and `NativeContentArea`, the content frame on the engine. Icons are SVG files in `wwwroot` drawn as `img`s (the engine parses inline `svg` but does not draw it); no icon font.
+- **How a page shows:** the loader fetches it off the UI thread; plain text and PNG or SVG images are wrapped in a document; `NativeContentArea.PrepareAsync` parses it with the strict parser off the UI thread (a refusal gives the error page with its located errors) and fetches its linked sheets (their `@import`s and `@font-face` sources) and images into the page's `PageResources`; on the UI thread `Show` loads it with the engine's `DocumentLoader` through that port, tells `IPageScripts`, and gives the frame a new `src` (`browser-page:N`) that its resolver maps to the view. The engine's port is synchronous: a resource found only later (a background image, an image added by a change) blocks for one request (Tech-Debt B1).
+- **Navigation:** Enter in the address navigates; a link followed in the frame reaches the resolver as its absolute URL and becomes a navigation; a fragment of the same document scrolls there. The history gains an entry when a navigation ends, shown or failed; Back and Reload move or keep the entry (nothing is cached: each loads again); a navigation supersedes one still loading. An HTTP error with a page shows the page; with none, an error page.
+- **The JS seam** (`Native/IPageScripts.cs`): `DocumentLoaded(PageDocument)` before the document is first styled and laid out, and `DocumentUnloaded(PageDocument)` when it is no longer shown, on the UI thread; `PageDocument` is the URL after redirects, the engine's `Document`, its `script` elements in document order and its `DocumentView`. BR0 registers `NoPageScripts`; WP1 registers the engine's, a realm per document. Parser-blocking scripts wait for Blazor Native's WR3: until then every script is seen after the whole document is parsed.
+- **Blazor Native consumed as packages** (`BlazorNative.Components` at `BlazorNativeVersion`, `NuGet.config` naming `../blazor-native/build/packages`; Tech-Debt C2 closed). Licences: Blazor Native's own (MIT, its fonts OFL-1.1); nothing else added.
+- **Measured** (the development machine, headless at 1280×800): the first frame 414 ms after the process started; a local page with a sheet and an SVG image from the network to ready to show in 250–280 ms on its first load (most of it the first use of `HttpClient` and the parser, JIT included), a built-in page again in 1 ms.
+- **Found:** a real site (`https://example.com/`) is refused by the strict parser (`the value of 'lang' must be quoted`), as expected until WR1; the browser as an os.net desktop tab cannot show pages (§4.2, "content frames in a view"; Tech-Debt B2). A configuration key `Home` read the environment's `HOME` (Engineering-Notes).
 
 Order:
 - SP0–SP4 first, in parallel where they do not depend on each other.
 - Then B0, then JS1–JS3 together with WP1–WP2 and NET1.
+- BR0 beside JS1: the shell the engine is integrated into, so WP1 starts in a running browser.
 - BR1 as soon as WP1 and NET1 allow.
 - os.net's E49 and NET0 run in parallel in os.net, ahead of the first gates on the device.
 - JS6 (typed IL) once JS1–JS3 give a correct baseline to measure against.

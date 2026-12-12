@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!-- The browser app (Browser-Plan.md BR0): a stock Blazor app on Blazor Native's hosting model. Components/ and Model/
+       name nothing of Blazor Native; Native/ is its startup and the content area on the engine. `dotnet run` opens it in a
+       window, BLAZOR_NATIVE_PLATFORM=Headless runs it off screen. -->
+  <PropertyGroup>
+    <AssemblyName>browser</AssemblyName>
+    <RootNamespace>BlazorNative.Browser.App</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <!-- Its files are read from disk, not served: no .gz or .br beside them (as BlazorNative.Sdk sets). -->
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="BlazorNative.Components" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="BuiltIn/*.html" LogicalName="BuiltIn/%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="BlazorNative.Browser.Tests" />
+  </ItemGroup>
+</Project>

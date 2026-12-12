@@ -19,14 +19,14 @@ Layers that depend only on those below them, split into feature slices (Browser-
 |---|---|
 | [1-javascript/](1-javascript/) | The JavaScript engine: the runtime library (`common/`) and the compiler (`compiler/`) |
 | `2-web/` (from WP1) | The web platform: event loop, DOM bindings, web APIs, the network layer |
-| `3-browser/` (from BR1) | The browser app |
+| [3-browser/](3-browser/) | The browser app (from BR0) |
 | [common/](common/) | `build/` (the build's targets), `tools/` (the tree check), `tests/` (the unit tests, the test262 runner) |
 
 The docs stay at the root. Host code (tools, tests, runners) sits under a `tools/` or `tests/` folder and builds into `build/host/`; the rest into `build/bin/`.
 
 ## Building
 
-What it needs: the .NET 11 SDK (pinned by `global.json`) and git; `Test262` also the network once, to fetch test262.
+What it needs: the .NET 11 SDK (pinned by `global.json`) and git; Blazor Native's packages, packed in its checkout beside this one (`dotnet build ../blazor-native/BlazorNative.proj -t:Pack`, into `../blazor-native/build/packages`, which `NuGet.config` names); `Test` also a Vulkan device (the browser's app tests run it headless); `Test262` also the network once, to fetch test262.
 
 The build's root is `BlazorNative.Browser.proj`; its targets are in `common/build/`. `BlazorNative.Browser.slnx` beside it lists the projects for the IDE and for the build, so a command names the file: a bare `dotnet build` at the root fails with MSB1011. Package versions are in `Directory.Packages.props`.
 
@@ -37,3 +37,18 @@ The build's root is `BlazorNative.Browser.proj`; its targets are in `common/buil
 | `dotnet build BlazorNative.Browser.proj -t:Test262` | Fetches test262 at its pinned commit into `build/deps/test262` (once), runs it through the runner `common/tests/Test262` and writes pass rates per directory and per feature to `build/test262/ENGINE.md`, a summary on stdout. `-p:Test262Filter="language/expressions built-ins/Array"` runs some directories only; `-p:Test262Engine=parse` picks the engine (`parse`, the only one yet: Acornima's parse phase). |
 | `dotnet run --file common/tools/tree-check.cs -- --report` | The tree check alone, listing violations without failing. |
 | `dotnet clean BlazorNative.Browser.proj` | Deletes `build/`, the fetched test262 with it. |
+
+## Running the browser
+
+```sh
+dotnet run --project 3-browser/app/BlazorNative.Browser.App -c Release                              # a window (Wayland)
+dotnet run --project 3-browser/app/BlazorNative.Browser.App -c Release -- --Browser:Url=example.com  # opening an address
+dotnet build/bin/BlazorNative.Browser.App/Release/net11.0/browser.dll --Browser:Url=/path/page.html  # once built
+```
+
+The toolbar has Back, Reload, the address (Enter goes there: a URL, a host such as `localhost:8080`, or a file's path) and the settings menu (Home, About). `--Browser:Home=URL` sets the home page (`about:home` by default), `--Seconds=N` ends it after N seconds. Each navigation is logged on stdout (`browser: shown URL "TITLE" in N ms`, `browser: failed URL: …` with the parser's errors).
+
+Headless, as Blazor Native's apps run (its README, Building): `BLAZOR_NATIVE_PLATFORM=Headless` draws off screen, `BLAZOR_NATIVE_HEADLESS_PNG=FILE` writes the last frame, `BLAZOR_NATIVE_HEADLESS_INPUT="wait 800; click 600,22; key End; key Shift+Home; type localhost:8080; key Enter"` drives it.
+
+What shows: well-formed pages (Blazor Native's strict parser; most real sites show the error page with its diagnostics until its spec HTML parser, Browser-Plan §4.2), their stylesheets and PNG and SVG images. No JavaScript runs yet. Under os.net's desktop as a view (a tab) the content area cannot show pages yet (Browser-Plan §4.2, Tech-Debt B2).
+

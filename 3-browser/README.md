@@ -1,0 +1,9 @@
+# 3-browser — the browser app
+
+The browser as a Blazor Native app: its toolbar and pages in Razor, a page's document shown by the engine in a frame. It builds on the layers below (layers: [Browser-Plan.md](../Browser-Plan.md) §4.5) and on Blazor Native's packages.
+
+| Slice | Holds |
+| --- | --- |
+| [app/](app/) | `BlazorNative.Browser.App` (`browser`): the toolbar (back, reload, the address, the settings menu), the content frame, the error page, the history; BR0's loader (`Model/SimplePageLoader.cs`, until NET1) and the seam the JavaScript engine plugs into (`Native/IPageScripts.cs`) |
+
+The app keeps to Blazor Native's hosting-model contract (its Hosting-Model-Plan §2): `Components/` and `Model/` name nothing of the engine, only `Native/` does, the startup and the content area (`NativeContentArea`). How to run it: [README.md](../README.md), "Running the browser".

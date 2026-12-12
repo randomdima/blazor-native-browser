@@ -4,9 +4,15 @@
   <PropertyGroup Condition="!$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').Replace('\', '/').StartsWith('.tmp/'))">
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
+  <PropertyGroup>
+    <!-- Blazor Native's packages (NuGet.config names their folder); packing the same version again replaces it. -->
+    <BlazorNativeVersion>0.1.0-dev</BlazorNativeVersion>
+  </PropertyGroup>
   <ItemGroup>
     <!-- BSD-3-Clause (nuspec licence expression); lib/ only, no build targets. -->
     <PackageVersion Include="Acornima" Version="1.9.3" />
+    <!-- MIT (Blazor Native's own); BlazorNative.App's buildTransitive copies its fonts (SIL OFL) beside the app. -->
+    <PackageVersion Include="BlazorNative.Components" Version="$(BlazorNativeVersion)" />
   </ItemGroup>
   <ItemGroup Label="Host only">
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />

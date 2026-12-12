@@ -1,0 +1,92 @@
+@implements IDisposable
+@inject IPageLoader Loader
+@inject IContentArea Content
+@inject BrowserSettings Options
+@inject IBrowserLog Log
+
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="browser.css" />
+    <link rel="icon" type="image/svg+xml" href="browser.svg" />
+    <HeadOutlet />
+</head>
+<body>
+    <PageTitle>@(string.IsNullOrEmpty(browser.Title) ? "Browser" : $"{browser.Title} · Browser")</PageTitle>
+    <nav class="toolbar">
+        <button class="tool back" title="Back" disabled="@(!browser.CanGoBack)" @onclick="Back"><img src="browser-back.svg" alt="Back" /></button>
+        <button class="tool reload" title="Reload" @onclick="Reload"><img src="browser-reload.svg" alt="Reload" /></button>
+        <input class="address" type="text" spellcheck="false" placeholder="Address or path" title="@browser.Title"
+               @bind="address" @bind:event="oninput" @onkeydown="AddressKey" />
+        <button class="tool settings @(menuOpen ? "open" : "")" title="Settings" @onclick="ToggleMenu"><img src="browser-settings.svg" alt="Settings" /></button>
+    </nav>
+    <div class="@(browser.State == PageState.Loading ? "progress loading" : "progress")"></div>
+    <main class="content">
+        @if (browser.FrameSource != null)
+        {
+            <iframe class="page" src="@browser.FrameSource"></iframe>
+        }
+        @if (browser.State == PageState.Failed && browser.Error is { } error)
+        {
+            <ErrorPanel Error="error" Url="browser.Url" OnReload="Reload" />
+        }
+        @if (menuOpen)
+        {
+            <div class="scrim" @onclick="CloseMenu"></div>
+            <SettingsMenu Home="browser.Home" OnHome="Home" OnAbout="About" />
+        }
+    </main>
+</body>
+</html>
+
+@code {
+    private Browser browser;
+    private string address = "";
+    private bool menuOpen;
+
+    protected override void OnInitialized()
+    {
+        browser = new Browser(Loader, Content, Options.Home) { Dispatch = InvokeAsync };
+        browser.Changed += OnChanged;
+        browser.Navigated += Log.Navigated;
+        _ = browser.NavigateAsync(Options.Start ?? Options.Home);
+    }
+
+    private void OnChanged() => InvokeAsync(() =>
+    {
+        address = Address.Display(browser.Url);
+        StateHasChanged();
+    });
+
+    private async Task AddressKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await browser.NavigateAsync(address);
+    }
+
+    private Task Back() => browser.BackAsync();
+
+    private Task Reload() => browser.ReloadAsync();
+
+    private void ToggleMenu() => menuOpen = !menuOpen;
+
+    private void CloseMenu() => menuOpen = false;
+
+    private Task Home()
+    {
+        menuOpen = false;
+        return browser.HomeAsync();
+    }
+
+    private Task About()
+    {
+        menuOpen = false;
+        return browser.NavigateAsync(new Uri("about:browser"));
+    }
+
+    public void Dispose()
+    {
+        browser.Changed -= OnChanged;
+        browser.Navigated -= Log.Navigated;
+    }
+}

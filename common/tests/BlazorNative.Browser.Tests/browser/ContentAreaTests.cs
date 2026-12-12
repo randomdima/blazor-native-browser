@@ -1,0 +1,79 @@
+using BlazorNative.Browser.App.Model;
+using BlazorNative.Browser.App.Native;
+
+namespace BlazorNative.Browser.Tests.Browser;
+
+/// <summary>The native content area's preparation: the strict parse, the title, and the resources fetched against the page's URL.</summary>
+public sealed class ContentAreaTests : IDisposable
+{
+    private readonly SimplePageLoader _loader = new SimplePageLoader(TimeSpan.FromSeconds(10));
+    private readonly TestServer _server = new TestServer();
+
+    [Fact]
+    public async Task FetchesRelativeAndRootRelativeResourcesBeforeShowing()
+    {
+        _server.Add("site/css/style.css", "text/css", "@import \"more.css\"; body { color: red; }")
+            .Add("site/css/more.css", "text/css", "p { color: blue; }")
+            .Add("dot.svg", "image/svg+xml", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"></svg>");
+        const string markup = """
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>  Spaced
+                  title </title>
+                <link rel="stylesheet" href="css/style.css" />
+                <link rel="icon" href="icon.png" />
+            </head>
+            <body><img src="/dot.svg" alt="" /><img src="data:image/png;base64,AA==" alt="" /></body>
+            </html>
+            """;
+        PreparedPage page = await NativeContentArea.Prepare(_loader, _server["site/page.html"], markup, default);
+        Assert.False(page.Refused);
+        Assert.Equal("Spaced title", page.Title);
+        var resources = ((NativeContentArea.Prepared)page.Content).Resources;
+        Assert.Equal(
+            new[] { _server["site/css/style.css"], _server["site/css/more.css"], _server["dot.svg"] }.Select(u => u.AbsoluteUri).Order(),
+            resources.Locations.Order());
+        Assert.Equal(["/dot.svg", "/site/css/more.css", "/site/css/style.css"], _server.Requests.Order());
+        // The engine's later loads are served from what was fetched.
+        int before = _server.Requests.Count;
+        Assert.Equal("p { color: blue; }", System.Text.Encoding.UTF8.GetString(resources.Load("more.css", _server["site/css/style.css"].AbsoluteUri)));
+        Assert.Equal(before, _server.Requests.Count);
+    }
+
+    [Fact]
+    public async Task RefusedMarkupGivesLocatedErrors()
+    {
+        PreparedPage page = await NativeContentArea.Prepare(_loader, new Uri("https://a.test/dir/x.html"), "<html><body><div></body></html>", default);
+        Assert.True(page.Refused);
+        Assert.Null(page.Content);
+        Assert.NotEmpty(page.Diagnostics);
+        Assert.All(page.Diagnostics, d => Assert.StartsWith("x.html:", d));
+    }
+
+    [Fact]
+    public void ResourcesResolveAsBrowsersDo()
+    {
+        var resources = new PageResources(_loader);
+        Assert.Equal("https://a.test/dir/b.css", resources.Locate("b.css", "https://a.test/dir/page.html"));
+        Assert.Equal("https://a.test/b.css", resources.Locate("/b.css", "https://a.test/dir/page.html"));
+        Assert.Equal("https://a.test/b.css", resources.Locate("../b.css", "https://a.test/dir/page.html"));
+        Assert.Equal("https://cdn.test/b.css", resources.Locate("//cdn.test/b.css", "https://a.test/dir/page.html"));
+        Assert.Equal("http://other.test/c.png", resources.Locate("http://other.test/c.png", "https://a.test/"));
+        Assert.Equal("file:///srv/site/img/a.png", resources.Locate("img/a.png", "file:///srv/site/index.html"));
+    }
+
+    [Fact]
+    public void AMissingResourceIsAnIOException()
+    {
+        var resources = new PageResources(_loader);
+        Assert.Throws<IOException>(() => resources.Load("missing.css", _server["page.html"].AbsoluteUri));
+        Assert.Throws<IOException>(() => resources.Load("ftp://a.test/x", null));
+    }
+
+    public void Dispose()
+    {
+        _loader.Dispose();
+        _server.Dispose();
+    }
+}
