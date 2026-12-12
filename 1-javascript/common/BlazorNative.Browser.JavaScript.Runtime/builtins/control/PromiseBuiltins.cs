@@ -2,8 +2,7 @@ using static BlazorNative.Browser.JavaScript.Builtins;
 
 namespace BlazorNative.Browser.JavaScript;
 
-/// <summary>The Promise constructor, its functions and Promise.prototype (ECMA-262 §27.2.3–§27.2.5), with
-/// <c>Promise.allKeyed</c> and <c>allSettledKeyed</c> (the await-dictionary proposal, as test262 tests it).</summary>
+/// <summary>The Promise constructor, its functions and Promise.prototype (ECMA-262 §27.2.3–§27.2.5).</summary>
 static class PromiseBuiltins
 {
     public static void Install(Realm r)
@@ -16,8 +15,6 @@ static class PromiseBuiltins
 
         r.Method(ctor, "all", 1, (t, a) => Combine(r, t, Arg(a, 0), All));
         r.Method(ctor, "allSettled", 1, (t, a) => Combine(r, t, Arg(a, 0), AllSettled));
-        r.Method(ctor, "allKeyed", 1, (t, a) => AllKeyed(r, t, Arg(a, 0), settled: false));
-        r.Method(ctor, "allSettledKeyed", 1, (t, a) => AllKeyed(r, t, Arg(a, 0), settled: true));
         r.Method(ctor, "any", 1, (t, a) => Combine(r, t, Arg(a, 0), Any));
         r.Method(ctor, "race", 1, (t, a) => Combine(r, t, Arg(a, 0), Race));
         r.Method(ctor, "reject", 1, (t, a) =>
@@ -255,72 +252,6 @@ static class PromiseBuiltins
             });
             remaining++;
             Invoke(nextPromise, "then", capability.ResolveFunction, onRejected);
-        }
-    }
-
-    /// <summary>Promise.allKeyed and allSettledKeyed: PerformPromiseAllKeyed over the own enumerable properties, the
-    /// result a null-prototype object with the same keys in the same order.</summary>
-    static JsValue AllKeyed(Realm r, JsValue c, JsValue promises, bool settled)
-    {
-        var capability = Promises.NewPromiseCapability(r, c);
-        try
-        {
-            var resolve = Operators.GetV(c, "resolve");
-            var promiseResolve = Operators.IsCallable(resolve) ? (JsFunction)resolve.O : throw JsException.TypeError("Promise resolve is not a function");
-            if (promises.O is not JsObject source)
-                throw JsException.TypeError("Promise keyed combinators need an object");
-            var keys = new List<object>();
-            var values = new List<JsValue>();
-            int remaining = 1;
-            void Settle()
-            {
-                if (--remaining != 0)
-                    return;
-                var result = new JsObject((JsObject)null);
-                for (int i = 0; i < keys.Count; i++)
-                    result.CreateDataProperty(keys[i], values[i]);
-                capability.Resolve(result);
-            }
-            foreach (var key in source.OwnPropertyKeys())
-            {
-                if (!source.GetOwnProperty(key, out var desc) || !desc.Enumerable)
-                    continue;
-                var value = source.Get(key);
-                keys.Add(key);
-                values.Add(JsValue.Undefined);
-                var nextPromise = promiseResolve.Call1(c, value);
-                int at = values.Count - 1;
-                bool alreadyCalled = false;
-                NativeFunction Element(string status, string field) => new(r, "", 1, (_, a) =>
-                {
-                    if (alreadyCalled)
-                        return JsValue.Undefined;
-                    alreadyCalled = true;
-                    if (status is null)
-                    {
-                        values[at] = Arg(a, 0);
-                    }
-                    else
-                    {
-                        var o = r.NewObject();
-                        o.CreateDataProperty("status", status);
-                        o.CreateDataProperty(field, Arg(a, 0));
-                        values[at] = o;
-                    }
-                    Settle();
-                    return JsValue.Undefined;
-                });
-                var onFulfilled = settled ? Element("fulfilled", "value") : Element(null, null);
-                var onRejected = settled ? Element("rejected", "reason") : capability.RejectFunction;
-                remaining++;
-                Invoke(nextPromise, "then", onFulfilled, onRejected);
-            }
-            Settle();
-            return capability.Promise;
-        }
-        catch (Exception e) when (Promises.IsJavaScript(e))
-        {
-            return capability.RejectWith(e, r);
         }
     }
 

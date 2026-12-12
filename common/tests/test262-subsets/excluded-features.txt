@@ -1,0 +1,31 @@
+# test262 features beyond the ES2025 target (Browser-Plan §2, the user's decision of 2026-12-12): tests carrying any of
+# them are left out of every gate subset (Subset.cs), so no stage adds them back unasked. Stage-4 proposals that ES2026
+# takes, proposals at stages 2–3, and Intl (ECMA-402, JS8's subset over .NET globalization decides its own).
+Array.fromAsync
+Atomics.pause
+Error.isError
+Intl.Era-monthcode
+Iterator.prototype.join
+Math.sumPrecise
+ShadowRealm
+Temporal
+await-dictionary
+canonical-tz
+decorators
+error-stack-accessor
+explicit-resource-management
+immutable-arraybuffer
+import-bytes
+import-defer
+import-text
+iterator-chunking
+iterator-includes
+iterator-sequencing
+joint-iteration
+json-parse-with-source
+legacy-regexp
+nonextensible-applies-to-private
+source-phase-imports
+source-phase-imports-module-source
+uint8array-base64
+upsert

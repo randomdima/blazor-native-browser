@@ -1,14 +1,14 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	built-ins	21140	22353
-dir	built-ins/Array	5703	6129
+dir	built-ins	20846	21841
+dir	built-ins/Array	5703	5943
 dir	built-ins/Boolean	101	101
-dir	built-ins/Date	1196	1220
-dir	built-ins/Error	176	186
+dir	built-ins/Date	1196	1204
+dir	built-ins/Error	92	92
 dir	built-ins/Function	758	893
-dir	built-ins/JSON	316	332
-dir	built-ins/Map	399	405
-dir	built-ins/Math	652	654
+dir	built-ins/JSON	276	290
+dir	built-ins/Map	336	340
+dir	built-ins/Math	634	634
 dir	built-ins/NativeErrors	188	188
 dir	built-ins/Number	676	680
 dir	built-ins/Object	6592	6802
@@ -16,34 +16,31 @@ dir	built-ins/Proxy	582	607
 dir	built-ins/Reflect	306	306
 dir	built-ins/Set	718	764
 dir	built-ins/String	2138	2443
-dir	built-ins/Symbol	188	192
-dir	built-ins/WeakMap	281	281
+dir	built-ins/Symbol	176	180
+dir	built-ins/WeakMap	204	204
 dir	built-ins/WeakSet	170	170
 feature	(none)	16440	16921
 feature	AggregateError	2	2
-feature	Array.fromAsync	0	186
 feature	Array.prototype.at	24	24
 feature	Array.prototype.flat	30	30
 feature	Array.prototype.flatMap	37	41
 feature	Array.prototype.includes	62	74
 feature	Array.prototype.values	2	2
-feature	BigInt	0	60
-feature	Error.isError	18	24
+feature	BigInt	0	50
 feature	FinalizationRegistry	0	2
 feature	Float16Array	10	10
 feature	Int32Array	0	4
-feature	Map	66	66
-feature	Math.sumPrecise	18	20
+feature	Map	60	60
 feature	Object.fromEntries	50	50
 feature	Object.hasOwn	124	124
 feature	Object.is	4	4
 feature	Promise	2	2
-feature	Proxy	804	851
-feature	Reflect	500	515
-feature	Reflect.construct	638	642
+feature	Proxy	794	841
+feature	Reflect	496	511
+feature	Reflect.construct	616	616
 feature	Reflect.set	54	54
 feature	Reflect.setPrototypeOf	42	46
-feature	Set	62	62
+feature	Set	54	54
 feature	SharedArrayBuffer	0	2
 feature	String.fromCodePoint	20	20
 feature	String.prototype.at	22	22
@@ -55,7 +52,7 @@ feature	String.prototype.replaceAll	60	80
 feature	String.prototype.toWellFormed	14	16
 feature	String.prototype.trimEnd	46	46
 feature	String.prototype.trimStart	44	44
-feature	Symbol	757	775
+feature	Symbol	706	718
 feature	Symbol.asyncIterator	4	4
 feature	Symbol.hasInstance	26	26
 feature	Symbol.isConcatSpreadable	61	67
@@ -70,35 +67,31 @@ feature	Symbol.split	20	22
 feature	Symbol.toPrimitive	170	174
 feature	Symbol.toStringTag	56	64
 feature	Symbol.unscopables	14	14
-feature	Temporal	0	16
 feature	TypedArray	0	26
-feature	WeakMap	143	143
+feature	WeakMap	78	78
 feature	WeakRef	0	6
 feature	WeakSet	54	54
 feature	__getter__	54	54
-feature	__proto__	36	36
+feature	__proto__	32	32
 feature	__setter__	54	54
 feature	array-find-from-last	74	78
 feature	array-grouping	56	56
-feature	arrow-function	536	544
+feature	arrow-function	508	514
 feature	async-functions	14	28
 feature	async-iteration	6	20
 feature	caller	0	21
 feature	change-array-by-copy	178	180
-feature	class	22	30
+feature	class	18	26
 feature	class-fields-private	2	2
 feature	class-methods-private	0	4
 feature	class-static-methods-private	0	4
 feature	computed-property-names	14	18
-feature	cross-realm	204	220
+feature	cross-realm	192	204
 feature	error-cause	8	8
-feature	error-stack-accessor	66	70
-feature	explicit-resource-management	12	12
 feature	exponentiation	50	56
 feature	for-in-order	10	10
-feature	generators	14	16
+feature	generators	12	14
 feature	iterator-helpers	8	8
-feature	json-parse-with-source	40	42
 feature	new.target	8	8
 feature	numeric-separator-literal	60	60
 feature	proxy-missing-checks	6	6
@@ -110,201 +103,14 @@ feature	resizable-arraybuffer	0	176
 feature	set-methods	330	372
 feature	stable-array-sort	8	8
 feature	string-trimming	92	92
-feature	symbols-as-weakmap-keys	47	47
+feature	symbols-as-weakmap-keys	32	32
 feature	tail-call-optimization	0	1
 feature	u180e	12	12
-feature	upsert	140	142
 feature	well-formed-json-stringify	2	2
 fail	built-ins/Array/S15.4_A1.1_T10.js	sloppy
 fail	built-ins/Array/S15.4_A1.1_T10.js	strict
 fail	built-ins/Array/from/items-is-arraybuffer.js	sloppy
 fail	built-ins/Array/from/items-is-arraybuffer.js	strict
-fail	built-ins/Array/fromAsync/async-iterable-async-mapped-awaits-once.js	sloppy
-fail	built-ins/Array/fromAsync/async-iterable-async-mapped-awaits-once.js	strict
-fail	built-ins/Array/fromAsync/async-iterable-input-does-not-await-input.js	sloppy
-fail	built-ins/Array/fromAsync/async-iterable-input-does-not-await-input.js	strict
-fail	built-ins/Array/fromAsync/async-iterable-input-iteration-err.js	sloppy
-fail	built-ins/Array/fromAsync/async-iterable-input-iteration-err.js	strict
-fail	built-ins/Array/fromAsync/async-iterable-input.js	sloppy
-fail	built-ins/Array/fromAsync/async-iterable-input.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-array-add-to-empty.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-array-add-to-empty.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-array-add-to-singleton.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-array-add-to-singleton.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-array-add.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-array-add.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-array-mutate.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-array-mutate.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-array-remove.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-array-remove.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-arraybuffer.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-arraybuffer.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-arraylike-holes.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-arraylike-holes.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-arraylike-length-accessor-throws.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-arraylike-length-accessor-throws.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-arraylike-promise.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-arraylike-promise.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-arraylike-too-long.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-arraylike-too-long.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-asynciterator-exists.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-asynciterator-exists.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-asynciterator-not-callable.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-asynciterator-not-callable.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-asynciterator-null.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-asynciterator-null.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-asynciterator-sync.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-asynciterator-sync.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-asynciterator-throws.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-asynciterator-throws.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-bigint.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-bigint.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-boolean.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-boolean.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-function.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-function.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-iterator-exists.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-iterator-exists.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-iterator-not-callable.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-iterator-not-callable.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-iterator-null.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-iterator-null.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-iterator-promise.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-iterator-promise.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-iterator-throws.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-iterator-throws.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-null-undefined.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-null-undefined.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-number.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-number.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-object-not-arraylike.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-object-not-arraylike.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-operations.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-operations.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-string.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-string.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-symbol.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-symbol.js	strict
-fail	built-ins/Array/fromAsync/asyncitems-uses-intrinsic-iterator-symbols.js	sloppy
-fail	built-ins/Array/fromAsync/asyncitems-uses-intrinsic-iterator-symbols.js	strict
-fail	built-ins/Array/fromAsync/builtin.js	sloppy
-fail	built-ins/Array/fromAsync/builtin.js	strict
-fail	built-ins/Array/fromAsync/length.js	sloppy
-fail	built-ins/Array/fromAsync/length.js	strict
-fail	built-ins/Array/fromAsync/mapfn-async-arraylike.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-async-arraylike.js	strict
-fail	built-ins/Array/fromAsync/mapfn-async-iterable-async.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-async-iterable-async.js	strict
-fail	built-ins/Array/fromAsync/mapfn-async-iterable-sync.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-async-iterable-sync.js	strict
-fail	built-ins/Array/fromAsync/mapfn-async-throws-close-async-iterator.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-async-throws-close-async-iterator.js	strict
-fail	built-ins/Array/fromAsync/mapfn-async-throws-close-sync-iterator.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-async-throws-close-sync-iterator.js	strict
-fail	built-ins/Array/fromAsync/mapfn-async-throws.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-async-throws.js	strict
-fail	built-ins/Array/fromAsync/mapfn-not-callable.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-not-callable.js	strict
-fail	built-ins/Array/fromAsync/mapfn-result-awaited-once-per-iteration.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-result-awaited-once-per-iteration.js	strict
-fail	built-ins/Array/fromAsync/mapfn-sync-arraylike.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-sync-arraylike.js	strict
-fail	built-ins/Array/fromAsync/mapfn-sync-iterable-async.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-sync-iterable-async.js	strict
-fail	built-ins/Array/fromAsync/mapfn-sync-iterable-sync.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-sync-iterable-sync.js	strict
-fail	built-ins/Array/fromAsync/mapfn-sync-throws-close-async-iterator.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-sync-throws-close-async-iterator.js	strict
-fail	built-ins/Array/fromAsync/mapfn-sync-throws-close-sync-iterator.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-sync-throws-close-sync-iterator.js	strict
-fail	built-ins/Array/fromAsync/mapfn-sync-throws.js	sloppy
-fail	built-ins/Array/fromAsync/mapfn-sync-throws.js	strict
-fail	built-ins/Array/fromAsync/name.js	sloppy
-fail	built-ins/Array/fromAsync/name.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-input-does-not-use-array-prototype.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-input-does-not-use-array-prototype.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-input-element-access-err.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-input-element-access-err.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-input-with-thenable-async-mapped-awaits-callback-result-once.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-input-with-thenable-async-mapped-awaits-callback-result-once.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-input-with-thenable-async-mapped-callback-err.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-input-with-thenable-async-mapped-callback-err.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-input-with-thenable-element-rejects.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-input-with-thenable-element-rejects.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-input-with-thenable-sync-mapped-callback-err.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-input-with-thenable-sync-mapped-callback-err.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-input-with-thenable.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-input-with-thenable.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-input.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-input.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-sync-mapped-callback-err.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-sync-mapped-callback-err.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-with-non-promise-thenable.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-with-non-promise-thenable.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-with-thenable-async-mapped-awaits-once.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-with-thenable-async-mapped-awaits-once.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-with-thenable-awaits-once.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-with-thenable-awaits-once.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-with-thenable-sync-mapped-awaits-once.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-with-thenable-sync-mapped-awaits-once.js	strict
-fail	built-ins/Array/fromAsync/non-iterable-with-thenable-then-method-err.js	sloppy
-fail	built-ins/Array/fromAsync/non-iterable-with-thenable-then-method-err.js	strict
-fail	built-ins/Array/fromAsync/not-a-constructor.js	sloppy
-fail	built-ins/Array/fromAsync/not-a-constructor.js	strict
-fail	built-ins/Array/fromAsync/prop-desc.js	sloppy
-fail	built-ins/Array/fromAsync/prop-desc.js	strict
-fail	built-ins/Array/fromAsync/returned-promise-resolves-to-array.js	sloppy
-fail	built-ins/Array/fromAsync/returned-promise-resolves-to-array.js	strict
-fail	built-ins/Array/fromAsync/returns-promise.js	sloppy
-fail	built-ins/Array/fromAsync/returns-promise.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-input-with-non-promise-thenable.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-input-with-non-promise-thenable.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-input-with-thenable.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-input-with-thenable.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-input.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-input.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-iteration-err.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-iteration-err.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-with-rejecting-thenable-closes.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-with-rejecting-thenable-closes.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-with-rejecting-thenable-rejects.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-with-rejecting-thenable-rejects.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-async-mapped-awaits-once.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-async-mapped-awaits-once.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-async-mapped-callback-err.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-async-mapped-callback-err.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-awaits-once.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-awaits-once.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-sync-mapped-awaits-once.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-sync-mapped-awaits-once.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-sync-mapped-callback-err.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-sync-mapped-callback-err.js	strict
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-then-method-err.js	sloppy
-fail	built-ins/Array/fromAsync/sync-iterable-with-thenable-then-method-err.js	strict
-fail	built-ins/Array/fromAsync/this-constructor-operations.js	sloppy
-fail	built-ins/Array/fromAsync/this-constructor-operations.js	strict
-fail	built-ins/Array/fromAsync/this-constructor-with-bad-length-setter.js	sloppy
-fail	built-ins/Array/fromAsync/this-constructor-with-bad-length-setter.js	strict
-fail	built-ins/Array/fromAsync/this-constructor-with-readonly-elements.js	sloppy
-fail	built-ins/Array/fromAsync/this-constructor-with-readonly-elements.js	strict
-fail	built-ins/Array/fromAsync/this-constructor-with-readonly-length.js	sloppy
-fail	built-ins/Array/fromAsync/this-constructor-with-readonly-length.js	strict
-fail	built-ins/Array/fromAsync/this-constructor-with-unsettable-element-closes-async-iterator.js	sloppy
-fail	built-ins/Array/fromAsync/this-constructor-with-unsettable-element-closes-async-iterator.js	strict
-fail	built-ins/Array/fromAsync/this-constructor-with-unsettable-element-closes-sync-iterator.js	sloppy
-fail	built-ins/Array/fromAsync/this-constructor-with-unsettable-element-closes-sync-iterator.js	strict
-fail	built-ins/Array/fromAsync/this-constructor-with-unsettable-element.js	sloppy
-fail	built-ins/Array/fromAsync/this-constructor-with-unsettable-element.js	strict
-fail	built-ins/Array/fromAsync/this-constructor.js	sloppy
-fail	built-ins/Array/fromAsync/this-constructor.js	strict
-fail	built-ins/Array/fromAsync/this-non-constructor.js	sloppy
-fail	built-ins/Array/fromAsync/this-non-constructor.js	strict
-fail	built-ins/Array/fromAsync/thisarg-object.js	sloppy
-fail	built-ins/Array/fromAsync/thisarg-object.js	strict
-fail	built-ins/Array/fromAsync/thisarg-omitted-sloppy.js	sloppy
-fail	built-ins/Array/fromAsync/thisarg-omitted-strict.js	strict
-fail	built-ins/Array/fromAsync/thisarg-primitive-sloppy.js	sloppy
-fail	built-ins/Array/fromAsync/thisarg-primitive-strict.js	strict
 fail	built-ins/Array/isArray/15.4.3.2-1-10.js	sloppy
 fail	built-ins/Array/isArray/15.4.3.2-1-10.js	strict
 fail	built-ins/Array/length/define-own-prop-length-error.js	sloppy
@@ -545,36 +351,10 @@ fail	built-ins/Date/prototype/toDateString/format.js	sloppy
 fail	built-ins/Date/prototype/toDateString/format.js	strict
 fail	built-ins/Date/prototype/toString/format.js	sloppy
 fail	built-ins/Date/prototype/toString/format.js	strict
-fail	built-ins/Date/prototype/toTemporalInstant/length.js	sloppy
-fail	built-ins/Date/prototype/toTemporalInstant/length.js	strict
-fail	built-ins/Date/prototype/toTemporalInstant/name.js	sloppy
-fail	built-ins/Date/prototype/toTemporalInstant/name.js	strict
-fail	built-ins/Date/prototype/toTemporalInstant/not-a-constructor.js	sloppy
-fail	built-ins/Date/prototype/toTemporalInstant/not-a-constructor.js	strict
-fail	built-ins/Date/prototype/toTemporalInstant/prop-desc.js	sloppy
-fail	built-ins/Date/prototype/toTemporalInstant/prop-desc.js	strict
-fail	built-ins/Date/prototype/toTemporalInstant/this-value-invalid-date.js	sloppy
-fail	built-ins/Date/prototype/toTemporalInstant/this-value-invalid-date.js	strict
-fail	built-ins/Date/prototype/toTemporalInstant/this-value-non-date.js	sloppy
-fail	built-ins/Date/prototype/toTemporalInstant/this-value-non-date.js	strict
-fail	built-ins/Date/prototype/toTemporalInstant/this-value-non-object.js	sloppy
-fail	built-ins/Date/prototype/toTemporalInstant/this-value-non-object.js	strict
-fail	built-ins/Date/prototype/toTemporalInstant/this-value-valid-date.js	sloppy
-fail	built-ins/Date/prototype/toTemporalInstant/this-value-valid-date.js	strict
 fail	built-ins/Date/prototype/toTimeString/format.js	sloppy
 fail	built-ins/Date/prototype/toTimeString/format.js	strict
 fail	built-ins/Date/prototype/toUTCString/format.js	sloppy
 fail	built-ins/Date/prototype/toUTCString/format.js	strict
-fail	built-ins/Error/isError/bigints.js	sloppy
-fail	built-ins/Error/isError/bigints.js	strict
-fail	built-ins/Error/isError/non-error-objects-other-realm.js	sloppy
-fail	built-ins/Error/isError/non-error-objects-other-realm.js	strict
-fail	built-ins/Error/isError/non-error-objects.js	sloppy
-fail	built-ins/Error/isError/non-error-objects.js	strict
-fail	built-ins/Error/prototype/stack/getter-no-error-data.js	sloppy
-fail	built-ins/Error/prototype/stack/getter-no-error-data.js	strict
-fail	built-ins/Error/prototype/stack/setter-cross-realm.js	sloppy
-fail	built-ins/Error/prototype/stack/setter-cross-realm.js	strict
 fail	built-ins/Function/15.3.5.4_2-12gs.js	sloppy
 fail	built-ins/Function/15.3.5.4_2-14gs.js	sloppy
 fail	built-ins/Function/15.3.5.4_2-75gs.js	sloppy
@@ -710,8 +490,6 @@ fail	built-ins/Function/prototype/toString/setter-object.js	sloppy
 fail	built-ins/Function/prototype/toString/setter-object.js	strict
 fail	built-ins/Function/prototype/toString/symbol-named-builtins.js	sloppy
 fail	built-ins/Function/prototype/toString/symbol-named-builtins.js	strict
-fail	built-ins/JSON/rawJSON/bigint-raw-json-can-be-stringified.js	sloppy
-fail	built-ins/JSON/rawJSON/bigint-raw-json-can-be-stringified.js	strict
 fail	built-ins/JSON/stringify/value-bigint-cross-realm.js	sloppy
 fail	built-ins/JSON/stringify/value-bigint-cross-realm.js	strict
 fail	built-ins/JSON/stringify/value-bigint-order.js	sloppy
@@ -728,12 +506,8 @@ fail	built-ins/JSON/stringify/value-tojson-not-function.js	sloppy
 fail	built-ins/JSON/stringify/value-tojson-not-function.js	strict
 fail	built-ins/Map/bigint-number-same-value.js	sloppy
 fail	built-ins/Map/bigint-number-same-value.js	strict
-fail	built-ins/Map/prototype/getOrInsertComputed/this-not-object-throw.js	sloppy
-fail	built-ins/Map/prototype/getOrInsertComputed/this-not-object-throw.js	strict
 fail	built-ins/Map/valid-keys.js	sloppy
 fail	built-ins/Map/valid-keys.js	strict
-fail	built-ins/Math/sumPrecise/throws-on-non-number.js	sloppy
-fail	built-ins/Math/sumPrecise/throws-on-non-number.js	strict
 fail	built-ins/Number/bigint-conversion.js	sloppy
 fail	built-ins/Number/bigint-conversion.js	strict
 fail	built-ins/Number/prototype/toFixed/toFixed-tonumber-throws-typeerror-bigint.js	sloppy

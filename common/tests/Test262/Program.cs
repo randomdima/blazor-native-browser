@@ -46,15 +46,19 @@ string[] paths = (subset?.Expand(tests) ?? Directory.EnumerateFiles(tests, "*.js
 
 IEngine engine = createEngine(suite);
 var results = new FileResult[paths.Length];
+var excluded = subset?.ExcludedFeatures ?? new HashSet<string>();
 var clock = Stopwatch.StartNew();
 Parallel.For(0, paths.Length, i =>
 {
     TestFile test = TestFile.Read(paths[i], File.ReadAllText(Path.Combine(tests, paths[i])));
+    if (test.Features.Any(excluded.Contains))
+        return;
     var scenarios = test.Scenarios().Where(s => subset is null || !subset.StrictOnly || s == Scenario.Strict);
     results[i] = new FileResult(test, scenarios.Select(s => (s, engine.Run(test, s))).ToArray());
 });
 clock.Stop();
 
+results = results.Where(r => r is not null).ToArray();
 var run = new Run(engineName, commit, results, clock.Elapsed, Environment.ProcessorCount);
 Directory.CreateDirectory(output);
 string runName = subset is null ? engineName : engineName + "-" + Path.GetFileNameWithoutExtension(subsetPath);

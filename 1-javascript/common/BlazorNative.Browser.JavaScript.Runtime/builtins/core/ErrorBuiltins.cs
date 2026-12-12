@@ -2,8 +2,7 @@ using static BlazorNative.Browser.JavaScript.Builtins;
 
 namespace BlazorNative.Browser.JavaScript;
 
-/// <summary>Error, the NativeError constructors and AggregateError (ECMA-262 §20.5), with <c>Error.isError</c> and the
-/// <c>Error.prototype.stack</c> accessor (proposals at test262's pinned commit).</summary>
+/// <summary>Error, the NativeError constructors and AggregateError (ECMA-262 §20.5).</summary>
 static class ErrorBuiltins
 {
     public static void Install(Realm r)
@@ -19,17 +18,6 @@ static class ErrorBuiltins
             string m = message.IsUndefined ? "" : Conversions.ToString(message);
             return n.Length == 0 ? m : m.Length == 0 ? n : n + ": " + m;
         });
-        r.Getter(errorProto, "stack",
-            (t, _) => RequireObject(t, "get Error.prototype.stack") is ErrorObject e ? Stack(e) : JsValue.Undefined,
-            (t, a) =>
-            {
-                var o = RequireObject(t, "set Error.prototype.stack");
-                if (!Arg(a, 0).IsString)
-                    throw JsException.TypeError("Error.prototype.stack must be set to a string");
-                SetIgnoringPrototype(o, r.ErrorPrototype, "stack", a[0]);
-                return JsValue.Undefined;
-            });
-        r.Method(error, "isError", 1, (_, a) => Arg(a, 0).O is ErrorObject);
         foreach (var kind in (ErrorKind[])[ErrorKind.TypeError, ErrorKind.RangeError, ErrorKind.ReferenceError, ErrorKind.SyntaxError, ErrorKind.EvalError, ErrorKind.URIError])
             Define(r, kind, new JsObject(Shape.Root(errorProto, 0)), error, 1);
         Define(r, ErrorKind.AggregateError, new JsObject(Shape.Root(errorProto, 0)), error, 2);
@@ -62,22 +50,5 @@ static class ErrorBuiltins
         proto.AddProperty("name", name, PropertyFlags.Hidden);
         proto.AddProperty("message", "", PropertyFlags.Hidden);
         return ctor;
-    }
-
-    /// <summary>The implementation-defined stack of an error: its name and message as data properties hold them,
-    /// read without running accessors (there is no call stack to show).</summary>
-    static string Stack(ErrorObject e)
-    {
-        string name = DataString(e, "name") ?? "Error";
-        string message = DataString(e, "message") ?? "";
-        return message.Length == 0 ? name : name + ": " + message;
-    }
-
-    static string DataString(JsObject o, string key)
-    {
-        for (; o is not null; o = o.GetPrototypeOf())
-            if (o.GetOwnProperty(key, out var d))
-                return d.IsData ? d.Value.O as string : null;
-        return null;
     }
 }

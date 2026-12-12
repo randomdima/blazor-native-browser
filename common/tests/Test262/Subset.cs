@@ -1,8 +1,9 @@
 namespace Test262;
 
 /// <summary>A named list of tests (a stage's gate subset, Browser-Plan §7): paths under test/, and whether only the strict
-/// scenario runs. A line ending in <c>/</c> names a directory: every test under it.</summary>
-sealed record Subset(IReadOnlyList<string> Paths, IReadOnlyList<string> Directories, bool StrictOnly)
+/// scenario runs. A line ending in <c>/</c> names a directory: every test under it. Tests carrying a feature named in
+/// <c>excluded-features.txt</c> beside the subset (beyond the ES2025 target, Browser-Plan §2) are left out of every subset.</summary>
+sealed record Subset(IReadOnlyList<string> Paths, IReadOnlyList<string> Directories, bool StrictOnly, HashSet<string> ExcludedFeatures)
 {
     public static Subset Read(string path)
     {
@@ -24,7 +25,11 @@ sealed record Subset(IReadOnlyList<string> Paths, IReadOnlyList<string> Director
                 line = line[5..];
             (line.EndsWith('/') ? directories : paths).Add(line.TrimEnd('/'));
         }
-        return new Subset(paths, directories, strictOnly);
+        string exclusions = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), "excluded-features.txt");
+        var excluded = File.Exists(exclusions)
+            ? File.ReadLines(exclusions).Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith('#')).ToHashSet(StringComparer.Ordinal)
+            : new HashSet<string>(StringComparer.Ordinal);
+        return new Subset(paths, directories, strictOnly, excluded);
     }
 
     /// <summary>The listed tests and every test under the listed directories of <paramref name="tests"/>.</summary>

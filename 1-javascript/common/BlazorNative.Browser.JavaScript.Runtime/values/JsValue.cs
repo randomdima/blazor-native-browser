@@ -114,11 +114,9 @@ public sealed class JsSymbol
     public static readonly JsSymbol Replace = new("Symbol.replace");
     public static readonly JsSymbol Search = new("Symbol.search");
     public static readonly JsSymbol Split = new("Symbol.split");
-    public static readonly JsSymbol Dispose = new("Symbol.dispose");
-    public static readonly JsSymbol AsyncDispose = new("Symbol.asyncDispose");
 
     public static readonly JsSymbol[] WellKnown =
-        [AsyncDispose, AsyncIterator, Dispose, HasInstance, IsConcatSpreadable, Iterator, Match, MatchAll, Replace, Search, Species, Split, ToPrimitive, ToStringTag, Unscopables];
+        [AsyncIterator, HasInstance, IsConcatSpreadable, Iterator, Match, MatchAll, Replace, Search, Species, Split, ToPrimitive, ToStringTag, Unscopables];
 
     public override string ToString() => $"Symbol({Description})";
 }

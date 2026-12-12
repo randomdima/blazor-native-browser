@@ -38,26 +38,6 @@ static class MapBuiltins
             return JsValue.Undefined;
         });
         r.Method(proto, "get", 1, (t, a) => This(t, "get").TryGet(Arg(a, 0), out var value) ? value : JsValue.Undefined);
-        r.Method(proto, "getOrInsert", 2, (t, a) =>
-        {
-            var data = This(t, "getOrInsert");
-            if (data.TryGet(Arg(a, 0), out var value))
-                return value;
-            data.Set(Arg(a, 0), Arg(a, 1));
-            return Arg(a, 1);
-        });
-        r.Method(proto, "getOrInsertComputed", 2, (t, a) =>
-        {
-            var data = This(t, "getOrInsertComputed");
-            var callback = RequireCallable(Arg(a, 1), "Map.prototype.getOrInsertComputed");
-            var key = OrderedTable.Canonicalize(Arg(a, 0));
-            if (data.TryGet(key, out var value))
-                return value;
-            // The callback may have added the key itself: its result overwrites that entry.
-            value = callback.Call1(JsValue.Undefined, key);
-            data.Set(key, value);
-            return value;
-        });
         r.Method(proto, "has", 1, (t, a) => This(t, "has").Has(Arg(a, 0)));
         r.Method(proto, "keys", 0, (t, _) => Collections.CreateIterator(iteratorProto, This(t, "keys"), CollectionKind.Keys, true));
         r.Method(proto, "set", 2, (t, a) =>

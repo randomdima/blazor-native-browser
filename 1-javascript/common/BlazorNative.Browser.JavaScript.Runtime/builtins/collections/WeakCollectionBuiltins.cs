@@ -39,26 +39,6 @@ static class WeakCollectionBuiltins
             var data = ThisMap(t, "get");
             return Collections.CanBeHeldWeakly(Arg(a, 0)) && data.TryGetValue(a[0].O, out var box) ? box.Value : JsValue.Undefined;
         });
-        r.Method(proto, "getOrInsert", 2, (t, a) =>
-        {
-            var data = ThisMap(t, "getOrInsert");
-            var key = WeakKey(Arg(a, 0));
-            if (data.TryGetValue(key, out var box))
-                return box.Value;
-            data.Add(key, new StrongBox<JsValue>(Arg(a, 1)));
-            return Arg(a, 1);
-        });
-        r.Method(proto, "getOrInsertComputed", 2, (t, a) =>
-        {
-            var data = ThisMap(t, "getOrInsertComputed");
-            var key = WeakKey(Arg(a, 0));
-            var callback = RequireCallable(Arg(a, 1), "WeakMap.prototype.getOrInsertComputed");
-            if (data.TryGetValue(key, out var box))
-                return box.Value;
-            var value = callback.Call1(JsValue.Undefined, a[0]);
-            data.AddOrUpdate(key, new StrongBox<JsValue>(value));
-            return value;
-        });
         r.Method(proto, "has", 1, (t, a) =>
         {
             var data = ThisMap(t, "has");
