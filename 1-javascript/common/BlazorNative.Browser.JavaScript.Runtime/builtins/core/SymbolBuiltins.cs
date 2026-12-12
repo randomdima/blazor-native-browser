@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using static BlazorNative.Browser.JavaScript.Builtins;
 
 namespace BlazorNative.Browser.JavaScript;
@@ -6,7 +7,7 @@ namespace BlazorNative.Browser.JavaScript;
 static class SymbolBuiltins
 {
     /// <summary>The GlobalSymbolRegistry: shared by every realm of the agent, as <c>Symbol.for</c> must be.</summary>
-    static readonly Dictionary<string, JsSymbol> Registry = new(StringComparer.Ordinal);
+    static readonly ConcurrentDictionary<string, JsSymbol> Registry = new(StringComparer.Ordinal);
 
     public static void Install(Realm r)
     {
@@ -19,12 +20,7 @@ static class SymbolBuiltins
         r.Method(ctor, "for", 1, (_, a) =>
         {
             string key = Conversions.ToString(Arg(a, 0));
-            lock (Registry)
-            {
-                if (!Registry.TryGetValue(key, out var s))
-                    Registry[key] = s = new JsSymbol(key, key);
-                return new JsValue(s);
-            }
+            return new JsValue(Registry.GetOrAdd(key, static k => new JsSymbol(k, k)));
         });
         r.Method(ctor, "keyFor", 1, (_, a) =>
         {

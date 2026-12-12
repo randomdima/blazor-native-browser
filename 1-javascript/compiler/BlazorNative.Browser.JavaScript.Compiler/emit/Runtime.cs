@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -48,8 +49,8 @@ static class R
     public static readonly MethodInfo DoubleToInt32 = typeof(Conversions).GetMethod(nameof(Conversions.DoubleToInt32));
     public static readonly MethodInfo NumberToString = typeof(Conversions).GetMethod(nameof(Conversions.NumberToString));
 
-    static readonly Dictionary<string, MethodInfo> ops = typeof(Op).GetMethods(BindingFlags.Public | BindingFlags.Static)
-        .GroupBy(m => m.Name).ToDictionary(g => g.Key, g => g.First());
+    static readonly FrozenDictionary<string, MethodInfo> ops = typeof(Op).GetMethods(BindingFlags.Public | BindingFlags.Static)
+        .GroupBy(m => m.Name).ToFrozenDictionary(g => g.Key, g => g.First());
 
     /// <summary>A method of <see cref="Op"/> by name; the runtime keeps them unoverloaded.</summary>
     public static MethodInfo Op(string name) => ops.TryGetValue(name, out var m) ? m : throw new MissingMethodException(nameof(BlazorNative.Browser.JavaScript.Op), name);

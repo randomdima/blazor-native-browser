@@ -29,7 +29,7 @@ sealed class CompilationUnit
     GlobalDeclarations globals;
     readonly Parser parser;
     readonly List<FunctionInfo> unfinished = [];
-    readonly object gate = new();
+    readonly Lock gate = new();
     int depth;
 
 #pragma warning disable CS0618 // Validate: early errors in patterns; running them is JS5's (Browser-Plan §3.6)

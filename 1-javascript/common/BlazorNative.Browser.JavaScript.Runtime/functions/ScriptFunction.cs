@@ -71,19 +71,9 @@ public sealed class FunctionCode
 
     public bool IsConstructorKind => Kind is FunctionKind.Normal or FunctionKind.BaseConstructor or FunctionKind.DerivedConstructor && !IsGenerator && !IsAsync;
 
+    /// <remarks>The compiler serializes compilations and sets <see cref="Delegate"/> itself.</remarks>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public Delegate Compile()
-    {
-        lock (this)
-        {
-            if (Delegate is null)
-            {
-                Delegate = Compiler(this);
-                Pending = null;
-            }
-            return Delegate;
-        }
-    }
+    public Delegate Compile() => Delegate ?? Compiler(this);
 
     public Delegate CompileBody()
     {

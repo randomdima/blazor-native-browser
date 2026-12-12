@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 
@@ -261,17 +262,18 @@ public static class Conversions
 
     // ---- strings to numbers
 
-    public static bool IsWhiteSpaceOrLineTerminator(char c) =>
-        c is '\t' or '\v' or '\f' or ' ' or '\u00A0' or '\uFEFF' or '\n' or '\r' or '\u2028' or '\u2029'
-        || c > 127 && CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.SpaceSeparator;
+    /// <summary>WhiteSpace and LineTerminator (§12.2, §12.3): the fixed characters and Unicode's Space_Separator (Zs).</summary>
+    static readonly SearchValues<char> WhiteSpace = SearchValues.Create(
+        "\t\v\f \u00A0\uFEFF\n\r\u2028\u2029\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A\u202F\u205F\u3000");
+
+    public static bool IsWhiteSpaceOrLineTerminator(char c) => WhiteSpace.Contains(c);
 
     public static string TrimJs(string s)
     {
-        int start = 0, end = s.Length;
-        while (start < end && IsWhiteSpaceOrLineTerminator(s[start]))
-            start++;
-        while (end > start && IsWhiteSpaceOrLineTerminator(s[end - 1]))
-            end--;
+        int start = s.AsSpan().IndexOfAnyExcept(WhiteSpace);
+        if (start < 0)
+            return "";
+        int end = s.AsSpan().LastIndexOfAnyExcept(WhiteSpace) + 1;
         return start == 0 && end == s.Length ? s : s[start..end];
     }
 
