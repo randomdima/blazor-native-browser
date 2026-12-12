@@ -64,16 +64,16 @@ NativeAOT builds of Blazor Native apps cannot run dynamic code, so the browser d
 
 | Option | Verdict |
 |---|---|
-| **Acornima (a .NET port of acorn; Jint's parser)** | **Recommended for the spike:** spec-complete ESTree, maintained, ES2024. Check its licence under os.net's OS-Plan §5.4 first |
-| Our own | Only if lazy parsing (§4.1) or source positions need what Acornima cannot give |
+| **Acornima (a .NET port of acorn; Jint's parser; BSD-3)** | **Decided (user, 2026-12-12): no hand-written parser where a maintained one exists.** Spec-complete ESTree, maintained, ES2024. Lazy parsing (§4.1) is built on it, by re-parsing a function's source range when it is first called |
+| Our own | Rejected. A gap Acornima cannot fill is fixed upstream or worked around, not answered with a parser of our own |
 
 ### 3.4 The runtime library (object model, built-ins)
 
 | Option | Verdict |
 |---|---|
-| Reuse Jint's object model and built-ins, replacing its evaluator with compiled functions | The fastest route to conformance. Its `JsValue` is a class, so non-cached numbers allocate, and its property storage was not designed for typed IL. Whether its runtime separates cleanly from its evaluator is unproven |
-| **Our own object model and value type, designed for the compiler; built-ins written against it, Jint's and other permissive engines' sources used as references** | **Recommended unless spike SP2 shows reuse is close to free.** The value type and object layout decide how good the emitted IL can be (§4.1), and that is what the plan is betting on |
-| Reuse YantraJS's runtime | A JS-to-IL engine already; to be checked in SP2 for licence, conformance and fit with `DynamicMethod` |
+| Reuse Jint's object model and built-ins, replacing its evaluator with compiled functions | Rejected (SP2). A compiled function enters Jint only as a built-in: it cannot be constructed, has no `prototype` and is missing from `error.stack`. Constructors, generators, `async`, environments and modules are internal or tied to the evaluator, so reuse means a fork. `JsValue` is a class: numbers outside 0–10,239 allocate 32 B |
+| **Our own object model and value type, designed for the compiler; built-ins written against it** | **Decided (SP2, 2026-12-12).** On a property-update loop, a struct value with a preset layout and a shape guard ran in 14 ms with no allocation, against 90 ms and 32 B per iteration through Jint's object model. Built-ins are estimated at 35–50k lines. Ported with notices where they do not depend on the value type: Jint's Date arithmetic and parsing, URI coding, JSON structure, typed-array conversions (BSD-2). Not ported: Jint's Dtoa, which derives from MPL code; .NET's shortest round-trip formatting replaces it |
+| Reuse YantraJS's runtime | Rejected (SP2): values are classes too, strict mode only, no published test262 results, one main author. Its generator lowering and argument-passing convention are references |
 
 ### 3.5 JS objects and .NET types
 
@@ -259,8 +259,7 @@ Order:
 
 ## 8. Open decisions
 
-- Spike outcomes: the value representation, the call convention, the runtime's origin, one or two objects per DOM node, how far regex translation goes (SP1–SP4).
-- Acornima or our own parser (§3.3), and its licence.
+- Spike outcomes: the value representation, the call convention, one or two objects per DOM node, how far regex translation goes (SP1, SP3, SP4).
 - The licence of the Web IDL sources and of the root certificates (§4.3).
 - How much type inference crosses function and script boundaries (JS6), against compile time.
 - The target sites and the conformance thresholds (SP0).
