@@ -129,8 +129,12 @@ sealed class FunctionInfo
     public bool HasRest;
     /// <summary>Defaults, patterns or a rest element in the parameter list.</summary>
     public bool HasParameterExpressions;
-    /// <summary>A suspending function's body method (<see cref="Method"/> binds the parameters and starts it).</summary>
-    public DynamicMethod BodyMethod;
+    /// <summary>A suspending function's body method (<see cref="Method"/> binds the parameters and starts it): a
+    /// <c>DynamicMethod</c> state machine, or a runtime-async <c>MethodBuilder</c>'s method for an async function.</summary>
+    public System.Reflection.MethodInfo BodyMethod;
+
+    /// <summary>An async function (not a generator) whose body is a runtime-async method.</summary>
+    public bool UsesRuntimeAsync(CompileOptions options) => IsAsync && !IsGenerator && options.RuntimeAsync;
     /// <summary>A class constructor with no source: <c>constructor(...args) { super(...args) }</c> or empty.</summary>
     public bool IsDefaultConstructor;
     /// <summary>For a class constructor or initializer: the class.</summary>

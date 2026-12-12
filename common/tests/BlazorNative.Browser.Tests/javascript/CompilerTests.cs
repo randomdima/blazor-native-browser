@@ -77,8 +77,10 @@ public class CompilerTests
         Assert.Equal("true", result);
     }
 
-    [Fact]
-    public void AsyncFunctionsAndGeneratorsRunFromTheJobQueue()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AsyncFunctionsAndGeneratorsRunFromTheJobQueue(bool runtimeAsync)
     {
         var realm = new Realm();
         ScriptCompiler.Install(realm);
@@ -89,7 +91,7 @@ public class CompilerTests
             f(21).then(v => log.push('then' + v));
             (async () => { for await (const v of g()) log.push('g' + v); try { await Promise.reject(3); } catch (e) { log.push('c' + e); } })();
             log.push('sync');
-            """);
+            """, new CompileOptions { RuntimeAsync = runtimeAsync });
         Assert.Equal("sync", Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, "log.join()")));
         ((MicrotaskQueue)realm.Jobs).RunJobs();
         Assert.Equal("sync,f21,then42,g1,g2,c3", Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, "log.join()")));

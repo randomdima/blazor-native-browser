@@ -58,7 +58,8 @@ public sealed class FunctionCode
     public object Pending;
     /// <summary>The objects the compiled method refers to: inline caches, strings, nested functions' code.</summary>
     public object[] Constants;
-    /// <summary>A suspending function's body method (a <see cref="CodeBody"/>) and its constants; made with <see cref="Delegate"/>.</summary>
+    /// <summary>A suspending function's body method (a <see cref="CodeBody"/>, or an <see cref="AsyncBody"/> for a
+    /// runtime-async one) and its constants; made with <see cref="Delegate"/>.</summary>
     public Delegate Body;
     public object[] BodyConstants;
     /// <summary>The source text, for <c>Function.prototype.toString</c>.</summary>

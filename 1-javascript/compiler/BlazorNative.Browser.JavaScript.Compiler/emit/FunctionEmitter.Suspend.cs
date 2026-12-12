@@ -16,6 +16,8 @@ sealed partial class FunctionEmitter
 {
     /// <summary>This emitter writes a suspending function's body method: argument 3 is its <see cref="GeneratorObject"/>.</summary>
     readonly bool bodyMode;
+    /// <summary>This body is a runtime-async method: an <c>await</c> is the runtime's suspension, nothing is saved here.</summary>
+    readonly bool runtimeAsync;
     readonly List<LocalBuilder> allLocals = [];
     LocalBuilder suspendValue;
     Label saveLabel, resumeEntry;
@@ -45,7 +47,7 @@ sealed partial class FunctionEmitter
     {
         il.BeginExceptionBlock();
         tryDepth++;
-        if (!bodyMode)
+        if (!bodyMode || runtimeAsync)
             return null;
         var t = new ResumableTry { Entry = il.DefineLabel(), Dispatch = il.DefineLabel() };
         il.MarkLabel(t.Entry);
@@ -121,6 +123,20 @@ sealed partial class FunctionEmitter
     /// <summary><c>await</c> of the value on the stack: the fulfilled value, or the rejection thrown here.</summary>
     void EmitAwait()
     {
+        if (runtimeAsync)
+        {
+            // Await: the awaiter is never complete, so the body always suspends and resumes from a promise job.
+            var awaiter = Temp(typeof(JsAwaiter));
+            il.Emit(OpCodes.Ldarg_3);
+            Call(nameof(Op.AwaitValue));
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Stloc, awaiter);
+            il.Emit(OpCodes.Call, R.UnsafeAwaitAwaiter);
+            il.Emit(OpCodes.Ldloc, awaiter);
+            il.Emit(OpCodes.Callvirt, R.AwaiterResult);
+            Free(awaiter);
+            return;
+        }
         EmitSuspend(GeneratorObject.SuspendAwait);
         il.Emit(OpCodes.Ldarg_3);
         Call(nameof(Op.ResumeValue));
@@ -222,18 +238,24 @@ sealed partial class FunctionEmitter
     /// restores the locals and dispatches. Returning marks the generator done.</summary>
     void EmitBody()
     {
-        suspendValue = il.DeclareLocal(typeof(JsValue));
-        saveLabel = il.DefineLabel();
-        resumeEntry = il.DefineLabel();
-        il.Emit(OpCodes.Ldarg_3);
-        il.Emit(OpCodes.Ldfld, R.GeneratorState);
-        il.Emit(OpCodes.Brtrue, resumeEntry);
         var fs = info.Scope;
+        if (!runtimeAsync)
+        {
+            suspendValue = il.DeclareLocal(typeof(JsValue));
+            saveLabel = il.DefineLabel();
+            resumeEntry = il.DefineLabel();
+            il.Emit(OpCodes.Ldarg_3);
+            il.Emit(OpCodes.Ldfld, R.GeneratorState);
+            il.Emit(OpCodes.Brtrue, resumeEntry);
+        }
         if (fs.HasEnvironment)
         {
             fs.EnvironmentLocal = DeclareLocal(typeof(JsValue[]));
             il.Emit(OpCodes.Ldarg_3);
-            il.Emit(OpCodes.Ldfld, R.GeneratorEnv);
+            if (runtimeAsync)
+                Call(nameof(Op.AsyncEnvironment));
+            else
+                il.Emit(OpCodes.Ldfld, R.GeneratorEnv);
             il.Emit(OpCodes.Stloc, fs.EnvironmentLocal);
             if (fs.Parent is { } self && self.Function == info && self.HasEnvironment)
             {
@@ -256,6 +278,12 @@ sealed partial class FunctionEmitter
             il.Emit(OpCodes.Stloc, returnLocal);
         }
         il.MarkLabel(returnLabel);
+        if (runtimeAsync)
+        {
+            il.Emit(OpCodes.Ldloc, returnLocal);
+            il.Emit(OpCodes.Ret);
+            return;
+        }
         il.Emit(OpCodes.Ldarg_3);
         il.Emit(OpCodes.Ldc_I4_M1);
         il.Emit(OpCodes.Stfld, R.GeneratorState);

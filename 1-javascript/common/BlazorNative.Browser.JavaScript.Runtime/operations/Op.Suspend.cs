@@ -13,7 +13,13 @@ public static partial class Op
         return new JsValue(new GeneratorObject(Shape.Root(proto, 0), f, GeneratorKind.Sync, env));
     }
 
-    public static JsValue StartAsync(ScriptFunction f, JsValue[] env) => Generators.StartAsync(f, env);
+    public static JsValue StartAsync(ScriptFunction f, JsValue[] env) =>
+        f.Code.Body is AsyncBody body ? RuntimeAsyncFunctions.Start(f, env, body) : Generators.StartAsync(f, env);
+
+    /// <summary>A runtime-async body's <c>await</c>: the awaiter it suspends on.</summary>
+    public static JsAwaiter AwaitValue(JsValue value, AsyncRun run) => JsAwaiter.Start(value, run);
+
+    public static JsValue[] AsyncEnvironment(AsyncRun run) => run.Env;
 
     public static JsValue StartAsyncGenerator(ScriptFunction f, JsValue[] env) => AsyncGenerators.Start(f, env);
 

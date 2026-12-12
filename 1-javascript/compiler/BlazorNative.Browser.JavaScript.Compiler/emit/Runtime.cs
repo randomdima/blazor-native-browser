@@ -71,6 +71,10 @@ static class R
 
     /// <summary>A suspending function's body method: the function, unused <c>this</c> and <c>new.target</c>, its frame.</summary>
     public static readonly Type[] BodyParameterTypes = [typeof(ScriptFunction), V, typeof(JsObject), typeof(GeneratorObject)];
+    /// <summary>A runtime-async body: the function, unused <c>this</c> and <c>new.target</c>, its call's <see cref="AsyncRun"/>.</summary>
+    public static readonly Type[] AsyncBodyParameterTypes = [typeof(ScriptFunction), V, typeof(JsObject), typeof(AsyncRun)];
+    public static readonly MethodInfo UnsafeAwaitAwaiter = typeof(AsyncHelpers).GetMethod(nameof(AsyncHelpers.UnsafeAwaitAwaiter)).MakeGenericMethod(typeof(JsAwaiter));
+    public static readonly MethodInfo AwaiterResult = typeof(JsAwaiter).GetMethod(nameof(JsAwaiter.GetResult));
 
     public static Type[] ParameterTypes(int signature)
     {

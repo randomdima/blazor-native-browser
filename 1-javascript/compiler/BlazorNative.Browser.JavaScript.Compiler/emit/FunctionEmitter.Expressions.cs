@@ -757,7 +757,8 @@ sealed partial class FunctionEmitter
     /// closure the global holds, with the ordinary call as the fallback.</summary>
     bool TryEmitDirectCall(CallExpression ce)
     {
-        if (!unit.Options.DirectCalls)
+        // A runtime-async body is a MethodBuilder's: it cannot refer to a DynamicMethod.
+        if (!unit.Options.DirectCalls || runtimeAsync)
             return false;
         if (ce.Callee is Identifier { UserData: null } global && unit.TopLevelFunctions.TryGetValue(global.Name, out var top))
             return TryEmitGuardedDirectCall(ce, global.Name, top);

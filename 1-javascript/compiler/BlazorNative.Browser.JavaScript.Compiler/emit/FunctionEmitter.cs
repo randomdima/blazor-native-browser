@@ -27,7 +27,8 @@ sealed partial class FunctionEmitter
         this.unit = unit;
         this.info = info;
         this.bodyMode = bodyMode;
-        il = (bodyMode ? info.BodyMethod : info.Method).GetILGenerator();
+        runtimeAsync = bodyMode && info.UsesRuntimeAsync(unit.Options);
+        il = bodyMode ? CompilationUnit.BodyIl(info) : info.Method.GetILGenerator();
         strict = info.Strict;
     }
 

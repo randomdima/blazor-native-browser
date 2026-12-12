@@ -14,6 +14,10 @@ public sealed class CompileOptions
     public bool DirectCalls { get; init; } = true;
     /// <summary>Keep locals that only ever hold numbers as <c>double</c> IL locals.</summary>
     public bool InferNumbers { get; init; } = true;
+    /// <summary>Emit async functions' bodies as runtime-async methods instead of state machines. Off: measured slower
+    /// to make and to compile at a first call, no faster per <c>await</c> (Browser-Plan JS3's results, "Runtime async").</summary>
+    /// <remarks>The environment variable <c>BNB_JS_RUNTIME_ASYNC=1</c> turns it on by default, for measuring the two.</remarks>
+    public bool RuntimeAsync { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_RUNTIME_ASYNC") == "1";
     public string SourceName { get; init; } = "script";
     /// <summary>Strict eval code: parsed as strict code, its top-level declarations its own, not the global object's.</summary>
     public bool StrictEval { get; init; }

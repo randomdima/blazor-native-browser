@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Reflection.Emit;
 using Acornima;
 using Acornima.Ast;
@@ -150,8 +151,13 @@ sealed class CompilationUnit
         int signature = info.UsesArgumentArray ? FunctionCode.ArraySignature : info.Parameters.Count;
         info.Code.Signature = signature;
         info.Method = new DynamicMethod("js:" + (info.Name.Length == 0 ? "anonymous" : info.Name), typeof(JsValue), R.ParameterTypes(signature), typeof(CompilationUnit).Module, skipVisibility: true);
-        if (info.IsSuspending)
+        if (info.UsesRuntimeAsync(Options))
+            info.BodyMethod = AsyncType().DefineMethod("js:" + info.Name + "*" + asyncMethods++, MethodAttributes.Public | MethodAttributes.Static,
+                typeof(Task<JsValue>), R.AsyncBodyParameterTypes);
+        else if (info.IsSuspending)
             info.BodyMethod = new DynamicMethod(info.Method.Name + "*", typeof(JsValue), R.BodyParameterTypes, typeof(CompilationUnit).Module, skipVisibility: true);
+        if (info.BodyMethod is MethodBuilder async)
+            async.SetImplementationFlags(MethodImplAttributes.Async);
         depth++;
         try
         {
@@ -161,7 +167,7 @@ sealed class CompilationUnit
             if (info.IsSuspending)
             {
                 new FunctionEmitter(this, info, bodyMode: true).Emit();
-                Statistics.IlBytes += info.BodyMethod.GetILGenerator().ILOffset;
+                Statistics.IlBytes += BodyIl(info).ILOffset;
             }
         }
         finally
@@ -221,15 +227,43 @@ sealed class CompilationUnit
         return true;
     }
 
+    /// <summary>The ILGenerator of a suspending function's body method.</summary>
+    public static ILGenerator BodyIl(FunctionInfo info) => info.BodyMethod switch
+    {
+        DynamicMethod d => d.GetILGenerator(),
+        MethodBuilder b => b.GetILGenerator(),
+        _ => throw new InvalidOperationException("no body method"),
+    };
+
+    TypeBuilder asyncTypeBuilder;
+    static int asyncAssemblies;
+    int asyncMethods;
+
+    /// <summary>The type the runtime-async bodies of the emission in progress go in: one collectible assembly per batch
+    /// (a <c>DynamicMethod</c> cannot be async in .NET 11, dotnet/runtime#118074). Every method is defined before the
+    /// type is made, and no emitted assembly refers to another (os.net loads one whole at <c>CreateType</c>).</summary>
+    TypeBuilder AsyncType()
+    {
+        if (asyncTypeBuilder is not null)
+            return asyncTypeBuilder;
+        var name = new AssemblyName("js-async-" + Interlocked.Increment(ref asyncAssemblies));
+        var assembly = AssemblyBuilder.DefineDynamicAssembly(name, AssemblyBuilderAccess.RunAndCollect);
+        return asyncTypeBuilder = assembly.DefineDynamicModule(name.Name).DefineType("Bodies", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
+    }
+
     /// <summary>Makes the delegates of everything emitted, once no emission is in progress (a method's callees must be
     /// complete before it is compiled).</summary>
     void Flush()
     {
         if (depth > 0)
             return;
+        var asyncType = asyncTypeBuilder?.CreateType();
+        asyncTypeBuilder = null;
         foreach (var f in unfinished)
         {
-            if (f.BodyMethod is not null)
+            if (f.BodyMethod is MethodBuilder builder)
+                f.Code.Body = asyncType.GetMethod(builder.Name).CreateDelegate(typeof(AsyncBody));
+            else if (f.BodyMethod is not null)
                 f.Code.Body = f.BodyMethod.CreateDelegate(typeof(CodeBody));
             f.Code.Delegate = f.Method.CreateDelegate(R.DelegateType(f.Code.Signature));
             f.Code.Pending = null;
