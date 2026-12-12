@@ -101,8 +101,8 @@ public sealed class GlobalSite
     public readonly string Name;
     public readonly bool Strict;
     public LexicalCell Lexical;
+    public PropertyMap Map;
     public int MapVersion = -1;
-    public int LexicalVersion = -1;
     public int Index;
 
     public GlobalSite(string name, bool strict)

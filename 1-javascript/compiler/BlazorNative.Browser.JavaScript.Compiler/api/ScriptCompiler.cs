@@ -110,6 +110,30 @@ public static class ScriptCompiler
 
     public static JsValue Evaluate(Realm realm, string source, CompileOptions options = null) => Compile(realm, source, options).Run();
 
+    /// <summary>The lazy pre-parse alone (Browser-Plan §4.1, step 1): the tokenizer pass finding skippable functions, then
+    /// Acornima's parse of the script's skeleton; no analysis. Times in ms; the top-level functions skipped.</summary>
+    public static (double ScanMs, double SkeletonParseMs, int Skipped) PreParse(string source)
+    {
+        long t0 = Stopwatch.GetTimestamp();
+        var lazy = PreParser.Scan(source);
+        double scan = Elapsed(t0);
+        long t1 = Stopwatch.GetTimestamp();
+        var skeleton = PreParser.Build(source, 0, source.Length, lazy);
+        new Acornima.Parser(new Acornima.ParserOptions { EcmaVersion = Acornima.EcmaVersion.Latest }).ParseScript(skeleton.Text);
+        return (scan, Elapsed(t1), lazy.Count);
+    }
+
+    /// <summary>Compiles every function of <paramref name="source"/> without running it (no JIT): what the compiler's own
+    /// work costs per function (Browser-Plan §5's budget). Functions using features of later stages are counted in
+    /// <paramref name="unsupported"/> and left out.</summary>
+    public static CompilerStatistics CompileEverything(Realm realm, string source, CompileOptions options, out int unsupported)
+    {
+        var unit = new CompilationUnit(realm, source, options ?? new CompileOptions());
+        unit.CompileScript();
+        unsupported = unit.EmitAll(unit.Script);
+        return unit.Statistics;
+    }
+
     /// <summary>Gives a realm the compiler's services: <c>new Function</c> and script evaluation for hosts.</summary>
     public static void Install(Realm realm, CompileOptions options = null)
     {

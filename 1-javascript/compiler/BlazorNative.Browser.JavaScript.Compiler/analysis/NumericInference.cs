@@ -15,7 +15,7 @@ static class NumericInference
     public static void Run(FunctionInfo info)
     {
         var candidates = new List<Binding>();
-        var regions = new Dictionary<Binding, (int Start, int End, int Declaration, int DeclarationEnd)>();
+        var regions = new Dictionary<Binding, List<(int Start, int End, int Declaration, int DeclarationEnd)>>();
         if (info.Node is IFunction { Body: FunctionBody body })
             CollectRegions(body.Body, body.Start, body.End, regions);
         else if (info.Node is StaticBlock block)
@@ -47,15 +47,17 @@ static class NumericInference
         }
     }
 
-    static bool VarIsSafe(Binding b, Dictionary<Binding, (int Start, int End, int Declaration, int DeclarationEnd)> regions)
+    static bool VarIsSafe(Binding b, Dictionary<Binding, List<(int Start, int End, int Declaration, int DeclarationEnd)>> regions)
     {
-        if (!regions.TryGetValue(b, out var region) || region.Start < 0)
+        // Each initialized declarator covers the rest of its statement list: every reference must fall after one, in
+        // its list, outside its own initializer (`var` declared again in each branch of an `if` is common).
+        if (!regions.TryGetValue(b, out var list) || list.Any(r => r.Start < 0))
             return false;
         foreach (int r in b.References ?? [])
-            if (r < region.Declaration || r >= region.End || r > region.Declaration && r < region.DeclarationEnd)
+            if (!list.Any(g => r >= g.Declaration && r < g.End && !(r > g.Declaration && r < g.DeclarationEnd)))
                 return false;
         foreach (var w in b.Writes)
-            if (w.Start < region.Start || w.Start >= region.End)
+            if (!list.Any(g => w.Start >= g.Start && w.Start < g.End))
                 return false;
         return true;
     }
@@ -89,20 +91,20 @@ static class NumericInference
     /// <summary>For each <c>var</c> declared with an initializer in these statements: the statement list (or <c>for</c>
     /// statement) holding its first declarator, and where that declarator starts. A var declared in a <c>switch</c> case
     /// or without an initializer first gets an invalid region.</summary>
-    static void CollectRegions(in NodeList<Statement> statements, int start, int end, Dictionary<Binding, (int, int, int, int)> regions)
+    static void CollectRegions(in NodeList<Statement> statements, int start, int end, Dictionary<Binding, List<(int, int, int, int)>> regions)
     {
         foreach (var s in statements)
             CollectRegions(s, start, end, regions);
     }
 
-    static void CollectRegions(Statement s, int start, int end, Dictionary<Binding, (int, int, int, int)> regions)
+    static void CollectRegions(Statement s, int start, int end, Dictionary<Binding, List<(int, int, int, int)>> regions)
     {
         switch (s)
         {
             case VariableDeclaration { Kind: VariableDeclarationKind.Var } vd:
                 foreach (var d in vd.Declarations)
-                    if (d.Id is Identifier { UserData: Binding b } && !regions.ContainsKey(b))
-                        regions[b] = d.Init is null ? (-1, -1, -1, -1) : (start, end, d.Start, d.End);
+                    if (d.Id is Identifier { UserData: Binding b })
+                        (regions.TryGetValue(b, out var list) ? list : regions[b] = []).Add(d.Init is null ? (-1, -1, -1, -1) : (start, end, d.Start, d.End));
                 break;
             case BlockStatement block:
                 CollectRegions(block.Body, block.Start, block.End, regions);
@@ -149,9 +151,9 @@ static class NumericInference
         }
     }
 
-    static void Invalidate(Node left, Dictionary<Binding, (int, int, int, int)> regions)
+    static void Invalidate(Node left, Dictionary<Binding, List<(int, int, int, int)>> regions)
     {
         if (left is VariableDeclaration vd && vd.Declarations[0].Id is Identifier { UserData: Binding b })
-            regions[b] = (-1, -1, -1, -1);
+            (regions.TryGetValue(b, out var list) ? list : regions[b] = []).Add((-1, -1, -1, -1));
     }
 }

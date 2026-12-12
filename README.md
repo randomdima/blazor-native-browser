@@ -20,13 +20,13 @@ Layers that depend only on those below them, split into feature slices (Browser-
 | [1-javascript/](1-javascript/) | The JavaScript engine: the runtime library (`common/`) and the compiler (`compiler/`) |
 | `2-web/` (from WP1) | The web platform: event loop, DOM bindings, web APIs, the network layer |
 | [3-browser/](3-browser/) | The browser app (from BR0) |
-| [common/](common/) | `build/` (the build's targets), `tools/` (the tree check), `tests/` (the unit tests, the test262 runner) |
+| [common/](common/) | `build/` (the build's targets), `tools/` (the tree check), `tests/` (the unit tests, the test262 runner with its subsets and baselines, the benchmarks and their runner `JsBench`) |
 
 The docs stay at the root. Host code (tools, tests, runners) sits under a `tools/` or `tests/` folder and builds into `build/host/`; the rest into `build/bin/`.
 
 ## Building
 
-What it needs: the .NET 11 SDK (pinned by `global.json`) and git; Blazor Native's packages, packed in its checkout beside this one (`dotnet build ../blazor-native/BlazorNative.proj -t:Pack`, into `../blazor-native/build/packages`, which `NuGet.config` names); `Test` also a Vulkan device (the browser's app tests run it headless); `Test262` also the network once, to fetch test262.
+What it needs: the .NET 11 SDK (pinned by `global.json`) and git; Blazor Native's packages, packed in its checkout beside this one (`dotnet build ../blazor-native/BlazorNative.proj -t:Pack`, into `../blazor-native/build/packages`, which `NuGet.config` names); `Test` also a Vulkan device (the browser's app tests run it headless); `Test262` also the network once, to fetch test262; `Bench` also Node (optional: without it only the engine runs).
 
 The build's root is `BlazorNative.Browser.proj`; its targets are in `common/build/`. `BlazorNative.Browser.slnx` beside it lists the projects for the IDE and for the build, so a command names the file: a bare `dotnet build` at the root fails with MSB1011. Package versions are in `Directory.Packages.props`.
 
@@ -35,6 +35,7 @@ The build's root is `BlazorNative.Browser.proj`; its targets are in `common/buil
 | `dotnet build BlazorNative.Browser.proj` | Builds every project, in Release (`-c Debug` for Debug). |
 | `dotnet build BlazorNative.Browser.proj -t:Test` | Builds, then the tree check (the docs' links, host code apart, the folder, layer and project rules) and `BlazorNative.Browser.Tests`; results in `build/test-results`. |
 | `dotnet build BlazorNative.Browser.proj -t:Test262` | Fetches test262 at its pinned commit into `build/deps/test262` (once), runs the JS1 gate subset (`common/tests/test262-subsets/js1.txt`) in-process through the compiler (`compile` engine: a fresh realm per test, eager parse) and writes pass rates per directory and per feature to `build/test262/compile-js1.md`, a summary on stdout. Fails when a directory's or feature's rate drops below the stored baseline `common/tests/test262-baselines/compile-js1.tsv`; `-p:Test262Accept=true` records the run as the new baseline. `-p:Test262Subset=none` runs the whole suite, `-p:Test262Engine=parse` only Acornima's parse phase, `-p:Test262Filter="language/expressions built-ins/Array"` some directories (not compared). |
+| `dotnet build BlazorNative.Browser.proj -t:Bench` | Runs the JS1 benchmarks (`common/tests/bench`, [its README](common/tests/bench/README.md)) through the engine and through Node, each in fresh processes (`-p:BenchRuns=5`), then the compiler alone on every function of them; writes `build/bench/JS1.md` (first and average iteration, the ratio to Node, the compiler's cost per function), a summary on stdout. Fails when a benchmark's own check fails. `-p:BenchStage`, `-p:BenchOnly=a,b`, `-p:BenchNode=none`. |
 | `dotnet run --file common/tools/tree-check.cs -- --report` | The tree check alone, listing violations without failing. |
 | `dotnet build BlazorNative.Browser.proj -t:Pack` | Packs the browser app, published framework-dependent, as `build/packages/BlazorNative.Browser.Apps.0.1.0-dev.nupkg`, for os.net's image; packing again drops that version from the NuGet cache. |
 | `dotnet clean BlazorNative.Browser.proj` | Deletes `build/`, the fetched test262 with it. |

@@ -4,6 +4,7 @@
 //
 //   JsBench [--bench DIR] [--stage JS1] [--runs 5] [--node PATH|none] [--out FILE] [--only a,b] [--eager]
 //   JsBench one FILE [--eager]            run one file in this process (what the runner starts)
+//   JsBench compile FILE... [--runs N]    the compiler's own cost per function, every function compiled, nothing run
 //   JsBench preparse FILE [--runs N]      the lazy pre-parse's throughput on a large script
 //
 // Exit 1 when a benchmark fails (its own validation throws, or it prints no BENCH line).
@@ -16,6 +17,8 @@ using JsBench;
 
 if (args.Length >= 2 && args[0] == "one")
     return Host.RunOne(args[1], lazy: !args.Contains("--eager"));
+if (args.Length >= 2 && args[0] == "compile")
+    return Host.CompileCost(args.Skip(1).Where(a => !a.StartsWith("--", StringComparison.Ordinal) && File.Exists(a)), Option("--runs") is { } cr ? int.Parse(cr, CultureInfo.InvariantCulture) : 5);
 if (args.Length >= 2 && args[0] == "preparse")
     return Host.PreParse(args[1], Option("--runs") is { } r ? int.Parse(r, CultureInfo.InvariantCulture) : 5);
 
@@ -46,11 +49,11 @@ foreach (var b in benchmarks)
     Console.WriteLine(row.Summary());
 }
 
-string report = Markdown(rows, stage, runs, haveNode ? NodeVersion(node) : null, eager);
+string report = Markdown(rows, stage, runs, haveNode ? NodeVersion(node) : null, eager) + CompileCostSection(dotnet, self, benchmarks.Select(b => b.File));
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
 File.WriteAllText(output, report);
 var totals = Totals(rows);
-Console.WriteLine($"compiler: {totals.Functions} functions compiled, {totals.CompilerMs:F1} ms of the compiler's own work, {totals.UsPerFunction:F1} µs a function");
+Console.WriteLine($"compiler, cold processes: {totals.Functions} functions compiled, {totals.CompilerMs:F1} ms, {totals.UsPerFunction:F1} µs a function");
 Console.WriteLine($"report: {Path.GetFullPath(output)}");
 return rows.All(r => r.Engine.Ok) ? 0 : 1;
 
@@ -138,7 +141,7 @@ static string Markdown(List<Row> rows, string stage, int runs, string nodeVersio
     text.AppendLine();
     text.AppendLine($"Median of {runs} fresh processes each, ms. Engine: {(eager ? "eager parse" : "lazy pre-parse")}, .NET {Environment.Version}; Node: {nodeVersion ?? "not run"}. Ratio: engine ÷ Node (above 10 flagged). Compiler: the compiler's own work (pre-parse, parse, analysis, IL emission; not the JIT) per compiled function.");
     text.AppendLine();
-    text.AppendLine("| Benchmark | Group | Node first | Node avg | Engine first | Engine avg | Spread % | Ratio avg | Ratio first | Functions compiled | Compiler µs/fn | JIT ms |");
+    text.AppendLine("| Benchmark | Group | Node first | Node avg | Engine first | Engine avg | Spread % | Ratio avg | Ratio first | Functions compiled | Compiler µs/fn, cold | JIT ms |");
     text.AppendLine("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
     foreach (var r in rows)
     {
@@ -153,7 +156,35 @@ static string Markdown(List<Row> rows, string stage, int runs, string nodeVersio
     }
     var t = Totals(rows);
     text.AppendLine();
-    text.AppendLine($"Compiler, all benchmarks: {t.Functions} functions compiled in {t.CompilerMs:F1} ms, {t.UsPerFunction:F1} µs a function (budget 100 µs, Browser-Plan §5).");
+    text.AppendLine($"Compiler in the runs, cold processes: {t.Functions} functions compiled in {t.CompilerMs:F1} ms, {t.UsPerFunction:F1} µs a function, most of it the compiler's own code being JIT-compiled at the first script; the warm cost is below.");
+    return text.ToString();
+}
+
+/// <summary>The gate's number: the compiler's warm cost per function over the same files, from a child process.</summary>
+static string CompileCostSection(string dotnet, string self, IEnumerable<string> files)
+{
+    var start = new ProcessStartInfo(dotnet) { RedirectStandardOutput = true };
+    foreach (string a in (string[])["exec", self, "compile", .. files])
+        start.ArgumentList.Add(a);
+    using var p = Process.Start(start);
+    string output = p.StandardOutput.ReadToEnd();
+    p.WaitForExit();
+    var lines = output.Split('\n');
+    var text = new StringBuilder();
+    text.AppendLine();
+    text.AppendLine("## The compiler's own cost, warm");
+    text.AppendLine();
+    text.AppendLine("Every function of each file compiled (pre-parse, parse, analysis, IL emission), nothing run, so no JIT: cold is the first pass in the process (the compiler's own code being JIT-compiled), warm the median of 5 later passes. The columns above count only the functions a run compiled, in a cold process.");
+    text.AppendLine();
+    foreach (string line in lines.Where(l => l.StartsWith('|')))
+        text.AppendLine(line);
+    if (lines.FirstOrDefault(l => l.StartsWith("COMPILECOST ", StringComparison.Ordinal)) is { } total)
+    {
+        var json = JsonDocument.Parse(total[12..]).RootElement;
+        text.AppendLine();
+        text.AppendLine(string.Create(CultureInfo.InvariantCulture, $"Warm, all files: {json.GetProperty("functions").GetInt32()} functions in {json.GetProperty("warmMs").GetDouble():F1} ms, **{json.GetProperty("usPerFunction").GetDouble():F1} µs a function** (budget 100 µs, Browser-Plan §5)."));
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"compiler, warm: {json.GetProperty("usPerFunction").GetDouble():F1} µs a function"));
+    }
     return text.ToString();
 }
 

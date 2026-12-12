@@ -233,7 +233,7 @@ Spikes first. Each spike is throwaway work in `.tmp/`, with its findings recorde
 | Stage | What | Gate |
 |---|---|---|
 | B0 | The project: layout, build, tree check, CLAUDE.md, Tech-Debt, a test project; Blazor Native consumed as packages | Builds and tests on the development machine |
-| JS1 | The compiler for strict-mode ES5 plus `let`/`const`, arrows, template literals and classes; the runtime's core objects and functions | SP0's JS1 subset of test262 (7,212 strict-mode language tests; Node 99.1%) at 90% or more, never dropping (Tech-Debt C1); the 11 benchmarks that need only JS1 run and pass their own checks, none more than 10× slower than Node unexplained; the compiler's own work at most 0.1 ms a function; the lazy pre-parse at 50 MB/s |
+| JS1 | The compiler for strict-mode ES5 plus `let`/`const`, arrows, template literals and classes; the runtime's core objects and functions | SP0's JS1 subset of test262 (7,212 strict-mode language tests; Node 99.1%) at 90% or more, never dropping (Tech-Debt C1); the 11 benchmarks that need only JS1 run and pass their own checks, none more than 10× slower than Node unexplained; the compiler's own work at most 0.1 ms a function; the lazy pre-parse at 50 MB/s. **Done 2026-12-12:** 93.5%, the baseline stored; all 11 pass, 6 within 10× of Node and 5 at 11.5–16.8× (explained below); 85 µs a function; 57 MB/s (results below) |
 | JS2 | Built-ins: Object, Function, Array, String, Number, Math, JSON, Error, Symbol, Map, Set, WeakMap, WeakSet, Date; Proxy and Reflect (Vue 3, target L2, needs them) | test262 for each built-in; the JS1 subset at 97% |
 | JS3 | Iteration protocols, destructuring, spread, rest, generators, `async`/`await`, Promise, async generators | test262 for each |
 | JS4 | Modules: static and dynamic `import`, the module graph, top-level `await` | test262 module tests |
@@ -242,6 +242,41 @@ Spikes first. Each spike is throwaway work in `.tmp/`, with its findings recorde
 | JS7 | Sloppy mode and Annex B as pages use them: direct `eval`, `new Function`, `with`, mapped `arguments`, function-in-block, `__proto__` | test262 sloppy and Annex B tests |
 | JS8 | Typed arrays, ArrayBuffer, DataView, BigInt, WeakRef, FinalizationRegistry, `Intl` (a subset over .NET globalization) | test262 for each |
 | JS9 | Code cache; recompiling functions whose guards keep failing, if JS6's measurements call for it | Repeat-visit compile time; polymorphic benchmarks |
+
+**JS1's results (2026-12-12).** The runtime is `1-javascript/common/BlazorNative.Browser.JavaScript.Runtime` (values, objects, functions, the `Op` entry points compiled code calls, the realm, the built-ins), the compiler `1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler` (`ScriptCompiler`; the pre-parse, the scope analysis, the IL emission); their layout is in `1-javascript/README.md`. What JS1 decided beyond §4.1:
+- **Calling convention:** a compiled function's `DynamicMethod` takes the function object, `this`, `new.target` and up to six parameters as IL arguments (an argument array beyond six, or when it uses `arguments`); calls go through per-arity virtual entry points (`Call0`–`Call3`), so no array is made, with the sealed `ScriptFunction` tested first. Direct `call`s go to function declarations never reassigned and, behind a guard on the closure's code, to the script's top-level declarations; a callee whose body is one small `return` is inlined at known call sites, its numeric arguments staying doubles.
+- **Objects:** shapes hold the prototype and each property's attributes; presets of 2, 4, 8 or 16 inline slots, a literal sized by its property count and a constructor's instances by its `this.x =` assignments and fields (read when it is first constructed); dictionary mode after deletes, attribute changes or 64 properties; prototype hits cached under a global epoch that any change to a prototype bumps; a second own-slot entry inline and four polymorphic entries out of line. Errors are thrown by kind and made into objects in the realm of the code that catches them.
+- **Lazy parsing** (§4.1, step 1): Acornima's tokenizer finds the plain functions (`function` declarations and expressions where the tokens cannot be a method named `function`); their bodies are cut from the skeleton Acornima parses and every identifier in them is taken as captured by them. A skipped body's early errors surface at its first call (Tech-Debt J1), so test262 parses eagerly.
+- **Not in JS1, failing tests by it:** generators and `async` (about 95 subset tests), spread and destructuring (about 60), RegExp (about 40), direct `eval` seeing the caller's scope (about 40, Tech-Debt J2) and eval's statement completion values (about 50).
+
+test262 (the compile engine, a fresh realm per test): **6,741 of the 7,212 JS1 scenarios pass, 93.5%** (Node 22: 99.1%), stored as the baseline `common/tests/test262-baselines/compile-js1.tsv` that the `Test262` target now compares against (Tech-Debt C1 closed).
+
+Benchmarks (`-t:Bench`, median of 3 fresh processes each, Node 22.23.1 in the same session; the machine shared, load average 8–10, so Node's times are 10–30% above SP0's idle baseline), ms:
+
+| Benchmark | Node first | Node avg | Engine first | Engine avg | Engine ÷ Node, avg | SP1's best, avg |
+|---|---:|---:|---:|---:|---:|---:|
+| nbody | 49.6 | 44.2 | 655 | 595 | 13.5 | 523 |
+| spectralnorm | 39.0 | 32.9 | 251 | 234 | 7.1 | 185 |
+| fannkuch | 144 | 141 | 867 | 751 | 5.3 | 474 |
+| mandelbrot | 44.8 | 40.2 | 99.1 | 91.1 | 2.3 | 89 |
+| navier-stokes | 15.5 | 1.90 | 95.9 | 21.8 | 11.5 | 11.7 |
+| crypto | 8.7 | 1.73 | 309 | 21.8 | 12.6 | 15.3 |
+| richards | 9.6 | 2.87 | 163 | 48.3 | 16.8 | 20.8 |
+| splay | 21.6 | 23.5 | 212 | 191 | 8.1 | 160 |
+| hash-map | 20.4 | 4.18 | 147 | 49.7 | 11.9 | 35.5 |
+| cdjs | 42.8 | 12.4 | 377 | 72.6 | 5.9 | 49.3 |
+| binarytrees | 129 | 111 | 510 | 441 | 4.0 | 388 |
+
+All 11 pass their own checks. The five above 10×, and why (each the work of a later stage, none a defect of JS1's design):
+- **nbody (13.5×)** is property arithmetic on doubles: each `b.vx` is a shape check, a 16-byte load and a number check, each store a 16-byte store with a GC barrier, where V8 keeps the fields unboxed. Typed `double` slots are JS6 (§4.1), as SP1 found (11.6× there).
+- **richards (16.8×) and hash-map (11.9×)** are method calls through prototypes, polymorphic (richards' `run` sees four task shapes). A call costs a delegate invocation and a prologue (the stack check, the constants and the realm, `this` coerced in sloppy code) that V8 inlines away; the JIT never inlines one `DynamicMethod` into another, and inlining a method call needs the shape guards of JS6.
+- **crypto (12.6×) and navier-stokes (11.5×)** are integer and double arithmetic over arrays in functions whose parameters and array elements are values: locals are typed only when every write is numeric, and parameters (any caller may pass anything) and elements stay `JsValue`s until JS6's typed entry points and typed arrays of numbers. Their first iteration (crypto 309 ms) also pays the JIT: every `DynamicMethod` is compiled FullOpts at its first call, 1.1–2.3 ms each on CoreCLR (SP1), until `DynamicMethod`s tier (os.net's BP1).
+
+Against SP1's prototype (measured in another session, as loaded), JS1 is 1.1–1.6× slower on eight, about 2× on richards and navier-stokes, and equal on mandelbrot: it pays for full semantics (property attributes, getters on every prototype hit, sloppy `this`, temporal-dead-zone checks, stack checks, errors in the right realm) that SP1 skipped. What made it 1.5–3× faster than its own first runs is recorded in the commit `b6a8485` and in Engineering-Notes ("The JavaScript engine").
+
+The compiler's own cost (`JsBench compile` over the 11 files: every function compiled, nothing run, so no JIT): **85 µs a function warm** (490 functions in 41 ms; per file 48–143 µs), of which parsing is about 40%, emission 45%, analysis 10%. Cold, the first script in a process takes about 75 ms more, the compiler's own code being JIT-compiled; JS9's code cache and an ahead-of-time compiled compiler are the answers for page loads.
+
+The lazy pre-parse on SP0's TypeScript bundle (9.07 M characters): the tokenizer pass 116 ms and the skeleton's parse 43 ms, **57 MB/s** warm (median of 5), against Acornima's full parse at 224 ms (40 MB/s); V8's whole compile of that bundle is 58 ms (SP0).
 
 ### Web platform
 

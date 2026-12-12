@@ -61,6 +61,33 @@ static class Host
         return 0;
     }
 
+    /// <summary>
+    /// The compiler's own cost per function (Browser-Plan §5: at most 0.1 ms): every function of each file compiled
+    /// without running (no JIT), once cold (the first files in the process pay the JIT of the compiler itself) and then
+    /// warm, the median of <paramref name="runs"/> warm passes.
+    /// </summary>
+    public static int CompileCost(IEnumerable<string> files, int runs)
+    {
+        var options = new CompileOptions { Lazy = true };
+        Console.WriteLine("| File | Functions | Unsupported | Cold ms | Warm ms | Warm µs/fn | Parse | Analysis | Emission |");
+        Console.WriteLine("|---|---:|---:|---:|---:|---:|---:|---:|---:|");
+        int totalFunctions = 0;
+        double totalWarm = 0;
+        foreach (string file in files)
+        {
+            string source = File.ReadAllText(file);
+            var cold = ScriptCompiler.CompileEverything(new Realm(), source, options, out int unsupported);
+            var warm = Enumerable.Range(0, runs).Select(_ => ScriptCompiler.CompileEverything(new Realm(), source, options, out _))
+                .OrderBy(s => s.CompilerMs).ElementAt(runs / 2);
+            totalFunctions += warm.FunctionsCompiled;
+            totalWarm += warm.CompilerMs;
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"| {Path.GetFileNameWithoutExtension(file)} | {warm.FunctionsCompiled} | {unsupported} | {cold.CompilerMs:F1} | {warm.CompilerMs:F2} | {1000 * warm.MsPerFunction:F1} | {warm.PreParseMs + warm.ParseMs:F2} | {warm.AnalyzeMs:F2} | {warm.EmitMs:F2} |"));
+        }
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"COMPILECOST {{\"functions\":{totalFunctions},\"warmMs\":{totalWarm:F2},\"usPerFunction\":{1000 * totalWarm / totalFunctions:F1}}}"));
+        return 0;
+    }
+
     /// <summary>The lazy pre-parse alone on a large script, warm: the tokenizer pass plus the parse of the top level's
     /// skeleton, as MB/s of source (Browser-Plan §4.1, step 1: at least 50 MB/s on SP0's TypeScript bundle).</summary>
     public static int PreParse(string file, int runs)
@@ -69,11 +96,9 @@ static class Host
         var results = new List<(double PreParse, double Parse, double Total)>();
         for (int i = 0; i < runs + 2; i++)
         {
-            var realm = new Realm();
-            var script = ScriptCompiler.Compile(realm, source, new CompileOptions { Lazy = true });
-            var s = script.Statistics;
+            var (scan, parse, _) = ScriptCompiler.PreParse(source);
             if (i >= 2)
-                results.Add((s.PreParseMs, s.ParseMs, s.PreParseMs + s.ParseMs));
+                results.Add((scan, parse, scan + parse));
         }
         var eager = new List<double>();
         for (int i = 0; i < 3; i++)

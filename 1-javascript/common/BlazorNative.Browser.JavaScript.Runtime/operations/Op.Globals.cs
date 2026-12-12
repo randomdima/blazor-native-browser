@@ -10,22 +10,16 @@ public static partial class Op
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static JsValue GetGlobal(GlobalSite site, Realm realm)
     {
-        if (site.Lexical is { } cell)
+        // The global object stays in dictionary mode, so its map never changes identity; a new global lexical binding
+        // bumps the map's version too, so one version check covers both (Realm.LexicalVersion).
+        if (site.Map is { } map && site.MapVersion == map.Version)
         {
-            var v = cell.Value;
-            if (!v.IsUninitialized)
-                return v;
+            ref var e = ref map.At(site.Index);
+            if ((e.Flags & PropertyFlags.Accessor) == 0)
+                return e.Value;
         }
-        else
-        {
-            var map = realm.GlobalObject.Shape.Map;
-            if (site.MapVersion == map.Version && site.LexicalVersion == realm.LexicalVersion)
-            {
-                ref var e = ref map.At(site.Index);
-                if ((e.Flags & PropertyFlags.Accessor) == 0)
-                    return e.Value;
-            }
-        }
+        else if (site.Lexical is { } cell && !cell.Value.IsUninitialized)
+            return cell.Value;
         return GetGlobalSlow(site, realm, throwIfMissing: true);
     }
 
@@ -38,6 +32,7 @@ public static partial class Op
         if (realm.Lexicals.TryGetValue(site.Name, out var cell))
         {
             site.Lexical = cell;
+            site.Map = null;
             if (cell.Value.IsUninitialized)
                 ThrowTdz(site.Name);
             return cell.Value;
@@ -46,8 +41,8 @@ public static partial class Op
         var map = g.Shape.Map;
         if (map.TryFind(site.Name, out int index))
         {
+            site.Map = map;
             site.MapVersion = map.Version;
-            site.LexicalVersion = realm.LexicalVersion;
             site.Index = index;
             ref var e = ref map.At(index);
             if ((e.Flags & PropertyFlags.Accessor) == 0)
@@ -73,8 +68,7 @@ public static partial class Op
             cell.Value = value;
             return;
         }
-        var map = realm.GlobalObject.Shape.Map;
-        if (site.MapVersion == map.Version && site.LexicalVersion == realm.LexicalVersion)
+        if (site.Map is { } map && site.MapVersion == map.Version)
         {
             ref var e = ref map.At(site.Index);
             if ((e.Flags & (PropertyFlags.Accessor | PropertyFlags.Writable)) == PropertyFlags.Writable)
@@ -91,6 +85,7 @@ public static partial class Op
         if (realm.Lexicals.TryGetValue(site.Name, out var cell))
         {
             site.Lexical = cell;
+            site.Map = null;
             SetGlobal(site, realm, value);
             return;
         }
@@ -107,8 +102,8 @@ public static partial class Op
         var map = g.Shape.Map;
         if (map.TryFind(site.Name, out int index))
         {
+            site.Map = map;
             site.MapVersion = map.Version;
-            site.LexicalVersion = realm.LexicalVersion;
             site.Index = index;
         }
     }
@@ -156,7 +151,10 @@ public static partial class Op
         foreach (string name in consts)
             realm.Lexicals[name] = new LexicalCell { IsConst = true };
         if (lets.Length + consts.Length > 0)
+        {
             realm.LexicalVersion++;
+            g.Shape.Map.Invalidate();
+        }
         foreach (string name in vars)
         {
             if (!g.HasOwnProperty(name))

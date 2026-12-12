@@ -114,6 +114,7 @@ sealed class CompilationUnit
             Emit(info);
             Flush();
         }
+        Script = info;
         return info.Code;
     }
 
@@ -162,6 +163,46 @@ sealed class CompilationUnit
         Statistics.FunctionsCompiled++;
         Statistics.EmitMs += ScriptCompiler.Elapsed(t);
     }
+
+    /// <summary>Emits every function of the script, parsing skipped ones, without running anything (so without the JIT):
+    /// the compiler's whole cost for a file. A function using what the compiler does not support yet is left out.</summary>
+    public int EmitAll(FunctionInfo root)
+    {
+        int unsupported = 0;
+        lock (gate)
+        {
+            var pending = new Stack<FunctionInfo>();
+            pending.Push(root);
+            while (pending.Count > 0)
+            {
+                var f = pending.Pop();
+                try
+                {
+                    DirectCallBudget = 32;
+                    Emit(f);
+                }
+                catch (NotSupportedException)
+                {
+                    unsupported++;
+                    continue;
+                }
+                foreach (var child in f.Children)
+                    pending.Push(child);
+                if (f.Class is { } c && f.IsClassConstructor)
+                {
+                    if (c.InstanceInitializer is { } ii)
+                        pending.Push(ii);
+                    foreach (var s in c.StaticInitializers)
+                        pending.Push(s);
+                }
+            }
+            Flush();
+        }
+        return unsupported;
+    }
+
+    /// <summary>The script's top level, once compiled.</summary>
+    public FunctionInfo Script;
 
     /// <summary>Parses and analyses a function the pre-parse skipped, without emitting it (a direct call's target).</summary>
     public bool Prepare(FunctionInfo info)

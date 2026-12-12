@@ -257,6 +257,9 @@ public sealed class PropertyMap
 
     public bool TryFind(object key, out int i) => index.TryGetValue(key, out i);
 
+    /// <summary>Makes every cached entry index stale (the global object's map, when a global lexical binding may shadow it).</summary>
+    public void Invalidate() => Version++;
+
     public void Add(object key, JsValue value, PropertyFlags flags)
     {
         if (used == entries.Length)
