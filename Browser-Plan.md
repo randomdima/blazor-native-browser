@@ -162,7 +162,7 @@ Planned in os.net, each verified on the device:
    - collection with the last delegate;
    - calls to other `DynamicMethod`s and `calli`.
 2. **Compiled `Regex`:** `Regex` checks `RuntimeFeature.IsDynamicCodeCompiled`, not `IsDynamicCodeSupported` (SP4, from dotnet/runtime's source), so os.net can turn on the one regex needs and leave System.Linq.Expressions on its interpreter. `RegexCompiler` makes three `DynamicMethod`s per pattern, whose scan calls the other two with a plain `call`: (1)'s calls between `DynamicMethod`s are what blocks it. Until then the interpreter gives the same results, slower.
-3. **TLS:** dotnet/runtime's `System.Security.Cryptography.Native` shim and OpenSSL 3 (Apache-2.0), compiled to IL through D91 and bound as a native library (Native-Libraries-Plan NL1). Stock `SslStream`, `HttpClient` and X509 then work, including ALPN. Root certificates come from a store whose licence passes §5.4 (Mozilla's `certdata.txt` is MPL-2.0: decide).
+3. **TLS:** dotnet/runtime's `System.Security.Cryptography.Native` shim and OpenSSL 3 (Apache-2.0), compiled to IL through D91 and bound as a native library (Native-Libraries-Plan NL1). Stock `SslStream`, `HttpClient` and X509 then work, including ALPN. Root certificates come from a store whose licence passes §5.4 (Mozilla's `certdata.txt`, MPL-2.0, accepted by the user on 2026-12-12).
 4. **Brotli** (MIT) through D91, behind `System.IO.Compression.Native`'s Brotli exports. Until then the browser does not advertise `br`.
 5. **A correct wall clock:** NTP, or confirmation that the CMOS clock is good enough for certificate validity.
 6. Later: AAAA records and IPv6; OSR (E46) and background GC (R45), if the benchmarks show they matter.
@@ -397,6 +397,7 @@ Order:
 
 - How the runtime represents strings: .NET `string`, or a representation that slices without copying (SP4's `split`) and concatenates without copying (ropes).
 - Regex details (SP4): follow the spec where V8 reports matches inside a surrogate pair in `u` mode, or V8; whether to support ES2025's inline modifiers and duplicate named groups, which Node 22 rejects.
-- The licence of the root certificates (§4.3).
+- ~~The licence of the root certificates (§4.3)~~: Mozilla's store (MPL-2.0) is accepted as data. The Public Suffix List (MPL-2.0) is accepted on the same basis (the user, 2026-12-12; Tech-Debt N2).
+- WPT before JS5 (Tech-Debt C3): the test-only RegExp stand-in stays. Low priority for the user (2026-12-12).
 - How much type inference crosses function and script boundaries (JS6), against compile time.
 - When security comes back: same-origin policy, CORS, mixed content, isolation of tabs (deferred by the user, 2026-12-12).
