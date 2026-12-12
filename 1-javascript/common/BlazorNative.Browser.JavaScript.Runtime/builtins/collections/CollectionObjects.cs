@@ -50,7 +50,7 @@ static class Collections
 
     /// <summary>GetPrototypeFromConstructor with the intrinsic of <paramref name="newTarget"/>'s realm as the fallback.</summary>
     public static JsObject PrototypeFrom(JsObject newTarget, Realm realm, Func<Realm, JsObject> intrinsic) =>
-        newTarget.Get("prototype").O as JsObject ?? intrinsic((newTarget as JsFunction)?.Realm ?? realm);
+        newTarget.Get("prototype").O as JsObject ?? intrinsic(JsFunction.RealmOf(newTarget, realm));
 
     public static void Species(Realm r, JsObject ctor)
     {

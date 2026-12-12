@@ -236,12 +236,22 @@ public static partial class Op
             }
         }
         else if (after.Kind == ShapeKind.Shared && after.Count == before.Count + 1 && KeyComparer.Instance.Equals(after.KeyAt(before.Count), site.Key)
-            && after.FlagsAt(before.Count) == PropertyFlags.Default && Shape.Epoch == epoch)
+            && after.FlagsAt(before.Count) == PropertyFlags.Default && Shape.Epoch == epoch && !ProxyOnChain(before.Proto))
         {
             site.AddFrom = before;
             site.AddTo = after;
             site.AddEpoch = epoch;
         }
+    }
+
+    /// <summary>Whether a proxy is on the chain from <paramref name="proto"/>: a store's add transition is then not cached,
+    /// since the proxy's <c>set</c> trap, not <see cref="Shape.Epoch"/>, decides each store. Walks shapes, calling no trap.</summary>
+    static bool ProxyOnChain(JsObject proto)
+    {
+        for (JsObject o = proto; o is not null; o = o.Shape.Proto)
+            if (o.IsProxy)
+                return true;
+        return false;
     }
 
     static void SetOnPrimitive(JsValue target, object key, JsValue value, bool strict)
@@ -353,6 +363,8 @@ public static partial class Op
         int epoch = Shape.Epoch;
         for (JsObject o = proto; o is not null; o = o.GetPrototypeOf())
         {
+            if (o.IsProxy)
+                return false;
             if (o is JsArray arr && arr.Length != 0)
                 return false;
             if (o is PrimitiveObject { Primitive.O: string text } && text.Length > 0)

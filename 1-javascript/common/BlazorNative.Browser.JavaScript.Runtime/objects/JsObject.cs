@@ -194,7 +194,7 @@ public class JsObject
     }
 
     /// <summary>ValidateAndApplyPropertyDescriptor's checks and result for an existing property: the new stored value and flags.</summary>
-    protected static bool ValidateChange(in PropertyDescriptor desc, JsValue current, PropertyFlags flags, out JsValue value, out PropertyFlags newFlags)
+    internal static bool ValidateChange(in PropertyDescriptor desc, JsValue current, PropertyFlags flags, out JsValue value, out PropertyFlags newFlags)
     {
         bool isAccessor = (flags & PropertyFlags.Accessor) != 0;
         value = current;
@@ -426,19 +426,29 @@ public class JsObject
 
     // ---- [[HasProperty]], [[Get]], [[Set]]
 
+    /// <summary>Whether the object is a Proxy (<see cref="ProxyCore"/>). A walk up the prototype chain hands over to a
+    /// proxy's own [[HasProperty]], [[Get]] or [[Set]] where it meets one, as OrdinaryGet calls the parent's.</summary>
+    internal bool IsProxy => Shape == ProxyCore.ProxyShape;
+
     public virtual bool HasProperty(object key)
     {
-        for (JsObject o = this; o is not null; o = o.GetPrototypeOf())
+        for (JsObject o = this; ;)
+        {
             if (o.TryGetOwnSlot(key, out _, out _))
                 return true;
-        return false;
+            o = o.GetPrototypeOf();
+            if (o is null)
+                return false;
+            if (o.IsProxy)
+                return o.HasProperty(key);
+        }
     }
 
     public JsValue Get(object key) => Get(key, new JsValue(this));
 
     public virtual JsValue Get(object key, JsValue receiver)
     {
-        for (JsObject o = this; o is not null; o = o.GetPrototypeOf())
+        for (JsObject o = this; ;)
         {
             if (o.TryGetOwnSlot(key, out var value, out var flags))
             {
@@ -447,8 +457,12 @@ public class JsObject
                 var getter = ((Accessor)value.O).Get;
                 return getter is null ? JsValue.Undefined : getter.Call0(receiver);
             }
+            o = o.GetPrototypeOf();
+            if (o is null)
+                return JsValue.Undefined;
+            if (o.IsProxy)
+                return o.Get(key, receiver);
         }
-        return JsValue.Undefined;
     }
 
     public bool Set(object key, JsValue value) => Set(key, value, new JsValue(this));
@@ -458,6 +472,8 @@ public class JsObject
     {
         for (JsObject o = this; o is not null; o = o.GetPrototypeOf())
         {
+            if (o != this && o.IsProxy)
+                return o.Set(key, value, receiver);
             if (o.TryGetOwnSlot(key, out var current, out var flags))
             {
                 if ((flags & PropertyFlags.Accessor) != 0)

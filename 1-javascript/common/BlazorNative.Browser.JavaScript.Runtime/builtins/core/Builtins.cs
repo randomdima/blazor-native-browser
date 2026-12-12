@@ -8,6 +8,8 @@ static class Builtins
         r.ThrowTypeError = new NativeFunction(r, "", 0, static (_, _) => throw JsException.TypeError("'caller', 'callee', and 'arguments' properties may not be accessed on strict mode functions or the arguments objects for calls to them"));
         r.ThrowTypeError.PreventExtensions();
         ObjectBuiltins.Install(r);
+        ReflectBuiltins.Install(r);
+        ProxyBuiltins.Install(r);
         FunctionBuiltins.Install(r);
         SymbolBuiltins.Install(r);
         IteratorBuiltins.Install(r);
@@ -33,22 +35,22 @@ static class Builtins
     public static JsFunction RequireCallable(JsValue v, string what) =>
         v.O as JsFunction ?? throw JsException.TypeError($"{what}: {Conversions.ToDisplayString(v)} is not a function");
 
-    /// <summary>FromPropertyDescriptor.</summary>
+    /// <summary>FromPropertyDescriptor: only the fields present (a proxy's <c>defineProperty</c> trap gets a partial one).</summary>
     public static JsValue FromDescriptor(Realm r, in PropertyDescriptor d)
     {
         var o = r.NewObject();
-        if (d.IsAccessor)
-        {
-            o.AddProperty("get", d.Get is null ? JsValue.Undefined : new JsValue(d.Get), PropertyFlags.Default);
-            o.AddProperty("set", d.Set is null ? JsValue.Undefined : new JsValue(d.Set), PropertyFlags.Default);
-        }
-        else
-        {
+        if (d.Has(PropertyDescriptor.Fields.Value))
             o.AddProperty("value", d.Value, PropertyFlags.Default);
+        if (d.Has(PropertyDescriptor.Fields.Writable))
             o.AddProperty("writable", d.Writable, PropertyFlags.Default);
-        }
-        o.AddProperty("enumerable", d.Enumerable, PropertyFlags.Default);
-        o.AddProperty("configurable", d.Configurable, PropertyFlags.Default);
+        if (d.Has(PropertyDescriptor.Fields.Get))
+            o.AddProperty("get", d.Get is null ? JsValue.Undefined : new JsValue(d.Get), PropertyFlags.Default);
+        if (d.Has(PropertyDescriptor.Fields.Set))
+            o.AddProperty("set", d.Set is null ? JsValue.Undefined : new JsValue(d.Set), PropertyFlags.Default);
+        if (d.Has(PropertyDescriptor.Fields.Enumerable))
+            o.AddProperty("enumerable", d.Enumerable, PropertyFlags.Default);
+        if (d.Has(PropertyDescriptor.Fields.Configurable))
+            o.AddProperty("configurable", d.Configurable, PropertyFlags.Default);
         return o;
     }
 

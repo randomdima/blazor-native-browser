@@ -67,6 +67,7 @@ public static class Conversions
         null => NumberToString(v.D),
         string s => s,
         JsSymbol sym => sym.ToString(),
+        ProxyFunction => "function",
         JsFunction f => $"function {(f.TryGetOwnSlot("name", out var n, out _) && n.IsString ? n.AsString : "")}",
         JsArray => "[object Array]",
         JsObject => "[object Object]",

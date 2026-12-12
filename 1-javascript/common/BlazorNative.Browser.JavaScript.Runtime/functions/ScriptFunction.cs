@@ -255,5 +255,5 @@ public sealed class ScriptFunction : JsFunction
 
     /// <summary>GetPrototypeFromConstructor with %Object.prototype% as the fallback.</summary>
     public static JsObject PrototypeFrom(JsObject newTarget, Realm fallbackRealm) =>
-        newTarget.Get("prototype").O as JsObject ?? ((newTarget as JsFunction)?.Realm ?? fallbackRealm).ObjectPrototype;
+        newTarget.Get("prototype").O as JsObject ?? JsFunction.RealmOf(newTarget, fallbackRealm).ObjectPrototype;
 }

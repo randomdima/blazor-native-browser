@@ -44,6 +44,7 @@ static class FunctionBuiltins
         r.Method(proto, "toString", 0, (t, _) => t.O switch
         {
             ScriptFunction f => f.Code.SourceText,
+            ProxyFunction => "function () { [native code] }",
             JsFunction f => $"function {(f.Get("name").O as string ?? "")}() {{ [native code] }}",
             _ => throw JsException.TypeError("Function.prototype.toString requires that 'this' be a Function"),
         });

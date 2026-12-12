@@ -23,6 +23,15 @@ public abstract class JsFunction : JsObject
     /// <summary>[[Construct]]; only for objects whose <see cref="JsObject.IsConstructor"/> is true.</summary>
     public virtual JsObject Construct(ReadOnlySpan<JsValue> args, JsObject newTarget) => throw JsException.TypeError("not a constructor");
 
+    /// <summary>GetFunctionRealm (§7.3.24): a proxy's is its target's, a TypeError once revoked; <paramref name="fallback"/>
+    /// for an object that is not a function.</summary>
+    public static Realm RealmOf(JsObject f, Realm fallback) => f switch
+    {
+        ProxyFunction p => p.Core.FunctionRealm(fallback),
+        JsFunction fn => fn.Realm,
+        _ => fallback,
+    };
+
     /// <summary>Sets <c>length</c> and <c>name</c>, in that order, as every function has them (SetFunctionLength, SetFunctionName).</summary>
     public void InitLengthAndName(double length, JsValue name)
     {
