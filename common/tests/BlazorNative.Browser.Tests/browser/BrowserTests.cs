@@ -71,21 +71,30 @@ public sealed class BrowserTests : IDisposable
     }
 
     [Fact]
-    public async Task ARefusedPageShowsTheParsersErrors()
+    public async Task AMalformedPageIsShownAsBrowsersShowIt()
     {
         await _browser.NavigateAsync(_server["bad.html"]);
-        Assert.Equal(PageState.Failed, _browser.State);
-        Assert.Null(_browser.FrameSource);
-        Assert.Equal("This page cannot be shown yet", _browser.Error.Heading);
-        Assert.Contains(_browser.Error.Diagnostics, d => d.Contains("bad.html:1:") && d.Contains("closes <b>"));
+        Assert.Equal(PageState.Shown, _browser.State);
+        Assert.Equal("Bad", _browser.Title);
         Assert.Equal(_server["bad.html"], _browser.History.Current);
+    }
+
+    [Fact]
+    public async Task APageIsReadInTheEncodingItDeclares()
+    {
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        byte[] cyrillic = System.Text.Encoding.GetEncoding(1251).GetBytes("<!DOCTYPE html><meta charset=\"windows-1251\"><title>Привет</title><p>мир");
+        _server.Add("cp1251.html", "text/html", cyrillic);
+        await _browser.NavigateAsync(_server["cp1251.html"]);
+        Assert.Equal(PageState.Shown, _browser.State);
+        Assert.Equal("Привет", _browser.Title);
     }
 
     [Fact]
     public async Task ErrorPagesAreInTheHistory()
     {
         await _browser.NavigateAsync(_server["a.html"]);
-        await _browser.NavigateAsync(_server["bad.html"]);
+        await _browser.NavigateAsync(_server["data.zip"]);
         await _browser.BackAsync();
         Assert.Equal(PageState.Shown, _browser.State);
         Assert.Equal("A", _browser.Title);
@@ -156,6 +165,8 @@ public sealed class BrowserTests : IDisposable
         public event Action<Uri> LinkFollowed;
 
         public Task<PreparedPage> PrepareAsync(Uri url, string markup, CancellationToken cancellation) => NativeContentArea.Prepare(network, url, markup, cancellation);
+
+        public Task<PreparedPage> PrepareAsync(PageResponse response, CancellationToken cancellation) => NativeContentArea.Prepare(network, response, cancellation);
 
         public string Show(PreparedPage page) => Unavailable != null ? throw new PageLoadException(Unavailable) : "frame:" + ++_shown;
 

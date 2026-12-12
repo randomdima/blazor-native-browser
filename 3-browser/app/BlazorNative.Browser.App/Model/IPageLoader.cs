@@ -27,6 +27,12 @@ public interface IPageLoader
     /// <summary>The whole response; <see cref="PageLoadException"/> when there is none (no such file, no connection, a scheme not served).</summary>
     Task<PageResponse> LoadAsync(PageRequest request, CancellationToken cancellation = default);
 
+    /// <summary>
+    /// The response as soon as its head is in: an HTML body still arriving is <see cref="PageResponse.Content"/>, for the
+    /// content area to parse as it comes (Tech-Debt N4); any other body whole, as <see cref="LoadAsync(PageRequest, CancellationToken)"/> gives it.
+    /// </summary>
+    async Task<PageResponse> OpenAsync(PageRequest request, CancellationToken cancellation = default) => await LoadAsync(request, cancellation);
+
     Task<PageResponse> LoadAsync(Uri url, CancellationToken cancellation = default) => LoadAsync(new PageRequest(url), cancellation);
 }
 
@@ -37,6 +43,23 @@ public interface IPageLoader
 public sealed record PageResponse(Uri Url, int Status, string MediaType, string Charset, byte[] Body)
 {
     public bool IsSuccess => Status is >= 200 and < 300;
+
+    /// <summary>The body still arriving, read once by whoever takes it, which disposes it; null when <see cref="Body"/> holds it whole.</summary>
+    public Stream Content { get; init; }
+
+    /// <summary>Whether it is HTML, or has no media type (taken as HTML, MediaTypes).</summary>
+    public bool IsHtml => MediaType?.ToLowerInvariant() is null or "text/html" or "application/xhtml+xml";
+
+    /// <summary>This response with its body whole: <see cref="Content"/> read to its end and disposed.</summary>
+    public async Task<PageResponse> WholeAsync(CancellationToken cancellation = default)
+    {
+        if (Content == null)
+            return this;
+        await using Stream content = Content;
+        using var body = new MemoryStream();
+        await content.CopyToAsync(body, cancellation);
+        return this with { Body = body.ToArray(), Content = null };
+    }
 
     public IReadOnlyList<Uri> Redirects { get; init; } = [];
 

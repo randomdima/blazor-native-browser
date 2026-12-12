@@ -4,7 +4,7 @@ using BlazorNative.Browser.App.Native;
 
 namespace BlazorNative.Browser.Tests.Browser;
 
-/// <summary>The native content area's preparation: the strict parse, the title, and the resources fetched against the page's URL.</summary>
+/// <summary>The native content area's preparation: the HTML parser's document, the title, and the resources fetched against the page's URL.</summary>
 public sealed class ContentAreaTests : IDisposable
 {
     private readonly WebNetwork _network = new WebNetwork();
@@ -43,13 +43,15 @@ public sealed class ContentAreaTests : IDisposable
     }
 
     [Fact]
-    public async Task RefusedMarkupGivesLocatedErrors()
+    public async Task MalformedMarkupIsRecoveredAsBrowsersDo()
     {
-        PreparedPage page = await NativeContentArea.Prepare(_network, new Uri("https://a.test/dir/x.html"), "<html><body><div></body></html>", default);
-        Assert.True(page.Refused);
-        Assert.Null(page.Content);
-        Assert.NotEmpty(page.Diagnostics);
-        Assert.All(page.Diagnostics, d => Assert.StartsWith("x.html:", d));
+        // example.com's unquoted attribute and danluu.com's second root element, which the strict parser refused.
+        PreparedPage page = await NativeContentArea.Prepare(_network, new Uri("https://a.test/dir/x.html"), "<html lang=en><title>X</title><body><div><p>one</div></html><html><p>two", default);
+        Assert.False(page.Refused);
+        Assert.Equal("X", page.Title);
+        BlazorNative.Dom.Document document = ((NativeContentArea.Prepared)page.Content).Document;
+        Assert.Equal("en", document.DocumentElement.AttributeValue(0));
+        Assert.Equal("Xonetwo", document.DocumentElement.TextContent);
     }
 
     [Fact]

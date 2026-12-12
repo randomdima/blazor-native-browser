@@ -107,20 +107,28 @@ public sealed class Browser
         try
         {
             PageLoad load = move switch { Move.Reload => PageLoad.Reload, Move.Back => PageLoad.History, _ => PageLoad.Navigate };
-            response = await _loader.LoadAsync(new PageRequest(url, load, referrer), loading.Token);
+            response = await _loader.OpenAsync(new PageRequest(url, load, referrer), loading.Token);
             if (generation != _generation)
-                return;
-            if (!response.IsSuccess && response.Body.Length == 0)
             {
-                Fail(new PageError($"HTTP {response.Status}", $"{response.Url} answered {response.Status} with no page.", []), response.Url, move);
+                response.Content?.Dispose();
                 return;
             }
-            if (MediaTypes.MarkupOf(response) is not { } markup)
+            if (response.Content != null)
+                page = await _content.PrepareAsync(response, loading.Token);
+            else
             {
-                Fail(new PageError("Cannot show this file", $"The browser shows HTML, plain text and PNG or SVG images; {response.Url} is {response.MediaType}.", []), response.Url, move);
-                return;
+                if (!response.IsSuccess && response.Body.Length == 0)
+                {
+                    Fail(new PageError($"HTTP {response.Status}", $"{response.Url} answered {response.Status} with no page.", []), response.Url, move);
+                    return;
+                }
+                if (MediaTypes.MarkupOf(response) is not { } markup)
+                {
+                    Fail(new PageError("Cannot show this file", $"The browser shows HTML, plain text and PNG or SVG images; {response.Url} is {response.MediaType}.", []), response.Url, move);
+                    return;
+                }
+                page = await _content.PrepareAsync(response.Url, markup, loading.Token);
             }
-            page = await _content.PrepareAsync(response.Url, markup, loading.Token);
             await _content.Ready.WaitAsync(loading.Token);
         }
         catch (PageLoadException e)
@@ -138,8 +146,7 @@ public sealed class Browser
         (LoadTime, LoadedFrom) = (Stopwatch.GetElapsedTime(start), response.Cache);
         if (page.Refused)
         {
-            Fail(new PageError("This page cannot be shown yet",
-                "Blazor Native's strict parser refuses this page's markup. Its spec HTML parser, which recovers from errors as browsers do (Browser-Requirements WR1), is still to come.", page.Diagnostics), response.Url, move, page.Title);
+            Fail(new PageError("This page cannot be shown", "The page's markup could not be read.", page.Diagnostics), response.Url, move, page.Title);
             return;
         }
         try

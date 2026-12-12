@@ -12,6 +12,17 @@ public interface IContentArea
     /// </summary>
     Task<PreparedPage> PrepareAsync(Uri url, string markup, CancellationToken cancellation);
 
+    /// <summary>
+    /// Off the UI thread: an HTML response's body parsed as it arrives (its bytes, their encoding sniffed), and its
+    /// resources fetched, as <see cref="PrepareAsync(Uri, string, CancellationToken)"/> does for markup. By default the
+    /// body is read whole and decoded first.
+    /// </summary>
+    async Task<PreparedPage> PrepareAsync(PageResponse response, CancellationToken cancellation)
+    {
+        PageResponse whole = await response.WholeAsync(cancellation);
+        return await PrepareAsync(whole.Url, MediaTypes.Decode(whole), cancellation);
+    }
+
     /// <summary>Completes once <see cref="Show"/> can be called: the browser's page exists.</summary>
     Task Ready { get; }
 

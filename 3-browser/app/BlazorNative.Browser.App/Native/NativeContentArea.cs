@@ -5,13 +5,15 @@ using BlazorNative.Components;
 using BlazorNative.Css;
 using BlazorNative.Dom;
 using BlazorNative.Mirror;
-using BlazorNative.Parsing;
+using BlazorNative.Html;
+using BlazorNative.Images;
 
 namespace BlazorNative.Browser.App.Native;
 
 /// <summary>
 /// <see cref="IContentArea"/> on Blazor Native: the browser page's <c>iframe</c> shows documents this resolves its
-/// <c>src</c> to, fetched through the page's <see cref="PageResources"/>. In a window it is the engine's
+/// <c>src</c> to, parsed by Blazor Native's HTML parser as their bytes arrive (<see cref="PageParser"/>), their resources
+/// fetched through the page's <see cref="PageResources"/>. In a window it is the engine's
 /// <see cref="FrameResolver"/> (Mirror-Plan N1), each document loaded by the engine's <see cref="DocumentLoader.LoadAsync"/>
 /// over the asynchronous port (Web-Pages-Plan WE1): shown once its sheets and fonts arrived, its images as they come; run as
 /// a view of another app's page (os.net's desktop tab), the browser's document is mirrored into that page, and its frame's
@@ -79,10 +81,19 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     }
 
     public Task<PreparedPage> PrepareAsync(Uri url, string markup, CancellationToken cancellation)
-        => _mirror != null ? Prepare(_network, url, markup, cancellation) : PrepareView(url, markup, cancellation);
+        => Prepare(url, c => PageParser.ParseAsync(url, markup, NameOf(url), _scripts, c), cancellation);
 
-    /// <summary>In a window: the engine's view of the page, made off the UI thread once what blocks its rendering arrived.</summary>
-    private async Task<PreparedPage> PrepareView(Uri url, string markup, CancellationToken cancellation)
+    public Task<PreparedPage> PrepareAsync(PageResponse response, CancellationToken cancellation)
+        => Prepare(response.Url, c => PageParser.ParseAsync(response, NameOf(response.Url), _scripts, c), cancellation);
+
+    private Task<PreparedPage> Prepare(Uri url, Func<CancellationToken, Task<Document>> parse, CancellationToken cancellation)
+        => _mirror != null ? Prepare(_network, url, parse, cancellation) : PrepareView(url, parse, cancellation);
+
+    /// <summary>
+    /// In a window: the page parsed off the UI thread as it arrives, then the engine's view of it made once what blocks its
+    /// rendering arrived.
+    /// </summary>
+    private async Task<PreparedPage> PrepareView(Uri url, Func<CancellationToken, Task<Document>> parse, CancellationToken cancellation)
     {
         await _ready.Task.WaitAsync(cancellation);
         BlazorNative.Text.TextPort text = _window.Page.Text;
@@ -91,21 +102,44 @@ public sealed class NativeContentArea : IContentArea, IDisposable
         DocumentView view;
         try
         {
-            view = await Task.Run(() => DocumentLoader.LoadAsync(url.AbsoluteUri, markup, text, resources, diagnostics, cancellation), cancellation);
+            view = await Task.Run(async () =>
+            {
+                Document document = await parse(cancellation);
+                return await DocumentLoader.LoadAsync(url.AbsoluteUri, document, text, resources, diagnostics, cancellation);
+            }, cancellation);
         }
         catch (OperationCanceledException)
         {
             resources.Cancel();
             throw;
         }
-        List<string> errors = Errors(diagnostics, NameOf(url));
-        if (view == null)
-            return new PreparedPage(url, null, Refused: true, errors, null);
         // The page's own iframes: resolved synchronously by the engine, so through the port's blocking reads, as before
         // NET1 (over the asynchronous port they would show nothing; Blazor Native's Tech-Debt S131, Tech-Debt B4).
-        view.Frames.Resolver = DocumentLoader.Resolver(url.AbsoluteUri, text, resources, diagnostics);
-        return new PreparedPage(url, TitleOf(view.Document), Refused: false, errors, new Prepared(markup, resources, view));
+        view.Frames.Resolver = FrameResolver(url.AbsoluteUri, text, resources, diagnostics);
+        return new PreparedPage(url, TitleOf(view.Document), Refused: false, Errors(diagnostics, NameOf(url)), new Prepared(view.Document, resources, view));
     }
+
+    /// <summary>A page's own frames: each source read through the port, parsed by the HTML parser, loaded whole.</summary>
+    private static FrameResolver FrameResolver(string location, BlazorNative.Text.TextPort text, IResourcePort resources, Diagnostics diagnostics)
+        => (frame, source) =>
+        {
+            int end = source.AsSpan().IndexOfAny('#', '?');
+            string url = end >= 0 ? source[..end] : source;
+            if (url.Length == 0)
+                return null;
+            byte[] bytes;
+            try
+            {
+                bytes = resources.Load(url, location);
+            }
+            catch (IOException)
+            {
+                return null;
+            }
+            string at = resources.Locate(url, location);
+            Document document = HtmlParser.Parse(bytes, source: Path.GetFileName(new Uri(at).AbsolutePath));
+            return DocumentLoader.Load(at, document, text, resources, diagnostics);
+        };
 
     /// <summary>The errors, located; one the engine named by a URL's last segment, empty for a directory, is named <paramref name="name"/>.</summary>
     private static List<string> Errors(Diagnostics diagnostics, string name = null)
@@ -123,20 +157,23 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     /// As a view (and in tests, with no window): the page parsed off the UI thread, and its sheets (with their imports and
     /// fonts) and images fetched for the mirror's synchronous reads.
     /// </summary>
-    internal static Task<PreparedPage> Prepare(WebNetwork network, Uri url, string markup, CancellationToken cancellation) => Task.Run(async () =>
+    internal static Task<PreparedPage> Prepare(WebNetwork network, Uri url, string markup, CancellationToken cancellation)
+        => Prepare(network, url, c => PageParser.ParseAsync(url, markup, NameOf(url), scripts: null, c), cancellation);
+
+    /// <summary>As <see cref="Prepare(WebNetwork, Uri, string, CancellationToken)"/>, the page an HTML response's body as it arrives.</summary>
+    internal static Task<PreparedPage> Prepare(WebNetwork network, PageResponse response, CancellationToken cancellation)
+        => Prepare(network, response.Url, c => PageParser.ParseAsync(response, NameOf(response.Url), scripts: null, c), cancellation);
+
+    private static Task<PreparedPage> Prepare(WebNetwork network, Uri url, Func<CancellationToken, Task<Document>> parse, CancellationToken cancellation) => Task.Run(async () =>
     {
-        var diagnostics = new Diagnostics();
-        Document document = MarkupParser.Parse(markup, NameOf(url), new AtomTable(), diagnostics);
-        List<string> errors = Errors(diagnostics);
-        if (document == null)
-            return new PreparedPage(url, null, Refused: true, errors, null);
+        Document document = await parse(cancellation);
         var resources = new PageResources(network, url);
         await Prefetch(document, url.AbsoluteUri, resources).WaitAsync(cancellation);
-        return new PreparedPage(url, TitleOf(document), Refused: false, errors, new Prepared(markup, resources, null));
+        return new PreparedPage(url, TitleOf(document), Refused: false, [], new Prepared(document, resources, null));
     }, cancellation);
 
-    /// <summary>What <see cref="Show"/> shows: the markup and the page's port; in a window the engine's view of it, made.</summary>
-    internal sealed record Prepared(string Markup, PageResources Resources, DocumentView View);
+    /// <summary>What <see cref="Show"/> shows: the parsed document and the page's port; in a window the engine's view of it, made.</summary>
+    internal sealed record Prepared(Document Document, PageResources Resources, DocumentView View);
 
     public string Show(PreparedPage page)
     {
@@ -151,9 +188,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
         if (_mirror != null)
         {
             // As a view the host styles and lays the document out: only the document is made here.
-            Document document = MarkupParser.Parse(prepared.Markup, NameOf(page.Url), new AtomTable(), diagnostics)
-                ?? throw new PageLoadException($"{location}: the parser refused the document it had accepted.");
-            shown = new PageDocument(page.Url, document, ScriptsOf(document), null);
+            shown = new PageDocument(page.Url, prepared.Document, ScriptsOf(prepared.Document), null);
         }
         else
         {

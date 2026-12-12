@@ -7,14 +7,18 @@ namespace BlazorNative.Browser.App.Model;
 /// network layer (its cookies, cache and redirects), <c>about:</c> from the browser's built-in pages.
 /// </summary>
 /// <remarks>
-/// The body is read whole before it is parsed: Blazor Native's strict parser takes whole text, and streaming into a
-/// parser waits for its spec parser's incremental input (Browser-Requirements WR1, WR2; Tech-Debt N4).
+/// <see cref="OpenAsync"/> hands an HTML body over as it arrives, for the content area to parse incrementally with Blazor
+/// Native's HTML parser (Browser-Requirements WR2); <see cref="LoadAsync"/> reads it whole.
 /// </remarks>
 public sealed class NetworkPageLoader(WebNetwork network) : IPageLoader
 {
     public WebNetwork Network => network;
 
-    public async Task<PageResponse> LoadAsync(PageRequest request, CancellationToken cancellation = default)
+    public Task<PageResponse> LoadAsync(PageRequest request, CancellationToken cancellation = default) => FetchAsync(request, stream: false, cancellation);
+
+    public Task<PageResponse> OpenAsync(PageRequest request, CancellationToken cancellation = default) => FetchAsync(request, stream: true, cancellation);
+
+    private async Task<PageResponse> FetchAsync(PageRequest request, bool stream, CancellationToken cancellation)
     {
         ArgumentNullException.ThrowIfNull(request);
         Uri url = request.Url;
@@ -30,13 +34,16 @@ public sealed class NetworkPageLoader(WebNetwork network) : IPageLoader
         };
         try
         {
-            using WebResponse response = await network.FetchAsync(web, cancellation).ConfigureAwait(false);
-            byte[] body = await response.ReadAllAsync(cancellation).ConfigureAwait(false);
-            return new PageResponse(response.Url, response.Status, response.MediaType, response.Charset, body)
+            WebResponse response = await network.FetchAsync(web, cancellation).ConfigureAwait(false);
+            var page = new PageResponse(response.Url, response.Status, response.MediaType, response.Charset, [])
             {
                 Redirects = response.Redirects,
                 Cache = response.Cache,
             };
+            if (stream && page.IsHtml && page.IsSuccess)
+                return page with { Body = null, Content = response.Body };
+            using (response)
+                return page with { Body = await response.ReadAllAsync(cancellation).ConfigureAwait(false) };
         }
         catch (NetworkException e)
         {

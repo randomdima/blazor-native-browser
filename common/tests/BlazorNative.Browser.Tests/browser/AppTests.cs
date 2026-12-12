@@ -46,17 +46,15 @@ public sealed class AppTests : IDisposable
     }
 
     [Fact]
-    public void EnterNavigatesTheErrorPageShowsAndBackReturns()
+    public void EnterNavigatesAMalformedPageShowsAndBackReturns()
     {
         string input = $"wait 1200; click 600,22; key End; key Shift+Home; type {_server["bad.html"]}; key Enter; wait 1000; click 24,22; wait 1000";
         (string output, DecodedImage frame) = Run("back", _server["index.html"], input, seconds: 5);
         string[] lines = output.Split('\n').Select(line => line.TrimEnd('\r')).Where(line => line.StartsWith("browser: shown", StringComparison.Ordinal) || line.StartsWith("browser: failed", StringComparison.Ordinal) || line.StartsWith("browser:   ", StringComparison.Ordinal)).ToArray();
-        Assert.Equal(4, lines.Length);
+        Assert.Equal(3, lines.Length);
         Assert.StartsWith($"browser: shown {_server["index.html"]}", lines[0]);
-        Assert.StartsWith($"browser: failed {_server["bad.html"]}: This page cannot be shown yet", lines[1]);
-        Assert.StartsWith("browser:   bad.html:1:", lines[2]);
-        Assert.EndsWith("error: </p> closes <b>", lines[2]);
-        Assert.StartsWith($"browser: shown {_server["index.html"]}", lines[3]);
+        Assert.StartsWith($"browser: shown {_server["bad.html"]} \"Bad\"", lines[1]);            // Blazor Native's HTML parser recovers
+        Assert.StartsWith($"browser: shown {_server["index.html"]}", lines[2]);
         Assert.InRange(Count(frame, Green), 19_000, 20_100);
     }
 
@@ -101,11 +99,10 @@ public sealed class AppTests : IDisposable
     [Fact]
     public void TheErrorPageIsDrawn()
     {
-        (string output, DecodedImage frame) = Run("error", _server["bad.html"], input: null, seconds: 3);
+        _server.Add("data.zip", "application/zip", "PK");
+        (string output, DecodedImage frame) = Run("error", _server["data.zip"], input: null, seconds: 3);
         Assert.Contains("browser: failed", output);
-        // The error page's background, and the diagnostics' red text.
-        Assert.Equal(0xF6F8FAu, Pixel(frame, 640, 700));
-        Assert.True(CountNear(frame, 0xCF222E) > 50);
+        Assert.Equal(0xF6F8FAu, Pixel(frame, 640, 700));                    // the error page's background
     }
 
     private static (string Output, DecodedImage Frame) Run(string name, Uri url, string input, int seconds)
@@ -139,9 +136,6 @@ public sealed class AppTests : IDisposable
     }
 
     private static int Count(DecodedImage image, uint rgb) => CountWhere(image, (r, g, b) => (uint)(r << 16 | g << 8 | b) == rgb);
-
-    private static int CountNear(DecodedImage image, uint rgb)
-        => CountWhere(image, (r, g, b) => Math.Abs(r - (int)(rgb >> 16)) < 40 && Math.Abs(g - (int)(rgb >> 8 & 0xFF)) < 40 && Math.Abs(b - (int)(rgb & 0xFF)) < 40);
 
     private static int CountWhere(DecodedImage image, Func<int, int, int, bool> match)
     {
