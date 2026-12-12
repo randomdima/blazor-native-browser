@@ -101,10 +101,12 @@ The recommendation is preset layouts first. Real types only if measurements show
 
 | Option | Verdict |
 |---|---|
-| **Generated from the specs' Web IDL** (the IDL fragments the standards publish, collected by webref) | **Recommended.** Hundreds of interfaces, mechanical rules (overloads, conversions, `[Reflect]`, `[SameObject]`), generated once and regenerated when specs change. Check the IDL's licence before use |
-| Hand-written | Only as a bootstrap for the few interfaces the first stages need |
+| **Generated from the specs' Web IDL, read as webref's parsed JSON** | **Decided (SP3, 2026-12-12).** w3c/webref's `curated` branch publishes every spec's IDL already parsed by webidl2.js, W3C's maintained parser, as JSON (`ed/idlparsed`), and HTML's element-to-interface table (`ed/elements/html.json`). The generator reads it with `System.Text.Json`: no IDL parser is written, and no maintained .NET one exists. Licences pass: webref MIT; WHATWG IDL BSD-3 in code (specs CC BY 4.0); W3C specs under the W3C Software and Document License; Touch Events to be checked again at WP2 |
+| Hand-written bindings | Rejected: WP1–WP5 need about 4,100 IDL lines, 296 interfaces and mixins, 78 dictionaries and 2,706 members |
 
-The bindings call Blazor Native's DOM directly. A DOM node and its JS object are one .NET object, or a pair linked in both directions; SP3 decides which.
+- **The generator** is a C# build tool under `2-web/` run by an MSBuild target, over a pinned webref commit and a hand-written manifest per stage naming the interfaces and members bound and the .NET type each is over. It generates everything mechanical: interface objects and prototypes, conversions, overload resolution, dictionaries, unions, enums, `[SameObject]`, `[PutForwards]`, `[LegacyUnforgeable]`, `[Unscopable]`, and reflected attributes completely (330 of the 2,706 members). Each member's behaviour is a hand-written static .NET method; a missing one fails the build. SP3's prototype bound 14 interfaces and 99 members in 1,730 generated and about 450 hand-written lines; at that ratio WP1–WP5 come to about 45k generated and 10k hand-written. Not yet handled: `[EnforceRange]`, `[Clamp]`, iterables, custom-element constructors.
+- **A pair per node** (SP3): a JS wrapper, made the first time script sees a node, held in a field on the engine's `Node` that the engine never reads. Against the node itself as the JS object, the pair is 2–3× faster on every later access (`el.id` 5.1 against 10.9 ns, a `nextSibling` step 4.0 against 11.1 ns) and needs no second object path in the runtime's generic operations; the node-as-object variants win only on a node's first touch, and break even after about five accesses. Against a `ConditionalWeakTable`, the field is 4× faster on first touch, about 5× on traversal, and shortens a full GC (27 against 45 ms). It costs 8 B on every node (3.9% of the engine's 207 B), and 56 B more on each node script touches. Until the field exists (Blazor Native, Browser-Requirements), a `ConditionalWeakTable` serves behind the same API.
+- **For the runtime** (SP1, JS1): polymorphic inline caches in the bindings' property access; a single-entry cache made a DOM walk 8× slower.
 
 ### 3.8 HTTP
 
@@ -219,7 +221,7 @@ Spikes first. Each spike is throwaway work in `.tmp/`, with its findings recorde
 | SP0 | Target sites and benchmark set chosen; test262 and the benchmarks running on Node as the baseline | §2's milestones; §6's benchmark set. **Done 2026-12-12** |
 | SP1 | A JS-to-IL translator for a strict subset (numbers, strings, functions, closures, objects, arrays, classes, `try`) over a minimal runtime, emitting `DynamicMethod`s. Run on the development machine and on os.net, against Node | The value representation; the call convention; preset object layouts (§3.5); compile cost per function |
 | SP2 | Jint's object model and built-ins without its evaluator, driving SP1's compiled functions; YantraJS reviewed the same way | §3.4: reuse, or our own runtime. **Done 2026-12-12:** our own |
-| SP3 | One DOM interface (`Node`/`Element`/`EventTarget`) generated from Web IDL over Blazor Native's DOM, driven by compiled JS | §3.7: the generator's shape; one object or a pair per node |
+| SP3 | One DOM interface (`Node`/`Element`/`EventTarget`) generated from Web IDL over Blazor Native's DOM, driven by compiled JS | §3.7: the generator's shape; one object or a pair per node. **Done 2026-12-12:** webref's JSON, a pair |
 | SP4 | A JS regex corpus translated to .NET `Regex`, compiled and compared | §3.6: how far translation goes. **Done 2026-12-12:** translation with a small fallback |
 
 ### JavaScript
@@ -272,9 +274,9 @@ Order:
 
 ## 8. Open decisions
 
-- Spike outcomes: the value representation, the call convention, one or two objects per DOM node (SP1, SP3). SP1 stopped early on 2026-12-12 and is to be run again.
+- Spike outcomes: the value representation and the call convention (SP1, run again after its first attempt stopped early on 2026-12-12).
 - How the runtime represents strings: .NET `string`, or a representation that slices without copying (SP4's `split`) and concatenates without copying (ropes).
 - Regex details (SP4): follow the spec where V8 reports matches inside a surrogate pair in `u` mode, or V8; whether to support ES2025's inline modifiers and duplicate named groups, which Node 22 rejects.
-- The licence of the Web IDL sources and of the root certificates (§4.3).
+- The licence of the root certificates (§4.3).
 - How much type inference crosses function and script boundaries (JS6), against compile time.
 - When security comes back: same-origin policy, CORS, mixed content, isolation of tabs (deferred by the user, 2026-12-12).
