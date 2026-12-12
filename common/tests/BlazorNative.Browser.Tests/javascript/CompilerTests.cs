@@ -35,6 +35,7 @@ public class CompilerTests
     [InlineData("function* g(n) { try { for (var i = 0; i < n; i++) yield i * 2; } finally { g.done = 1; } } [...g(3)].join() + g.done", "0,2,41")]
     [InlineData("function* g() { var x = yield 1; try { yield x; } finally { return 9; } } var it = g(); it.next(); it.next(5).value + it.return(0).value", "14")]
     [InlineData("function* inner() { yield 1; return 2; } function* outer() { var r = yield* inner(); yield r; } [...outer()].join()", "1,2")]
+    [InlineData("function* g() { var s = 1; s += yield 2; s *= yield 3; return s; } var it = g(); it.next(); it.next(4); it.next(5).value", "25")]
     public void Runs(string source, string expected)
     {
         Assert.Equal(expected, Run(source, lazy: false));

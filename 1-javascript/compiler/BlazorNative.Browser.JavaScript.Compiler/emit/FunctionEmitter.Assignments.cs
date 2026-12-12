@@ -263,21 +263,46 @@ sealed partial class FunctionEmitter
 
         // Compound: read, operate, write; the reference evaluated once.
         var r = EvaluateReference(target);
+        // A right side that suspends needs the stack empty: the current value is read into a local first.
+        LocalBuilder current = null, right = null;
+        if (NeedsSpill(ae.Right))
+        {
+            current = Temp(typeof(JsValue));
+            right = Temp(typeof(JsValue));
+            Convert(ReadReference(r), Kind.Value);
+            il.Emit(OpCodes.Stloc, current);
+            EmitValue(ae.Right);
+            il.Emit(OpCodes.Stloc, right);
+            (spilled ??= [])[ae.Right] = right;
+        }
+        Kind Read()
+        {
+            if (current is null)
+                return ReadReference(r);
+            il.Emit(OpCodes.Ldloc, current);
+            return Kind.Value;
+        }
         Kind result;
-        if (r.Binding is { IsNumber: true } && ae.Operator != Operator.AdditionAssignment || r.Binding is { IsNumber: true } && IsNumeric(ae.Right))
+        if (current is null && (r.Binding is { IsNumber: true } && ae.Operator != Operator.AdditionAssignment || r.Binding is { IsNumber: true } && IsNumeric(ae.Right)))
         {
             ReadReference(r);
             result = CompoundNumeric(ae.Operator, Kind.Number, ae.Right);
         }
         else if (ae.Operator == Operator.AdditionAssignment)
         {
-            Convert(ReadReference(r), Kind.Value);
+            Convert(Read(), Kind.Value);
             EmitValue(ae.Right);
             Call(nameof(Op.Add));
             result = Kind.Value;
         }
         else
-            result = CompoundNumeric(ae.Operator, ReadReference(r), ae.Right);
+            result = CompoundNumeric(ae.Operator, Read(), ae.Right);
+        if (current is not null)
+        {
+            spilled.Remove(ae.Right);
+            Free(current);
+            Free(right);
+        }
         if (want)
         {
             il.Emit(OpCodes.Dup);
