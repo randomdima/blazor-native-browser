@@ -1,0 +1,268 @@
+# Browser plan: a web browser on Blazor Native, with JavaScript compiled to IL
+
+A web browser built as a Blazor Native app. It loads real pages over HTTPS, shows them with Blazor Native's engine, and runs their JavaScript **compiled to IL**, with no JavaScript VM: each JS function becomes a .NET method that the runtime's JIT compiles and optimises like any other. It is a project of its own, `blazor-native-browser`, beside Blazor Native (`../blazor-native`) and os.net (`../os.net`), and consumes Blazor Native as packages.
+
+The plan covers the browser's own work: the JavaScript compiler and runtime library, the web APIs, the network layer, and the browser app. It names what it needs from Blazor Native (§4.2) and from os.net (§4.3), but that work is planned and done in those projects.
+
+## 1. Starting point
+
+### 1.1 Decisions already taken (user, 2026-12-12)
+
+- **JavaScript is compiled to IL, not interpreted.** No separate JS VM: JS objects are .NET objects on the .NET GC, built-ins are a C# library, and compiled code is ordinary IL. Machine-level optimisation is the JIT's job (RyuJIT, with os.net's tiering and PGO); the compiler's job is to emit IL the JIT can optimise well. Interpreters (Jint's evaluator, QuickJS through wasm) were considered and rejected.
+- **HTML and CSS belong to Blazor Native.** The HTML5 spec parser and web-compatible CSS are Blazor Native's work (§4.2). This plan does not schedule them.
+- **Security is out of scope for now.** Same-origin policy, CORS, sandboxing, site isolation and the trust of web content are deferred (§5). Nothing here may make them impossible later.
+- **The browser lives in its own project,** `blazor-native-browser`.
+
+### 1.2 What Blazor Native gives (verified against `../blazor-native`, 2026-12-12)
+
+- **A mutable DOM** (`1-engine/common/BlazorNative/markup`): `Document.CreateElement`, `ParentNode.AppendChild`/`InsertBefore`/`RemoveChild`, `Element.SetAttribute`, and a `MutationFeed` that the style and layout engines follow. Script can drive it directly; the DOM bindings are calls into these classes.
+- **Events** (`markup/Events.cs`): `Element.AddEventListener` over a closed `UiEventType` set with capture. Web pages need event types named by string, `dispatchEvent` of synthetic events, `stopPropagation`/`preventDefault` semantics and passive listeners (§4.2).
+- **Resource loading** through `IResourcePort` (`paint/ImageStore.cs`): `Load(url, documentLocation)` returns `byte[]` synchronously, and `DocumentLoader.Load` decodes images and loads fonts before it returns. A network has to load asynchronously and progressively (§4.2).
+- **Nested documents** through `iframe` and a host-supplied `FrameResolver` (`view/DocumentFrames.cs`, Mirror-Plan.md N1). This is how the browser's own Razor UI can host a web page: the content area is a frame whose document the browser loads.
+- **A strict markup parser** (Design.md §3.5) that rejects malformed HTML. Real pages need the spec parser (§4.2).
+
+### 1.3 What os.net gives (verified against `../os.net`, 2026-12-12)
+
+- **`DynamicMethod`** (OS-Plan D94): supported, but as a subset (Tech-Debt E49). The compiled code is never freed, calls to another `DynamicMethod` and `calli` are refused, and `CreateDelegate` compiles the whole method at once with no tiering. `RuntimeFeature.IsDynamicCodeSupported` stays false, so compiled `Regex` and expression trees fall back to interpreting. Assembly-, module- and type-builders are unsupported.
+- **No on-stack replacement** (Tech-Debt E46). A method called once with a long loop stays at tier 0.
+- **No background GC** (Tech-Debt R45, D95 wanted). Stacks are scanned conservatively and pin.
+- **Network:** virtio-net and the RTL8125; IPv4, TCP, UDP, DHCP; a DNS stub resolver for A records (`OsNet.Network/DnsResolver.cs`); `HttpClient` over plain TCP; `System.Net.WebSockets`.
+- **No TLS** (Status.md): System.Security.Cryptography's Unix PAL calls OpenSSL through `libSystem.Security.Cryptography.Native.OpenSsl`, which os.net does not provide.
+- **Compression:** gzip, deflate and zlib in IL (`3-system/host/OsNet.Platform/CompressionNative.cs`). Brotli and Zstandard streams fail to start.
+- **C to IL** (OS-Plan D91): wasi-sdk compiles C or C++ to wasm, and `wasm2il` translates it to an IL assembly at build time. Proven on Lua 5.1.5 and glslang.
+- **Wall clock:** the CMOS clock, read once at boot (`1-boot/machine/time/RealTimeClock.cs`). There is no NTP. Certificate validity depends on this clock.
+
+## 2. Goal and success criteria
+
+- **A working browser.** A Blazor Native app with tabs, an address bar, back and forward, and reload. It loads ordinary sites over HTTPS, runs their scripts, and handles clicks, typing and form posts. It runs on os.net (QEMU and the device) and on a development machine (Linux, Wayland), from the same assemblies.
+- **All JavaScript runs as IL.** Every script, including `eval`, `new Function` and inline event handlers, is compiled to IL before it runs.
+- **JavaScript that conforms.** test262 pass rates are tracked per feature and per stage, the target being ES2023 minus the deferred items (§7).
+- **Faster than V8 where the code allows.** The benchmark set (§6) runs on Node (V8) and on the browser's engine, on the same machine. Expected to be ahead on typed numeric code, DOM-heavy code and regular expressions, and behind on polymorphic framework code. The numbers decide where the compiler's work goes.
+- **Target sites as milestones,** chosen in stage SP0 and fixed in this plan: from a static page with a little script, through a vanilla-JS app (TodoMVC), to a framework SPA (a React and a Vue TodoMVC), to a large real site.
+
+## 3. Options and recommendations
+
+### 3.1 How JavaScript runs
+
+| Option | Verdict |
+|---|---|
+| An interpreter (Jint) | Rejected (§1.1): a separate VM, and its speed is capped by the evaluator |
+| A C engine through D91 (QuickJS-ng) | Rejected (§1.1): a VM in a separate heap, a bridge to the DOM |
+| **JS compiled to IL, one method per function, the JIT optimising** | **Chosen** |
+
+### 3.2 Where compiled code lives
+
+| Option | Verdict |
+|---|---|
+| **`DynamicMethod`, on every runtime** | **Recommended.** It is collectable, supported by CoreCLR and by os.net (D94), and gives one code path on the development machine and on os.net. It needs os.net's E49 work (§4.3) |
+| `AssemblyBuilder` with `RunAndCollect` | Can define types (useful for JS classes, §3.5), but os.net has none and adding it is far more work than E49 |
+| Generating C# and compiling with Roslyn | Roslyn runs on os.net, but compiling is seconds per script and adds nothing IL cannot express |
+
+NativeAOT builds of Blazor Native apps cannot run dynamic code, so the browser does not target them.
+
+### 3.3 The parser
+
+| Option | Verdict |
+|---|---|
+| **Acornima (a .NET port of acorn; Jint's parser)** | **Recommended for the spike:** spec-complete ESTree, maintained, ES2024. Check its licence under os.net's OS-Plan §5.4 first |
+| Our own | Only if lazy parsing (§4.1) or source positions need what Acornima cannot give |
+
+### 3.4 The runtime library (object model, built-ins)
+
+| Option | Verdict |
+|---|---|
+| Reuse Jint's object model and built-ins, replacing its evaluator with compiled functions | The fastest route to conformance. Its `JsValue` is a class, so non-cached numbers allocate, and its property storage was not designed for typed IL. Whether its runtime separates cleanly from its evaluator is unproven |
+| **Our own object model and value type, designed for the compiler; built-ins written against it, Jint's and other permissive engines' sources used as references** | **Recommended unless spike SP2 shows reuse is close to free.** The value type and object layout decide how good the emitted IL can be (§4.1), and that is what the plan is betting on |
+| Reuse YantraJS's runtime | A JS-to-IL engine already; to be checked in SP2 for licence, conformance and fit with `DynamicMethod` |
+
+### 3.5 JS objects and .NET types
+
+JS classes and constructor-shaped objects would gain most from being .NET types with fields. os.net has no `TypeBuilder`, so there are two options:
+
+- **Preset layouts:** a family of generic object classes with N typed slots plus an overflow dictionary, chosen per allocation site. This works everywhere today.
+- **Real types:** add type definition to os.net's runtime.
+
+The recommendation is preset layouts first. Real types only if measurements show the slots cost a lot.
+
+### 3.6 Regular expressions
+
+| Option | Verdict |
+|---|---|
+| **Translate JS patterns to .NET `Regex` with `RegexOptions.Compiled`** (IL through `DynamicMethod`) | **Recommended.** .NET's regex engine is fast and compiles to IL. Needs `IsDynamicCodeSupported` true on os.net (§4.3) and a translator for JS syntax and semantics (`u`/`v` flags, named groups, lookbehind, `lastIndex`, sticky) |
+| Our own regex compiler to IL | Only for the patterns the translation cannot express exactly |
+
+### 3.7 DOM and web API bindings
+
+| Option | Verdict |
+|---|---|
+| **Generated from the specs' Web IDL** (the IDL fragments the standards publish, collected by webref) | **Recommended.** Hundreds of interfaces, mechanical rules (overloads, conversions, `[Reflect]`, `[SameObject]`), generated once and regenerated when specs change. Check the IDL's licence before use |
+| Hand-written | Only as a bootstrap for the few interfaces the first stages need |
+
+The bindings call Blazor Native's DOM directly. A DOM node and its JS object are one .NET object, or a pair linked in both directions; SP3 decides which.
+
+### 3.8 HTTP
+
+| Option | Verdict |
+|---|---|
+| **`HttpClient` (`SocketsHttpHandler`), HTTP/1.1 and HTTP/2 through ALPN; HTTP/3 off** | **Recommended.** Stock .NET on every runtime. HTTP/3 needs MsQuic, which is native |
+| Our own HTTP stack | No reason |
+
+The browser's network layer (§4.4) sits above `HttpClient`: cookies, the cache, request priorities, streaming into the parser.
+
+## 4. Key design decisions and constraints
+
+### 4.1 The compiler
+
+- **Pipeline:**
+  1. Parse, lazily: a function's body is parsed when it is first called.
+  2. Resolve scopes statically.
+  3. Infer types within a function, and across a script for classes and functions called directly.
+  4. Lower generators, `async`, destructuring, spread, iteration, optional chaining and classes to control flow and helper calls.
+  5. Emit IL, one `DynamicMethod` per function, compiled at its first call.
+- **Emit typed IL where types are proven,** a struct value where not. Where a type is only likely, emit a cheap guard with a generic path in the same method: a built-in prototype's epoch, an object's layout. There is no deoptimisation; the generic path is the fallback. Hot polymorphic paths are left to the JIT's PGO and guarded devirtualisation.
+- **Variables:** IL locals unless captured; environment objects otherwise. A per-iteration environment for `let` in loops only when a closure captures it.
+- **Features that turn off static resolution** (direct `eval`, `with`, sloppy-mode mapped `arguments`) affect only the function that uses them. That function keeps its variables in environments with lookup by name. Other functions are unaffected.
+- **Calls between compiled functions** are as direct as the runtime allows: a direct call when the callee is known at compile time, else `calli` through a cached function pointer, else a delegate.
+- **Deep recursion** throws JS `RangeError` before the .NET stack overflows.
+- **Source positions** are kept for error stacks and `Function.prototype.toString`. A map from IL offsets to source is kept per method.
+- **A code cache:** the emitted IL per script hash, so repeat visits skip parsing and emission.
+- **Legacy features stay** where real pages use them. They take slow paths, not shortcuts: the plan does not drop features to gain speed, because guards make them cost nothing where unused. Annex B leftovers nobody uses can be deferred (§7).
+
+### 4.2 What the browser needs from Blazor Native
+
+Handed to Blazor Native as a requirements list (as its Embedding-Requirements.md is for the mirror), planned there:
+
+- the HTML5 spec parser, with error recovery, feeding the same DOM, including `document.write` during parsing and incremental parsing as bytes arrive;
+- web-compatible CSS (floats, grid, and the rest of what real pages use) and quirks mode;
+- an asynchronous resource port: bytes arrive over time, images and fonts load after the document shows, and the port reports progress and failure;
+- events named by string, synthetic dispatch, the spec's propagation and default-action rules, and passive listeners;
+- the DOM surface the bindings need: the full node and element API, `classList`, `dataset`, the CSSOM (`element.style`, `getComputedStyle`), geometry (`getBoundingClientRect`, offsets, scroll), ranges and selection, forms and their controls' values;
+- incremental layout (Blazor Native Tech-Debt S51), as scripts change the DOM every frame;
+- a frame or view hook for the browser's content area, built on `FrameResolver`, with navigation inside the frame.
+
+### 4.3 What the browser needs from os.net
+
+Planned in os.net, each verified on the device:
+
+1. **`DynamicMethod` completed (Tech-Debt E49):**
+   - tiering through the precode like other methods, so first-call compiles are cheap;
+   - collection with the last delegate;
+   - calls to other `DynamicMethod`s and `calli`.
+2. **`IsDynamicCodeSupported` true,** once (1) is done, so compiled `Regex` and expression trees work.
+3. **TLS:** dotnet/runtime's `System.Security.Cryptography.Native` shim and OpenSSL 3 (Apache-2.0), compiled to IL through D91 and bound as a native library (Native-Libraries-Plan NL1). Stock `SslStream`, `HttpClient` and X509 then work, including ALPN. Root certificates come from a store whose licence passes §5.4 (Mozilla's `certdata.txt` is MPL-2.0: decide).
+4. **Brotli** (MIT) through D91, behind `System.IO.Compression.Native`'s Brotli exports. Until then the browser does not advertise `br`.
+5. **A correct wall clock:** NTP, or confirmation that the CMOS clock is good enough for certificate validity.
+6. Later: AAAA records and IPv6; OSR (E46) and background GC (R45), if the benchmarks show they matter.
+
+On the development machine (Linux), all of these exist already, so browser work is not blocked by them.
+
+### 4.4 The web platform layer
+
+- **The event loop:** one per tab, on the tab's UI thread, through Blazor Native's dispatcher. It runs:
+  - tasks, then the microtask queue drained after each;
+  - timers;
+  - `requestAnimationFrame` before a frame the engine was going to draw anyway, so an idle page still costs nothing.
+- **Workers** are threads, each with its own realm, messages copied between them.
+- **Network layer:** `fetch` and `XMLHttpRequest` over `HttpClient`, with streaming bodies; a cookie jar (RFC 6265bis; `CookieContainer` lacks SameSite); an HTTP cache honouring `Cache-Control`; a connection pool per origin; priorities between the document, scripts, styles and images.
+- **Navigation:** history, `location`, forms (GET and POST, encodings), redirects, `<script>` loading (blocking, `async`, `defer`, modules), `<link>` preloads.
+- **Storage:** `localStorage`, `sessionStorage` and cookies persisted per profile. IndexedDB later.
+- **Every web API is portable .NET.** Nothing os.net-specific above the Blazor Native platform layer (os.net OS-Plan §3.14).
+
+### 4.5 The project
+
+- **Layout follows Blazor Native's:** layers that depend only on those below them, feature slices, a tree check, and host tools under `tools/`. The exact folders are decided at stage B0; the likely split is the JS compiler and runtime, the web platform, and the browser app.
+- **Licences** are os.net's rule (OS-Plan §5.4): open source with no further conditions, checked before a package is even spiked.
+- **os.net runs the browser as an app** from an image definition (Build-Plan M17), like other Blazor Native apps.
+- **Knowledge lives in the project:** this plan, a Tech-Debt register, Engineering-Notes, and a CLAUDE.md written at B0 on the model of Blazor Native's.
+
+## 5. Risks and failure modes
+
+- **Compile latency.** Pages ship megabytes of JS. Lazy parsing, compiling at first call, tier 0 for new `DynamicMethod`s (§4.3) and the code cache must keep page loads within budget. Measured from JS1 on.
+- **GC pressure.** Numbers boxed by mistake, environment objects and closures allocate. The struct value and escape-free lowering limit it. os.net has no background GC yet.
+- **No deoptimisation.** Code with types that change after a guard runs the generic path from then on. Recompiling a function whose guards keep failing is the remedy; whether it is needed is measured.
+- **The code heap,** until E49's collection lands on os.net. Long sessions would grow it. The development machine is unaffected.
+- **Spec surface.** ES and the web APIs are very large. test262 and the web-platform-tests keep progress honest; target sites keep it useful.
+- **Engine dependencies.** The spec parser, web CSS and the asynchronous resource port are Blazor Native's. If they lag, the browser can only show well-formed pages.
+- **Licences** of the Web IDL, the root certificates and any reused engine code: checked before use.
+- **Deferred security** must stay addable. Origins are tracked on every document, request and storage area from the start, even while nothing checks them.
+
+## 6. Test intentions
+
+- **test262** (Ecma's conformance suite) runs on the development machine at every stage, its pass rate reported per feature and never allowed to drop. A subset runs on os.net.
+- **web-platform-tests** subsets for the DOM, events, `fetch`, URL, encoding, timers and HTML parsing, once the bindings exist.
+- **Benchmarks against Node** on the same machine, in four groups: typed numeric kernels, polymorphic object code, DOM-heavy code (against Chromium, as Node has no DOM) and regex. Reported per stage.
+- **Compile-time budget:** time from bytes received to first script run, on a fixed set of large bundles.
+- **Target sites** (fixed in SP0): each loads, renders and responds to a scripted interaction. Checked against Chromium's screenshots, as Blazor Native's references are.
+- **On os.net:** from NET0 on, every stage's gate runs on the device through `osnet-remote` as well as on the development machine.
+
+## 7. Stages
+
+Spikes first. Each spike is throwaway work in `.tmp/`, with its findings recorded in this plan and a decision taken before the stages it unblocks.
+
+### Spikes
+
+| Stage | What | Decides |
+|---|---|---|
+| SP0 | Target sites and benchmark set chosen; test262 and the benchmarks running on Node as the baseline | §2's milestones; §6's benchmark set |
+| SP1 | A JS-to-IL translator for a strict subset (numbers, strings, functions, closures, objects, arrays, classes, `try`) over a minimal runtime, emitting `DynamicMethod`s. Run on the development machine and on os.net, against Node | The value representation; the call convention; preset object layouts (§3.5); compile cost per function |
+| SP2 | Jint's object model and built-ins without its evaluator, driving SP1's compiled functions; YantraJS reviewed the same way | §3.4: reuse, or our own runtime |
+| SP3 | One DOM interface (`Node`/`Element`/`EventTarget`) generated from Web IDL over Blazor Native's DOM, driven by compiled JS | §3.7: the generator's shape; one object or a pair per node |
+| SP4 | A JS regex corpus translated to .NET `Regex`, compiled and compared | §3.6: how far translation goes |
+
+### JavaScript
+
+| Stage | What | Gate |
+|---|---|---|
+| B0 | The project: layout, build, tree check, CLAUDE.md, Tech-Debt, a test project; Blazor Native consumed as packages | Builds and tests on the development machine |
+| JS1 | The compiler for strict-mode ES5 plus `let`/`const`, arrows, template literals and classes; the runtime's core objects and functions | test262 for those features above a threshold set at SP0; SP1's benchmarks no slower than in SP1 |
+| JS2 | Built-ins: Object, Function, Array, String, Number, Math, JSON, Error, Symbol, Map, Set, WeakMap, WeakSet, Date | test262 for each built-in |
+| JS3 | Iteration protocols, destructuring, spread, rest, generators, `async`/`await`, Promise, async generators | test262 for each |
+| JS4 | Modules: static and dynamic `import`, the module graph, top-level `await` | test262 module tests |
+| JS5 | RegExp (§3.6) | test262 RegExp; SP4's corpus |
+| JS6 | Type inference and typed IL; preset object layouts; guards with built-in prototype epochs | Benchmarks: the typed groups ahead of Node |
+| JS7 | Sloppy mode and Annex B as pages use them: direct `eval`, `new Function`, `with`, mapped `arguments`, function-in-block, `__proto__` | test262 sloppy and Annex B tests |
+| JS8 | Typed arrays, ArrayBuffer, DataView, BigInt, Proxy, Reflect, WeakRef, FinalizationRegistry, `Intl` (a subset over .NET globalization) | test262 for each |
+| JS9 | Code cache; recompiling functions whose guards keep failing, if JS6's measurements call for it | Repeat-visit compile time; polymorphic benchmarks |
+
+### Web platform
+
+| Stage | What | Gate |
+|---|---|---|
+| WP1 | The event loop, timers, microtasks, `requestAnimationFrame`; `console`; `<script>` blocking, `async`, `defer` | A page's inline and external scripts run in spec order; WPT timers |
+| WP2 | DOM bindings generated from Web IDL: Node, Element, Document, events, attributes, `classList`, `dataset`, the CSSOM, geometry; inline event handlers | WPT DOM and events subsets; TodoMVC vanilla works |
+| WP3 | Forms and their controls, navigation, history, `location`, form submission | Scripted navigation and a form post on a target site |
+| WP4 | `fetch`, `XMLHttpRequest`, URL, encoding, Blob, FormData, AbortController, streams | WPT fetch, URL and encoding subsets |
+| WP5 | Storage (cookies via the network layer, `localStorage`, `sessionStorage`); workers; `postMessage` | A framework SPA target loads and works |
+
+### Network
+
+| Stage | What | Gate |
+|---|---|---|
+| NET1 | The network layer over `HttpClient`: an asynchronous resource port for Blazor Native, redirects, the cookie jar, the HTTP cache, a pool per origin, streaming into the parser | Pages load over HTTP and HTTPS on the development machine; cache hits measured |
+| NET0 | os.net's TLS, Brotli and wall clock (§4.3, items 3–5; planned and done in os.net) | `HttpClient` fetches a real HTTPS page on the device |
+| NET2 | HTTP/2 through ALPN, priorities, preloads | A target site's load time against HTTP/1.1 |
+
+### The browser app
+
+| Stage | What | Gate |
+|---|---|---|
+| BR1 | The app in Razor on Blazor Native: an address bar, a content area hosting the page, back, forward and reload; an image definition for os.net | Static target sites load on the development machine and in QEMU |
+| BR2 | Tabs, each with its own event loop and realm, released when closed; the downloads, history and settings pages | Ten tabs open and closed without growth on the development machine; on os.net once E49's collection lands |
+| BR3 | All target sites on the device through `osnet-remote`, with the benchmarks | §2's criteria on the device |
+
+Order:
+- SP0–SP4 first, in parallel where they do not depend on each other.
+- Then B0, then JS1–JS3 together with WP1–WP2 and NET1.
+- BR1 as soon as WP1 and NET1 allow.
+- os.net's E49 and NET0 run in parallel in os.net, ahead of the first gates on the device.
+- JS6 (typed IL) once JS1–JS3 give a correct baseline to measure against.
+
+## 8. Open decisions
+
+- Spike outcomes: the value representation, the call convention, the runtime's origin, one or two objects per DOM node, how far regex translation goes (SP1–SP4).
+- Acornima or our own parser (§3.3), and its licence.
+- The licence of the Web IDL sources and of the root certificates (§4.3).
+- How much type inference crosses function and script boundaries (JS6), against compile time.
+- The target sites and the conformance thresholds (SP0).
+- The project's exact folders and layer names (B0).
+- When security comes back: same-origin policy, CORS, mixed content, isolation of tabs (deferred by the user, 2026-12-12).
