@@ -1,0 +1,16 @@
+<Project>
+  <!-- Every package's version, once. A package is checked against the licence rule (CLAUDE.md, Licences), with its build
+       targets, before it is added here; the verdict is recorded in Browser-Plan.md. -->
+  <PropertyGroup Condition="!$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').Replace('\', '/').StartsWith('.tmp/'))">
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- BSD-3-Clause (nuspec licence expression); lib/ only, no build targets. -->
+    <PackageVersion Include="Acornima" Version="1.9.3" />
+  </ItemGroup>
+  <ItemGroup Label="Host only">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+  </ItemGroup>
+</Project>

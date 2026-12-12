@@ -1,0 +1,25 @@
+<Project>
+  <!-- Spikes under .tmp/ are throwaway and keep their own settings: none of these reach them. -->
+  <PropertyGroup>
+    <_BrowserProjectPath>/$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').Replace('\', '/'))/</_BrowserProjectPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="!$(_BrowserProjectPath.StartsWith('/.tmp/'))">
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- An executable runs as `dotnet name.dll`, without a native launcher. -->
+    <UseAppHost>false</UseAppHost>
+    <IsPackable>false</IsPackable>
+    <!-- Host code runs on the development machine and never ships: a project or file-based program under a tools/ or
+         tests/ folder at any depth. It builds into build/host/, the rest into build/bin/; common/tools/tree-check.cs keeps
+         shipped projects from referencing it. -->
+    <BrowserHost Condition="'$(BrowserHost)' == '' and ($(_BrowserProjectPath.Contains('/tools/')) or $(_BrowserProjectPath.Contains('/tests/')))">true</BrowserHost>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)build/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseOutputPath Condition="'$(BrowserHost)' == 'true'">$(MSBuildThisFileDirectory)build/host/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)build/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <VSTestResultsDirectory>$(MSBuildThisFileDirectory)build/test-results/$(MSBuildProjectName)/</VSTestResultsDirectory>
+  </PropertyGroup>
+</Project>

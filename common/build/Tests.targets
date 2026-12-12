@@ -1,0 +1,9 @@
+<Project>
+  <!-- What runs before every commit (CLAUDE.md, Gates): the solution built, the tree check (links, host code apart, folders,
+       layers, projects), then BlazorNative.Browser.Tests in Configuration. -->
+  <Target Name="Test" DependsOnTargets="Build">
+    <Exec Command="$(RunFile) common/tools/tree-check.cs" StandardOutputImportance="high" />
+    <!-- The console logger at minimal: a failed test's message and stack, which -v q alone leaves out. -->
+    <Exec Command="&quot;$(Dotnet)&quot; test common/tests/BlazorNative.Browser.Tests -c $(Configuration) --nologo -v q --logger &quot;console;verbosity=minimal&quot;" StandardOutputImportance="high" />
+  </Target>
+</Project>

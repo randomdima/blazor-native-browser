@@ -17,16 +17,21 @@ Put what you learn where the next person will look, not in an agent's private me
 
 Update the doc in the same commit as the change that taught it. A doc that has gone stale is fixed when found. Docs are cited by name and ID (`Browser-Plan JS3`, `Tech-Debt J4`), so names and IDs are stable.
 
-The docs sit at the root until stage B0 decides the folders (Browser-Plan §4.5, §8); a move then is a renames-only commit, then the link fixes.
+The project-wide docs sit at the root (Browser-Plan §4.5); a doc about one layer goes beside it. A move is a renames-only commit first, then the link fixes.
 
 ## How work is done
 
 - **By stages.** The plan's stages: spikes SP0–SP4, then B0, JS1–JS9, WP1–WP5, NET1, NET0 (done in os.net) and NET2, BR1–BR3 (Browser-Plan §7). Commit on `master` after each completed stage, once its gate is green, without waiting to be asked. The commit body says in full prose what was done and what was found. `.claude/` and `.tmp/` are never committed.
 - **Spikes are throwaway.** A spike's code lives in `.tmp/`; what it found goes into the plan, with the decision it was run for.
 - **Temporary files** go in `.tmp/` (ignored). Anything worth keeping becomes a build target or a tool in its slice.
-- **Gates.** There is no build yet: B0 adds the build, the tree check and the test project, and says here what runs before a commit. Until then a commit carries documents only. Conformance only moves forward: a stage's test262 and web-platform-tests pass rates are reported per feature and never allowed to drop (Browser-Plan §6).
-- **Layout follows Blazor Native's** (its [Structure-Plan.md](../blazor-native/common/Structure-Plan.md)): layers that depend only on those below them, feature slices, folder rules a tree check enforces, host code (tools, generators, harnesses, runners) under a `tools/` or `tests/` folder, never beside shipped code. The folders themselves are B0's decision.
-- **Tools are C#, not Python.** A single-file tool is a file-based program with no project (`#!/usr/bin/env -S dotnet run --file`); a project only for code that spans files or is shared. Build glue is MSBuild targets and C# tasks, not shell scripts.
+- **The build** is `BlazorNative.Browser.proj` (targets in `common/build/`; README.md, Building): `dotnet build BlazorNative.Browser.proj -t:TARGET`. Name the file: `BlazorNative.Browser.slnx` beside it makes a bare `dotnet build` fail with MSB1011. Package versions only in `Directory.Packages.props`, each checked against the licence rule first.
+- **Gates.** Before a commit:
+  - always `dotnet build BlazorNative.Browser.proj -t:Test`: the build, the tree check (the docs' links, host code apart, the folder, layer and project rules), `BlazorNative.Browser.Tests`;
+  - the compiler, the runtime or the test262 runner changed: `-t:Test262` too, and its report (`build/test262/ENGINE.md`) compared with the last one: no feature's pass rate drops.
+
+  Conformance only moves forward: a stage's test262 and web-platform-tests pass rates are reported per feature and never allowed to drop (Browser-Plan §6). The runner does not yet compare with a recorded baseline itself (Tech-Debt C1).
+- **Layout follows Blazor Native's** (its [Structure-Plan.md](../blazor-native/common/Structure-Plan.md) §1–§3): layers `1-javascript` → `2-web` → `3-browser` (Browser-Plan §4.5), a project referencing only its own layer and those below, within its layer only its own slice or the layer's `common/`; at most 6 subfolders and 15 files per folder, code only in leaf folders; each project in a folder named for it; host code (tools, generators, harnesses, runners) under a `tools/` or `tests/` folder, never beside shipped code, building into `build/host/`. `common/tools/tree-check.cs`, run by `Test`, enforces these. A new file goes in the slice of its feature, in the lowest layer that can hold it; unit tests in `common/tests/BlazorNative.Browser.Tests`, in a folder per layer and slice or tool.
+- **Tools are C#, not Python.** A single-file tool is a file-based program with no project (`#!/usr/bin/env -S dotnet run --file`); a project only for code that spans files or is shared. Build glue is MSBuild targets and C# tasks, not shell scripts. A file-based program that emits code needs `#:property PublishAot=false` (Engineering-Notes, "Build").
 - **Measured against references.** JavaScript against Node (V8) on the same machine, pages and DOM-heavy code against Chromium; the numbers decide where the compiler's work goes (Browser-Plan §2, §6).
 
 ## Direction (the user's decisions, Browser-Plan §1.1)

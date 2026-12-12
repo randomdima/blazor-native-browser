@@ -170,7 +170,13 @@ On the development machine (Linux), all of these exist already, so browser work 
 
 ### 4.5 The project
 
-- **Layout follows Blazor Native's:** layers that depend only on those below them, feature slices, a tree check, and host tools under `tools/`. The exact folders are decided at stage B0; the likely split is the JS compiler and runtime, the web platform, and the browser app.
+- **Layout follows Blazor Native's:** layers that depend only on those below them, feature slices, a tree check, and host tools under `tools/`. **Decided at B0 (2026-12-12):**
+  - `1-javascript/`: the runtime library in the layer's `common/` slice (`BlazorNative.Browser.JavaScript.Runtime`, the base the compiler emits calls into), the compiler in `compiler/` (`BlazorNative.Browser.JavaScript.Compiler`); a slice per later area (regex, say) as it comes;
+  - `2-web/`: the web platform (§4.4), from WP1; `3-browser/`: the browser app, from BR1;
+  - the root `common/`: `build/` (the targets of `BlazorNative.Browser.proj`), `tools/` (`tree-check.cs`), `tests/` (`BlazorNative.Browser.Tests`, one unit-test runner for every layer, and the test262 runner `Test262`);
+  - the project-wide docs stay at the root.
+
+  Projects are named `BlazorNative.Browser.*`. Licences checked at B0: Acornima 1.9.3, BSD-3-Clause (its nuspec; `lib/` only, no build targets); test262, BSD-3-Clause with Ecma's note on patent claims, test data fetched into `build/` and never shipped; the test packages (xunit, its runner: Apache-2.0; Microsoft.NET.Test.Sdk: MIT), host only.
 - **Licences** are os.net's rule (OS-Plan §5.4): open source with no further conditions, checked before a package is even spiked.
 - **os.net runs the browser as an app** from an image definition (Build-Plan M17), like other Blazor Native apps.
 - **Knowledge lives in the project:** this plan, a Tech-Debt register, Engineering-Notes, and a CLAUDE.md written at B0 on the model of Blazor Native's.
@@ -263,5 +269,4 @@ Order:
 - The licence of the Web IDL sources and of the root certificates (§4.3).
 - How much type inference crosses function and script boundaries (JS6), against compile time.
 - The target sites and the conformance thresholds (SP0).
-- The project's exact folders and layer names (B0).
 - When security comes back: same-origin policy, CORS, mixed content, isolation of tabs (deferred by the user, 2026-12-12).

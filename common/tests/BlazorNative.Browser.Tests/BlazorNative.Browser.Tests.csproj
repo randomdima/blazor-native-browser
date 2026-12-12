@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The unit tests, one runner for every layer and for the host tools; run by the Test target. Grouped in folders by
+       the layer and slice, or the tool, they test. -->
+  <ItemGroup>
+    <ProjectReference Include="../../../1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
+    <ProjectReference Include="../Test262/Test262.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

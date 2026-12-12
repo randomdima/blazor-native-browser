@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The JavaScript runtime library: values, objects, built-ins; what compiled code calls (Browser-Plan.md §3.4). The
+       layer's base assembly. Empty until SP1 decides the value representation, the call convention and the layouts. -->
+</Project>

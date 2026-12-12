@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The JavaScript compiler: Acornima's tree to IL, one DynamicMethod per function (Browser-Plan.md §3.2, §3.3, §4.1).
+       Empty until SP1's decisions. -->
+  <ItemGroup>
+    <ProjectReference Include="../../common/BlazorNative.Browser.JavaScript.Runtime/BlazorNative.Browser.JavaScript.Runtime.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Acornima" />
+  </ItemGroup>
+</Project>

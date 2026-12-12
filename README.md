@@ -11,6 +11,29 @@ It is a project of its own beside Blazor Native (`../blazor-native`), whose engi
 - [Tech-Debt.md](Tech-Debt.md): open defects, gaps and cleanups.
 - [Engineering-Notes.md](Engineering-Notes.md): gotchas, tools and environment facts.
 
+## Layout
+
+Layers that depend only on those below them, split into feature slices (Browser-Plan §4.5):
+
+| Folder | Holds |
+|---|---|
+| [1-javascript/](1-javascript/) | The JavaScript engine: the runtime library (`common/`) and the compiler (`compiler/`) |
+| `2-web/` (from WP1) | The web platform: event loop, DOM bindings, web APIs, the network layer |
+| `3-browser/` (from BR1) | The browser app |
+| [common/](common/) | `build/` (the build's targets), `tools/` (the tree check), `tests/` (the unit tests, the test262 runner) |
+
+The docs stay at the root. Host code (tools, tests, runners) sits under a `tools/` or `tests/` folder and builds into `build/host/`; the rest into `build/bin/`.
+
 ## Building
 
-None yet: the build, its layout and its test project come with stage B0's code part (Browser-Plan §7).
+What it needs: the .NET 11 SDK (pinned by `global.json`) and git; `Test262` also the network once, to fetch test262.
+
+The build's root is `BlazorNative.Browser.proj`; its targets are in `common/build/`. `BlazorNative.Browser.slnx` beside it lists the projects for the IDE and for the build, so a command names the file: a bare `dotnet build` at the root fails with MSB1011. Package versions are in `Directory.Packages.props`.
+
+| Command | Does |
+|---|---|
+| `dotnet build BlazorNative.Browser.proj` | Builds every project, in Release (`-c Debug` for Debug). |
+| `dotnet build BlazorNative.Browser.proj -t:Test` | Builds, then the tree check (the docs' links, host code apart, the folder, layer and project rules) and `BlazorNative.Browser.Tests`; results in `build/test-results`. |
+| `dotnet build BlazorNative.Browser.proj -t:Test262` | Fetches test262 at its pinned commit into `build/deps/test262` (once), runs it through the runner `common/tests/Test262` and writes pass rates per directory and per feature to `build/test262/ENGINE.md`, a summary on stdout. `-p:Test262Filter="language/expressions built-ins/Array"` runs some directories only; `-p:Test262Engine=parse` picks the engine (`parse`, the only one yet: Acornima's parse phase). |
+| `dotnet run --file common/tools/tree-check.cs -- --report` | The tree check alone, listing violations without failing. |
+| `dotnet clean BlazorNative.Browser.proj` | Deletes `build/`, the fetched test262 with it. |

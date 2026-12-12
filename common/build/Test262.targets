@@ -1,0 +1,47 @@
+<Project>
+  <!-- ECMAScript's conformance suite (Browser-Plan.md §6), run by common/tests/Test262 into build/test262/.
+
+       test262 is test data, never shipped: BSD-3-Clause (its LICENSE, with Ecma's note on patent claims). It is fetched at
+       the pinned commit into build/deps/test262, a shallow, sparse checkout of test/ and harness/; the stamp file holds the
+       commit, so a new pin fetches again and a no-op run checks one file. The commit is the one SP0 measured Node's baseline
+       on, so the two compare.
+
+       Properties: Test262Engine (parse; the runner's engine option), Test262Filter (path prefixes under test/, space-separated,
+       e.g. "language/expressions built-ins/Array"). -->
+  <PropertyGroup>
+    <Test262Commit>022c08cbd30ff8936afc56e4dca5862fba8388af</Test262Commit>
+    <Test262Repository>https://github.com/tc39/test262.git</Test262Repository>
+    <Test262Dir>$(BuildDir)deps/test262/</Test262Dir>
+    <Test262Engine Condition="'$(Test262Engine)' == ''">parse</Test262Engine>
+  </PropertyGroup>
+
+  <Target Name="FetchTest262">
+    <PropertyGroup>
+      <_Test262Stamp>$(BuildDir)deps/test262.complete</_Test262Stamp>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(_Test262Stamp)" Condition="Exists('$(_Test262Stamp)')">
+      <Output TaskParameter="Lines" PropertyName="_Test262Current" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <_Test262Fetch Condition="'$(_Test262Current)' != '$(Test262Commit)'">true</_Test262Fetch>
+    </PropertyGroup>
+    <RemoveDir Condition="'$(_Test262Fetch)' == 'true'" Directories="$(Test262Dir)" />
+    <MakeDir Condition="'$(_Test262Fetch)' == 'true'" Directories="$(Test262Dir)" />
+    <!-- Only blobs of the sparse paths are fetched, at checkout. -->
+    <Exec Condition="'$(_Test262Fetch)' == 'true'" WorkingDirectory="$(Test262Dir)"
+          Command="git init -q &amp;&amp; git remote add origin $(Test262Repository) &amp;&amp; git fetch -q --depth 1 --filter=blob:none origin $(Test262Commit) &amp;&amp; git sparse-checkout set test harness &amp;&amp; git checkout -q FETCH_HEAD" />
+    <Exec Condition="'$(_Test262Fetch)' == 'true'" Command="git -C $(Test262Dir) rev-parse HEAD" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_Test262Head" />
+    </Exec>
+    <Error Condition="'$(_Test262Fetch)' == 'true' and '$(_Test262Head)' != '$(Test262Commit)'"
+           Text="test262 checked out $(_Test262Head), expected $(Test262Commit)" />
+    <WriteLinesToFile Condition="'$(_Test262Fetch)' == 'true'" File="$(_Test262Stamp)" Lines="$(Test262Commit)" Overwrite="true" />
+  </Target>
+
+  <!-- Reports per directory and per feature in build/test262/<engine>.md, a summary on stdout. Reports only: it does not
+       yet fail on a drop against a recorded baseline (Tech-Debt C1). -->
+  <Target Name="Test262" DependsOnTargets="FetchTest262">
+    <Exec Command="&quot;$(Dotnet)&quot; run --project common/tests/Test262 -c $(Configuration) -- --suite &quot;$(Test262Dir)&quot; --commit $(Test262Commit) --engine $(Test262Engine) --out &quot;$(BuildDir)test262&quot; $(Test262Filter)"
+          StandardOutputImportance="high" />
+  </Target>
+</Project>

@@ -15,3 +15,5 @@ What the browser waits for in Blazor Native or os.net is not an item here: it is
 
 | ID | Where | Problem | Fix | Size | Phase |
 |---|---|---|---|---|---|
+| C1 | `common/tests/Test262`, `common/build/Test262.targets` | The runner reports pass rates but keeps no baseline: a drop in a feature's rate (CLAUDE.md, Gates) is found only by comparing reports by hand | Keep the last accepted per-feature and per-directory rates in the repository; the `Test262` target fails when one drops and says which | S | JS1 |
+| C2 | the build | Browser-Plan B0 lists "Blazor Native consumed as packages", but nothing uses Blazor Native yet, so no project references its packages and its feed and version are not set up | Add the package source (Blazor Native's `build/packages`) and `BlazorNativeVersion` to `Directory.Packages.props` with the first project that needs the engine | S | WP2 |

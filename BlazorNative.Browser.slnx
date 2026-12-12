@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/1-javascript/">
+    <Project Path="1-javascript/common/BlazorNative.Browser.JavaScript.Runtime/BlazorNative.Browser.JavaScript.Runtime.csproj" />
+    <Project Path="1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
+  </Folder>
+  <Folder Name="/common/">
+    <Project Path="common/tests/BlazorNative.Browser.Tests/BlazorNative.Browser.Tests.csproj" />
+    <Project Path="common/tests/Test262/Test262.csproj" />
+  </Folder>
+</Solution>
