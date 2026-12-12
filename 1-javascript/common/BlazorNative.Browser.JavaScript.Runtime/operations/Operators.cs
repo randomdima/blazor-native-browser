@@ -43,10 +43,10 @@ public static class Operators
         {
             if (x.O is null && y.O is null)
                 return x.D == y.D;
-            if (TypeOf(x) == TypeOf(y) && !(x.IsNull ^ y.IsNull))
+            if (x.IsNullish || y.IsNullish)
+                return x.IsNullish && y.IsNullish;
+            if (SameType(x, y))
                 return StrictEquals(x, y);
-            if (x.IsNullish && y.IsNullish)
-                return true;
             if (x.O is null && y.O is string ys)
                 return x.D == Conversions.StringToNumber(ys);
             if (x.O is string xs && y.O is null)
@@ -74,6 +74,16 @@ public static class Operators
             return false;
         }
     }
+
+    /// <summary>Whether two values (neither undefined nor null) have the same language type.</summary>
+    static bool SameType(JsValue x, JsValue y) => x.O switch
+    {
+        null => y.O is null,
+        string => y.O is string,
+        JsSymbol => y.O is JsSymbol,
+        JsObject => y.O is JsObject,
+        _ => y.IsBoolean,
+    };
 
     public static string TypeOf(JsValue v) => v.O switch
     {

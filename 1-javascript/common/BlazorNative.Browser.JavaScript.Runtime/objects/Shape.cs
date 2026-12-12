@@ -69,7 +69,9 @@ public sealed class Shape
     {
         if (proto is null)
             return NullRoots[PresetObjects.CapacityIndex(inlineCapacity)];
-        var roots = proto.RootShapes ??= new Shape[PresetObjects.Capacities.Length];
+        var roots = proto.RootShapes;
+        if (roots is null)
+            proto.RootShapes = roots = new Shape[PresetObjects.Capacities.Length];
         int i = PresetObjects.CapacityIndex(inlineCapacity);
         if (roots[i] is { } root)
             return root;

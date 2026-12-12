@@ -239,6 +239,15 @@ sealed class Analyzer
         }
     }
 
+    /// <summary>The binding a declaration in the current scope chain names, without counting it as a reference.</summary>
+    Binding FindDeclared(string name)
+    {
+        for (var s = scope; s is not null; s = s.Parent)
+            if (s.Names.TryGetValue(name, out var b))
+                return b;
+        return null;
+    }
+
     Binding ResolveThis(int position)
     {
         var owner = function.ThisOwner;
@@ -247,9 +256,13 @@ sealed class Analyzer
         return b;
     }
 
-    void Write(Identifier id, Node writer)
+    /// <summary>A write to <paramref name="id"/>; a declaration's own name is where the binding is initialized, not a
+    /// read before it, so it marks no TDZ (the binding is in this function's scopes).</summary>
+    void Write(Identifier id, Node writer, bool declaration = false)
     {
-        var b = Resolve(id.Name, id.Start);
+        var b = declaration ? FindDeclared(id.Name) : Resolve(id.Name, id.Start);
+        if (declaration && b is not null && b.Scope.Function != function)
+            b = Resolve(id.Name, id.Start);
         id.UserData = b;
         if (b is null)
             return;
@@ -309,7 +322,7 @@ sealed class Analyzer
                         throw new NotSupportedException("destructuring declarations (JS3)");
                     Visit(d.Init);
                     if (d.Init is not null || vd.Kind != VariableDeclarationKind.Var)
-                        Write(id, d);
+                        Write(id, d, declaration: true);
                     else
                         id.UserData = Resolve(id.Name, id.Start);
                 }
@@ -321,6 +334,8 @@ sealed class Analyzer
                 var info = Function(fd, fd.Id.Name, FunctionKind.Normal);
                 if (b is not null && b.Kind == BindingKind.Function)
                     b.Function = info;
+                else if (b is null && scope.Kind == ScopeKind.Script)
+                    unit.TopLevelFunctions[fd.Id.Name] = info;
                 return;
             }
             case FunctionExpression fe:
@@ -331,7 +346,7 @@ sealed class Analyzer
                 return;
             case ClassDeclaration cd:
             {
-                var b = Resolve(cd.Id.Name, cd.Start);
+                var b = FindDeclared(cd.Id.Name);
                 cd.Id.UserData = b;
                 Class(cd, cd.Id.Name);
                 return;
@@ -487,7 +502,7 @@ sealed class Analyzer
                 throw new NotSupportedException("destructuring in for-in/of (JS3)");
             if (d.Init is not null)
                 throw new NotSupportedException("for-in initializer (Annex B, JS7)");
-            Write(id, loop);
+            Write(id, loop, declaration: true);
         }
         else if (left is Identifier lid)
             Write(lid, loop);

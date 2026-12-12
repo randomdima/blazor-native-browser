@@ -13,10 +13,23 @@ public class JsObject
     public Shape Shape;
     /// <summary>Slots from the shape's inline capacity on; null until needed.</summary>
     public JsValue[] Overflow;
+    /// <summary>What few objects need (root shapes of a prototype, private elements), kept apart so every object is two
+    /// references and its slots.</summary>
+    Extras extras;
+
+    sealed class Extras
+    {
+        public Shape[] RootShapes;
+        public PrivateElement[] Privates;
+        public int PrivateCount;
+    }
+
     /// <summary>When the object is a prototype: the root shape of objects inheriting from it, per inline capacity.</summary>
-    internal Shape[] RootShapes;
-    PrivateElement[] privates;
-    int privateCount;
+    internal Shape[] RootShapes
+    {
+        get => extras?.RootShapes;
+        set => (extras ??= new Extras()).RootShapes = value;
+    }
 
     public JsObject(Shape shape) => Shape = shape;
 
@@ -488,20 +501,24 @@ public class JsObject
 
     public int FindPrivate(PrivateName name)
     {
-        for (int i = 0; i < privateCount; i++)
-            if (privates[i].Name == name)
+        var e = extras;
+        if (e is null)
+            return -1;
+        for (int i = 0; i < e.PrivateCount; i++)
+            if (e.Privates[i].Name == name)
                 return i;
         return -1;
     }
 
-    public ref PrivateElement PrivateAt(int i) => ref privates[i];
+    public ref PrivateElement PrivateAt(int i) => ref extras.Privates[i];
 
     public void AddPrivate(PrivateName name, JsValue value, PrivateKind kind)
     {
-        if (privates is null)
-            privates = new PrivateElement[4];
-        else if (privateCount == privates.Length)
-            Array.Resize(ref privates, privateCount * 2);
-        privates[privateCount++] = new PrivateElement { Name = name, Value = value, Kind = kind };
+        var e = extras ??= new Extras();
+        if (e.Privates is null)
+            e.Privates = new PrivateElement[4];
+        else if (e.PrivateCount == e.Privates.Length)
+            Array.Resize(ref e.Privates, e.PrivateCount * 2);
+        e.Privates[e.PrivateCount++] = new PrivateElement { Name = name, Value = value, Kind = kind };
     }
 }

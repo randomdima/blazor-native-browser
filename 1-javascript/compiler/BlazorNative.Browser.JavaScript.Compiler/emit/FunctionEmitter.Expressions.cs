@@ -157,9 +157,10 @@ sealed partial class FunctionEmitter
     }
 
     /// <summary>Whether an expression's natural kind is a number, without emitting it.</summary>
-    static bool IsNumeric(Expression e) => e switch
+    bool IsNumeric(Expression e) => e switch
     {
         NumericLiteral => true,
+        Identifier { UserData: Binding ib } when inlined is not null && inlined.TryGetValue(ib, out var arg) => arg.Kind == Kind.Number,
         Identifier { UserData: Binding { IsNumber: true } } => true,
         UnaryExpression { Operator: Operator.UnaryNegation or Operator.UnaryPlus or Operator.BitwiseNot } and not UpdateExpression => true,
         UpdateExpression => true,
@@ -575,16 +576,46 @@ sealed partial class FunctionEmitter
         return true;
     }
 
-    /// <summary>A call to a function declaration never reassigned: an IL <c>call</c> of its method (Browser-Plan §4.1).</summary>
+    /// <summary>Whether <paramref name="target"/> can be called directly from here: emitted (now, if the budget allows)
+    /// and taking its arguments as IL arguments.</summary>
+    bool PrepareDirectTarget(FunctionInfo target, CallExpression ce)
+    {
+        if (target.Kind != FunctionKind.Normal || ce.Arguments.Any(a => a is SpreadElement))
+            return false;
+        if (target.Method is null)
+        {
+            if (unit.DirectCallBudget <= 0)
+                return false;
+            unit.DirectCallBudget--;
+            if (target.Lazy is not null)
+                unit.Prepare(target);
+            if (target.UsesArgumentArray)
+                return false;
+            unit.Emit(target);
+        }
+        return !target.UsesArgumentArray;
+    }
+
+    /// <summary>A call to a function declaration never reassigned: an IL <c>call</c> of its method (Browser-Plan §4.1).
+    /// A top-level declaration is a global property any script may change, so that call is guarded by the code of the
+    /// closure the global holds, with the ordinary call as the fallback.</summary>
     bool TryEmitDirectCall(CallExpression ce)
     {
-        if (!unit.Options.DirectCalls || ce.Callee is not Identifier { UserData: Binding { Kind: BindingKind.Function, Writes: null, Reassigned: false, Function: { } target } b })
+        if (!unit.Options.DirectCalls)
             return false;
-        if (target.Kind != FunctionKind.Normal || target.Lazy is not null && !unit.Prepare(target))
+        if (ce.Callee is Identifier { UserData: null } global && unit.TopLevelFunctions.TryGetValue(global.Name, out var top))
+            return TryEmitGuardedDirectCall(ce, global.Name, top);
+        if (ce.Callee is not Identifier { UserData: Binding { Kind: BindingKind.Function, Writes: null, Reassigned: false, Function: { } target } b })
             return false;
-        if (target.UsesArgumentArray || ce.Arguments.Any(a => a is SpreadElement))
+        if (!PrepareDirectTarget(target, ce))
             return false;
-        unit.Emit(target);
+        if (InlineBody(target) is { } body)
+        {
+            var args = EvaluateArguments(ce, target);
+            Convert(EmitInlined(target, body, args), Kind.Value);
+            FreeArguments(args);
+            return true;
+        }
         LoadBinding(b);
         il.Emit(OpCodes.Ldfld, R.O);
         il.Emit(OpCodes.Castclass, typeof(ScriptFunction));
@@ -601,6 +632,231 @@ sealed partial class FunctionEmitter
             Undefined();
         il.Emit(OpCodes.Call, target.Method);
         return true;
+    }
+
+    // ---- inlining small known callees (Browser-Plan §4.1: the JIT never inlines one DynamicMethod into another)
+
+    /// <summary>Arguments substituted for an inlined callee's parameters, each in a temporary of its natural kind.</summary>
+    Dictionary<Binding, (LocalBuilder Local, Kind Kind)> inlined;
+
+    /// <summary>
+    /// The body of a callee small enough to inline: a function whose body is one <c>return</c> of an expression of at
+    /// most 40 nodes, reading only its own parameters (never captured), globals and literals, with no <c>this</c>,
+    /// <c>arguments</c>, nested functions, assignments or <c>delete</c>. Calls inside it stay calls. Null otherwise.
+    /// </summary>
+    Expression InlineBody(FunctionInfo target)
+    {
+        if (inlined is not null || target.Kind != FunctionKind.Normal || target.Node is not IFunction { Body: FunctionBody fb } || fb.Body.Count != 1 || fb.Body[0] is not ReturnStatement { Argument: { } e })
+            return null;
+        if (target.Children.Count > 0 || target.Arguments is not null || target.NewTarget is not null || target.This?.References is not null)
+            return null;
+        if (target.Parameters.Any(p => p.Captured) || target.Parameters.Distinct().Count() != target.Parameters.Count)
+            return null;
+        int nodes = 0;
+        bool ok = true;
+        void Check(Node n)
+        {
+            if (n is null || !ok)
+                return;
+            if (++nodes > 40)
+                ok = false;
+            switch (n)
+            {
+                case Identifier { UserData: Binding b } when b.Kind != BindingKind.Parameter || !target.Parameters.Contains(b):
+                case AssignmentExpression or UpdateExpression or FunctionExpression or ArrowFunctionExpression or ClassExpression
+                    or ThisExpression or Super or MetaProperty or TemplateLiteral or TaggedTemplateExpression or ObjectExpression
+                    or ArrayExpression or RegExpLiteral or SequenceExpression or ChainExpression or SpreadElement or YieldExpression or AwaitExpression:
+                case UnaryExpression { Operator: Operator.Delete }:
+                    ok = false;
+                    return;
+            }
+            foreach (var c in n.ChildNodes)
+                Check(c);
+        }
+        Check(e);
+        return ok ? e : null;
+    }
+
+    /// <summary>The call's arguments in temporaries, in order, as many as the callee's parameters (extra ones evaluated
+    /// and dropped, missing ones undefined).</summary>
+    LocalBuilder[] EvaluateArguments(CallExpression ce, FunctionInfo target)
+    {
+        int count = target.Parameters.Count;
+        var temps = new LocalBuilder[count];
+        for (int i = 0; i < ce.Arguments.Count; i++)
+        {
+            var k = Emit(ce.Arguments[i]);
+            if (i >= count)
+            {
+                il.Emit(OpCodes.Pop);
+                continue;
+            }
+            if (k == Kind.Bool)
+            {
+                Convert(k, Kind.Value);
+                k = Kind.Value;
+            }
+            temps[i] = Temp(k == Kind.Number ? typeof(double) : typeof(JsValue));
+            il.Emit(OpCodes.Stloc, temps[i]);
+        }
+        for (int i = ce.Arguments.Count; i < count; i++)
+        {
+            temps[i] = Temp(typeof(JsValue));
+            Undefined();
+            il.Emit(OpCodes.Stloc, temps[i]);
+        }
+        return temps;
+    }
+
+    void FreeArguments(LocalBuilder[] temps)
+    {
+        foreach (var t in temps)
+            Free(t);
+    }
+
+    Kind EmitInlined(FunctionInfo target, Expression body, LocalBuilder[] args)
+    {
+        inlined = [];
+        for (int i = 0; i < args.Length; i++)
+            inlined[target.Parameters[i]] = (args[i], args[i].LocalType == typeof(double) ? Kind.Number : Kind.Value);
+        var kind = Emit(body);
+        inlined = null;
+        return kind;
+    }
+
+    void LoadArgumentValue(LocalBuilder t)
+    {
+        il.Emit(OpCodes.Ldloc, t);
+        if (t.LocalType == typeof(double))
+            il.Emit(OpCodes.Newobj, R.NumberValue);
+    }
+
+    bool TryEmitGuardedDirectCall(CallExpression ce, string name, FunctionInfo target)
+    {
+        if (!PrepareDirectTarget(target, ce))
+            return false;
+        if (InlineBody(target) is { } body)
+        {
+            EmitGuardedInline(ce, name, target, body);
+            return true;
+        }
+        var callee = Temp(typeof(JsValue));
+        var function = Temp(typeof(ScriptFunction));
+        EmitConstant(new GlobalSite(name, strict));
+        LoadRealm();
+        Call(nameof(Op.GetGlobal));
+        il.Emit(OpCodes.Stloc, callee);
+        var args = new LocalBuilder[ce.Arguments.Count];
+        for (int i = 0; i < args.Length; i++)
+        {
+            args[i] = Temp(typeof(JsValue));
+            EmitValue(ce.Arguments[i]);
+            il.Emit(OpCodes.Stloc, args[i]);
+        }
+        var slow = il.DefineLabel();
+        var end = il.DefineLabel();
+        il.Emit(OpCodes.Ldloc, callee);
+        il.Emit(OpCodes.Ldfld, R.O);
+        il.Emit(OpCodes.Isinst, typeof(ScriptFunction));
+        il.Emit(OpCodes.Stloc, function);
+        il.Emit(OpCodes.Ldloc, function);
+        il.Emit(OpCodes.Brfalse, slow);
+        il.Emit(OpCodes.Ldloc, function);
+        il.Emit(OpCodes.Ldfld, R.CodeOfFunction);
+        EmitConstant(target.Code);
+        il.Emit(OpCodes.Bne_Un, slow);
+        il.Emit(OpCodes.Ldloc, function);
+        Undefined();
+        il.Emit(OpCodes.Ldnull);
+        int count = target.Parameters.Count;
+        for (int i = 0; i < count; i++)
+        {
+            if (i < args.Length)
+                il.Emit(OpCodes.Ldloc, args[i]);
+            else
+                Undefined();
+        }
+        il.Emit(OpCodes.Call, target.Method);
+        il.Emit(OpCodes.Br, end);
+        il.MarkLabel(slow);
+        il.Emit(OpCodes.Ldloc, callee);
+        Undefined();
+        if (args.Length <= 3)
+        {
+            foreach (var a in args)
+                il.Emit(OpCodes.Ldloc, a);
+        }
+        else
+        {
+            il.Emit(OpCodes.Ldc_I4, args.Length);
+            il.Emit(OpCodes.Newarr, R.V);
+            for (int i = 0; i < args.Length; i++)
+            {
+                il.Emit(OpCodes.Dup);
+                il.Emit(OpCodes.Ldc_I4, i);
+                il.Emit(OpCodes.Ldloc, args[i]);
+                il.Emit(OpCodes.Stelem, R.V);
+            }
+        }
+        Call(CallOp(args.Length));
+        il.MarkLabel(end);
+        foreach (var a in args)
+            Free(a);
+        Free(callee);
+        Free(function);
+        return true;
+    }
+
+    /// <summary>A guarded inline: the callee's body where the global still holds a closure of its code, the ordinary
+    /// call otherwise.</summary>
+    void EmitGuardedInline(CallExpression ce, string name, FunctionInfo target, Expression body)
+    {
+        var callee = Temp(typeof(JsValue));
+        var function = Temp(typeof(ScriptFunction));
+        EmitConstant(new GlobalSite(name, strict));
+        LoadRealm();
+        Call(nameof(Op.GetGlobal));
+        il.Emit(OpCodes.Stloc, callee);
+        var args = EvaluateArguments(ce, target);
+        var slow = il.DefineLabel();
+        var end = il.DefineLabel();
+        il.Emit(OpCodes.Ldloc, callee);
+        il.Emit(OpCodes.Ldfld, R.O);
+        il.Emit(OpCodes.Isinst, typeof(ScriptFunction));
+        il.Emit(OpCodes.Stloc, function);
+        il.Emit(OpCodes.Ldloc, function);
+        il.Emit(OpCodes.Brfalse, slow);
+        il.Emit(OpCodes.Ldloc, function);
+        il.Emit(OpCodes.Ldfld, R.CodeOfFunction);
+        EmitConstant(target.Code);
+        il.Emit(OpCodes.Bne_Un, slow);
+        Convert(EmitInlined(target, body, args), Kind.Value);
+        il.Emit(OpCodes.Br, end);
+        il.MarkLabel(slow);
+        il.Emit(OpCodes.Ldloc, callee);
+        Undefined();
+        if (args.Length <= 3)
+        {
+            foreach (var a in args)
+                LoadArgumentValue(a);
+        }
+        else
+        {
+            il.Emit(OpCodes.Ldc_I4, args.Length);
+            il.Emit(OpCodes.Newarr, R.V);
+            for (int i = 0; i < args.Length; i++)
+            {
+                il.Emit(OpCodes.Dup);
+                il.Emit(OpCodes.Ldc_I4, i);
+                LoadArgumentValue(args[i]);
+                il.Emit(OpCodes.Stelem, R.V);
+            }
+        }
+        Call(CallOp(args.Length));
+        il.MarkLabel(end);
+        FreeArguments(args);
+        Free(callee);
+        Free(function);
     }
 
     void EmitNew(NewExpression ne)
@@ -834,7 +1090,21 @@ sealed partial class FunctionEmitter
             case Operator.Inequality:
             {
                 bool negate = be.Operator is Operator.StrictInequality or Operator.Inequality;
-                if (IsNumeric(be.Left) && IsNumeric(be.Right))
+                bool loose = be.Operator is Operator.Equality or Operator.Inequality;
+                if (NullishLiteral(be.Right) is { } literal || NullishLiteral(be.Left) is { } leftLiteral && (literal = leftLiteral) is not null)
+                {
+                    // x == null, x === undefined and the like: a test of the value's tag, no call.
+                    EmitValue(literal == be.Right ? be.Left : be.Right);
+                    if (loose)
+                        Call(nameof(Op.IsNullish));
+                    else
+                    {
+                        il.Emit(OpCodes.Ldfld, R.O);
+                        il.Emit(OpCodes.Ldsfld, typeof(Tag).GetField(literal is NullLiteral ? nameof(Tag.Null) : nameof(Tag.Undefined)));
+                        il.Emit(OpCodes.Ceq);
+                    }
+                }
+                else if (IsNumeric(be.Left) && IsNumeric(be.Right))
                 {
                     EmitNumber(be.Left);
                     EmitNumber(be.Right);
@@ -873,6 +1143,9 @@ sealed partial class FunctionEmitter
         }
         throw new NotSupportedException("binary " + be.Operator);
     }
+
+    /// <summary>A <c>null</c> literal or the global <c>undefined</c>, or null.</summary>
+    static Expression NullishLiteral(Expression e) => e is NullLiteral or Identifier { Name: "undefined", UserData: null } ? e : null;
 
     void ArithmeticOp(Operator op)
     {

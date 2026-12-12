@@ -5,27 +5,49 @@ namespace BlazorNative.Browser.JavaScript;
 /// <summary>Calls, <c>new</c>, <c>super</c>, and the per-call checks compiled code makes.</summary>
 public static partial class Op
 {
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    static JsException NotCallable(JsValue f) => JsException.TypeError($"{Conversions.ToDisplayString(f)} is not a function");
+    // Calls: a compiled function (sealed, so tested by its method table) inline, anything else out of line.
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static JsValue Call0(JsValue f, JsValue thisValue) =>
-        f.O is JsFunction fn ? fn.Call0(thisValue) : throw NotCallable(f);
+        f.O is ScriptFunction sf ? sf.Call0(thisValue) : CallSlow(f, thisValue, default, null);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static JsValue Call1(JsValue f, JsValue thisValue, JsValue a0) =>
-        f.O is JsFunction fn ? fn.Call1(thisValue, a0) : throw NotCallable(f);
+        f.O is ScriptFunction sf ? sf.Call1(thisValue, a0) : Call1Slow(f, thisValue, a0, null);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static JsValue Call2(JsValue f, JsValue thisValue, JsValue a0, JsValue a1) =>
-        f.O is JsFunction fn ? fn.Call2(thisValue, a0, a1) : throw NotCallable(f);
+        f.O is ScriptFunction sf ? sf.Call2(thisValue, a0, a1) : CallSlow(f, thisValue, [a0, a1], null);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static JsValue Call3(JsValue f, JsValue thisValue, JsValue a0, JsValue a1, JsValue a2) =>
-        f.O is JsFunction fn ? fn.Call3(thisValue, a0, a1, a2) : throw NotCallable(f);
+        f.O is ScriptFunction sf ? sf.Call3(thisValue, a0, a1, a2) : CallSlow(f, thisValue, [a0, a1, a2], null);
 
     public static JsValue CallN(JsValue f, JsValue thisValue, JsValue[] args) =>
-        f.O is JsFunction fn ? fn.Call(thisValue, args) : throw NotCallable(f);
+        f.O is ScriptFunction sf ? sf.Call(thisValue, args) : CallSlow(f, thisValue, args, null);
+
+    /// <summary>A built-in or bound function, or not a function (a TypeError naming the member when there is one).</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static JsValue CallSlow(JsValue f, JsValue thisValue, ReadOnlySpan<JsValue> args, PropertySite site)
+    {
+        if (f.O is JsFunction fn)
+            return fn.Call(thisValue, args);
+        throw site is null ? NotCallable(f) : NotCallableMember(f, site);
+    }
+
+    /// <summary>One argument: a numeric built-in (Math's) on a number runs without the generic call.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static JsValue Call1Slow(JsValue f, JsValue thisValue, JsValue a0, PropertySite site)
+    {
+        if (f.O is NativeFunction { Number1: { } unary } && a0.O is null)
+            return new JsValue(unary(a0.D));
+        if (f.O is JsFunction fn)
+            return fn.Call1(thisValue, a0);
+        throw site is null ? NotCallable(f) : NotCallableMember(f, site);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static JsException NotCallable(JsValue f) => JsException.TypeError($"{Conversions.ToDisplayString(f)} is not a function");
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     static JsException NotCallableMember(JsValue f, PropertySite site) =>
@@ -35,34 +57,34 @@ public static partial class Op
     public static JsValue CallMethod0(JsValue target, PropertySite site)
     {
         var f = GetNamed(target, site);
-        return f.O is JsFunction fn ? fn.Call0(target) : throw NotCallableMember(f, site);
+        return f.O is ScriptFunction sf ? sf.Call0(target) : CallSlow(f, target, default, site);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static JsValue CallMethod1(JsValue target, PropertySite site, JsValue a0)
     {
         var f = GetNamed(target, site);
-        return f.O is JsFunction fn ? fn.Call1(target, a0) : throw NotCallableMember(f, site);
+        return f.O is ScriptFunction sf ? sf.Call1(target, a0) : Call1Slow(f, target, a0, site);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static JsValue CallMethod2(JsValue target, PropertySite site, JsValue a0, JsValue a1)
     {
         var f = GetNamed(target, site);
-        return f.O is JsFunction fn ? fn.Call2(target, a0, a1) : throw NotCallableMember(f, site);
+        return f.O is ScriptFunction sf ? sf.Call2(target, a0, a1) : CallSlow(f, target, [a0, a1], site);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static JsValue CallMethod3(JsValue target, PropertySite site, JsValue a0, JsValue a1, JsValue a2)
     {
         var f = GetNamed(target, site);
-        return f.O is JsFunction fn ? fn.Call3(target, a0, a1, a2) : throw NotCallableMember(f, site);
+        return f.O is ScriptFunction sf ? sf.Call3(target, a0, a1, a2) : CallSlow(f, target, [a0, a1, a2], site);
     }
 
     public static JsValue CallMethodN(JsValue target, PropertySite site, JsValue[] args)
     {
         var f = GetNamed(target, site);
-        return f.O is JsFunction fn ? fn.Call(target, args) : throw NotCallableMember(f, site);
+        return f.O is ScriptFunction sf ? sf.Call(target, args) : CallSlow(f, target, args, site);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -74,8 +96,12 @@ public static partial class Op
     public static JsValue New0(JsValue f) =>
         f.O is JsFunction fn && fn.IsConstructor ? new JsValue(fn.Construct(default, fn)) : throw NotConstructor(f);
 
-    public static JsValue New1(JsValue f, JsValue a0) =>
-        f.O is JsFunction fn && fn.IsConstructor ? new JsValue(fn.Construct([a0], fn)) : throw NotConstructor(f);
+    public static JsValue New1(JsValue f, JsValue a0)
+    {
+        if (f.O is ScriptFunction sf)
+            return new JsValue(sf.Construct1(a0));
+        return f.O is JsFunction fn && fn.IsConstructor ? new JsValue(fn.Construct([a0], fn)) : throw NotConstructor(f);
+    }
 
     public static JsValue New2(JsValue f, JsValue a0, JsValue a1) =>
         f.O is JsFunction fn && fn.IsConstructor ? new JsValue(fn.Construct([a0, a1], fn)) : throw NotConstructor(f);
@@ -100,21 +126,41 @@ public static partial class Op
         return CallN(f, JsValue.Undefined, args);
     }
 
-    /// <summary>Deep recursion throws RangeError before the .NET stack overflows (Browser-Plan §4.1).</summary>
+    const int StackStep = 16 * 1024;
+    const int StackWindow = 1024 * 1024;
+
+    /// <summary>
+    /// Deep recursion throws RangeError before the .NET stack overflows (Browser-Plan §4.1). The runtime's check
+    /// (<see cref="RuntimeHelpers.TryEnsureSufficientExecutionStack"/>, whose margin exceeds <see cref="StackStep"/>) runs
+    /// only when a call is deeper than any checked before, or outside the window above the realm's last checked point
+    /// (another thread's stack): the common case is one subtraction and compare, with no thread-static access, which a
+    /// DynamicMethod pays a helper call for.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void CheckStack()
+    public static unsafe void CheckStack(Realm realm)
+    {
+        byte marker;
+        if ((nuint)(&marker) - realm.StackLimit >= StackWindow)
+            CheckStackSlow(realm, (nuint)(&marker));
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static void CheckStackSlow(Realm realm, nuint address)
     {
         if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
             throw JsException.RangeError("Maximum call stack size exceeded");
+        realm.StackLimit = address - StackStep;
     }
 
     // ---- this and super
 
     /// <summary>Sloppy-mode <c>this</c> (OrdinaryCallBindThis): undefined and null become the global object, primitives objects.</summary>
-    public static JsValue SloppyThis(JsValue thisValue, ScriptFunction f)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue SloppyThis(JsValue thisValue, ScriptFunction f) => thisValue.ObjectOrNull is not null ? thisValue : SloppyThisSlow(thisValue, f);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static JsValue SloppyThisSlow(JsValue thisValue, ScriptFunction f)
     {
-        if (thisValue.O is JsObject)
-            return thisValue;
         if (thisValue.IsNullish)
             return new JsValue(f.Realm.GlobalObject);
         return new JsValue(f.Realm.Wrap(thisValue));

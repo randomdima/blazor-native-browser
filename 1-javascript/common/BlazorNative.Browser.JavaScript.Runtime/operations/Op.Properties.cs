@@ -22,7 +22,7 @@ public static partial class Op
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static JsValue GetNamed(JsValue target, PropertySite site)
     {
-        if (target.O is JsObject o)
+        if (target.ObjectOrNull is { } o)
         {
             Shape s = o.Shape;
             if (s == site.Shape)
@@ -32,30 +32,54 @@ public static partial class Op
                 if (site.Epoch == Shape.Epoch && site.Kind != PropertySite.HitKind.ProtoGetter)
                     return site.Value;
             }
+            else if (s == site.OwnShape2)
+                return SlotOf(o, s, site.OwnSlot2);
         }
         return GetNamedSlow(target, site);
+    }
+
+    /// <summary>Slow-path counts, kept when the environment variable <c>BNB_JS_STATS</c> is set (Engineering-Notes).</summary>
+    public static readonly bool Stats = Environment.GetEnvironmentVariable("BNB_JS_STATS") is not null;
+    public static readonly Dictionary<string, long> SlowCounts = [];
+
+    public static void Count(string what)
+    {
+        lock (SlowCounts)
+            SlowCounts[what] = SlowCounts.GetValueOrDefault(what) + 1;
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static JsValue GetNamedSlow(JsValue target, PropertySite site)
     {
+        if (Stats)
+            Count("get " + site.Key + (target.O is JsObject so ? (so.Shape == site.Shape ? " (same shape, epoch)" : so.Shape.IsDictionary ? " (dictionary)" : " (other shape)") : " (primitive)"));
         if (target.O is not JsObject o)
             return GetPrimitiveNamed(target, site);
         Shape s = o.Shape;
         if (site.Poly is { } poly)
         {
-            foreach (ref var e in poly.AsSpan())
+            for (int i = 0; i < poly.Length; i++)
             {
-                if (e.Shape != s)
+                ref var e = ref poly[i];
+                if (e.Shape != s || e.Kind != PropertySite.HitKind.Own && e.Epoch != Shape.Epoch)
                     continue;
-                if (e.Kind == PropertySite.HitKind.Own)
-                    return SlotOf(o, s, e.Slot);
-                if (e.Epoch == Shape.Epoch)
+                // Every 16th hit moves the entry to the inline one: a site whose receivers are mostly of one shape
+                // ends up fast, one alternating between shapes does not thrash.
+                if ((++site.PolyHits & 15) == 0)
+                    site.Promote(i);
+                else
                 {
+                    if (e.Kind == PropertySite.HitKind.Own)
+                        return SlotOf(o, s, e.Slot);
                     if (e.Kind == PropertySite.HitKind.ProtoGetter)
                         return ((JsFunction)e.Value.O).Call0(target);
                     return e.Value;
                 }
+                if (site.Kind == PropertySite.HitKind.Own)
+                    return SlotOf(o, s, site.Slot);
+                if (site.Kind == PropertySite.HitKind.ProtoGetter)
+                    return ((JsFunction)site.Value.O).Call0(target);
+                return site.Value;
             }
         }
         if (s == site.Shape && site.Kind == PropertySite.HitKind.ProtoGetter && site.Epoch == Shape.Epoch)
@@ -160,7 +184,7 @@ public static partial class Op
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SetNamed(JsValue target, JsValue value, PropertySite site)
     {
-        if (target.O is JsObject o)
+        if (target.ObjectOrNull is { } o)
         {
             Shape s = o.Shape;
             if (s == site.SetShape)
@@ -184,6 +208,8 @@ public static partial class Op
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void SetNamedSlow(JsValue target, JsValue value, PropertySite site)
     {
+        if (Stats)
+            Count("set " + site.Key + (target.O is JsObject so && so.Shape.IsPrototype ? " (prototype)" : ""));
         if (target.O is not JsObject o)
         {
             SetOnPrimitive(target, site.Key, value, site.Strict);
@@ -248,6 +274,11 @@ public static partial class Op
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static JsValue GetElementSlow(JsValue target, JsValue key)
     {
+        // A hole or an index past the end of an array whose prototypes have no elements: undefined.
+        if (key.O is null && target.O is JsArray hole && !hole.IsSparse && (uint)key.D == key.D && IndexSafe(hole.Shape.Proto))
+            return JsValue.Undefined;
+        if (Stats)
+            Count("get[] " + (target.O?.GetType().Name ?? "number") + " " + (key.O?.GetType().Name ?? "number"));
         if (target.O is string s && key.O is null)
         {
             double d = key.D;
@@ -276,12 +307,16 @@ public static partial class Op
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void SetElementSlow(JsValue target, JsValue key, JsValue value, bool strict)
     {
+        if (Stats)
+            Count("set[] " + (target.O?.GetType().Name ?? "number") + " " + (key.O?.GetType().Name ?? "number"));
         if (target.IsNullish)
             throw JsException.TypeError($"Cannot set properties of {Conversions.ToDisplayString(target)} (setting '{Conversions.ToDisplayString(key)}')");
         if (key.O is null && target.O is JsArray a && !a.IsSparse && a.IsExtensible())
         {
             double d = key.D;
             uint i = (uint)d;
+            if (i == d && IndexSafe(a.Shape.Proto) && a.TryFillDense(i, value))
+                return;
             if (i == d && i < uint.MaxValue && IndexSafe(a.Shape.Proto) && (i >= a.Length || i < a.Items.Length && a.Items[i].IsHole))
             {
                 if (i == a.Length)

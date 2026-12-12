@@ -60,6 +60,9 @@ public sealed class FunctionCode
     public string Source;
     public int SourceStart, SourceEnd;
 
+    /// <summary>The properties a constructor's body assigns on <c>this</c> (and a class's fields): its instances' preset size.</summary>
+    public int ThisProperties;
+
     public bool IsConstructorKind => Kind is FunctionKind.Normal or FunctionKind.BaseConstructor or FunctionKind.DerivedConstructor;
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -175,19 +178,72 @@ public sealed class ScriptFunction : JsFunction
             throw JsException.TypeError($"{Code.Name} is not a constructor");
         if (Code.Kind == FunctionKind.DerivedConstructor)
             return (JsObject)Invoke(JsValue.Uninitialized, newTarget, args).O;
-        var target = newTarget as ScriptFunction;
-        JsObject proto = target is not null ? target.InstancePrototype() : PrototypeFrom(newTarget, Realm);
-        var instance = PresetObjects.Create(Shape.Root(proto, target?.InstanceCapacity ?? 4));
+        var instance = NewInstance(newTarget);
         var result = Invoke(new JsValue(instance), newTarget, args);
-        if (target is not null && !instance.Shape.IsDictionary && instance.Shape.Count > target.InstanceCapacity && target.InstanceCapacity < 16)
+        return Finish(result, instance, newTarget);
+    }
+
+    /// <summary><c>new F(a0)</c> with F this function as <c>new.target</c>: no argument span.</summary>
+    public JsObject Construct1(JsValue a0)
+    {
+        if (Code.Kind != FunctionKind.Normal && Code.Kind != FunctionKind.BaseConstructor || Code.Signature != 1)
+            return Construct([a0], this);
+        var instance = NewInstance(this);
+        var result = Unsafe.As<Code1>(Compiled())(this, new JsValue(instance), this, a0);
+        return Finish(result, instance, this);
+    }
+
+    /// <summary>OrdinaryCreateFromConstructor: a preset object sized as <paramref name="newTarget"/>'s instances grew.</summary>
+    JsObject NewInstance(JsObject newTarget)
+    {
+        if (newTarget is ScriptFunction target)
+        {
+            if (!target.capacityHinted)
+                target.HintCapacity();
+            var proto = target.InstancePrototype();
+            if (proto != target.instanceProto || target.instanceShape.InlineCapacity != target.InstanceCapacity)
+            {
+                target.instanceProto = proto;
+                target.instanceShape = Shape.Root(proto, target.InstanceCapacity);
+            }
+            return PresetObjects.Create(target.instanceShape);
+        }
+        return PresetObjects.Create(Shape.Root(PrototypeFrom(newTarget, Realm), 4));
+    }
+
+    static JsObject Finish(JsValue result, JsObject instance, JsObject newTarget)
+    {
+        if (newTarget is ScriptFunction target && target.InstanceCapacity < 16 && instance.Shape.Count > target.InstanceCapacity && !instance.Shape.IsDictionary)
             target.InstanceCapacity = PresetObjects.CapacityFor(instance.Shape.Count);
-        return result.O as JsObject ?? instance;
+        return result.ObjectOrNull ?? instance;
+    }
+
+    JsObject instanceProto;
+    Shape instanceShape;
+    bool capacityHinted;
+
+    /// <summary>Sizes instances from the constructors' bodies, before the first is made: the class's own and, through
+    /// <c>extends</c>, its parents' (each compiled now, as it is about to run).</summary>
+    void HintCapacity()
+    {
+        capacityHinted = true;
+        int properties = 0;
+        for (var f = this; f is not null; f = f.GetPrototypeOf() as ScriptFunction)
+        {
+            if (f.Code.Delegate is null)
+                f.Code.Compile();
+            properties += f.Code.ThisProperties;
+            if (f.Code.Kind != FunctionKind.DerivedConstructor)
+                break;
+        }
+        if (properties > 0)
+            InstanceCapacity = Math.Max(InstanceCapacity, PresetObjects.CapacityFor(properties));
     }
 
     /// <summary>GetPrototypeFromConstructor for this function as <c>new.target</c>, with the <c>prototype</c> slot cached.</summary>
     public JsObject InstancePrototype()
     {
-        if (Shape == prototypeShape && SlotRef(prototypeSlot).O is JsObject cached)
+        if (Shape == prototypeShape && SlotRef(prototypeSlot).ObjectOrNull is { } cached)
             return cached;
         if (!Shape.IsDictionary && Shape.IndexOf("prototype") is int i and >= 0 && (Shape.FlagsAt(i) & PropertyFlags.Accessor) == 0)
         {

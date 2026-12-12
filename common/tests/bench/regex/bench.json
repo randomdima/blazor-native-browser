@@ -1,0 +1,70 @@
+[
+ {
+  "name": "regexp-octane",
+  "group": "regex",
+  "licence": "BSD-3-Clause (Octane, V8 authors)",
+  "file": "regexp-octane.js",
+  "bytes": 128805,
+  "functions": 30,
+  "minStage": "JS5",
+  "features": [
+   "class",
+   "let/const",
+   "regex"
+  ]
+ },
+ {
+  "name": "regexredux",
+  "group": "regex",
+  "licence": "BSD-3-Clause (Benchmarks Game)",
+  "file": "regexredux.js",
+  "bytes": 5042,
+  "functions": 16,
+  "minStage": "JS5",
+  "features": [
+   "arrow",
+   "class",
+   "destructuring",
+   "destructuring/default-param",
+   "let/const",
+   "regex"
+  ]
+ },
+ {
+  "name": "unipoker",
+  "group": "regex",
+  "licence": "BSD-2-Clause (Apple)",
+  "file": "unipoker.js",
+  "bytes": 20997,
+  "functions": 38,
+  "minStage": "JS5",
+  "features": [
+   "accessor",
+   "arrow",
+   "class",
+   "for-of",
+   "let/const",
+   "regex"
+  ]
+ },
+ {
+  "name": "offline-assembler",
+  "group": "regex",
+  "licence": "BSD-2-Clause (Apple)",
+  "file": "offline-assembler.js",
+  "bytes": 513247,
+  "functions": 381,
+  "minStage": "JS5",
+  "features": [
+   "Set",
+   "accessor",
+   "class",
+   "destructuring",
+   "destructuring/default-param",
+   "for-of",
+   "let/const",
+   "regex",
+   "template"
+  ]
+ }
+]

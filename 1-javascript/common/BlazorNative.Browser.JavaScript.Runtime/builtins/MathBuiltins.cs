@@ -97,7 +97,7 @@ static class MathBuiltins
     }
 
     static void Unary(Realm r, JsObject math, string name, Func<double, double> f) =>
-        r.Method(math, name, 1, (_, a) => f(Conversions.ToNumber(Arg(a, 0))));
+        r.Method(math, name, 1, (_, a) => f(Conversions.ToNumber(Arg(a, 0)))).Number1 = f;
 
     static double Round(double x)
     {

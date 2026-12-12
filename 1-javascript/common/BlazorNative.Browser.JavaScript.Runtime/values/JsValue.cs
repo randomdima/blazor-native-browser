@@ -42,6 +42,21 @@ public readonly struct JsValue
     public bool IsHole => ReferenceEquals(O, Tag.Hole);
 
     public JsObject AsObject { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => O as JsObject; }
+
+    /// <summary>
+    /// The object, or null: the same as <see cref="AsObject"/>, by exclusion. A value's other references are strings,
+    /// <see cref="Tag"/>s, <see cref="JsSymbol"/>s and (in environments only) <see cref="PrivateName"/>s, all sealed, so
+    /// each test is a method-table compare; a cast to the unsealed <see cref="JsObject"/> calls a runtime helper.
+    /// </summary>
+    public JsObject ObjectOrNull
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            object o = O;
+            return o is null || o is string || o is Tag || o is JsSymbol || o is PrivateName ? null : Unsafe.As<JsObject>(o);
+        }
+    }
     public string AsString => O as string;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

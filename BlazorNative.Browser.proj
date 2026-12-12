@@ -36,5 +36,6 @@
 
   <Import Project="common/build/Tests.targets" />
   <Import Project="common/build/Test262.targets" />
+  <Import Project="common/build/Bench.targets" />
   <Import Project="common/build/Pack.targets" />
 </Project>

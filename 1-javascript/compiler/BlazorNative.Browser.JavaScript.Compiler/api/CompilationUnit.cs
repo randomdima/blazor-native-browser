@@ -49,6 +49,14 @@ sealed class CompilationUnit
 
     public GlobalDeclarations ScriptGlobals => globals ?? new GlobalDeclarations();
 
+    /// <summary>The script's top-level function declarations: a call by that global name is direct while the global
+    /// still holds a closure of the same code (a guard at the call).</summary>
+    public readonly Dictionary<string, FunctionInfo> TopLevelFunctions = new(StringComparer.Ordinal);
+
+    /// <summary>How many more not-yet-emitted callees a compilation may emit for direct calls: past it, calls go
+    /// through the function object, so one first call does not compile a whole call graph.</summary>
+    public int DirectCallBudget;
+
     public FunctionCode NewCode(FunctionInfo info)
     {
         Statistics.FunctionsSeen++;
@@ -102,6 +110,7 @@ sealed class CompilationUnit
         Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t2);
         lock (gate)
         {
+            DirectCallBudget = 32;
             Emit(info);
             Flush();
         }
@@ -118,6 +127,7 @@ sealed class CompilationUnit
         {
             if (code.Delegate is null)
             {
+                DirectCallBudget = 32;
                 Emit((FunctionInfo)code.Pending);
                 Flush();
             }

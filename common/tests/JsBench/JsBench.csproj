@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The JavaScript benchmark runner (Browser-Plan.md §6): SP0's benchmarks through the engine and through Node, each in
+       fresh processes; run by the Bench target (common/build/Bench.targets). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
+  </ItemGroup>
+</Project>

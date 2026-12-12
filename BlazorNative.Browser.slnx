@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/common/">
     <Project Path="common/tests/BlazorNative.Browser.Tests/BlazorNative.Browser.Tests.csproj" />
+    <Project Path="common/tests/JsBench/JsBench.csproj" />
     <Project Path="common/tests/Test262/Test262.csproj" />
   </Folder>
 </Solution>

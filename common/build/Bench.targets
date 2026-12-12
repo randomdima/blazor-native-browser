@@ -1,0 +1,19 @@
+<Project>
+  <!-- The JavaScript benchmarks (Browser-Plan.md §6): common/tests/bench through the engine and through Node, each in
+       fresh processes, by the runner common/tests/JsBench; a Markdown report in build/bench/STAGE.md, a summary on
+       stdout. Fails when a benchmark fails its own validation. Node is optional: without it only the engine runs.
+
+       Properties: BenchStage (JS1: the benchmarks whose features that stage gives), BenchRuns (5 processes each),
+       BenchOnly (names, comma-separated), BenchNode (the node program, or none). -->
+  <PropertyGroup>
+    <BenchStage Condition="'$(BenchStage)' == ''">JS1</BenchStage>
+    <BenchRuns Condition="'$(BenchRuns)' == ''">5</BenchRuns>
+    <BenchNode Condition="'$(BenchNode)' == ''">node</BenchNode>
+    <_BenchOnly Condition="'$(BenchOnly)' != ''">--only $(BenchOnly)</_BenchOnly>
+  </PropertyGroup>
+
+  <Target Name="Bench" DependsOnTargets="Build">
+    <Exec Command="&quot;$(Dotnet)&quot; &quot;$(BuildDir)host/JsBench/$(Configuration)/net11.0/JsBench.dll&quot; --bench common/tests/bench --stage $(BenchStage) --runs $(BenchRuns) --node $(BenchNode) --out &quot;$(BuildDir)bench/$(BenchStage).md&quot; $(_BenchOnly)"
+          StandardOutputImportance="high" />
+  </Target>
+</Project>

@@ -1,0 +1,167 @@
+[
+ {
+  "name": "richards",
+  "group": "objects",
+  "licence": "BSD-3-Clause (Octane, V8 authors)",
+  "file": "richards.js",
+  "bytes": 17881,
+  "functions": 49,
+  "minStage": "JS1",
+  "features": [
+   "class",
+   "let/const"
+  ]
+ },
+ {
+  "name": "raytrace",
+  "group": "objects",
+  "licence": "BSD-3-Clause (Octane, V8 authors) (repo-level; file has no header, code by Adam Burmister)",
+  "file": "raytrace.js",
+  "bytes": 17329,
+  "functions": 65,
+  "minStage": "JS3",
+  "features": [
+   "class",
+   "class-field",
+   "let/const",
+   "spread",
+   "template"
+  ]
+ },
+ {
+  "name": "splay",
+  "group": "objects",
+  "licence": "BSD-3-Clause (Octane, V8 authors); BSD-2 Apple",
+  "file": "splay.js",
+  "bytes": 13512,
+  "functions": 31,
+  "minStage": "JS1",
+  "features": [
+   "class",
+   "let/const"
+  ]
+ },
+ {
+  "name": "earley-boyer",
+  "group": "objects",
+  "licence": "BSD-3-Clause (Octane, V8 authors) (repo-level; scheme2js output)",
+  "file": "earley-boyer.js",
+  "bytes": 197206,
+  "functions": 419,
+  "minStage": "JS7",
+  "features": [
+   "arguments",
+   "class",
+   "eval",
+   "regex"
+  ]
+ },
+ {
+  "name": "hash-map",
+  "group": "objects",
+  "licence": "Apache-2.0",
+  "file": "hash-map.js",
+  "bytes": 18615,
+  "functions": 67,
+  "minStage": "JS1",
+  "features": [
+   "accessor",
+   "class"
+  ]
+ },
+ {
+  "name": "cdjs",
+  "group": "objects",
+  "licence": "BSD-3-Clause (Purdue) + BSD-2 (Apple)",
+  "file": "cdjs.js",
+  "bytes": 49463,
+  "functions": 71,
+  "minStage": "JS1",
+  "features": [
+   "class"
+  ]
+ },
+ {
+  "name": "air",
+  "group": "objects",
+  "licence": "BSD-2-Clause (Apple)",
+  "file": "air.js",
+  "bytes": 500612,
+  "functions": 288,
+  "minStage": "JS8",
+  "features": [
+   "Map",
+   "Proxy",
+   "Set",
+   "Symbol",
+   "accessor",
+   "arrow",
+   "class",
+   "destructuring",
+   "destructuring/default-param",
+   "for-of",
+   "let/const",
+   "rest",
+   "spread",
+   "template"
+  ]
+ },
+ {
+  "name": "basic",
+  "group": "objects",
+  "licence": "BSD-2-Clause (Apple)",
+  "file": "basic.js",
+  "bytes": 57260,
+  "functions": 116,
+  "minStage": "JS5",
+  "features": [
+   "Map",
+   "Symbol",
+   "WeakMap",
+   "accessor",
+   "arrow",
+   "class",
+   "destructuring/default-param",
+   "for-of",
+   "generator",
+   "let/const",
+   "regex",
+   "rest",
+   "spread"
+  ]
+ },
+ {
+  "name": "binarytrees",
+  "group": "objects",
+  "licence": "BSD-3-Clause (Benchmarks Game)",
+  "file": "binarytrees.js",
+  "bytes": 2870,
+  "functions": 12,
+  "minStage": "JS1",
+  "features": [
+   "class",
+   "let/const"
+  ]
+ },
+ {
+  "name": "acorn-wtb",
+  "group": "objects",
+  "licence": "BSD-3 (web-tooling-benchmark); acorn MIT; payloads MIT/BSD-2",
+  "file": "acorn-wtb.js",
+  "bytes": 1289106,
+  "functions": 475,
+  "minStage": "JS8",
+  "features": [
+   "BigInt",
+   "Symbol",
+   "arguments",
+   "arrow",
+   "class",
+   "destructuring",
+   "destructuring/default-param",
+   "for-of",
+   "let/const",
+   "regex"
+  ]
+ }
+]

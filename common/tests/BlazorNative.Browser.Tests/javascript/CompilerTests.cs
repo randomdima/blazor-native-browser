@@ -45,11 +45,21 @@ public class CompilerTests
     public void LazyFunctionsCompileAtFirstCall()
     {
         var realm = new Realm();
-        var script = ScriptCompiler.Compile(realm, "function a() { return 1; } function b() { return a() + 1; } var x = b();", new CompileOptions { Lazy = true });
+        var script = ScriptCompiler.Compile(realm, "function a() { return 1; } function b() { return a() + 1; } var x = b();", new CompileOptions { Lazy = true, DirectCalls = false });
         Assert.Equal(1, script.Statistics.FunctionsCompiled);
         script.Run();
         Assert.Equal(3, script.Statistics.FunctionsCompiled);
         Assert.Equal(2.0, realm.GlobalObject.Get("x").D);
+    }
+
+    [Theory]
+    [InlineData("function a(x) { return x + 1; } function f() { return a(1); } var r = f(); a = function (x) { return x * 10; }; r + ',' + f()", "2,10")]
+    [InlineData("function g() { function h(x, y) { return x * y; } return h(3, 4) + h(5); } g()", "NaN")]
+    [InlineData("function k(n) { return n < 2 ? n : k(n - 1) + k(n - 2); } k(15)", "610")]
+    public void DirectCallsAndInliningKeepSemantics(string source, string expected)
+    {
+        Assert.Equal(expected, Run(source, lazy: false));
+        Assert.Equal(expected, Run(source, lazy: true));
     }
 
     [Fact]

@@ -31,6 +31,7 @@ public sealed class PropertySite
     public HitKind Kind;
     public Entry[] Poly;
     int polyNext;
+    public int PolyHits;
 
     // Writes.
     public Shape SetShape;
@@ -49,8 +50,18 @@ public sealed class PropertySite
         Strict = strict;
     }
 
+    /// <summary>A second own-slot entry checked inline: sites that see two shapes (objects whose properties were added
+    /// in two orders, or two layouts) stay off the slow path.</summary>
+    public Shape OwnShape2;
+    public int OwnSlot2;
+
     internal void Fill(Shape shape, int slot, int epoch, JsValue value, HitKind kind)
     {
+        if (Kind == HitKind.Own && Shape is not null && Shape != shape)
+        {
+            OwnShape2 = Shape;
+            OwnSlot2 = Slot;
+        }
         if (Shape is not null && Shape != shape)
         {
             Poly ??= new Entry[4];
@@ -61,6 +72,23 @@ public sealed class PropertySite
         Epoch = epoch;
         Value = value;
         Kind = kind;
+    }
+
+    /// <summary>Swaps polymorphic entry <paramref name="i"/> with the inline one.</summary>
+    internal void Promote(int i)
+    {
+        var e = Poly[i];
+        if (Kind == HitKind.Own && e.Shape != Shape)
+        {
+            OwnShape2 = Shape;
+            OwnSlot2 = Slot;
+        }
+        Poly[i] = new Entry { Shape = Shape, Slot = Slot, Epoch = Epoch, Value = Value, Kind = Kind };
+        Shape = e.Shape;
+        Slot = e.Slot;
+        Epoch = e.Epoch;
+        Value = e.Value;
+        Kind = e.Kind;
     }
 
     public override string ToString() => JsFunction.NameFor(Key);

@@ -67,6 +67,9 @@ public sealed class NativeFunction : JsFunction
 
     public override bool IsConstructor => construct is not null;
 
+    /// <summary>For a built-in of one number to one number (Math's): called directly when the argument is a number.</summary>
+    public Func<double, double> Number1;
+
     public override JsValue Call(JsValue thisValue, ReadOnlySpan<JsValue> args) => call(thisValue, args);
     public override JsValue Call0(JsValue thisValue) => call(thisValue, default);
 

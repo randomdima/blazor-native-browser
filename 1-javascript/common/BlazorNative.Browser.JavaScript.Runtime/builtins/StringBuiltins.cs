@@ -240,6 +240,9 @@ static class StringBuiltins
         {
             string s = This(t, "localeCompare");
             string other = Conversions.ToString(Arg(a, 0));
+            // Lowercase letters and digits collate as their code units in the invariant culture: no culture compare.
+            if (LowerAlphanumeric(s) && LowerAlphanumeric(other))
+                return Math.Sign(string.CompareOrdinal(s, other));
             return Math.Sign(string.Compare(s, other, CultureInfo.InvariantCulture, CompareOptions.None));
         });
         r.Method(proto, "normalize", 0, (t, a) =>
@@ -258,6 +261,14 @@ static class StringBuiltins
         });
         var iterator = new NativeFunction(r, "[Symbol.iterator]", 0, (t, _) => IteratorBuiltins.CreateStringIterator(r, This(t, "[Symbol.iterator]")));
         proto.AddProperty(JsSymbol.Iterator, new JsValue(iterator), PropertyFlags.Hidden);
+    }
+
+    static bool LowerAlphanumeric(string s)
+    {
+        foreach (char c in s)
+            if (c is not (>= 'a' and <= 'z' or >= '0' and <= '9'))
+                return false;
+        return true;
     }
 
     /// <summary>RequireObjectCoercible then ToString: the receiver of a generic String method.</summary>

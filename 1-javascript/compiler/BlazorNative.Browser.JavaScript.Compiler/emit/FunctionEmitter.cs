@@ -101,17 +101,20 @@ sealed partial class FunctionEmitter
         returnLabel = il.DefineLabel();
         if (unit.Options.InferNumbers)
             NumericInference.Run(info);
+        if (info.Code.IsConstructorKind)
+            info.Code.ThisProperties = ThisProperties.Count(info);
 
         if (unit.Options.InterruptChecks)
             il.Emit(OpCodes.Call, R.Interrupted);
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldfld, R.FunctionRealm);
+        il.Emit(OpCodes.Stloc, realmLocal);
+        LoadRealm();
         Call(nameof(Op.CheckStack));
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldfld, R.CodeOfFunction);
         il.Emit(OpCodes.Ldfld, R.Constants);
         il.Emit(OpCodes.Stloc, constantsLocal);
-        il.Emit(OpCodes.Ldarg_0);
-        il.Emit(OpCodes.Ldfld, R.FunctionRealm);
-        il.Emit(OpCodes.Stloc, realmLocal);
         Undefined();
         il.Emit(OpCodes.Stloc, returnLocal);
         if (info.IsClassConstructor)
@@ -176,7 +179,7 @@ sealed partial class FunctionEmitter
         scope = fs;
         if (fs.HasEnvironment)
             NewEnvironment(fs, EmitParentEnvironment);
-        if (info.This is { } thisBinding)
+        if (info.This is { } thisBinding && (thisBinding.References is not null || thisBinding.Captured || info.IsClassConstructor || info.Kind == FunctionKind.Initializer))
         {
             if (info.Kind == FunctionKind.Script)
             {
@@ -400,6 +403,11 @@ sealed partial class FunctionEmitter
     /// <summary>Loads a binding in its natural kind (a number binding as a double), checking the TDZ if it needs it.</summary>
     Kind LoadBinding(Binding b, bool checkTdz = true)
     {
+        if (inlined is not null && inlined.TryGetValue(b, out var arg))
+        {
+            il.Emit(OpCodes.Ldloc, arg.Local);
+            return arg.Kind;
+        }
         if (b.Captured)
         {
             EmitEnvironmentOf(b);

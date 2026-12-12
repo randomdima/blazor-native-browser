@@ -55,6 +55,9 @@ public sealed partial class Realm
     /// <summary>The <c>Symbol.for</c> registry.</summary>
     public readonly Dictionary<string, JsSymbol> SymbolRegistry = new(StringComparer.Ordinal);
 
+    /// <summary>The lowest stack address compiled code may reach without the runtime's stack check (Op.CheckStack).</summary>
+    public nuint StackLimit;
+
     /// <summary><c>Math.random</c>'s generator.</summary>
     public Random Random = new();
 

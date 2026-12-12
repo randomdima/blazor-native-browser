@@ -1,0 +1,91 @@
+[
+ {
+  "name": "nbody",
+  "group": "numeric",
+  "licence": "BSD-3-Clause (Benchmarks Game)",
+  "file": "nbody.js",
+  "bytes": 5228,
+  "functions": 14,
+  "minStage": "JS1",
+  "features": [
+   "class",
+   "let/const"
+  ]
+ },
+ {
+  "name": "spectralnorm",
+  "group": "numeric",
+  "licence": "BSD-3-Clause (Benchmarks Game)",
+  "file": "spectralnorm.js",
+  "bytes": 2781,
+  "functions": 14,
+  "minStage": "JS1",
+  "features": [
+   "class"
+  ]
+ },
+ {
+  "name": "spectralnorm-f64",
+  "group": "numeric",
+  "licence": "BSD-3-Clause (Benchmarks Game)",
+  "file": "spectralnorm-f64.js",
+  "bytes": 2824,
+  "functions": 13,
+  "minStage": "JS8",
+  "features": [
+   "class",
+   "let/const",
+   "typed-arrays"
+  ]
+ },
+ {
+  "name": "fannkuch",
+  "group": "numeric",
+  "licence": "BSD-3-Clause (Benchmarks Game)",
+  "file": "fannkuch.js",
+  "bytes": 3493,
+  "functions": 10,
+  "minStage": "JS1",
+  "features": [
+   "class",
+   "let/const"
+  ]
+ },
+ {
+  "name": "mandelbrot",
+  "group": "numeric",
+  "licence": "BSD-3-Clause (Benchmarks Game)",
+  "file": "mandelbrot.js",
+  "bytes": 2807,
+  "functions": 10,
+  "minStage": "JS1",
+  "features": [
+   "class",
+   "let/const"
+  ]
+ },
+ {
+  "name": "navier-stokes",
+  "group": "numeric",
+  "licence": "BSD-3-Clause (Octane, V8 authors); MIT (Oliver Hunt)",
+  "file": "navier-stokes.js",
+  "bytes": 14984,
+  "functions": 47,
+  "minStage": "JS1",
+  "features": [
+   "class"
+  ]
+ },
+ {
+  "name": "crypto",
+  "group": "numeric",
+  "licence": "BSD-3-Clause (Octane, V8 authors); jsbn MIT-style (Tom Wu)",
+  "file": "crypto.js",
+  "bytes": 50060,
+  "functions": 143,
+  "minStage": "JS1",
+  "features": [
+   "class"
+  ]
+ }
+]

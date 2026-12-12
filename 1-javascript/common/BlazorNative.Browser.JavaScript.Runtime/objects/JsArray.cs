@@ -66,6 +66,18 @@ public sealed class JsArray : JsObject
         return false;
     }
 
+    /// <summary>Fills a hole, or a slot of the storage past <see cref="Length"/>: for a dense array whose prototypes have
+    /// no elements (the caller's check), so no setter or read-only element can be in the way.</summary>
+    public bool TryFillDense(uint i, JsValue value)
+    {
+        if (IsSparse || lengthReadOnly || i >= (uint)Items.Length || !Items[i].IsHole || !Shape.Extensible || Shape.IsPrototype)
+            return false;
+        Items[i] = value;
+        if (i >= Length)
+            Length = i + 1;
+        return true;
+    }
+
     public void Push(JsValue value)
     {
         if (IsSparse || lengthReadOnly || Length >= (uint)Items.Length && Length >= int.MaxValue / 2)
