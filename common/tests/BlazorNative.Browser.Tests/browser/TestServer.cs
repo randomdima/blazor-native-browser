@@ -81,6 +81,11 @@ public sealed class TestServer : IDisposable
                 context.Response.Close();
                 return;
             }
+            if (path == "/echo")
+            {
+                await EchoAsync(context);
+                return;
+            }
             if (file.DelayMilliseconds > 0)
                 await Task.Delay(file.DelayMilliseconds);
             context.Response.StatusCode = file.Status;
@@ -94,6 +99,30 @@ public sealed class TestServer : IDisposable
         catch (Exception e) when (e is HttpListenerException or ObjectDisposedException or IOException)
         {
         }
+    }
+
+    /// <summary>
+    /// <c>/echo</c>: a page showing the request's method, query, media type and body, as a form's target would (its
+    /// script logs them as <c>echo: …</c>).
+    /// </summary>
+    private static async Task EchoAsync(HttpListenerContext context)
+    {
+        using var reader = new StreamReader(context.Request.InputStream, Encoding.UTF8);
+        string body = await reader.ReadToEndAsync();
+        static string Escape(string s) => WebUtility.HtmlEncode(s ?? "");
+        string page = $$"""
+            <!DOCTYPE html><html><head><title>Echo {{context.Request.HttpMethod}}</title>
+            <style>body { font-family: sans-serif; margin: 20px; } pre { background: #ddf4ff; padding: 8px; }</style></head>
+            <body><h1>{{context.Request.HttpMethod}} {{Escape(context.Request.Url!.PathAndQuery)}}</h1>
+            <p id=type>{{Escape(context.Request.ContentType)}}</p><pre id=body>{{Escape(body)}}</pre>
+            <script>console.log('echo: ' + document.title + ' | ' + location.search + ' | ' + document.getElementById('type').textContent + ' | ' + document.getElementById('body').textContent);</script>
+            </body></html>
+            """;
+        byte[] bytes = Encoding.UTF8.GetBytes(page);
+        context.Response.ContentType = "text/html; charset=utf-8";
+        context.Response.ContentLength64 = bytes.Length;
+        await context.Response.OutputStream.WriteAsync(bytes);
+        context.Response.Close();
     }
 
     private static int FreePort()

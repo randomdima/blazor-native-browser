@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using BlazorNative.Browser.Web.Dom;
 using BlazorNative.Browser.Web.Network;
 using BlazorNative.Browser.Web.Scripting;
 using BlazorNative.Components;
@@ -37,9 +38,11 @@ public sealed class PageScripts : IPageScripts
 
     public bool RunsScripts => true;
 
+    public INavigable Navigable { get; set; }
+
     public PageScripting Begin(Uri url, HtmlDocumentParser parser)
     {
-        var scripting = new PageScripting(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console });
+        var scripting = new PageScripting(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console, Navigable = Navigable });
         _pages.AddOrUpdate(parser.Document, scripting);
         return scripting;
     }
@@ -61,6 +64,7 @@ public sealed class PageScripts : IPageScripts
         if (_pages.TryGetValue(page.Document, out PageScripting scripting))
         {
             _pages.Remove(page.Document);
+            scripting.Unload();
             scripting.Dispose();
         }
     }

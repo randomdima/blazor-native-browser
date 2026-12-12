@@ -52,7 +52,7 @@ public sealed class BrowserTests : IDisposable
         await _browser.ReloadAsync();
         Assert.Equal("B", _browser.Title);
         Assert.Equal(3, _server.Requests.Count(path => path == "/b.html"));     // shown, back, reload: nothing is cached
-        Assert.Equal([_server["a.html"], _server["b.html"], _server["c.html"]], _browser.History.Entries);
+        Assert.Equal([_server["a.html"], _server["b.html"], _server["c.html"]], _browser.History.Urls);
         Assert.Equal(1, _browser.History.Index);
         await _browser.BackAsync();
         Assert.Equal("A", _browser.Title);
@@ -76,7 +76,7 @@ public sealed class BrowserTests : IDisposable
         await _browser.NavigateAsync(_server["bad.html"]);
         Assert.Equal(PageState.Shown, _browser.State);
         Assert.Equal("Bad", _browser.Title);
-        Assert.Equal(_server["bad.html"], _browser.History.Current);
+        Assert.Equal(_server["bad.html"], _browser.History.Current.Url);
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public sealed class BrowserTests : IDisposable
         slow.Release();
         await Task.WhenAll(first, second);
         Assert.Equal("B", browser.Title);
-        Assert.Equal([_server["b.html"]], browser.History.Entries);
+        Assert.Equal([_server["b.html"]], browser.History.Urls);
     }
 
     [Fact]

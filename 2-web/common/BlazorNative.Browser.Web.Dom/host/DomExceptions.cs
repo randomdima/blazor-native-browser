@@ -52,4 +52,6 @@ public static class DomError
     public static JsException IndexSize(DomRealm dom, string message) => Make(dom, "IndexSizeError", message);
     public static JsException Namespace(DomRealm dom, string message) => Make(dom, "NamespaceError", message);
     public static JsException InUseAttribute(DomRealm dom, string message) => Make(dom, "InUseAttributeError", message);
+    public static JsException Security(DomRealm dom, string message) => Make(dom, "SecurityError", message);
+    public static JsException DataClone(DomRealm dom, string message) => Make(dom, "DataCloneError", message);
 }

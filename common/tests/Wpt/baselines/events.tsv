@@ -65,24 +65,24 @@ dom/events/Event-dispatch-bubbles-true.html	In window.document with load event	P
 dom/events/Event-dispatch-bubbles-true.html	In window.document.cloneNode(true)	PASS
 dom/events/Event-dispatch-bubbles-true.html	In new Document()	PASS
 dom/events/Event-dispatch-bubbles-true.html	In DOMImplementation.createHTMLDocument()	PASS
-dom/events/Event-dispatch-click.html	(harness)	TIMEOUT
+dom/events/Event-dispatch-click.html	(harness)	OK
 dom/events/Event-dispatch-click.html	basic with click()	PASS
-dom/events/Event-dispatch-click.html	basic with dispatchEvent()	FAIL
+dom/events/Event-dispatch-click.html	basic with dispatchEvent()	PASS
 dom/events/Event-dispatch-click.html	basic with wrong event class	PASS
 dom/events/Event-dispatch-click.html	look at parents only when event bubbles	PASS
 dom/events/Event-dispatch-click.html	look at parents when event bubbles	FAIL
-dom/events/Event-dispatch-click.html	pick the first with activation behavior <input type=checkbox>	FAIL
-dom/events/Event-dispatch-click.html	pick the first with activation behavior <a href>	TIMEOUT
-dom/events/Event-dispatch-click.html	pick the first with activation behavior <input type=radio>	FAIL
-dom/events/Event-dispatch-click.html	event state during post-click handling	TIMEOUT
-dom/events/Event-dispatch-click.html	redispatch during post-click handling	TIMEOUT
+dom/events/Event-dispatch-click.html	pick the first with activation behavior <input type=checkbox>	PASS
+dom/events/Event-dispatch-click.html	pick the first with activation behavior <a href>	PASS
+dom/events/Event-dispatch-click.html	pick the first with activation behavior <input type=radio>	PASS
+dom/events/Event-dispatch-click.html	event state during post-click handling	PASS
+dom/events/Event-dispatch-click.html	redispatch during post-click handling	PASS
 dom/events/Event-dispatch-click.html	disabled checkbox still has activation behavior	PASS
-dom/events/Event-dispatch-click.html	disabled checkbox still has activation behavior, part 2	FAIL
-dom/events/Event-dispatch-click.html	disabled radio still has activation behavior	FAIL
+dom/events/Event-dispatch-click.html	disabled checkbox still has activation behavior, part 2	PASS
+dom/events/Event-dispatch-click.html	disabled radio still has activation behavior	PASS
 dom/events/Event-dispatch-click.html	disconnected checkbox should be checked	PASS
 dom/events/Event-dispatch-click.html	disconnected radio should be checked	PASS
-dom/events/Event-dispatch-click.html	disconnected checkbox should be checked from dispatchEvent(new MouseEvent('click'))	FAIL
-dom/events/Event-dispatch-click.html	disconnected radio should be checked from dispatchEvent(new MouseEvent('click'))	FAIL
+dom/events/Event-dispatch-click.html	disconnected checkbox should be checked from dispatchEvent(new MouseEvent('click'))	PASS
+dom/events/Event-dispatch-click.html	disconnected radio should be checked from dispatchEvent(new MouseEvent('click'))	PASS
 dom/events/Event-dispatch-click.html	disabled checkbox should be checked from dispatchEvent(new MouseEvent("click"))	FAIL
 dom/events/Event-dispatch-click.html	disabled radio should be checked from dispatchEvent(new MouseEvent("click"))	FAIL
 dom/events/Event-dispatch-click.html	disabled checkbox should fire onclick	PASS
@@ -110,14 +110,14 @@ dom/events/Event-dispatch-detached-click.html	(harness)	OK
 dom/events/Event-dispatch-detached-click.html	Click event on an element not in the document	PASS
 dom/events/Event-dispatch-detached-click.html	Click event can be dispatched to an element that is not in the document.	PASS
 dom/events/Event-dispatch-detached-input-and-change.html	(harness)	OK
-dom/events/Event-dispatch-detached-input-and-change.html	detached checkbox should not emit input or change events on click().	FAIL
-dom/events/Event-dispatch-detached-input-and-change.html	detached radio should not emit input or change events on click().	FAIL
+dom/events/Event-dispatch-detached-input-and-change.html	detached checkbox should not emit input or change events on click().	PASS
+dom/events/Event-dispatch-detached-input-and-change.html	detached radio should not emit input or change events on click().	PASS
 dom/events/Event-dispatch-detached-input-and-change.html	detached checkbox should not emit input or change events on dispatchEvent(new MouseEvent('click')).	PASS
 dom/events/Event-dispatch-detached-input-and-change.html	detached radio should not emit input or change events on dispatchEvent(new MouseEvent('click')).	PASS
 dom/events/Event-dispatch-detached-input-and-change.html	attached checkbox should emit input and change events on click().	PASS
 dom/events/Event-dispatch-detached-input-and-change.html	attached radio should emit input and change events on click().	PASS
-dom/events/Event-dispatch-detached-input-and-change.html	attached checkbox should emit input and change events on dispatchEvent(new MouseEvent('click')).	FAIL
-dom/events/Event-dispatch-detached-input-and-change.html	attached radio should emit input and change events on dispatchEvent(new MouseEvent('click')).	FAIL
+dom/events/Event-dispatch-detached-input-and-change.html	attached checkbox should emit input and change events on dispatchEvent(new MouseEvent('click')).	PASS
+dom/events/Event-dispatch-detached-input-and-change.html	attached radio should emit input and change events on dispatchEvent(new MouseEvent('click')).	PASS
 dom/events/Event-dispatch-detached-input-and-change.html	attached to shadow dom checkbox should emit input and change events on click().	FAIL
 dom/events/Event-dispatch-detached-input-and-change.html	attached to shadow dom radio should emit input and change events on click().	FAIL
 dom/events/Event-dispatch-detached-input-and-change.html	attached to shadow dom checkbox should emit input and change events on dispatchEvent(new MouseEvent('click')).	FAIL
@@ -171,72 +171,72 @@ dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <I
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <INPUT type=radio></INPUT> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <INPUT type=radio></INPUT> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <INPUT type=radio></INPUT> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	PASS
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <INPUT type=radio></INPUT>, only child should be activated.	FAIL
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <INPUT type=radio></INPUT>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	FAIL
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <A></A>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <AREA></AREA>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <INPUT type=radio></INPUT>, only child should be activated.	FAIL
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <A></A>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <AREA></AREA>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=submit></INPUT></FORM> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <INPUT type=radio></INPUT>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	FAIL
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <A></A>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <AREA></AREA>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <INPUT type=radio></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	FAIL
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <A></A>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <AREA></AREA>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=image></INPUT></FORM> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <INPUT type=radio></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <A></A>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <AREA></AREA>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <INPUT type=radio></INPUT>, only child should be activated.	FAIL
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <A></A>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <AREA></AREA>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><INPUT type=reset></INPUT></FORM> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <INPUT type=radio></INPUT>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	FAIL
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <A></A>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <AREA></AREA>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <INPUT type=radio></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	FAIL
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <A></A>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <AREA></AREA>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=submit></BUTTON></FORM> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <INPUT type=radio></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <A></A>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <AREA></AREA>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <INPUT type=radio></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <AREA></AREA>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	FAIL
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <A></A>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <AREA></AREA>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <FORM><BUTTON type=reset></BUTTON></FORM> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <INPUT type=radio></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <AREA></AREA>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	FAIL
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <INPUT type=radio></INPUT>, only child should be activated.	FAIL
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	FAIL
@@ -259,17 +259,17 @@ dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <D
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <DETAILS><SUMMARY></SUMMARY></DETAILS> of parent <AREA></AREA>, only child should be activated.	FAIL
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <DETAILS><SUMMARY></SUMMARY></DETAILS> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	FAIL
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <DETAILS><SUMMARY></SUMMARY></DETAILS> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <INPUT type=radio></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <A></A>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <AREA></AREA>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	FAIL
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <INPUT type=radio></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <A></A>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <AREA></AREA>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><BUTTON type=button></BUTTON></LABEL> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><BUTTON type=button></BUTTON></LABEL> of parent <INPUT type=radio></INPUT>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <LABEL><BUTTON type=button></BUTTON></LABEL> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	PASS
@@ -694,7 +694,7 @@ dom/events/passive-by-default.html	touchend listener is non-passive with {passiv
 dom/events/passive-by-default.html	touchend listener is passive with {passive:true} for HTMLDivElement	PASS
 dom/events/pointer-event-document-move.html	(harness)	ERROR
 dom/events/preventDefault-during-activation-behavior.html	(harness)	OK
-dom/events/preventDefault-during-activation-behavior.html	behavior of preventDefault during activation behavior	FAIL
+dom/events/preventDefault-during-activation-behavior.html	behavior of preventDefault during activation behavior	PASS
 dom/events/relatedTarget.window.js	(harness)	ERROR
 dom/events/remove-all-listeners.html	(harness)	OK
 dom/events/remove-all-listeners.html	Removing all listeners and then adding a new one should work.	PASS

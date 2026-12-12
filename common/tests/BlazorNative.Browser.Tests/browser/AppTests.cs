@@ -129,27 +129,7 @@ public sealed class AppTests : IDisposable
     [Fact]
     public void TodoMvcAddsTogglesAndDeletesItems()
     {
-        string site = Path.Combine(Repository, "common", "tests", "BlazorNative.Browser.Tests", "sites", "todomvc-es5");
-        foreach (string file in Directory.EnumerateFiles(site))
-        {
-            string name = Path.GetFileName(file);
-            string type = Path.GetExtension(file) switch { ".html" => "text/html", ".css" => "text/css", ".js" => "text/javascript", _ => "text/plain" };
-            string text = File.ReadAllText(file);
-            if (name == "index.html")
-                text = text.Replace("</body>", "<script src=\"probe.js\"></script></body>");
-            _server.Add("todo/" + name, type, text);
-        }
-        _server.Add("todo/probe.js", "text/javascript", """
-            var last = '';
-            setInterval(function () {
-                var items = Array.prototype.map.call(document.querySelectorAll('.todo-list li'), function (li) {
-                    return (li.classList.contains('completed') ? '[x] ' : '[ ] ') + li.querySelector('label').textContent;
-                });
-                var state = items.join(', ') + ' | ' + document.querySelector('.todo-count').textContent;
-                if (state !== last)
-                    console.log('todo: ' + (last = state));
-            }, 50);
-            """);
+        AddTodoMvc();
         const string add = "wait 1500; click 640,209; type Buy milk; key Enter; wait 300; type Write the bindings; key Enter; wait 300; type Walk the dog; key Enter; wait 600";
         const string toggle = add + "; click 388,331; wait 600";
         const string delete = toggle + "; click 880,271; wait 300; click 880,271; wait 800";
@@ -162,6 +142,138 @@ public sealed class AppTests : IDisposable
         (string deleted, _) = Run("todomvc-deleted", url, delete, seconds: 8);
         Assert.Contains("browser: console.log: todo: [x] Write the bindings, [ ] Walk the dog | 1 item left", deleted);
         Assert.DoesNotContain("Uncaught", deleted);
+    }
+
+    /// <summary>TodoMVC's files served under <c>todo/</c>, with a probe that logs the list after each change and each fragment change.</summary>
+    private void AddTodoMvc()
+    {
+        string site = Path.Combine(Repository, "common", "tests", "BlazorNative.Browser.Tests", "sites", "todomvc-es5");
+        foreach (string file in Directory.EnumerateFiles(site))
+        {
+            string name = Path.GetFileName(file);
+            string type = Path.GetExtension(file) switch { ".html" => "text/html", ".css" => "text/css", ".js" => "text/javascript", _ => "text/plain" };
+            string text = File.ReadAllText(file);
+            if (name == "index.html")
+                text = text.Replace("</body>", "<script src=\"probe.js\"></script></body>");
+            _server.Add("todo/" + name, type, text);
+        }
+        _server.Add("todo/probe.js", "text/javascript", """
+            var last = '';
+            addEventListener('hashchange', function () { console.log('todo: hash ' + location.hash); });
+            setInterval(function () {
+                var items = Array.prototype.map.call(document.querySelectorAll('.todo-list li'), function (li) {
+                    return (li.classList.contains('completed') ? '[x] ' : '[ ] ') + li.querySelector('label').textContent;
+                });
+                var state = items.join(', ') + ' | ' + document.querySelector('.todo-count').textContent;
+                if (state !== last)
+                    console.log('todo: ' + (last = state));
+            }, 50);
+            """);
+    }
+
+    /// <summary>
+    /// Browser-Plan WP3's gate on a target site: TodoMVC's filters are links to fragments that its router follows on
+    /// <c>hashchange</c>; following one stays in the document, adds an entry, and the toolbar's Back returns to the last.
+    /// </summary>
+    [Fact]
+    public void TodoMvcFiltersByFragmentAndBackReturns()
+    {
+        AddTodoMvc();
+        const string input = "wait 1500; click 640,209; type Buy milk; key Enter; wait 300; type Write the bindings; key Enter; wait 300; type Walk the dog; key Enter; wait 600; "
+            + "click 388,331; wait 600; click 712,441; wait 800; click 24,22; wait 1000";
+        (string output, _) = Run("todomvc-filtered", _server["todo/index.html"], input, seconds: 9);
+        string[] lines = output.Split('\n').Select(line => line.TrimEnd('\r')).Where(line => line.StartsWith("browser: console.log: todo: ", StringComparison.Ordinal)).ToArray();
+        int completed = Array.IndexOf(lines, "browser: console.log: todo: hash #/completed");
+        Assert.True(completed > 0, output);
+        Assert.Equal("browser: console.log: todo: [x] Write the bindings | 2 items left", lines[completed + 1]);
+        Assert.Equal("browser: console.log: todo: hash ", lines[completed + 2]);
+        Assert.Equal("browser: console.log: todo: [ ] Buy milk, [x] Write the bindings, [ ] Walk the dog | 2 items left", lines[completed + 3]);
+        Assert.Equal(1, _server.Requests.Count(path => path == "/todo/index.html"));
+    }
+
+    /// <summary>
+    /// Browser-Plan WP3's gate: a form typed into and submitted by its button, POSTed urlencoded to the local server,
+    /// whose answer the browser shows. A first click on Send with the required field empty is refused.
+    /// </summary>
+    [Fact]
+    public void AFormPostsAndTheResponseIsShown()
+    {
+        _server.Add("form.html", "text/html", """
+            <!DOCTYPE html><html><head><title>Form</title><style>
+            body { margin: 0; font-family: sans-serif; }
+            input, textarea, button { position: absolute; left: 20px; width: 300px; height: 30px; }
+            #user { top: 20px; } #note { top: 70px; height: 50px; } button { top: 140px; width: 120px; }
+            </style></head><body>
+            <form action="/echo" method="post">
+              <input id=user name=user required>
+              <textarea id=note name=note>first line</textarea>
+              <input type=hidden name=_charset_>
+              <button name=go value=sent>Send</button>
+            </form>
+            <script>document.forms[0].addEventListener('submit', e => console.log('submit by ' + e.submitter.name));</script>
+            </body></html>
+            """);
+        string input = "wait 1200; click 80,201; wait 300; click 170,81; type Jane Doe; wait 200; click 80,201; wait 1200";
+        (string output, DecodedImage frame) = Run("form-post", _server["form.html"], input, seconds: 5);
+        Assert.Contains("input 'user': Please fill out this field.", output);
+        Assert.Contains("browser: console.log: submit by go", output);
+        Assert.Contains($"browser: shown {_server["echo"]} \"Echo POST\"", output);
+        Assert.Contains("browser: console.log: echo: Echo POST |  | application/x-www-form-urlencoded | user=Jane+Doe&note=first+line&_charset_=UTF-8&go=sent", output);
+        Assert.True(CountWhere(frame, (r, g, b) => r == 0xDD && g == 0xF4 && b == 0xFF) > 2_000, "the echo's body is drawn");
+    }
+
+    /// <summary>
+    /// Browser-Plan WP3's gate: a page's <c>pushState</c> entries and the toolbar's Back and Forward are one session
+    /// history: Back stays in the document, fires <c>popstate</c> with the entry's state, and the page draws it.
+    /// </summary>
+    [Fact]
+    public void PushStateAndTheToolbarsBackShareOneHistory()
+    {
+        _server.Add("history.html", "text/html", """
+            <!DOCTYPE html><html><head><title>History</title><style>
+            body { margin: 20px; font-family: sans-serif; } .step1 { background: #2da44e; } .step2 { background: #cf222e; }
+            #box { width: 200px; height: 100px; }
+            </style></head><body><h1 id=h>start</h1><div id=box></div>
+            <script>
+            function show(state) {
+                document.getElementById('h').textContent = state ? 'step ' + state.step : 'start';
+                document.getElementById('box').className = state ? 'step' + state.step : '';
+            }
+            addEventListener('popstate', e => { console.log('popstate ' + JSON.stringify(e.state) + ' ' + location.search + ' ' + history.length); show(e.state); });
+            addEventListener('load', () => setTimeout(() => {
+                history.pushState({ step: 1 }, '', '?step=1'); show(history.state);
+                history.pushState({ step: 2 }, '', '?step=2'); show(history.state);
+                console.log('pushed ' + history.length);
+            }, 100));
+            </script></body></html>
+            """);
+        // Back twice (to step 1, then the start), Forward once (step 1 again).
+        string input = "wait 1500; click 24,22; wait 400; click 24,22; wait 400; click 62,22; wait 800";
+        (string output, DecodedImage frame) = Run("pushstate-back", _server["history.html"], input, seconds: 5);
+        string[] lines = output.Split('\n').Select(line => line.TrimEnd('\r')).ToArray();
+        Assert.Contains("browser: console.log: pushed 3", lines);
+        Assert.Equal(2, lines.Count(line => line == "browser: console.log: popstate {\"step\":1} ?step=1 3"));
+        Assert.Contains("browser: console.log: popstate null  3", lines);
+        Assert.Equal(1, _server.Requests.Count(path => path == "/history.html"));    // every step stayed in the document
+        Assert.InRange(Count(frame, Green), 19_000, 20_100);                // step 1's box, drawn after Forward
+    }
+
+    /// <summary>A script's <c>location.assign</c> and a link it clicks navigate the tab, each an entry; <c>pagehide</c> fires as each page goes.</summary>
+    [Fact]
+    public void ScriptNavigatesTheTab()
+    {
+        _server.Add("go.html", "text/html", """
+            <!DOCTYPE html><title>Go</title><a id=l href="index.html">index</a>
+            <script>addEventListener('pageshow', () => setTimeout(() => location.search ? document.getElementById('l').click() : location.assign('go.html?again'), 200));
+            addEventListener('pagehide', () => console.log('pagehide ' + location.search));</script>
+            """);
+        (string output, _) = Run("script-navigates", _server["go.html"], "wait 2500", seconds: 4);
+        string[] shown = output.Split('\n').Where(line => line.StartsWith("browser: shown", StringComparison.Ordinal)).ToArray();
+        Assert.True(shown.Length == 3, output);
+        Assert.StartsWith($"browser: shown {_server["go.html"]} ", shown[0]);
+        Assert.StartsWith($"browser: shown {_server["go.html?again"]} ", shown[1]);
+        Assert.StartsWith($"browser: shown {_server["index.html"]} ", shown[2]);
+        Assert.Contains("browser: console.log: pagehide ?again", output);
     }
 
     [Fact]

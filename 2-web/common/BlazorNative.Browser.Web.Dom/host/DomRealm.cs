@@ -35,8 +35,22 @@ public interface IDomHost
     /// <summary>"Report the exception" (HTML §8.1.6.3): a listener's or handler's exception, after which dispatch goes on.</summary>
     void ReportException(Exception e);
 
-    /// <summary>The window's <c>location</c> object.</summary>
-    JsValue Location { get; }
+    /// <summary>Queues a task on the page's event loop (HTML §8.1.7.1, a global task).</summary>
+    void QueueTask(Action task);
+
+    /// <summary>The navigable the page is shown in; null for none.</summary>
+    INavigable Navigable { get; }
+
+    /// <summary>Scrolls <paramref name="target"/> to the top of the view and makes it the <c>:target</c>, or scrolls the view to its top for null.</summary>
+    void RevealFragment(Element target);
+
+    /// <summary>A warning for the page's console (a control that failed validation).</summary>
+    void Warn(string message)
+    {
+    }
+
+    /// <summary>The URL of the document the page was navigated from (<c>document.referrer</c>); null for none.</summary>
+    Uri Referrer => null;
 }
 
 /// <summary>Per document: what the DOM keeps beside the engine's document (DOM §4.5).</summary>
@@ -50,6 +64,12 @@ public sealed class DocumentState
 
     /// <summary>An HTML document (DOM §4.5's type): names are matched and made lower case; <c>new Document()</c> makes an XML one.</summary>
     public bool IsHtml = true;
+
+    /// <summary><c>history.state</c>: the current entry's state, deserialized in this realm (HTML §7.4.3).</summary>
+    public JsValue HistoryState = JsValue.Null;
+
+    /// <summary><c>history.scrollRestoration</c>, kept per document rather than per entry.</summary>
+    public string ScrollRestoration = "auto";
 }
 
 /// <summary>
@@ -78,6 +98,9 @@ public sealed class DomRealm
     /// <summary>The window's listeners and handlers.</summary>
     public EventTargetData WindowEvents { get; } = new EventTargetData();
 
+    /// <summary>The window's URL when it has no document (a worker-like shell global): what <c>location</c> reads there.</summary>
+    public Uri WindowUrl;
+
     /// <summary><c>window.name</c>.</summary>
     public string WindowName = "";
 
@@ -96,6 +119,10 @@ public sealed class DomRealm
     /// <summary>Wrappers made, for the measurements (Browser-Plan WP2's results).</summary>
     public long WrappersMade;
 
+    /// <summary>The window's <c>location</c> and <c>history</c>, made on first use.</summary>
+    internal LocationNative Location;
+    internal HistoryNative History;
+
     /// <summary>The page's document's wrapper.</summary>
     public PlatformObject Document { get; private set; }
 
@@ -107,12 +134,12 @@ public sealed class DomRealm
         DOMExceptionImpl.Install(dom);
         WindowImpl.Install(dom);
         CSSStylePropertiesImpl.Install(dom);
+        HTMLFormElementImpl.Install(dom);
         if (host?.Document is { } document)
         {
             dom.StateOf(document).HasBrowsingContext = true;
             dom.StateOf(document).Url = host.Url;
             dom.Document = (PlatformObject)BlazorNative.Browser.Web.Dom.Host.Wrap(dom, document).O;
-            DocumentImpl.InstallLocation(dom);
         }
         return dom;
     }

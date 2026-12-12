@@ -1,0 +1,21 @@
+# WP3's form tests (Browser-Plan WP3): the form-associated element model, the controls' values and selection, constraint
+# validation, submission and reset. A directory per line, every test under it that runs in a window
+# (common/tests/Wpt/WptTest.cs). Left out: the customizable select, meter, progress, output, datalist and rangegroup,
+# which WP3 does not take on.
+html/semantics/forms/attributes-common-to-form-controls/
+html/semantics/forms/constraints/
+html/semantics/forms/form-control-infrastructure/
+html/semantics/forms/form-submission-0/
+html/semantics/forms/form-submission-target/
+html/semantics/forms/resetting-a-form/
+html/semantics/forms/textfieldselection/
+html/semantics/forms/the-button-element/
+html/semantics/forms/the-fieldset-element/
+html/semantics/forms/the-form-element/
+html/semantics/forms/the-input-element/
+html/semantics/forms/the-label-element/
+html/semantics/forms/the-legend-element/
+html/semantics/forms/the-optgroup-element/
+html/semantics/forms/the-option-element/
+html/semantics/forms/the-select-element/
+html/semantics/forms/the-textarea-element/

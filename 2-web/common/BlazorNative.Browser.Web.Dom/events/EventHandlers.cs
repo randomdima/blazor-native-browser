@@ -124,6 +124,17 @@ public static class EventHandlers
             return;
         }
         result = callback.Call1(new JsValue(at), new JsValue(e.Wrapper));
+        // OnBeforeUnloadEventHandler (HTML §8.1.8.3): a non-null return value cancels, and is the event's return value.
+        if (e is BeforeUnloadEventNative unload)
+        {
+            if (!result.IsNullish)
+            {
+                EventImpl.Cancel(e);
+                if (unload.ReturnValue.Length == 0)
+                    unload.ReturnValue = Conversions.ToString(result);
+            }
+            return;
+        }
         if (result.O == JsValue.False.O)
             EventImpl.Cancel(e);
     }

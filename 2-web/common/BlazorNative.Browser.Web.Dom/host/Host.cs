@@ -168,6 +168,8 @@ public static class Host
         var wrapper = new PlatformObject(info.InstanceShape, node, info);
         node.HostData = wrapper;
         dom.WrappersMade++;
+        if (info.HasUnforgeables)
+            Unforgeables(info, wrapper);
         return wrapper;
     }
 

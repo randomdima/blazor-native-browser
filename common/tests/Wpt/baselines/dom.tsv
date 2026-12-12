@@ -673,7 +673,7 @@ dom/nodes/DOMImplementation-createHTMLDocument.html	Missing title argument	PASS
 dom/nodes/DOMImplementation-createHTMLDocument.html	createHTMLDocument(): metadata	FAIL
 dom/nodes/DOMImplementation-createHTMLDocument.html	createHTMLDocument(): characterSet aliases	PASS
 dom/nodes/DOMImplementation-createHTMLDocument.html	createHTMLDocument(): URL parsing	PASS
-dom/nodes/DOMImplementation-createHTMLDocument.html	createHTMLDocument(): document location getter is null	FAIL
+dom/nodes/DOMImplementation-createHTMLDocument.html	createHTMLDocument(): document location getter is null	PASS
 dom/nodes/DOMImplementation-hasFeature.html	(harness)	OK
 dom/nodes/DOMImplementation-hasFeature.html	DOMImplementation.hasFeature(feature, version)	PASS
 dom/nodes/DOMImplementation-hasFeature.html	hasFeature()	PASS
@@ -4605,7 +4605,7 @@ dom/nodes/Node-cloneNode.html	createElement(div)	PASS
 dom/nodes/Node-cloneNode.html	createElement(dl)	PASS
 dom/nodes/Node-cloneNode.html	createElement(dt)	PASS
 dom/nodes/Node-cloneNode.html	createElement(embed)	FAIL
-dom/nodes/Node-cloneNode.html	createElement(fieldset)	FAIL
+dom/nodes/Node-cloneNode.html	createElement(fieldset)	PASS
 dom/nodes/Node-cloneNode.html	createElement(figcaption)	PASS
 dom/nodes/Node-cloneNode.html	createElement(figure)	PASS
 dom/nodes/Node-cloneNode.html	createElement(font)	FAIL
@@ -4632,7 +4632,7 @@ dom/nodes/Node-cloneNode.html	createElement(ins)	FAIL
 dom/nodes/Node-cloneNode.html	createElement(isindex)	PASS
 dom/nodes/Node-cloneNode.html	createElement(kbd)	PASS
 dom/nodes/Node-cloneNode.html	createElement(label)	PASS
-dom/nodes/Node-cloneNode.html	createElement(legend)	FAIL
+dom/nodes/Node-cloneNode.html	createElement(legend)	PASS
 dom/nodes/Node-cloneNode.html	createElement(li)	PASS
 dom/nodes/Node-cloneNode.html	createElement(link)	PASS
 dom/nodes/Node-cloneNode.html	createElement(main)	PASS
@@ -4647,7 +4647,7 @@ dom/nodes/Node-cloneNode.html	createElement(noframes)	PASS
 dom/nodes/Node-cloneNode.html	createElement(noscript)	PASS
 dom/nodes/Node-cloneNode.html	createElement(object)	FAIL
 dom/nodes/Node-cloneNode.html	createElement(ol)	PASS
-dom/nodes/Node-cloneNode.html	createElement(optgroup)	FAIL
+dom/nodes/Node-cloneNode.html	createElement(optgroup)	PASS
 dom/nodes/Node-cloneNode.html	createElement(option)	PASS
 dom/nodes/Node-cloneNode.html	createElement(output)	FAIL
 dom/nodes/Node-cloneNode.html	createElement(p)	PASS
@@ -6182,7 +6182,7 @@ dom/nodes/moveBefore/stylesheet-no-refetch.html	Moving a loaded link stylesheet 
 dom/nodes/moveBefore/throws-exception.html	(harness)	OK
 dom/nodes/moveBefore/throws-exception.html	moveBefore() on a cross-document target node	FAIL
 dom/nodes/name-validation.html	(harness)	OK
-dom/nodes/name-validation.html	Valid and invalid characters in createElement.	FAIL
+dom/nodes/name-validation.html	Valid and invalid characters in createElement.	PASS
 dom/nodes/name-validation.html	Valid and invalid characters in createElementNS and createDocument.	FAIL
 dom/nodes/name-validation.html	Valid and invalid characters in setAttribute, toggleAttribute, and createAttribute.	PASS
 dom/nodes/name-validation.html	Valid and invalid characters in setAttributeNS and createAttributeNS.	FAIL

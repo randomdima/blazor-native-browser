@@ -6,6 +6,8 @@ public class HistoryTests
 {
     private static readonly Uri A = new("https://a.test/"), B = new("https://b.test/"), C = new("https://c.test/"), D = new("https://d.test/");
 
+    private static SessionEntry E(Uri url) => new SessionEntry(url, new PageRequest(url));
+
     [Fact]
     public void StartsEmpty()
     {
@@ -20,22 +22,22 @@ public class HistoryTests
     public void PushAfterBackDropsTheForwardEntries()
     {
         var history = new BrowserHistory();
-        history.Push(A);
-        history.Push(B);
-        history.Push(C);
-        Assert.Equal(B, history.Go(-1));
+        history.Push(E(A));
+        history.Push(E(B));
+        history.Push(E(C));
+        Assert.Equal(B, history.Go(-1).Url);
         Assert.True(history.CanGoForward);
-        history.Push(D);
-        Assert.Equal([A, B, D], history.Entries);
+        history.Push(E(D));
+        Assert.Equal([A, B, D], history.Urls);
         Assert.False(history.CanGoForward);
-        Assert.Equal(D, history.Current);
+        Assert.Equal(D, history.Current.Url);
     }
 
     [Fact]
     public void GoPastEitherEndThrows()
     {
         var history = new BrowserHistory();
-        history.Push(A);
+        history.Push(E(A));
         Assert.Throws<ArgumentOutOfRangeException>(() => history.Go(-1));
         Assert.Throws<ArgumentOutOfRangeException>(() => history.Go(1));
     }
@@ -44,10 +46,10 @@ public class HistoryTests
     public void ReplaceKeepsThePosition()
     {
         var history = new BrowserHistory();
-        history.Replace(A);
-        history.Push(B);
-        history.Replace(C);
-        Assert.Equal([A, C], history.Entries);
+        history.Replace(E(A));
+        history.Push(E(B));
+        history.Replace(E(C));
+        Assert.Equal([A, C], history.Urls);
         Assert.Equal(1, history.Index);
     }
 }

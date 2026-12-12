@@ -115,6 +115,56 @@ public static class EventTargetImpl
     /// <summary>Dispatch (DOM §2.9) without shadow trees: the path from the target up, capturing then bubbling; whether the event was not canceled.</summary>
     public static bool Dispatch(DomRealm dom, JsObject target, EventNative e)
     {
+        // The activation behaviour of a click script made (DOM §2.9, steps 5.9–5.11 and 11): the engine carries out its own
+        // trusted clicks' (UiEvents).
+        Element activation = e is MouseEventNative && e.Type == "click" && !e.IsTrusted && target is PlatformObject { Native: Element clicked }
+            ? FormSubmission.ActivationTarget(clicked, e.Bubbles) : null;
+        if (activation == null)
+            return DispatchNow(dom, target, e);
+        FormControl toggled = FormControl.Of(activation) is { Kind: ControlKind.Checkbox or ControlKind.Radio } c && !Forms.IsDisabled(activation) ? c : null;
+        bool was = toggled?.Checked ?? false;
+        // A radio button's legacy-pre-activation remembers its group's checked button, which a canceled click checks again.
+        Element previous = toggled?.Kind == ControlKind.Radio && !was ? CheckedInGroup(activation) : null;
+        if (toggled != null)
+            toggled.Checked = toggled.Kind == ControlKind.Checkbox ? !was : true;
+        bool proceed = DispatchNow(dom, target, e);
+        if (toggled != null)
+        {
+            if (!proceed)
+            {
+                toggled.Checked = was;
+                if (previous != null && FormControl.Of(previous) is { Kind: ControlKind.Radio } other)
+                    other.Checked = true;
+            }
+            else if (toggled.Checked != was && activation.IsConnected)
+            {
+                ControlState.Of(activation).DirtyChecked = true;
+                UiEvents.FireInput(dom, activation);
+                UiEvents.Fire(dom, activation, "change", bubbles: true);
+            }
+        }
+        else if (proceed)
+            FormSubmission.Activate(dom, activation, (Element)((PlatformObject)target).Native);
+        return proceed;
+    }
+
+    /// <summary>The checked radio button of <paramref name="radio"/>'s group: its name, its form owner, its tree.</summary>
+    private static Element CheckedInGroup(Element radio)
+    {
+        if (radio.GetAttribute(KnownAtoms.Name) is not { Length: > 0 } name)
+            return null;
+        Element owner = Forms.Owner(radio);
+        var root = (ParentNode)Tree.Root(radio);
+        for (Element r = SelectorQuery.Next(root, root); r != null; r = SelectorQuery.Next(r, root))
+        {
+            if (r != radio && r.Tag == KnownAtoms.Input && r.GetAttribute(KnownAtoms.Name) == name && FormControl.Of(r) is { Kind: ControlKind.Radio, Checked: true } && Forms.Owner(r) == owner)
+                return r;
+        }
+        return null;
+    }
+
+    private static bool DispatchNow(DomRealm dom, JsObject target, EventNative e)
+    {
         e.Dispatching = true;
         e.Target = target;
         var path = new List<JsObject>();

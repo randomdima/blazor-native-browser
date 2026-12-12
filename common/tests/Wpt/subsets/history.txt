@@ -1,0 +1,6 @@
+# WP3's navigation tests (Browser-Plan WP3): the History and Location interfaces and scrolling to a fragment. A directory
+# per line, every test under it that runs in a window (common/tests/Wpt/WptTest.cs). Most of what fails needs frames'
+# documents to script or the runner to navigate the page to another document, which it cannot (one page per test).
+html/browsers/history/the-history-interface/
+html/browsers/history/the-location-interface/
+html/browsers/browsing-the-web/scroll-to-fragid/

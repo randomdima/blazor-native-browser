@@ -104,7 +104,8 @@ public sealed class ScriptOrderTests : IDisposable
                 before = Collect();
         }
         long after = Collect();
-        Assert.All(realms, realm => Assert.False(realm.IsAlive, "a page's realm outlived it"));
+        int[] alive = [.. Enumerable.Range(0, realms.Count).Where(i => realms[i].IsAlive)];
+        Assert.True(alive.Length == 0, $"a page's realm outlived it: pages {string.Join(", ", alive)} of {realms.Count}");
         // Twenty more pages leave no more behind than ten did (a page's own heap is about 1 MB).
         Assert.True(after - before < 4 << 20, $"the heap grew {(after - before) >> 10} KiB over 20 navigations");
     }

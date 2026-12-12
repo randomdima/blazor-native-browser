@@ -19,6 +19,7 @@ internal sealed class TestPage : IDisposable
         Parser = new HtmlDocumentParser("test");
         Scripting = new PageScripting(url, Parser, new ScriptEnvironment
         {
+            Navigable = Navigable,
             FetchScript = async (request, cancellation) =>
             {
                 if (!files.TryGetValue(request.Url.AbsolutePath.TrimStart('/'), out var file))
@@ -32,7 +33,11 @@ internal sealed class TestPage : IDisposable
                     _console.Add($"{level}: {text}");
             },
         });
+        Navigable.Page = Scripting;
     }
+
+    /// <summary>The page's session history, and the navigations to other documents it asked for.</summary>
+    public LocalNavigable Navigable { get; } = new LocalNavigable();
 
     public EventLoopThread Thread { get; }
 

@@ -32,40 +32,22 @@ public static class HTMLElementImpl
     }
 
     /// <summary>
-    /// click() (HTML §6.4.1): a synthetic click (not trusted) from the element, with a checkbox's or radio button's
-    /// change before the listeners and back if one cancels it, then its <c>input</c> and <c>change</c>; a label clicks its
-    /// control. Following a link from script is WP3's (navigation).
+    /// click() (HTML §6.4.1): a synthetic click (not trusted) from the element, whose dispatch carries out the activation
+    /// behaviour (<see cref="EventTargetImpl.Dispatch"/>): a checkbox toggled, a link followed, a form submitted.
     /// </summary>
     public static void click(DomRealm dom, Element self)
     {
-        if (self.IsDisabled || dom.ClickInProgress.Contains(self))
+        if (Forms.IsDisabled(self) || dom.ClickInProgress.Contains(self))
             return;
         dom.ClickInProgress.Add(self);
         try
         {
-            FormControl control = FormControl.Of(self) is { Kind: ControlKind.Checkbox or ControlKind.Radio } c ? c : null;
-            bool was = control?.Checked ?? false;
-            if (control != null)
-                control.Checked = control.Kind == ControlKind.Checkbox ? !was : true;
             PointerEventNative e = EventImpl.Make(dom, new PointerEventNative(), InterfaceIds.PointerEvent, "click", bubbles: true, cancelable: true, trusted: false);
             e.Composed = true;
             e.View = dom.Global;
             e.Detail = 1;
             e.PointerId = -1;
-            bool proceed = EventTargetImpl.Dispatch(dom, Host.WrapperOf(dom, self), e);
-            if (control != null)
-            {
-                if (!proceed)
-                    control.Checked = was;
-                else if (control.Checked != was)
-                {
-                    UiEvents.FireInput(dom, self);
-                    UiEvents.Fire(dom, self, "change", bubbles: true);
-                }
-                return;
-            }
-            if (proceed && self.Tag == KnownAtoms.Label && HTMLLabelElementImpl.get_control(dom, self) is { } labelled)
-                click(dom, labelled);
+            EventTargetImpl.Dispatch(dom, Host.WrapperOf(dom, self), e);
         }
         finally
         {

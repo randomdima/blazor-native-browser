@@ -9,8 +9,7 @@ namespace BlazorNative.Browser.Web.Scripting;
 /// The window's global object (HTML §7.2, §8): the DOM's bindings (WP2's, generated from Web IDL: the window's
 /// prototype chain, <c>document</c> and every interface), and the window's own members written here: <c>window</c>,
 /// <c>self</c>, the timers, <c>queueMicrotask</c>, <c>requestAnimationFrame</c>, <c>console</c>,
-/// <c>performance.now</c>, <c>reportError</c>, the error and <c>unhandledrejection</c> reports, and a read-only
-/// <c>location</c> and <c>navigator</c> until WP3.
+/// <c>performance.now</c>, <c>reportError</c>, the error and <c>unhandledrejection</c> reports, and <c>navigator</c>.
 /// </summary>
 internal sealed class WindowGlobal
 {
@@ -26,8 +25,8 @@ internal sealed class WindowGlobal
         (_realm, _loop, _console) = (realm, loop, console);
         JsObject window = realm.GlobalObject;
         Window = window;
-        LocationObject = Location(url);
         Dom = DomRealm.Install(realm, page);
+        Dom.WindowUrl = url;
         foreach (string name in (string[])["window", "self", "top", "parent", "frames"])
             realm.Getter(window, name, (_, _) => window, flags: PropertyFlags.Configurable | PropertyFlags.Enumerable);
         window.FastSet("console", ConsoleBinding.Install(realm, console));
@@ -43,7 +42,6 @@ internal sealed class WindowGlobal
             ReportValue(Realm.Arg(a, 0), "");
             return JsValue.Undefined;
         });
-        window.FastSet("location", LocationObject);
         window.FastSet("navigator", Navigator(userAgent));
         loop.Realm = realm;
         loop.ReportException = ReportException;
@@ -56,9 +54,6 @@ internal sealed class WindowGlobal
 
     /// <summary>The DOM's bindings in this realm.</summary>
     public DomRealm Dom { get; }
-
-    /// <summary>The <c>location</c> object.</summary>
-    public JsObject LocationObject { get; }
 
     /// <summary>The <c>document</c> object; null for a window with no document (the web-platform-tests' shell globals).</summary>
     public JsObject Document => Dom.Document;
@@ -211,24 +206,7 @@ internal sealed class WindowGlobal
         });
     }
 
-    // ---- location, navigator, document
-
-    private JsObject Location(Uri url)
-    {
-        JsObject location = _realm.NewObject();
-        void Set(string name, string value) => location.CreateDataProperty(name, value);
-        Set("href", url.AbsoluteUri);
-        Set("protocol", url.Scheme + ":");
-        Set("host", url.IsDefaultPort ? url.Host : url.Host + ":" + url.Port);
-        Set("hostname", url.Host);
-        Set("port", url.IsDefaultPort ? "" : url.Port.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        Set("pathname", url.AbsolutePath);
-        Set("search", url.Query);
-        Set("hash", url.Fragment);
-        Set("origin", url.Scheme is "http" or "https" ? url.GetLeftPart(UriPartial.Authority) : "null");
-        _realm.Method(location, "toString", 0, (_, _) => url.AbsoluteUri);
-        return location;
-    }
+    // ---- navigator
 
     private JsObject Navigator(string userAgent)
     {

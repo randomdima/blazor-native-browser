@@ -56,7 +56,7 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
             case UiEventType.LostPointerCapture:
                 return Pointer(e, target, "lostpointercapture", null);
             case UiEventType.Click:
-                return Pointer(e, target, "click", null, detail: 1);
+                return Click(e, target);
             case UiEventType.Wheel:
                 WheelEventNative wheel = Mouse(new WheelEventNative(), InterfaceIds.WheelEvent, e, "wheel", true, true);
                 (wheel.DeltaX, wheel.DeltaY) = (e.DeltaX * 100, e.DeltaY * 100);
@@ -65,6 +65,8 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
                 bool down = EventTargetImpl.Dispatch(dom, target, Key(e, "keydown"));
                 if (down && (e.Text >= ' ' || e.Key == UiKey.Enter) && (e.Modifiers & (UiModifiers.Control | UiModifiers.Alt | UiModifiers.Meta)) == 0)
                     down = EventTargetImpl.Dispatch(dom, target, Key(e, "keypress"));
+                if (down && e.Key == UiKey.Enter && e.Target.Tag == KnownAtoms.Input && FormSubmission.BlocksImplicitSubmission(FormControlsImpl.InputType(e.Target)))
+                    FormSubmission.ImplicitSubmit(dom, e.Target);
                 return down;
             case UiEventType.KeyUp:
                 return EventTargetImpl.Dispatch(dom, target, Key(e, "keyup"));
@@ -77,11 +79,33 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
             case UiEventType.FocusOut:
                 return FireFocus(dom, e.Target, "focusout", null);
             case UiEventType.Change:
+                if (FormControl.Of(e.Target) is { Kind: ControlKind.Checkbox or ControlKind.Radio })
+                    ControlState.Of(e.Target).DirtyChecked = true;
                 return Fire(dom, e.Target, "change", bubbles: true);
             case UiEventType.Input:
+                ControlState state = ControlState.Of(e.Target);
+                if (FormControl.Of(e.Target) is { IsText: true })
+                    (state.DirtyValue, state.UserEdited) = (true, true);
+                else
+                    state.DirtyChecked = true;
                 return FireInput(dom, e.Target, "insertText");
         }
         return true;
+    }
+
+    /// <summary>
+    /// A trusted click: dispatched, then the activation behaviour the bindings carry out (a link followed through the
+    /// page's navigable, a form submitted or reset), the engine's own default then prevented; a checkbox's, a radio
+    /// button's and a label's the engine carries out itself.
+    /// </summary>
+    private bool Click(UiEventArgs e, JsObject target)
+    {
+        bool proceed = Pointer(e, target, "click", null, detail: 1);
+        if (FormSubmission.ActivationTarget(e.Target, bubbles: true) is not { } activation || FormSubmission.IsEngineActivated(activation))
+            return proceed;
+        if (proceed)
+            FormSubmission.Activate(dom, activation, e.Target);
+        return false;
     }
 
     private T Mouse<T>(T m, int id, UiEventArgs e, string type, bool bubbles, bool cancelable) where T : MouseEventNative

@@ -28,6 +28,8 @@ public sealed class NetworkPageLoader(WebNetwork network) : IPageLoader
         {
             Destination = RequestDestination.Document,
             Cache = request.Load switch { PageLoad.Reload => CacheMode.NoCache, PageLoad.History => CacheMode.ForceCache, _ => CacheMode.Default },
+            Method = request.Method,
+            Body = request.Body,
             Referrer = request.Referrer,
             Initiator = request.Referrer is { } from ? Origin.Of(from) : null,
             TopLevel = url,

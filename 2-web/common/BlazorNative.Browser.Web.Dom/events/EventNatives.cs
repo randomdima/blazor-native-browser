@@ -102,3 +102,24 @@ public sealed class HashChangeEventNative : EventNative
 {
     public string OldUrl = "", NewUrl = "";
 }
+
+public sealed class PopStateEventNative : EventNative
+{
+    public JsValue State = JsValue.Null;
+    public bool HasUAVisualTransition;
+}
+
+public sealed class PageTransitionEventNative : EventNative
+{
+    public bool Persisted;
+}
+
+public sealed class BeforeUnloadEventNative : EventNative
+{
+    public string ReturnValue = "";
+}
+
+public sealed class SubmitEventNative : EventNative
+{
+    public JsObject Submitter;
+}

@@ -294,3 +294,77 @@ public static class HashChangeEventImpl
     public static string get_oldURL(DomRealm dom, HashChangeEventNative self) => self.OldUrl;
     public static string get_newURL(DomRealm dom, HashChangeEventNative self) => self.NewUrl;
 }
+
+public static class PopStateEventImpl
+{
+    public static PopStateEventNative Construct(DomRealm dom, string type, Dict_PopStateEventInit init)
+    {
+        PopStateEventNative e = EventImpl.Init(new PopStateEventNative(), type, init);
+        (e.State, e.HasUAVisualTransition) = (init.State, init.HasUAVisualTransition);
+        return e;
+    }
+
+    public static JsValue get_state(DomRealm dom, PopStateEventNative self) => self.State;
+    public static bool get_hasUAVisualTransition(DomRealm dom, PopStateEventNative self) => self.HasUAVisualTransition;
+}
+
+public static class PageTransitionEventImpl
+{
+    public static PageTransitionEventNative Construct(DomRealm dom, string type, Dict_PageTransitionEventInit init)
+    {
+        PageTransitionEventNative e = EventImpl.Init(new PageTransitionEventNative(), type, init);
+        e.Persisted = init.Persisted;
+        return e;
+    }
+
+    public static bool get_persisted(DomRealm dom, PageTransitionEventNative self) => self.Persisted;
+}
+
+public static class BeforeUnloadEventImpl
+{
+    public static string get_returnValue(DomRealm dom, BeforeUnloadEventNative self) => self.ReturnValue;
+
+    /// <summary>returnValue (HTML §7.1.3.2): a non-empty value cancels the unload, as <c>preventDefault</c> does.</summary>
+    public static void set_returnValue(DomRealm dom, BeforeUnloadEventNative self, string value)
+    {
+        self.ReturnValue = value;
+        if (value.Length > 0)
+            EventImpl.Cancel(self);
+    }
+}
+
+public static class SubmitEventImpl
+{
+    public static SubmitEventNative Construct(DomRealm dom, string type, Dict_SubmitEventInit init)
+    {
+        SubmitEventNative e = EventImpl.Init(new SubmitEventNative(), type, init);
+        e.Submitter = init.Submitter == null ? null : Host.WrapperOf(dom, init.Submitter);
+        return e;
+    }
+
+    public static BlazorNative.Dom.Element get_submitter(DomRealm dom, SubmitEventNative self) => (self.Submitter as PlatformObject)?.Native as BlazorNative.Dom.Element;
+}
+
+/// <summary>The page lifecycle's events (HTML §7.4.6.5, §7.6): <c>pageshow</c>, <c>pagehide</c>, <c>beforeunload</c>, <c>unload</c>.</summary>
+public static class PageEvents
+{
+    public static void PageTransition(DomRealm dom, string type)
+    {
+        PageTransitionEventNative e = EventImpl.Make(dom, new PageTransitionEventNative(), InterfaceIds.PageTransitionEvent, type);
+        EventTargetImpl.Dispatch(dom, dom.Global, e);
+    }
+
+    /// <summary>"Unloading document cleanup steps": <c>pagehide</c> (not persisted: there is no back-forward cache), then <c>unload</c>.</summary>
+    public static void Unload(DomRealm dom)
+    {
+        PageTransition(dom, "pagehide");
+        EventTargetImpl.Dispatch(dom, dom.Global, EventImpl.Make(dom, new EventNative(), InterfaceIds.Event, "unload"));
+    }
+
+    /// <summary><c>beforeunload</c> (§7.4.2.5 "prompt to unload"): whether the page asked to stay (canceled it or set a return value).</summary>
+    public static bool BeforeUnload(DomRealm dom)
+    {
+        BeforeUnloadEventNative e = EventImpl.Make(dom, new BeforeUnloadEventNative(), InterfaceIds.BeforeUnloadEvent, "beforeunload", cancelable: true);
+        return !EventTargetImpl.Dispatch(dom, dom.Global, e) || e.ReturnValue.Length > 0;
+    }
+}

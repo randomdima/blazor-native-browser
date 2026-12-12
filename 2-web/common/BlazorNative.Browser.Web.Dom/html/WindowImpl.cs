@@ -17,6 +17,9 @@ public static class WindowImpl
 
     public static Document get_document(DomRealm dom, JsObject self) => dom.Host?.Document;
 
+    public static LocationNative get_location(DomRealm dom, JsObject self) => dom.Location ??= Host.Make(dom, new LocationNative(), InterfaceIds.Location);
+    public static HistoryNative get_history(DomRealm dom, JsObject self) => dom.History ??= Host.Make(dom, new HistoryNative(), InterfaceIds.History);
+
     public static CssStyleDeclarationNative getComputedStyle(DomRealm dom, JsObject self, Element element, string pseudo)
     {
         View(dom)?.EnsureLayout();

@@ -57,16 +57,24 @@ public static class ElementImpl
     {
         if (!Names.IsValidAttributeLocalName(name))
             throw DomError.InvalidCharacter(dom, $"'{name}' is not a valid attribute name.");
-        self.SetAttribute(Lookup(dom, self, name), value);
+        name = Lookup(dom, self, name);
+        self.SetAttribute(name, value);
+        FormControlsImpl.AttributeChanged(self, name);
     }
 
     public static void setAttributeNS(DomRealm dom, Element self, string ns, string qualifiedName, string value)
     {
         DocumentImpl.ValidateAndExtract(dom, ns, qualifiedName);
         self.SetAttribute(qualifiedName, value);
+        FormControlsImpl.AttributeChanged(self, qualifiedName);
     }
 
-    public static void removeAttribute(DomRealm dom, Element self, string name) => self.RemoveAttribute(Lookup(dom, self, name));
+    public static void removeAttribute(DomRealm dom, Element self, string name)
+    {
+        name = Lookup(dom, self, name);
+        if (self.RemoveAttribute(name))
+            FormControlsImpl.AttributeChanged(self, name);
+    }
 
     public static void removeAttributeNS(DomRealm dom, Element self, string ns, string localName)
     {
@@ -91,11 +99,13 @@ public static class ElementImpl
             if (force == false)
                 return false;
             self.SetAttribute(name, "");
+            FormControlsImpl.AttributeChanged(self, name);
             return true;
         }
         if (force == true)
             return true;
         self.RemoveAttribute(name);
+        FormControlsImpl.AttributeChanged(self, name);
         return false;
     }
 
@@ -120,6 +130,7 @@ public static class ElementImpl
             old.Detach(self.GetAttribute(attr.Name));
         self.SetAttribute(attr.Name, attr.DetachedValue);
         attr.Attach(dom, self);
+        FormControlsImpl.AttributeChanged(self, attr.Name);
         return old;
     }
 
@@ -130,6 +141,7 @@ public static class ElementImpl
         string value = self.GetAttribute(attr.Name);
         self.RemoveAttribute(attr.Name);
         attr.Detach(value);
+        FormControlsImpl.AttributeChanged(self, attr.Name);
         return attr;
     }
 

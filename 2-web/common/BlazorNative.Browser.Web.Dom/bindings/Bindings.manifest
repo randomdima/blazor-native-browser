@@ -31,7 +31,7 @@ interface AbortSignal native=AbortSignalNative members=abort,aborted,reason,thro
 interface Event native=EventNative
 interface CustomEvent native=CustomEventNative
 interface Node native=BlazorNative.Dom.Node
-interface Document native=BlazorNative.Dom.Document specs=dom,html,cssom-1 members=constructor,implementation,URL,documentURI,compatMode,characterSet,charset,inputEncoding,contentType,doctype,documentElement,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,createElement,createElementNS,createDocumentFragment,createTextNode,createComment,importNode,adoptNode,createAttribute,createEvent,createNodeIterator,createTreeWalker,readyState,title,body,head,getElementsByName,currentScript,write,writeln,defaultView,hasFocus,hidden,visibilityState,getElementById,activeElement,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,handlers
+interface Document native=BlazorNative.Dom.Document specs=dom,html,cssom-1 members=constructor,implementation,URL,documentURI,compatMode,characterSet,charset,inputEncoding,contentType,doctype,documentElement,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,createElement,createElementNS,createDocumentFragment,createTextNode,createComment,importNode,adoptNode,createAttribute,createEvent,createNodeIterator,createTreeWalker,readyState,title,body,head,getElementsByName,currentScript,write,writeln,location,referrer,forms,links,images,defaultView,hasFocus,hidden,visibilityState,getElementById,activeElement,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,handlers
 interface DocumentFragment native=BlazorNative.Dom.DocumentFragment skip=moveBefore
 interface DocumentType native=BlazorNative.Dom.DocumentType
 interface Element native=BlazorNative.Dom.Element specs=dom,html,cssom-view-1 members=namespaceURI,prefix,localName,tagName,id,className,classList,slot,hasAttributes,attributes,getAttributeNames,getAttribute,getAttributeNS,setAttribute,setAttributeNS,removeAttribute,removeAttributeNS,toggleAttribute,hasAttribute,hasAttributeNS,getAttributeNode,setAttributeNode,removeAttributeNode,closest,matches,webkitMatchesSelector,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,insertAdjacentElement,insertAdjacentText,getClientRects,getBoundingClientRect,scrollIntoView,scroll,scrollTo,scrollBy,scrollTop,scrollLeft,scrollWidth,scrollHeight,clientTop,clientLeft,clientWidth,clientHeight,innerHTML,outerHTML,insertAdjacentHTML,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,previousElementSibling,nextElementSibling,before,after,replaceWith,remove
@@ -73,13 +73,20 @@ interface HTMLDListElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLAnchorElement native=BlazorNative.Dom.Element members=reflect,text,href,protocol,host,hostname,port,pathname,search,hash,origin
 interface HTMLImageElement native=BlazorNative.Dom.Element members=reflect,width,height,naturalWidth,naturalHeight,complete
 interface HTMLIFrameElement native=BlazorNative.Dom.Element members=reflect
-interface HTMLFormElement native=BlazorNative.Dom.Element members=reflect
-interface HTMLInputElement native=BlazorNative.Dom.Element members=reflect,checked,type,value,defaultValue,indeterminate,select
-interface HTMLButtonElement native=BlazorNative.Dom.Element members=reflect,type
-interface HTMLLabelElement native=BlazorNative.Dom.Element members=reflect,control
-interface HTMLSelectElement native=BlazorNative.Dom.Element members=reflect,value,selectedIndex,length,type
-interface HTMLOptionElement native=BlazorNative.Dom.Element members=reflect,selected,value,text,index
-interface HTMLTextAreaElement native=BlazorNative.Dom.Element members=reflect,value,defaultValue,type,textLength,select
+interface HTMLFormElement native=BlazorNative.Dom.Element
+interface HTMLInputElement native=BlazorNative.Dom.Element skip=files,list,valueAsDate,colorSpace,showPicker,popoverTargetAction,popoverTargetElement
+interface HTMLButtonElement native=BlazorNative.Dom.Element skip=command,commandForElement,popoverTargetAction,popoverTargetElement
+interface HTMLLabelElement native=BlazorNative.Dom.Element
+interface HTMLSelectElement native=BlazorNative.Dom.Element skip=showPicker
+interface HTMLOptionElement native=BlazorNative.Dom.Element
+interface HTMLTextAreaElement native=BlazorNative.Dom.Element
+interface HTMLFieldSetElement native=BlazorNative.Dom.Element
+interface HTMLLegendElement native=BlazorNative.Dom.Element
+interface HTMLOptGroupElement native=BlazorNative.Dom.Element
+interface HTMLFormControlsCollection native=FormControlsNative
+interface HTMLOptionsCollection native=OptionsNative
+interface RadioNodeList native=RadioNodeListNative
+interface ValidityState native=ValidityStateNative
 interface HTMLTableElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLTableRowElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLTableCellElement native=BlazorNative.Dom.Element members=reflect
@@ -88,10 +95,16 @@ interface HTMLSlotElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLCanvasElement native=BlazorNative.Dom.Element members=width,height
 interface DOMStringMap native=DOMStringMapNative
 interface DOMParser native=DomParserNative
-interface Window native=global specs=html,dom,cssom-1,cssom-view-1,pointerevents4 members=document,getComputedStyle,innerWidth,innerHeight,scrollX,scrollY,pageXOffset,pageYOffset,devicePixelRatio,scroll,scrollTo,scrollBy,event,handlers,name,length,frameElement,opener,closed,focus,blur
+interface Window native=global specs=html,dom,cssom-1,cssom-view-1,pointerevents4 members=document,location,history,structuredClone,getComputedStyle,innerWidth,innerHeight,scrollX,scrollY,pageXOffset,pageYOffset,devicePixelRatio,scroll,scrollTo,scrollBy,event,handlers,name,length,frameElement,opener,closed,focus,blur
 interface ErrorEvent native=ErrorEventNative
 interface PromiseRejectionEvent native=PromiseRejectionEventNative
 interface HashChangeEvent native=HashChangeEventNative
+interface PopStateEvent native=PopStateEventNative
+interface PageTransitionEvent native=PageTransitionEventNative
+interface BeforeUnloadEvent native=BeforeUnloadEventNative
+interface SubmitEvent native=SubmitEventNative
+interface Location native=LocationNative
+interface History native=HistoryNative
 
 # ---- UI Events, Pointer Events (MouseEvent's home now), CSSOM, CSSOM View, Geometry
 interface UIEvent native=UIEventNative

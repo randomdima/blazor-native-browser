@@ -1,3 +1,5 @@
+using BlazorNative.Browser.Web.Dom;
+
 namespace BlazorNative.Browser.App.Model;
 
 /// <summary>
@@ -30,8 +32,31 @@ public interface IContentArea
     /// <exception cref="PageLoadException">The content area cannot show documents here (its message says why).</exception>
     string Show(PreparedPage page);
 
-    /// <summary>A link followed in the shown document, to the absolute URL given: the browser navigates there or not.</summary>
+    /// <summary>
+    /// A link followed in the shown document by the engine itself (scripting off), to the absolute URL given: the browser
+    /// navigates there or not. With scripting on, the page's links and forms go through <see cref="Navigable"/>.
+    /// </summary>
     event Action<Uri> LinkFollowed;
+
+    /// <summary>The navigable the shown documents' scripts use (the browser's session history); set by the browser.</summary>
+    INavigable Navigable { get => null; set { } }
+
+    /// <summary>
+    /// A traversal to another entry of the document the content area showed last: its URL and state restored, with
+    /// <c>popstate</c> when <paramref name="fire"/> (HTML §7.4.6.2). Nothing without scripting.
+    /// </summary>
+    void Restore(Uri url, object state, bool fire)
+    {
+    }
+
+    /// <summary>A same-document navigation of the document shown last (a fragment), done by its scripting; false when it has none.</summary>
+    bool NavigateInDocument(Uri url) => false;
+
+    /// <summary><c>beforeunload</c> at the document shown last: whether it asked to stay.</summary>
+    bool BeforeUnload() => false;
+
+    /// <summary>Where the document shown last is scrolled, in CSS px.</summary>
+    (double X, double Y) ScrollPosition { get => default; set { } }
 }
 
 /// <summary>A document ready to show, or the parser's reasons for refusing it (<see cref="Refused"/>).</summary>

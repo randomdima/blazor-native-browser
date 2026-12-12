@@ -33,6 +33,7 @@ public static class Reflection
             e.SetAttribute(atom, value);
         else
             e.SetAttribute(name, value);
+        FormControlsImpl.AttributeChanged(e, name);
     }
 
     private static void Remove(Element e, int atom, string name)
@@ -41,6 +42,7 @@ public static class Reflection
             e.RemoveAttribute(atom);
         else
             e.RemoveAttribute(name);
+        FormControlsImpl.AttributeChanged(e, name);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -134,6 +136,9 @@ public static class Parsing
 public static class Ascii
 {
     public static bool IsSpace(char c) => c is ' ' or '\t' or '\n' or '\f' or '\r';
+
+    /// <summary>ASCII whitespace (Infra §4.6), for trimming.</summary>
+    public static readonly char[] WhiteSpace = [' ', '\t', '\n', '\f', '\r'];
 
     public static string Lower(string s)
     {

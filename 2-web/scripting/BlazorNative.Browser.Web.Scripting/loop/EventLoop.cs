@@ -48,7 +48,7 @@ public sealed class EventLoop : IDisposable
     }
 
     /// <summary>The microtask queue, set as every realm's <see cref="Realm.Jobs"/> of this loop.</summary>
-    public MicrotaskQueue Microtasks { get; } = new MicrotaskQueue();
+    public MicrotaskQueue Microtasks { get; private set; } = new MicrotaskQueue();
 
     /// <summary>The realm made current while the loop runs work.</summary>
     public Realm Realm { get; set; }
@@ -424,6 +424,9 @@ public sealed class EventLoop : IDisposable
         _timers.Clear();
         _due.Clear();
         _frames.Clear();
+        // The loop outlives the page while its host still holds a posted turn or a frame request (the UI thread's queue,
+        // a test's loop thread): nothing it keeps may reach the page's realm (found by NoRealmOutlivesItsPageAcrossNavigations).
+        (Realm, ReportException, AfterCheckpoint, Microtasks) = (null, null, null, new MicrotaskQueue());
     }
 
     public bool IsDisposed => _disposed;

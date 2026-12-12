@@ -39,7 +39,9 @@ public sealed class PageScripting : IDomHost, IDisposable
     private BlazorNative.DocumentView _view;
     private Func<BlazorNative.Interaction> _interaction;
     private int _asyncPending;
-    private bool _parsed, _loadQueued, _modulesReported;
+    private bool _parsed, _loadQueued, _modulesReported, _unloaded;
+    private readonly Uri _url;
+    private readonly PendingNavigable _navigable;
     private string _readyState = "loading";
 
     /// <summary>An external script on its way, or arrived.</summary>
@@ -47,7 +49,11 @@ public sealed class PageScripting : IDomHost, IDisposable
 
     public PageScripting(Uri url, HtmlDocumentParser parser, ScriptEnvironment environment)
     {
-        Url = url;
+        _url = url;
+        INavigable navigable = environment.Navigable;
+        if (navigable == null)
+            navigable = new LocalNavigable { Page = this };
+        _navigable = new PendingNavigable(navigable);
         _parser = parser;
         _environment = environment;
         Loop = new EventLoop(environment.Time);
@@ -58,7 +64,11 @@ public sealed class PageScripting : IDomHost, IDisposable
         parser.ScriptReached = ScriptReached;
     }
 
-    public Uri Url { get; }
+    /// <summary>The URL the document was loaded from.</summary>
+    public Uri InitialUrl => _url;
+
+    /// <summary>The document's URL now: where it was loaded from, then where fragment navigations and <c>pushState</c> moved it.</summary>
+    public Uri Url => _window == null ? _url : _window.Dom.StateOf(Document).Url;
 
     public Document Document => _parser.Document;
 
@@ -151,6 +161,8 @@ public sealed class PageScripting : IDomHost, IDisposable
         (_view, _interaction) = (view, interaction);
         Loop.Attach(host);
         Document.EventHost = new UiEvents(_window.Dom) { RunScript = RunAsScript };
+        // The entries script made while the page loaded, given to the session history once the page has its own entry.
+        Loop.Queue(_navigable.Flush);
         QueueLoadIfDone();
     }
 
@@ -181,6 +193,7 @@ public sealed class PageScripting : IDomHost, IDisposable
         {
             SetReadyState("complete");
             _window.Fire("load", atDocument: false);
+            PageEvents.PageTransition(_window.Dom, "pageshow");
         });
     }
 
@@ -352,11 +365,120 @@ public sealed class PageScripting : IDomHost, IDisposable
 
     void IDomHost.ReportException(Exception e) => _window.ReportException(e);
 
-    JsValue IDomHost.Location => new JsValue(_window.LocationObject);
+    void IDomHost.QueueTask(Action task)
+    {
+        if (!Loop.IsDisposed)
+            Loop.Queue(task);
+    }
+
+    INavigable IDomHost.Navigable => _unloaded ? null : _navigable;
+
+    Uri IDomHost.Referrer => _environment.Referrer;
+
+    void IDomHost.Warn(string message) => _environment.Console(ConsoleLevel.Warn, message);
+
+    /// <summary>The fragment's target scrolled to the top of the view and made the <c>:target</c> through the page's interaction; nothing before it is shown.</summary>
+    void IDomHost.RevealFragment(Element target)
+    {
+        if (_interaction?.Invoke() is not { } interaction)
+            return;
+        if (target == null)
+        {
+            interaction.SetTarget(null);
+            if (Document.DocumentElement is { } root)
+                Geometry.ScrollTo(_window.Dom, root, 0, 0);
+        }
+        else if (ScriptElements.Attribute(target, "id") is { } id && Document.GetElementById(id) == target)
+            interaction.SetTarget(id);
+        else
+            interaction.ScrollIntoView(target, start: true);
+    }
+
+    // ---- session history and unloading (HTML §7.4.6, §7.6)
+
+    /// <summary>
+    /// A traversal the navigable made to another entry of this document: its URL and state restored, <c>popstate</c>
+    /// fired (with <paramref name="fire"/>: the document was shown before) and <c>hashchange</c> when the fragment changed.
+    /// A task on the page's loop.
+    /// </summary>
+    public void Restore(Uri url, object state, bool fire)
+    {
+        if (!Loop.IsDisposed)
+            Loop.Queue(() => Navigation.Restore(_window.Dom, url, state, fire));
+    }
+
+    /// <summary>A navigation the browser asks of the page (a fragment typed in the address bar), as script would make it: a task.</summary>
+    public void Navigate(Uri url)
+    {
+        if (!Loop.IsDisposed)
+            Loop.Queue(() => Navigation.Navigate(_window.Dom, url));
+    }
+
+    /// <summary>A navigation to another document begins: <c>beforeunload</c>; whether the page asked to stay (there is no prompt to ask the person).</summary>
+    public bool BeforeUnload()
+    {
+        bool stay = false;
+        if (!Loop.IsDisposed && !_unloaded)
+            RunAsScript(() => stay = PageEvents.BeforeUnload(_window.Dom));
+        return stay;
+    }
+
+    /// <summary>The document is unloaded (§7.6 "unload a document"): <c>pagehide</c>, then <c>unload</c>; it navigates nowhere from then on.</summary>
+    public void Unload()
+    {
+        if (Loop.IsDisposed || _unloaded)
+            return;
+        RunAsScript(() => PageEvents.Unload(_window.Dom));
+        _unloaded = true;
+    }
+
+    /// <summary>
+    /// The page's navigable as script sees it: until the page is shown the entries script makes are kept (the session
+    /// history has no entry of the page's yet), and given to the browser's navigable once it has.
+    /// </summary>
+    private sealed class PendingNavigable(INavigable inner) : INavigable
+    {
+        private List<(Uri Url, object State, bool Replace)> _pending = new List<(Uri, object, bool)>();
+
+        public int HistoryLength => inner.HistoryLength + (_pending?.Count(e => !e.Replace) ?? 0);
+
+        public void SetEntry(Uri url, object state, bool replace)
+        {
+            if (_pending != null)
+                _pending.Add((url, state, replace));
+            else
+                inner.SetEntry(url, state, replace);
+        }
+
+        private List<int> _traversals = new List<int>();
+
+        public void Flush()
+        {
+            (List<(Uri Url, object State, bool Replace)> pending, List<int> traversals) = (_pending, _traversals);
+            (_pending, _traversals) = (null, null);
+            foreach ((Uri url, object state, bool replace) in pending ?? [])
+                inner.SetEntry(url, state, replace);
+            foreach (int delta in traversals ?? [])
+                inner.Traverse(delta);
+        }
+
+        public void Navigate(NavigationRequest request) => inner.Navigate(request);
+        public void Reload() => inner.Reload();
+
+        /// <summary>A traversal script asks for while the page loads waits for its entries, as traversals are asynchronous anyway.</summary>
+        public void Traverse(int delta)
+        {
+            if (_traversals != null)
+                _traversals.Add(delta);
+            else
+                inner.Traverse(delta);
+        }
+    }
 
     /// <summary>The document is gone: its loop stops, its fetches end, and nothing holds the realm.</summary>
     public void Dispose()
     {
+        _unloaded = true;
         _parser.ScriptReached = null;
         if (Document.EventHost is UiEvents)
             Document.EventHost = null;

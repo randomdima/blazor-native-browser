@@ -71,7 +71,10 @@ public static class AttrImpl
     public static void set_value(DomRealm dom, AttrNative self, string value)
     {
         if (self.Owner != null)
+        {
             self.Owner.SetAttribute(self.Name, value);
+            FormControlsImpl.AttributeChanged(self.Owner, self.Name);
+        }
         else
             self.Detach(value);
     }

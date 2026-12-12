@@ -1,3 +1,4 @@
+using BlazorNative.Browser.Web.Dom;
 using BlazorNative.Browser.Web.Scripting;
 using BlazorNative.Dom;
 using BlazorNative.Html;
@@ -29,6 +30,9 @@ public interface IPageScripts
     /// The caller disposes it when the parse fails or is given up; else it lives until <see cref="DocumentUnloaded"/>.
     /// </summary>
     PageScripting Begin(Uri url, HtmlDocumentParser parser) => null;
+
+    /// <summary>The navigable the pages' scripts navigate and keep history entries through (the browser's session history).</summary>
+    INavigable Navigable { get => null; set { } }
 
     /// <summary>A document about to be shown, with its scripts in document order. On the UI thread.</summary>
     void DocumentLoaded(PageDocument page);

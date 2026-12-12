@@ -1,3 +1,5 @@
+using BlazorNative.Browser.Web.Dom;
+
 namespace BlazorNative.Browser.Web.Scripting;
 
 /// <summary>An external script to fetch: its URL resolved against the document's base, and its element's <c>charset</c>.</summary>
@@ -16,6 +18,15 @@ public sealed class ScriptEnvironment
     public TimeProvider Time { get; init; } = TimeProvider.System;
 
     public string UserAgent { get; init; } = "Mozilla/5.0 (X11; Linux x86_64) BlazorNativeBrowser/0.1";
+
+    /// <summary>
+    /// The navigable the page is shown in (the browser's session history and navigations); null for a page of its own,
+    /// whose same-document entries (fragments, <c>pushState</c>) a <see cref="LocalNavigable"/> keeps.
+    /// </summary>
+    public INavigable Navigable { get; init; }
+
+    /// <summary>The page the navigation came from (<c>document.referrer</c>); null for none.</summary>
+    public Uri Referrer { get; init; }
 }
 
 /// <summary>One script run: its name (URL or <c>inline</c>), what compiling and running it took.</summary>

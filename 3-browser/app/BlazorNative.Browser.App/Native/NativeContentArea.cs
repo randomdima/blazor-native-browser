@@ -1,6 +1,8 @@
 using System.Text;
 using BlazorNative.Browser.App.Model;
+using BlazorNative.Browser.Web.Dom;
 using BlazorNative.Browser.Web.Network;
+using BlazorNative.Browser.Web.Scripting;
 using BlazorNative.Components;
 using BlazorNative.Css;
 using BlazorNative.Dom;
@@ -37,6 +39,9 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     private readonly MirrorGuest _mirror;
     private readonly Dictionary<string, Entry> _pending = new Dictionary<string, Entry>(StringComparer.Ordinal);
     private Entry _shown;
+
+    /// <summary>The document <see cref="Show"/> gave last: the one the browser's session history speaks of, shown or about to be.</summary>
+    private Entry _latest;
     private DocumentFrames _frames;
     private FrameResolver _before;
     private Element _frameElement;
@@ -68,6 +73,42 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     }
 
     public event Action<Uri> LinkFollowed;
+
+    public INavigable Navigable
+    {
+        get => _scripts.Navigable;
+        set => _scripts.Navigable = value;
+    }
+
+    private PageScripting LatestScripting => _latest != null && _scripts is PageScripts scripts ? scripts.Of(_latest.Page.Document) : null;
+
+    public void Restore(Uri url, object state, bool fire) => LatestScripting?.Restore(url, state, fire);
+
+    public bool NavigateInDocument(Uri url)
+    {
+        if (LatestScripting is not { } scripting)
+            return false;
+        scripting.Navigate(url);
+        return true;
+    }
+
+    public bool BeforeUnload() => LatestScripting?.BeforeUnload() ?? false;
+
+    /// <summary>The viewport's scroll position of the document shown last, in CSS px (its root's scroll offset).</summary>
+    public (double X, double Y) ScrollPosition
+    {
+        get => _latest?.Page.View is { } view && view.Document.DocumentElement is { } root ? Css(view, view.Scroll.Offset(root)) : default;
+        set
+        {
+            if (_latest?.Page.View is { } view && view.Document.DocumentElement is { } root)
+            {
+                view.EnsureLayout();
+                view.Scroll.ScrollTo(root, (int)Math.Round(value.X * view.DeviceScale), (int)Math.Round(value.Y * view.DeviceScale));
+            }
+        }
+    }
+
+    private static (double, double) Css(DocumentView view, (int X, int Y) offset) => (offset.X / view.DeviceScale, offset.Y / view.DeviceScale);
 
     public Task Ready => _ready.Task;
 
@@ -204,7 +245,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
         foreach (Entry stale in _pending.Values)
             Unload(stale);
         _pending.Clear();
-        _pending[source] = new Entry(shown, prepared.Resources);
+        _pending[source] = _latest = new Entry(shown, prepared.Resources);
         return source;
     }
 

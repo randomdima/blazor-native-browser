@@ -62,7 +62,7 @@ public static class NodeListImpl
 /// An <c>HTMLCollection</c> (DOM §4.2.10.2): the elements under a root that a filter takes, live; listed again only when
 /// the document's tree changed (<see cref="Document.TreeVersion"/>). Named by id and, for HTML elements, by name.
 /// </summary>
-public sealed class HtmlCollectionNative : LegacyNative
+public class HtmlCollectionNative : LegacyNative
 {
     private readonly ParentNode _root;
     private readonly Func<Element, bool> _filter;
@@ -71,7 +71,7 @@ public sealed class HtmlCollectionNative : LegacyNative
     private int _version = -1;
     private Document _document;
 
-    private HtmlCollectionNative(ParentNode root, Func<Element, bool> filter, bool childrenOnly)
+    protected HtmlCollectionNative(ParentNode root, Func<Element, bool> filter, bool childrenOnly)
     {
         _root = root;
         _filter = filter;
@@ -156,6 +156,8 @@ public sealed class HtmlCollectionNative : LegacyNative
         => Host.Make(dom, new HtmlCollectionNative(root, filter, childrenOnly), InterfaceIds.HTMLCollection);
 
     public static HtmlCollectionNative Children(DomRealm dom, ParentNode parent) => Make(dom, parent, null, childrenOnly: true);
+
+    public static HtmlCollectionNative Filtered(DomRealm dom, ParentNode root, Func<Element, bool> filter) => Make(dom, root, filter);
 
     /// <summary>"The list of elements with qualified name" (§4.4): <c>*</c> for all, else by name, lower case for HTML elements in an HTML document.</summary>
     public static HtmlCollectionNative ByTagName(DomRealm dom, ParentNode root, string name)

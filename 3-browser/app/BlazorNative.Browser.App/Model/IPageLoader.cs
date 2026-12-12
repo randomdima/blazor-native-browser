@@ -15,8 +15,14 @@ public enum PageLoad
     History,
 }
 
-/// <summary>A page to load: its URL, why, and the page it was reached from (a link's), for the <c>Referer</c>.</summary>
-public sealed record PageRequest(Uri Url, PageLoad Load = PageLoad.Navigate, Uri Referrer = null);
+/// <summary>A page to load: its URL, why, and the page it was reached from (a link's), for the <c>Referer</c>; a form's method and body.</summary>
+public sealed record PageRequest(Uri Url, PageLoad Load = PageLoad.Navigate, Uri Referrer = null)
+{
+    public string Method { get; init; } = "GET";
+
+    /// <summary>A form's encoded entry list and its media type; null for none.</summary>
+    public (byte[] Content, string MediaType)? Body { get; init; }
+}
 
 /// <summary>
 /// Fetches what a URL names as a page: the browser's door to the network and the file system for the documents it

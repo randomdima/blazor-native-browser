@@ -15,6 +15,7 @@
     <PageTitle>@(string.IsNullOrEmpty(browser.Title) ? "Browser" : $"{browser.Title} · Browser")</PageTitle>
     <nav class="toolbar">
         <button class="tool back" title="Back" disabled="@(!browser.CanGoBack)" @onclick="Back"><img src="browser-back.svg" alt="Back" /></button>
+        <button class="tool forward" title="Forward" disabled="@(!browser.CanGoForward)" @onclick="Forward"><img src="browser-forward.svg" alt="Forward" /></button>
         <button class="tool reload" title="Reload" @onclick="Reload"><img src="browser-reload.svg" alt="Reload" /></button>
         <input class="address" type="text" spellcheck="false" placeholder="Address or path" title="@browser.Title"
                @bind="address" @bind:event="oninput" @onkeydown="AddressKey" />
@@ -65,6 +66,8 @@
     }
 
     private Task Back() => browser.BackAsync();
+
+    private Task Forward() => browser.ForwardAsync();
 
     private Task Reload() => browser.ReloadAsync();
 

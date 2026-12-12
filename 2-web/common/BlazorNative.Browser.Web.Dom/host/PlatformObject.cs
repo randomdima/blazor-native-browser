@@ -27,6 +27,11 @@ public sealed class PlatformObject : Preset2
         Native = native;
         Info = info;
         _legacy = native as LegacyNative;
+        if (_legacy == null && info.LegacyOf?.Invoke(native) is { } own)
+        {
+            _legacy = own;
+            own.Wrapper = this;
+        }
     }
 
     public override string BuiltinTag => Info.Name;

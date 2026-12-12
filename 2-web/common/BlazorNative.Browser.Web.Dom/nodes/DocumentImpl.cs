@@ -59,18 +59,14 @@ public static class DocumentImpl
         return document;
     }
 
-    /// <summary><c>document.location</c>: the window's, for the page's document ([LegacyUnforgeable] on the instance, HTML §7.10.1).</summary>
-    internal static void InstallLocation(DomRealm dom)
-    {
-        var get = new NativeFunction(dom.Realm, "get location", 0, (t, _) => t.O is PlatformObject { Native: Document d } && dom.StateOf(d).HasBrowsingContext ? dom.Host.Location : JsValue.Null);
-        var set = new NativeFunction(dom.Realm, "set location", 1, (t, a) =>
-        {
-            if (dom.Host.Location.O is JsObject location)
-                location.Set("href", Idl.Arg(a, 0));
-            return JsValue.Undefined;
-        });
-        dom.Document.AddProperty("location", new JsValue(new Accessor(get, set)), PropertyFlags.Enumerable | PropertyFlags.Accessor);
-    }
+    /// <summary><c>document.location</c>: the window's for the page's document, null for any other (HTML §7.10.1).</summary>
+    public static LocationNative get_location(DomRealm dom, Document self) => dom.StateOf(self).HasBrowsingContext ? WindowImpl.get_location(dom, dom.Global) : null;
+
+    public static string get_referrer(DomRealm dom, Document self) => dom.StateOf(self).HasBrowsingContext ? dom.Host?.Referrer?.AbsoluteUri ?? "" : "";
+
+    public static HtmlCollectionNative get_forms(DomRealm dom, Document self) => HtmlCollectionNative.Filtered(dom, self, static e => e.Tag == KnownAtoms.Form && e.Namespace == ElementNamespace.Html);
+    public static HtmlCollectionNative get_images(DomRealm dom, Document self) => HtmlCollectionNative.Filtered(dom, self, static e => e.Tag == KnownAtoms.Img && e.Namespace == ElementNamespace.Html);
+    public static HtmlCollectionNative get_links(DomRealm dom, Document self) => HtmlCollectionNative.Filtered(dom, self, static e => e.Tag is KnownAtoms.A or KnownAtoms.Area && e.Namespace == ElementNamespace.Html && e.GetAttribute(KnownAtoms.Href) != null);
 
     public static DomImplementationNative get_implementation(DomRealm dom, Document self) => Host.Make(dom, new DomImplementationNative { Document = self }, InterfaceIds.DOMImplementation);
 
