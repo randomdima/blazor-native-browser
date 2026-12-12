@@ -1,0 +1,14 @@
+# The JS5 gate subset (Browser-Plan JS5): RegExp, its string iterator, regular expression literals, the String methods
+# that hand over to RegExp, and Annex B's pattern syntax and RegExp.prototype.compile, in each scenario test262 asks for
+# (sloppy and strict). The legacy static properties (feature legacy-regexp) are out with the other excluded features.
+built-ins/RegExp/
+built-ins/RegExpStringIteratorPrototype/
+language/literals/regexp/
+built-ins/String/prototype/match/
+built-ins/String/prototype/matchAll/
+built-ins/String/prototype/replace/
+built-ins/String/prototype/replaceAll/
+built-ins/String/prototype/search/
+built-ins/String/prototype/split/
+annexB/built-ins/RegExp/
+annexB/language/literals/regexp/

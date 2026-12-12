@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/1-javascript/">
+    <Project Path="1-javascript/common/BlazorNative.Browser.JavaScript.RegExp/BlazorNative.Browser.JavaScript.RegExp.csproj" />
     <Project Path="1-javascript/common/BlazorNative.Browser.JavaScript.Runtime/BlazorNative.Browser.JavaScript.Runtime.csproj" />
     <Project Path="1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
   </Folder>

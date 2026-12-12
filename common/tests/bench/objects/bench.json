@@ -113,7 +113,7 @@
   "file": "basic.js",
   "bytes": 57260,
   "functions": 116,
-  "minStage": "JS5",
+  "minStage": "JS7",
   "features": [
    "Map",
    "Symbol",

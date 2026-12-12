@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The regular expression engine (Browser-Plan.md §3.6): ECMAScript patterns parsed and translated to .NET Regex, which
+       compiles them to IL through DynamicMethod once hot. Plain .NET, no JavaScript values: the runtime's RegExp built-ins
+       are over it.
+
+       Its Unicode tables are generated at build time (common/tools/ucd-tables.cs) from the Unicode Character Database at
+       UnicodeVersion, fetched once into build/deps/ucd-VERSION/ (Unicode License v3; Browser-Plan §3.6), and embedded. -->
+  <PropertyGroup>
+    <UnicodeVersion>17.0.0</UnicodeVersion>
+    <_UcdDir>$(MSBuildThisFileDirectory)../../../build/deps/ucd-$(UnicodeVersion)/</_UcdDir>
+    <_UcdStamp>$(_UcdDir).complete</_UcdStamp>
+    <_UcdTool>$(MSBuildThisFileDirectory)../tools/ucd-tables.cs</_UcdTool>
+    <_UnicodeTables>$(BaseIntermediateOutputPath)unicode-tables-$(UnicodeVersion).bin</_UnicodeTables>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(_UnicodeTables)" LogicalName="unicode-tables.bin" Visible="false" />
+    <InternalsVisibleTo Include="BlazorNative.Browser.Tests" />
+  </ItemGroup>
+
+  <Target Name="FetchUcd" Condition="!Exists('$(_UcdStamp)')">
+    <DownloadFile SourceUrl="https://www.unicode.org/Public/$(UnicodeVersion)/ucd/UCD.zip" DestinationFolder="$(_UcdDir)" />
+    <Unzip SourceFiles="$(_UcdDir)UCD.zip" DestinationFolder="$(_UcdDir)" />
+    <DownloadFile SourceUrl="https://www.unicode.org/Public/$(UnicodeVersion)/emoji/emoji-sequences.txt" DestinationFolder="$(_UcdDir)emoji/" />
+    <DownloadFile SourceUrl="https://www.unicode.org/Public/$(UnicodeVersion)/emoji/emoji-zwj-sequences.txt" DestinationFolder="$(_UcdDir)emoji/" />
+    <Delete Files="$(_UcdDir)UCD.zip" />
+    <WriteLinesToFile File="$(_UcdStamp)" Lines="$(UnicodeVersion)" Overwrite="true" />
+  </Target>
+
+  <Target Name="UnicodeTables" BeforeTargets="BeforeBuild" DependsOnTargets="FetchUcd" Inputs="$(_UcdTool);$(_UcdStamp)" Outputs="$(_UnicodeTables)">
+    <MakeDir Directories="$(BaseIntermediateOutputPath)" />
+    <Exec Command="&quot;$([MSBuild]::ValueOrDefault('$(DOTNET_HOST_PATH)', 'dotnet'))&quot; run --file &quot;$(_UcdTool)&quot; -- &quot;$(_UcdDir)&quot; &quot;$(_UnicodeTables)&quot;" />
+  </Target>
+</Project>

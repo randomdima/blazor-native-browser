@@ -80,10 +80,8 @@ public static partial class Op
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsNullish(JsValue v) => v.IsNullish;
 
-    /// <summary>A regular expression literal, made by the realm's %RegExp% when it has one (a host's stand-in until JS5).</summary>
-    public static JsValue RegExpLiteral(string pattern, string flags, Realm realm) =>
-        realm.RegExpConstructor is { } regExp ? regExp.Construct([pattern, flags], regExp)
-            : throw JsException.SyntaxError($"RegExp literals are not supported yet (Browser-Plan JS5): /{pattern}/{flags}");
+    /// <summary>A regular expression literal's evaluation: a new RegExp over the program its site keeps.</summary>
+    public static JsValue RegExpLiteral(RegExpSite site, Realm realm) => RegExpBuiltins.CreateLiteral(realm, site);
 
     public static JsValue Boxed(bool b) => b ? JsValue.True : JsValue.False;
 

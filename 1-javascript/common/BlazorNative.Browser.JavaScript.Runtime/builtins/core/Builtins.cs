@@ -20,6 +20,7 @@ static class Builtins
         GeneratorBuiltins.Install(r);
         ArrayBuiltins.Install(r);
         StringBuiltins.Install(r);
+        RegExpBuiltins.Install(r);
         NumberBuiltins.Install(r);
         MathBuiltins.Install(r);
         ErrorBuiltins.Install(r);

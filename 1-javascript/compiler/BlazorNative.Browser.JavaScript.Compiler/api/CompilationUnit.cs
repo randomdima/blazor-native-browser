@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Reflection.Emit;
 using Acornima;
 using Acornima.Ast;
+using BlazorNative.Browser.JavaScript.RegularExpressions;
 
 namespace BlazorNative.Browser.JavaScript.Compiler;
 
@@ -32,9 +33,23 @@ sealed class CompilationUnit
     readonly Lock gate = new();
     int depth;
 
-#pragma warning disable CS0618 // Validate: early errors in patterns; running them is JS5's (Browser-Plan §3.6)
-    static readonly ParserOptions ParserOptions = new() { EcmaVersion = EcmaVersion.Latest, RegExpParseMode = RegExpParseMode.Validate };
-#pragma warning restore CS0618
+    /// <summary>A literal's pattern is checked by the engine's own parser (Browser-Plan §3.6), its early errors reported as
+    /// the script's: the hook replaces Acornima's validation.</summary>
+    static readonly ParserOptions ParserOptions = new() { EcmaVersion = EcmaVersion.Latest, OnRegExp = ValidateRegExp };
+
+    static RegExpParseResult ValidateRegExp(in RegExpParsingContext context)
+    {
+        try
+        {
+            RegExpProgram.For(context.Pattern, context.Flags);
+        }
+        catch (RegExpSyntaxException e)
+        {
+            // Acornima formats the message: a pattern's braces are escaped.
+            context.ReportSyntaxError(0, e.Message.Replace("{", "{{").Replace("}", "}}"));
+        }
+        return default;
+    }
 
     public CompilationUnit(Realm realm, string source, CompileOptions options)
     {

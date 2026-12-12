@@ -9,13 +9,13 @@ dir	built-ins/AsyncIteratorPrototype	6	8
 dir	built-ins/GeneratorFunction	46	46
 dir	built-ins/GeneratorPrototype	122	122
 dir	built-ins/Promise	1272	1280
-dir	language	24931	25038
+dir	language	24937	25038
 dir	language/arguments-object	232	232
 dir	language/block-scope	102	102
 dir	language/destructuring	34	37
-dir	language/expressions	11661	11704
+dir	language/expressions	11665	11704
 dir	language/rest-parameters	42	42
-dir	language/statements	12860	12921
+dir	language/statements	12862	12921
 feature	(none)	931	941
 feature	AggregateError	6	6
 feature	BigInt	2	2
@@ -30,7 +30,7 @@ feature	Reflect.construct	54	54
 feature	Set	10	10
 feature	Symbol	180	180
 feature	Symbol.asyncIterator	1070	1072
-feature	Symbol.iterator	3344	3354
+feature	Symbol.iterator	3346	3354
 feature	Symbol.species	22	22
 feature	Symbol.toStringTag	16	16
 feature	Symbol.unscopables	0	18
@@ -55,7 +55,7 @@ feature	destructuring-assignment	213	213
 feature	destructuring-binding	13201	13201
 feature	dynamic-import	86	86
 feature	for-of	8	8
-feature	generators	8006	8021
+feature	generators	8008	8021
 feature	globalThis	0	18
 feature	import-attributes	8	8
 feature	import.meta	6	6
@@ -63,7 +63,7 @@ feature	let	42	45
 feature	new.target	2	2
 feature	object-rest	712	712
 feature	object-spread	238	238
-feature	optional-chaining	110	112
+feature	optional-chaining	112	112
 feature	promise-try	30	30
 feature	promise-with-resolvers	12	12
 feature	resizable-arraybuffer	0	12
@@ -119,12 +119,8 @@ fail	language/expressions/object/method-definition/async-meth-eval-var-scope-syn
 fail	language/expressions/object/method-definition/gen-meth-eval-var-scope-syntax-err.js	sloppy
 fail	language/expressions/object/method-definition/meth-eval-var-scope-syntax-err.js	sloppy
 fail	language/expressions/object/scope-gen-meth-body-lex-distinct.js	sloppy
-fail	language/expressions/optional-chaining/member-expression.js	sloppy
-fail	language/expressions/optional-chaining/member-expression.js	strict
 fail	language/expressions/yield/formal-parameters-after-reassignment-non-strict.js	sloppy
 fail	language/expressions/yield/from-with.js	sloppy
-fail	language/expressions/yield/rhs-regexp.js	sloppy
-fail	language/expressions/yield/rhs-regexp.js	strict
 fail	language/statements/async-function/eval-var-scope-syntax-err.js	sloppy
 fail	language/statements/async-function/evaluation-mapped-arguments.js	sloppy
 fail	language/statements/async-function/unscopables-with-in-nested-fn.js	sloppy
@@ -153,8 +149,6 @@ fail	language/statements/for-of/int8array-mutate.js	sloppy
 fail	language/statements/for-of/int8array-mutate.js	strict
 fail	language/statements/for-of/int8array.js	sloppy
 fail	language/statements/for-of/int8array.js	strict
-fail	language/statements/for-of/iterator-next-result-type.js	sloppy
-fail	language/statements/for-of/iterator-next-result-type.js	strict
 fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-before-end.js	sloppy
 fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-before-end.js	strict
 fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-mid-iteration.js	sloppy

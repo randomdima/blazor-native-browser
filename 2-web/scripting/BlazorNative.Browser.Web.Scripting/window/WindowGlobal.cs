@@ -28,7 +28,6 @@ internal sealed class WindowGlobal
         Window = window;
         LocationObject = Location(url);
         Dom = DomRealm.Install(realm, page);
-        RegExpStandIn.Install(realm);
         foreach (string name in (string[])["window", "self", "top", "parent", "frames"])
             realm.Getter(window, name, (_, _) => window, flags: PropertyFlags.Configurable | PropertyFlags.Enumerable);
         window.FastSet("console", ConsoleBinding.Install(realm, console));

@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The JavaScript runtime library: values, objects, built-ins; what compiled code calls (Browser-Plan.md §3.4). The
        layer's base assembly. -->
+  <ItemGroup>
+    <ProjectReference Include="../BlazorNative.Browser.JavaScript.RegExp/BlazorNative.Browser.JavaScript.RegExp.csproj" />
+  </ItemGroup>
 </Project>

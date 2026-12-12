@@ -1,12 +1,12 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	language	7036	7212
+dir	language	7116	7212
 dir	language/arguments-object	91	91
 dir	language/asi	102	102
 dir	language/block-scope	94	94
 dir	language/comments	18	20
 dir	language/computed-property-names	43	43
-dir	language/expressions	3432	3484
+dir	language/expressions	3440	3484
 dir	language/function-code	107	108
 dir	language/future-reserved-words	48	48
 dir	language/global-code	36	36
@@ -14,18 +14,18 @@ dir	language/identifier-resolution	7	8
 dir	language/identifiers	267	267
 dir	language/keywords	25	25
 dir	language/line-terminators	41	41
-dir	language/literals	219	250
+dir	language/literals	246	250
 dir	language/punctuators	11	11
 dir	language/reserved-words	26	26
 dir	language/rest-parameters	11	11
 dir	language/source-text	1	1
-dir	language/statementList	64	80
-dir	language/statements	2253	2301
+dir	language/statementList	80	80
+dir	language/statements	2257	2301
 dir	language/types	100	100
-dir	language/white-space	40	65
-feature	(none)	4631	4738
+dir	language/white-space	65	65
+feature	(none)	4707	4738
 feature	arrow-function	52	52
-feature	class	1964	2032
+feature	class	1968	2032
 feature	class-fields-private	757	783
 feature	class-fields-public	1283	1330
 feature	class-methods-private	421	427
@@ -40,7 +40,6 @@ feature	super	6	6
 feature	template	1	1
 fail	language/comments/S7.4_A5.js	strict
 fail	language/comments/S7.4_A6.js	strict
-fail	language/expressions/arrow-function/dflt-params-template-literal-division.js	strict
 fail	language/expressions/assignment/destructuring/default-expr-throws-iterator-return-is-not-callable.js	strict
 fail	language/expressions/assignment/destructuring/keyed-destructuring-property-reference-target-evaluation-order.js	strict
 fail	language/expressions/assignment/destructuring/target-assign-throws-iterator-return-is-not-callable.js	strict
@@ -72,9 +71,6 @@ fail	language/expressions/class/elements/private-derived-cls-direct-eval-contain
 fail	language/expressions/class/elements/private-direct-eval-err-contains-arguments.js	strict
 fail	language/expressions/class/elements/private-direct-eval-err-contains-newtarget.js	strict
 fail	language/expressions/class/elements/static-field-init-with-this.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-RegExp.js	strict
-fail	language/expressions/delete/11.4.1-5-a-28-s.js	strict
-fail	language/expressions/delete/S11.4.1_A5.js	strict
 fail	language/expressions/function/named-strict-error-reassign-fn-name-in-body-in-eval.js	strict
 fail	language/expressions/super/prop-dot-cls-val-from-eval.js	strict
 fail	language/expressions/super/prop-dot-obj-val-from-eval.js	strict
@@ -88,59 +84,12 @@ fail	language/expressions/super/prop-expr-uninitialized-this-putvalue-compound-a
 fail	language/expressions/super/prop-expr-uninitialized-this-putvalue-increment.js	strict
 fail	language/expressions/super/prop-expr-uninitialized-this-putvalue.js	strict
 fail	language/expressions/tagged-template/cache-eval-inner-function.js	strict
-fail	language/expressions/template-literal/division-after-template-tail.js	strict
-fail	language/expressions/typeof/built-in-exotic-objects-no-call.js	strict
-fail	language/expressions/typeof/native-call.js	strict
-fail	language/expressions/typeof/null.js	strict
 fail	language/function-code/10.4.3-1-17-s.js	strict
 fail	language/identifier-resolution/assign-to-global-undefined.js	strict
-fail	language/literals/null/S7.8.1_A1_T2.js	strict
-fail	language/literals/regexp/7.8.5-2gs.js	strict
-fail	language/literals/regexp/S7.8.5_A1.1_T1.js	strict
 fail	language/literals/regexp/S7.8.5_A1.1_T2.js	strict
-fail	language/literals/regexp/S7.8.5_A1.4_T1.js	strict
 fail	language/literals/regexp/S7.8.5_A1.4_T2.js	strict
-fail	language/literals/regexp/S7.8.5_A2.1_T1.js	strict
 fail	language/literals/regexp/S7.8.5_A2.1_T2.js	strict
-fail	language/literals/regexp/S7.8.5_A2.4_T1.js	strict
 fail	language/literals/regexp/S7.8.5_A2.4_T2.js	strict
-fail	language/literals/regexp/S7.8.5_A3.1_T1.js	strict
-fail	language/literals/regexp/S7.8.5_A3.1_T2.js	strict
-fail	language/literals/regexp/S7.8.5_A3.1_T3.js	strict
-fail	language/literals/regexp/S7.8.5_A3.1_T4.js	strict
-fail	language/literals/regexp/S7.8.5_A3.1_T5.js	strict
-fail	language/literals/regexp/S7.8.5_A3.1_T6.js	strict
-fail	language/literals/regexp/S7.8.5_A4.1.js	strict
-fail	language/literals/regexp/S7.8.5_A4.2.js	strict
-fail	language/literals/regexp/inequality.js	strict
-fail	language/literals/regexp/lastIndex.js	strict
-fail	language/literals/regexp/u-astral-char-class-invert.js	strict
-fail	language/literals/regexp/u-astral.js	strict
-fail	language/literals/regexp/u-case-mapping.js	strict
-fail	language/literals/regexp/u-null-character-escape.js	strict
-fail	language/literals/regexp/u-surrogate-pairs-atom-char-class.js	strict
-fail	language/literals/regexp/u-surrogate-pairs-atom-dot.js	strict
-fail	language/literals/regexp/u-surrogate-pairs-atom-escape-char-class.js	strict
-fail	language/literals/regexp/u-surrogate-pairs-atom-escape-decimal.js	strict
-fail	language/literals/regexp/u-surrogate-pairs.js	strict
-fail	language/literals/regexp/u-unicode-esc.js	strict
-fail	language/literals/regexp/y-assertion-start.js	strict
-fail	language/statementList/block-regexp-literal-flags.js	strict
-fail	language/statementList/block-regexp-literal.js	strict
-fail	language/statementList/block-with-statment-regexp-literal-flags.js	strict
-fail	language/statementList/block-with-statment-regexp-literal.js	strict
-fail	language/statementList/class-regexp-literal-flags.js	strict
-fail	language/statementList/class-regexp-literal.js	strict
-fail	language/statementList/eval-block-regexp-literal-flags.js	strict
-fail	language/statementList/eval-block-regexp-literal.js	strict
-fail	language/statementList/eval-block-with-statment-regexp-literal-flags.js	strict
-fail	language/statementList/eval-block-with-statment-regexp-literal.js	strict
-fail	language/statementList/eval-class-regexp-literal-flags.js	strict
-fail	language/statementList/eval-class-regexp-literal.js	strict
-fail	language/statementList/eval-fn-regexp-literal-flags.js	strict
-fail	language/statementList/eval-fn-regexp-literal.js	strict
-fail	language/statementList/fn-regexp-literal-flags.js	strict
-fail	language/statementList/fn-regexp-literal.js	strict
 fail	language/statements/class/definition/this-access-restriction.js	strict
 fail	language/statements/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-1.js	strict
 fail	language/statements/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-2.js	strict
@@ -179,38 +128,9 @@ fail	language/statements/class/elements/private-static-getter-visible-to-direct-
 fail	language/statements/class/elements/private-static-method-visible-to-direct-eval.js	strict
 fail	language/statements/class/elements/private-static-setter-visible-to-direct-eval.js	strict
 fail	language/statements/class/elements/static-field-init-with-this.js	strict
-fail	language/statements/class/subclass-builtins/subclass-RegExp.js	strict
 fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/regular-subclassing.js	strict
 fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/super-must-be-called.js	strict
 fail	language/statements/class/subclass/builtin-objects/DataView/regular-subclassing.js	strict
 fail	language/statements/class/subclass/builtin-objects/DataView/super-must-be-called.js	strict
-fail	language/statements/class/subclass/builtin-objects/RegExp/lastIndex.js	strict
-fail	language/statements/class/subclass/builtin-objects/RegExp/regular-subclassing.js	strict
-fail	language/statements/class/subclass/builtin-objects/RegExp/super-must-be-called.js	strict
 fail	language/statements/class/subclass/builtins.js	strict
 fail	language/statements/try/completion-values.js	strict
-fail	language/white-space/after-regular-expression-literal-carriage-return.js	strict
-fail	language/white-space/after-regular-expression-literal-em-quad.js	strict
-fail	language/white-space/after-regular-expression-literal-em-space.js	strict
-fail	language/white-space/after-regular-expression-literal-en-quad.js	strict
-fail	language/white-space/after-regular-expression-literal-en-space.js	strict
-fail	language/white-space/after-regular-expression-literal-figure-space.js	strict
-fail	language/white-space/after-regular-expression-literal-form-feed.js	strict
-fail	language/white-space/after-regular-expression-literal-four-per-em-space.js	strict
-fail	language/white-space/after-regular-expression-literal-hair-space.js	strict
-fail	language/white-space/after-regular-expression-literal-ideographic-space.js	strict
-fail	language/white-space/after-regular-expression-literal-line-feed.js	strict
-fail	language/white-space/after-regular-expression-literal-line-separator.js	strict
-fail	language/white-space/after-regular-expression-literal-medium-mathematical-space.js	strict
-fail	language/white-space/after-regular-expression-literal-nbsp.js	strict
-fail	language/white-space/after-regular-expression-literal-nnbsp.js	strict
-fail	language/white-space/after-regular-expression-literal-ogham-space.js	strict
-fail	language/white-space/after-regular-expression-literal-paragraph-separator.js	strict
-fail	language/white-space/after-regular-expression-literal-punctuation-space.js	strict
-fail	language/white-space/after-regular-expression-literal-six-per-em-space.js	strict
-fail	language/white-space/after-regular-expression-literal-space.js	strict
-fail	language/white-space/after-regular-expression-literal-tab.js	strict
-fail	language/white-space/after-regular-expression-literal-thin-space.js	strict
-fail	language/white-space/after-regular-expression-literal-three-per-em-space.js	strict
-fail	language/white-space/after-regular-expression-literal-vertical-tab.js	strict
-fail	language/white-space/after-regular-expression-literal-zwnbsp.js	strict

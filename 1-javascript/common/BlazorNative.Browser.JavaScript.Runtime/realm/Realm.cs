@@ -34,8 +34,10 @@ public sealed partial class Realm
     public readonly JsObject[] ErrorPrototypes = new JsObject[8];
     public readonly JsFunction[] ErrorConstructors = new JsFunction[8];
     public JsFunction ObjectConstructor, FunctionConstructor, ArrayConstructor, StringConstructor, NumberConstructor, BooleanConstructor, SymbolConstructor;
-    /// <summary>%RegExp%, which String.prototype.match, matchAll and search create a regular expression with; null until JS5.</summary>
+    /// <summary>%RegExp%, which String.prototype.match, matchAll and search create a regular expression with.</summary>
     public JsFunction RegExpConstructor;
+    /// <summary>%RegExp.prototype%, %RegExpStringIteratorPrototype% and what the RegExp built-ins' fast paths check.</summary>
+    public RegExpIntrinsics RegExp;
     public JsFunction ArrayProtoValues;
     /// <summary>%ArrayIteratorPrototype%.next as installed: a <c>for-of</c> over an array walks it directly while it is.</summary>
     public JsFunction ArrayIteratorNext;

@@ -1,30 +1,30 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	built-ins	20847	21841
-dir	built-ins/Array	5703	5943
+dir	built-ins	21381	21841
+dir	built-ins/Array	5757	5943
 dir	built-ins/Boolean	101	101
-dir	built-ins/Date	1196	1204
+dir	built-ins/Date	1204	1204
 dir	built-ins/Error	92	92
-dir	built-ins/Function	758	893
-dir	built-ins/JSON	276	290
+dir	built-ins/Function	790	893
+dir	built-ins/JSON	278	290
 dir	built-ins/Map	336	340
 dir	built-ins/Math	634	634
 dir	built-ins/NativeErrors	188	188
 dir	built-ins/Number	676	680
-dir	built-ins/Object	6592	6802
-dir	built-ins/Proxy	583	607
+dir	built-ins/Object	6734	6802
+dir	built-ins/Proxy	597	607
 dir	built-ins/Reflect	306	306
 dir	built-ins/Set	718	764
-dir	built-ins/String	2138	2443
-dir	built-ins/Symbol	176	180
+dir	built-ins/String	2416	2443
+dir	built-ins/Symbol	180	180
 dir	built-ins/WeakMap	204	204
 dir	built-ins/WeakSet	170	170
-feature	(none)	16440	16921
+feature	(none)	16834	16921
 feature	AggregateError	2	2
 feature	Array.prototype.at	24	24
 feature	Array.prototype.flat	30	30
 feature	Array.prototype.flatMap	37	41
-feature	Array.prototype.includes	62	74
+feature	Array.prototype.includes	64	74
 feature	Array.prototype.values	2	2
 feature	BigInt	0	50
 feature	FinalizationRegistry	0	2
@@ -35,8 +35,8 @@ feature	Object.fromEntries	50	50
 feature	Object.hasOwn	124	124
 feature	Object.is	4	4
 feature	Promise	2	2
-feature	Proxy	795	841
-feature	Reflect	497	511
+feature	Proxy	829	841
+feature	Reflect	509	511
 feature	Reflect.construct	616	616
 feature	Reflect.set	54	54
 feature	Reflect.setPrototypeOf	42	46
@@ -44,28 +44,28 @@ feature	Set	54	54
 feature	SharedArrayBuffer	0	2
 feature	String.fromCodePoint	20	20
 feature	String.prototype.at	22	22
-feature	String.prototype.endsWith	50	54
-feature	String.prototype.includes	48	52
+feature	String.prototype.endsWith	54	54
+feature	String.prototype.includes	52	52
 feature	String.prototype.isWellFormed	14	16
-feature	String.prototype.matchAll	12	30
-feature	String.prototype.replaceAll	60	80
+feature	String.prototype.matchAll	30	30
+feature	String.prototype.replaceAll	80	80
 feature	String.prototype.toWellFormed	14	16
 feature	String.prototype.trimEnd	46	46
 feature	String.prototype.trimStart	44	44
-feature	Symbol	706	718
+feature	Symbol	712	718
 feature	Symbol.asyncIterator	4	4
 feature	Symbol.hasInstance	26	26
-feature	Symbol.isConcatSpreadable	61	67
+feature	Symbol.isConcatSpreadable	63	67
 feature	Symbol.iterator	158	158
-feature	Symbol.match	24	44
-feature	Symbol.matchAll	6	38
+feature	Symbol.match	42	44
+feature	Symbol.matchAll	36	38
 feature	Symbol.prototype.description	16	16
-feature	Symbol.replace	28	52
-feature	Symbol.search	14	26
-feature	Symbol.species	184	188
+feature	Symbol.replace	48	52
+feature	Symbol.search	24	26
+feature	Symbol.species	188	188
 feature	Symbol.split	20	22
 feature	Symbol.toPrimitive	170	174
-feature	Symbol.toStringTag	56	64
+feature	Symbol.toStringTag	58	64
 feature	Symbol.unscopables	14	14
 feature	TypedArray	0	26
 feature	WeakMap	78	78
@@ -74,14 +74,14 @@ feature	WeakSet	54	54
 feature	__getter__	54	54
 feature	__proto__	32	32
 feature	__setter__	54	54
-feature	array-find-from-last	74	78
+feature	array-find-from-last	78	78
 feature	array-grouping	56	56
-feature	arrow-function	508	514
-feature	async-functions	14	28
-feature	async-iteration	6	20
+feature	arrow-function	512	514
+feature	async-functions	18	28
+feature	async-iteration	10	20
 feature	caller	0	21
 feature	change-array-by-copy	178	180
-feature	class	18	26
+feature	class	24	26
 feature	class-fields-private	2	2
 feature	class-methods-private	0	4
 feature	class-static-methods-private	0	4
@@ -90,15 +90,15 @@ feature	cross-realm	192	204
 feature	error-cause	8	8
 feature	exponentiation	50	56
 feature	for-in-order	10	10
-feature	generators	12	14
+feature	generators	14	14
 feature	iterator-helpers	8	8
 feature	new.target	8	8
 feature	numeric-separator-literal	60	60
 feature	proxy-missing-checks	6	6
-feature	regexp-duplicate-named-groups	0	4
-feature	regexp-match-indices	0	2
-feature	regexp-unicode-property-escapes	0	2
-feature	regexp-v-flag	0	10
+feature	regexp-duplicate-named-groups	4	4
+feature	regexp-match-indices	2	2
+feature	regexp-unicode-property-escapes	2	2
+feature	regexp-v-flag	10	10
 feature	resizable-arraybuffer	0	176
 feature	set-methods	330	372
 feature	stable-array-sort	8	8
@@ -111,8 +111,6 @@ fail	built-ins/Array/S15.4_A1.1_T10.js	sloppy
 fail	built-ins/Array/S15.4_A1.1_T10.js	strict
 fail	built-ins/Array/from/items-is-arraybuffer.js	sloppy
 fail	built-ins/Array/from/items-is-arraybuffer.js	strict
-fail	built-ins/Array/isArray/15.4.3.2-1-10.js	sloppy
-fail	built-ins/Array/isArray/15.4.3.2-1-10.js	strict
 fail	built-ins/Array/length/define-own-prop-length-error.js	sloppy
 fail	built-ins/Array/length/define-own-prop-length-error.js	strict
 fail	built-ins/Array/length/define-own-prop-length-overflow-order.js	sloppy
@@ -125,8 +123,6 @@ fail	built-ins/Array/prototype/concat/Array.prototype.concat_large-typed-array.j
 fail	built-ins/Array/prototype/concat/Array.prototype.concat_large-typed-array.js	strict
 fail	built-ins/Array/prototype/concat/Array.prototype.concat_small-typed-array.js	sloppy
 fail	built-ins/Array/prototype/concat/Array.prototype.concat_small-typed-array.js	strict
-fail	built-ins/Array/prototype/concat/Array.prototype.concat_spreadable-reg-exp.js	sloppy
-fail	built-ins/Array/prototype/concat/Array.prototype.concat_spreadable-reg-exp.js	strict
 fail	built-ins/Array/prototype/copyWithin/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/copyWithin/resizable-buffer.js	strict
 fail	built-ins/Array/prototype/entries/resizable-buffer-grow-mid-iteration.js	sloppy
@@ -135,12 +131,6 @@ fail	built-ins/Array/prototype/entries/resizable-buffer-shrink-mid-iteration.js	
 fail	built-ins/Array/prototype/entries/resizable-buffer-shrink-mid-iteration.js	strict
 fail	built-ins/Array/prototype/entries/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/entries/resizable-buffer.js	strict
-fail	built-ins/Array/prototype/every/15.4.4.16-1-12.js	sloppy
-fail	built-ins/Array/prototype/every/15.4.4.16-1-12.js	strict
-fail	built-ins/Array/prototype/every/15.4.4.16-5-16.js	sloppy
-fail	built-ins/Array/prototype/every/15.4.4.16-5-16.js	strict
-fail	built-ins/Array/prototype/every/15.4.4.16-7-c-iii-22.js	sloppy
-fail	built-ins/Array/prototype/every/15.4.4.16-7-c-iii-22.js	strict
 fail	built-ins/Array/prototype/every/callbackfn-resize-arraybuffer.js	sloppy
 fail	built-ins/Array/prototype/every/callbackfn-resize-arraybuffer.js	strict
 fail	built-ins/Array/prototype/every/resizable-buffer-grow-mid-iteration.js	sloppy
@@ -153,12 +143,6 @@ fail	built-ins/Array/prototype/fill/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/fill/resizable-buffer.js	strict
 fail	built-ins/Array/prototype/fill/typed-array-resize.js	sloppy
 fail	built-ins/Array/prototype/fill/typed-array-resize.js	strict
-fail	built-ins/Array/prototype/filter/15.4.4.20-1-12.js	sloppy
-fail	built-ins/Array/prototype/filter/15.4.4.20-1-12.js	strict
-fail	built-ins/Array/prototype/filter/15.4.4.20-5-16.js	sloppy
-fail	built-ins/Array/prototype/filter/15.4.4.20-5-16.js	strict
-fail	built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-23.js	sloppy
-fail	built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-23.js	strict
 fail	built-ins/Array/prototype/filter/callbackfn-resize-arraybuffer.js	sloppy
 fail	built-ins/Array/prototype/filter/callbackfn-resize-arraybuffer.js	strict
 fail	built-ins/Array/prototype/filter/resizable-buffer-grow-mid-iteration.js	sloppy
@@ -169,8 +153,6 @@ fail	built-ins/Array/prototype/filter/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/filter/resizable-buffer.js	strict
 fail	built-ins/Array/prototype/find/callbackfn-resize-arraybuffer.js	sloppy
 fail	built-ins/Array/prototype/find/callbackfn-resize-arraybuffer.js	strict
-fail	built-ins/Array/prototype/find/predicate-is-not-callable-throws.js	sloppy
-fail	built-ins/Array/prototype/find/predicate-is-not-callable-throws.js	strict
 fail	built-ins/Array/prototype/find/resizable-buffer-grow-mid-iteration.js	sloppy
 fail	built-ins/Array/prototype/find/resizable-buffer-grow-mid-iteration.js	strict
 fail	built-ins/Array/prototype/find/resizable-buffer-shrink-mid-iteration.js	sloppy
@@ -179,8 +161,6 @@ fail	built-ins/Array/prototype/find/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/find/resizable-buffer.js	strict
 fail	built-ins/Array/prototype/findIndex/callbackfn-resize-arraybuffer.js	sloppy
 fail	built-ins/Array/prototype/findIndex/callbackfn-resize-arraybuffer.js	strict
-fail	built-ins/Array/prototype/findIndex/predicate-is-not-callable-throws.js	sloppy
-fail	built-ins/Array/prototype/findIndex/predicate-is-not-callable-throws.js	strict
 fail	built-ins/Array/prototype/findIndex/resizable-buffer-grow-mid-iteration.js	sloppy
 fail	built-ins/Array/prototype/findIndex/resizable-buffer-grow-mid-iteration.js	strict
 fail	built-ins/Array/prototype/findIndex/resizable-buffer-shrink-mid-iteration.js	sloppy
@@ -189,8 +169,6 @@ fail	built-ins/Array/prototype/findIndex/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/findIndex/resizable-buffer.js	strict
 fail	built-ins/Array/prototype/findLast/callbackfn-resize-arraybuffer.js	sloppy
 fail	built-ins/Array/prototype/findLast/callbackfn-resize-arraybuffer.js	strict
-fail	built-ins/Array/prototype/findLast/predicate-is-not-callable-throws.js	sloppy
-fail	built-ins/Array/prototype/findLast/predicate-is-not-callable-throws.js	strict
 fail	built-ins/Array/prototype/findLast/resizable-buffer-grow-mid-iteration.js	sloppy
 fail	built-ins/Array/prototype/findLast/resizable-buffer-grow-mid-iteration.js	strict
 fail	built-ins/Array/prototype/findLast/resizable-buffer-shrink-mid-iteration.js	sloppy
@@ -199,8 +177,6 @@ fail	built-ins/Array/prototype/findLast/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/findLast/resizable-buffer.js	strict
 fail	built-ins/Array/prototype/findLastIndex/callbackfn-resize-arraybuffer.js	sloppy
 fail	built-ins/Array/prototype/findLastIndex/callbackfn-resize-arraybuffer.js	strict
-fail	built-ins/Array/prototype/findLastIndex/predicate-is-not-callable-throws.js	sloppy
-fail	built-ins/Array/prototype/findLastIndex/predicate-is-not-callable-throws.js	strict
 fail	built-ins/Array/prototype/findLastIndex/resizable-buffer-grow-mid-iteration.js	sloppy
 fail	built-ins/Array/prototype/findLastIndex/resizable-buffer-grow-mid-iteration.js	strict
 fail	built-ins/Array/prototype/findLastIndex/resizable-buffer-shrink-mid-iteration.js	sloppy
@@ -211,10 +187,6 @@ fail	built-ins/Array/prototype/flatMap/array-like-objects-nested.js	sloppy
 fail	built-ins/Array/prototype/flatMap/array-like-objects-nested.js	strict
 fail	built-ins/Array/prototype/flatMap/array-like-objects-typedarrays.js	sloppy
 fail	built-ins/Array/prototype/flatMap/array-like-objects-typedarrays.js	strict
-fail	built-ins/Array/prototype/forEach/15.4.4.18-1-12.js	sloppy
-fail	built-ins/Array/prototype/forEach/15.4.4.18-1-12.js	strict
-fail	built-ins/Array/prototype/forEach/15.4.4.18-5-16.js	sloppy
-fail	built-ins/Array/prototype/forEach/15.4.4.18-5-16.js	strict
 fail	built-ins/Array/prototype/forEach/callbackfn-resize-arraybuffer.js	sloppy
 fail	built-ins/Array/prototype/forEach/callbackfn-resize-arraybuffer.js	strict
 fail	built-ins/Array/prototype/forEach/resizable-buffer-grow-mid-iteration.js	sloppy
@@ -229,8 +201,6 @@ fail	built-ins/Array/prototype/includes/resizable-buffer-special-float-values.js
 fail	built-ins/Array/prototype/includes/resizable-buffer-special-float-values.js	strict
 fail	built-ins/Array/prototype/includes/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/includes/resizable-buffer.js	strict
-fail	built-ins/Array/prototype/indexOf/15.4.4.14-1-12.js	sloppy
-fail	built-ins/Array/prototype/indexOf/15.4.4.14-1-12.js	strict
 fail	built-ins/Array/prototype/indexOf/coerced-searchelement-fromindex-grow.js	sloppy
 fail	built-ins/Array/prototype/indexOf/coerced-searchelement-fromindex-grow.js	strict
 fail	built-ins/Array/prototype/indexOf/coerced-searchelement-fromindex-shrink.js	sloppy
@@ -251,20 +221,12 @@ fail	built-ins/Array/prototype/keys/resizable-buffer-shrink-mid-iteration.js	slo
 fail	built-ins/Array/prototype/keys/resizable-buffer-shrink-mid-iteration.js	strict
 fail	built-ins/Array/prototype/keys/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/keys/resizable-buffer.js	strict
-fail	built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-12.js	sloppy
-fail	built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-12.js	strict
-fail	built-ins/Array/prototype/lastIndexOf/15.4.4.15-5-21.js	sloppy
-fail	built-ins/Array/prototype/lastIndexOf/15.4.4.15-5-21.js	strict
 fail	built-ins/Array/prototype/lastIndexOf/coerced-position-grow.js	sloppy
 fail	built-ins/Array/prototype/lastIndexOf/coerced-position-grow.js	strict
 fail	built-ins/Array/prototype/lastIndexOf/coerced-position-shrink.js	sloppy
 fail	built-ins/Array/prototype/lastIndexOf/coerced-position-shrink.js	strict
 fail	built-ins/Array/prototype/lastIndexOf/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/lastIndexOf/resizable-buffer.js	strict
-fail	built-ins/Array/prototype/map/15.4.4.19-1-12.js	sloppy
-fail	built-ins/Array/prototype/map/15.4.4.19-1-12.js	strict
-fail	built-ins/Array/prototype/map/15.4.4.19-5-16.js	sloppy
-fail	built-ins/Array/prototype/map/15.4.4.19-5-16.js	strict
 fail	built-ins/Array/prototype/map/callbackfn-resize-arraybuffer.js	sloppy
 fail	built-ins/Array/prototype/map/callbackfn-resize-arraybuffer.js	strict
 fail	built-ins/Array/prototype/map/resizable-buffer-grow-mid-iteration.js	sloppy
@@ -273,10 +235,6 @@ fail	built-ins/Array/prototype/map/resizable-buffer-shrink-mid-iteration.js	slop
 fail	built-ins/Array/prototype/map/resizable-buffer-shrink-mid-iteration.js	strict
 fail	built-ins/Array/prototype/map/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/map/resizable-buffer.js	strict
-fail	built-ins/Array/prototype/reduce/15.4.4.21-1-12.js	sloppy
-fail	built-ins/Array/prototype/reduce/15.4.4.21-1-12.js	strict
-fail	built-ins/Array/prototype/reduce/15.4.4.21-9-c-ii-32.js	sloppy
-fail	built-ins/Array/prototype/reduce/15.4.4.21-9-c-ii-32.js	strict
 fail	built-ins/Array/prototype/reduce/callbackfn-resize-arraybuffer.js	sloppy
 fail	built-ins/Array/prototype/reduce/callbackfn-resize-arraybuffer.js	strict
 fail	built-ins/Array/prototype/reduce/resizable-buffer-grow-mid-iteration.js	sloppy
@@ -285,10 +243,6 @@ fail	built-ins/Array/prototype/reduce/resizable-buffer-shrink-mid-iteration.js	s
 fail	built-ins/Array/prototype/reduce/resizable-buffer-shrink-mid-iteration.js	strict
 fail	built-ins/Array/prototype/reduce/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/reduce/resizable-buffer.js	strict
-fail	built-ins/Array/prototype/reduceRight/15.4.4.22-1-12.js	sloppy
-fail	built-ins/Array/prototype/reduceRight/15.4.4.22-1-12.js	strict
-fail	built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-32.js	sloppy
-fail	built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-32.js	strict
 fail	built-ins/Array/prototype/reduceRight/callbackfn-resize-arraybuffer.js	sloppy
 fail	built-ins/Array/prototype/reduceRight/callbackfn-resize-arraybuffer.js	strict
 fail	built-ins/Array/prototype/reduceRight/resizable-buffer-grow-mid-iteration.js	sloppy
@@ -305,12 +259,6 @@ fail	built-ins/Array/prototype/slice/coerced-start-end-shrink.js	sloppy
 fail	built-ins/Array/prototype/slice/coerced-start-end-shrink.js	strict
 fail	built-ins/Array/prototype/slice/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/slice/resizable-buffer.js	strict
-fail	built-ins/Array/prototype/some/15.4.4.17-1-12.js	sloppy
-fail	built-ins/Array/prototype/some/15.4.4.17-1-12.js	strict
-fail	built-ins/Array/prototype/some/15.4.4.17-5-16.js	sloppy
-fail	built-ins/Array/prototype/some/15.4.4.17-5-16.js	strict
-fail	built-ins/Array/prototype/some/15.4.4.17-7-c-iii-22.js	sloppy
-fail	built-ins/Array/prototype/some/15.4.4.17-7-c-iii-22.js	strict
 fail	built-ins/Array/prototype/some/callbackfn-resize-arraybuffer.js	sloppy
 fail	built-ins/Array/prototype/some/callbackfn-resize-arraybuffer.js	strict
 fail	built-ins/Array/prototype/some/resizable-buffer-grow-mid-iteration.js	sloppy
@@ -323,8 +271,6 @@ fail	built-ins/Array/prototype/sort/call-with-primitive.js	sloppy
 fail	built-ins/Array/prototype/sort/call-with-primitive.js	strict
 fail	built-ins/Array/prototype/sort/comparefn-grow.js	sloppy
 fail	built-ins/Array/prototype/sort/comparefn-grow.js	strict
-fail	built-ins/Array/prototype/sort/comparefn-nonfunction-call-throws.js	sloppy
-fail	built-ins/Array/prototype/sort/comparefn-nonfunction-call-throws.js	strict
 fail	built-ins/Array/prototype/sort/comparefn-resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/sort/comparefn-resizable-buffer.js	strict
 fail	built-ins/Array/prototype/sort/comparefn-shrink.js	sloppy
@@ -347,14 +293,6 @@ fail	built-ins/Array/prototype/values/resizable-buffer-shrink-mid-iteration.js	s
 fail	built-ins/Array/prototype/values/resizable-buffer-shrink-mid-iteration.js	strict
 fail	built-ins/Array/prototype/values/resizable-buffer.js	sloppy
 fail	built-ins/Array/prototype/values/resizable-buffer.js	strict
-fail	built-ins/Date/prototype/toDateString/format.js	sloppy
-fail	built-ins/Date/prototype/toDateString/format.js	strict
-fail	built-ins/Date/prototype/toString/format.js	sloppy
-fail	built-ins/Date/prototype/toString/format.js	strict
-fail	built-ins/Date/prototype/toTimeString/format.js	sloppy
-fail	built-ins/Date/prototype/toTimeString/format.js	strict
-fail	built-ins/Date/prototype/toUTCString/format.js	sloppy
-fail	built-ins/Date/prototype/toUTCString/format.js	strict
 fail	built-ins/Function/15.3.5.4_2-12gs.js	sloppy
 fail	built-ins/Function/15.3.5.4_2-14gs.js	sloppy
 fail	built-ins/Function/15.3.5.4_2-75gs.js	sloppy
@@ -384,12 +322,6 @@ fail	built-ins/Function/prototype/apply/resizable-buffer.js	sloppy
 fail	built-ins/Function/prototype/apply/resizable-buffer.js	strict
 fail	built-ins/Function/prototype/apply/this-not-callable-realm.js	sloppy
 fail	built-ins/Function/prototype/apply/this-not-callable-realm.js	strict
-fail	built-ins/Function/prototype/apply/this-not-callable.js	sloppy
-fail	built-ins/Function/prototype/apply/this-not-callable.js	strict
-fail	built-ins/Function/prototype/bind/S15.3.4.5_A16.js	sloppy
-fail	built-ins/Function/prototype/bind/S15.3.4.5_A16.js	strict
-fail	built-ins/Function/prototype/call/S15.3.4.4_A16.js	sloppy
-fail	built-ins/Function/prototype/call/S15.3.4.4_A16.js	strict
 fail	built-ins/Function/prototype/toString/async-generator-method-class-expression-static.js	sloppy
 fail	built-ins/Function/prototype/toString/async-generator-method-class-expression-static.js	strict
 fail	built-ins/Function/prototype/toString/async-generator-method-class-expression.js	sloppy
@@ -410,10 +342,6 @@ fail	built-ins/Function/prototype/toString/async-method-class-statement.js	slopp
 fail	built-ins/Function/prototype/toString/async-method-class-statement.js	strict
 fail	built-ins/Function/prototype/toString/async-method-object.js	sloppy
 fail	built-ins/Function/prototype/toString/async-method-object.js	strict
-fail	built-ins/Function/prototype/toString/bound-function.js	sloppy
-fail	built-ins/Function/prototype/toString/bound-function.js	strict
-fail	built-ins/Function/prototype/toString/built-in-function-object.js	sloppy
-fail	built-ins/Function/prototype/toString/built-in-function-object.js	strict
 fail	built-ins/Function/prototype/toString/class-declaration-complex-heritage.js	sloppy
 fail	built-ins/Function/prototype/toString/class-declaration-complex-heritage.js	strict
 fail	built-ins/Function/prototype/toString/class-declaration-explicit-ctor.js	sloppy
@@ -458,26 +386,6 @@ fail	built-ins/Function/prototype/toString/private-static-method-class-expressio
 fail	built-ins/Function/prototype/toString/private-static-method-class-expression.js	strict
 fail	built-ins/Function/prototype/toString/private-static-method-class-statement.js	sloppy
 fail	built-ins/Function/prototype/toString/private-static-method-class-statement.js	strict
-fail	built-ins/Function/prototype/toString/proxy-arrow-function.js	sloppy
-fail	built-ins/Function/prototype/toString/proxy-arrow-function.js	strict
-fail	built-ins/Function/prototype/toString/proxy-async-function.js	sloppy
-fail	built-ins/Function/prototype/toString/proxy-async-function.js	strict
-fail	built-ins/Function/prototype/toString/proxy-async-generator-function.js	sloppy
-fail	built-ins/Function/prototype/toString/proxy-async-generator-function.js	strict
-fail	built-ins/Function/prototype/toString/proxy-async-generator-method-definition.js	sloppy
-fail	built-ins/Function/prototype/toString/proxy-async-generator-method-definition.js	strict
-fail	built-ins/Function/prototype/toString/proxy-async-method-definition.js	sloppy
-fail	built-ins/Function/prototype/toString/proxy-async-method-definition.js	strict
-fail	built-ins/Function/prototype/toString/proxy-bound-function.js	sloppy
-fail	built-ins/Function/prototype/toString/proxy-bound-function.js	strict
-fail	built-ins/Function/prototype/toString/proxy-class.js	sloppy
-fail	built-ins/Function/prototype/toString/proxy-class.js	strict
-fail	built-ins/Function/prototype/toString/proxy-function-expression.js	sloppy
-fail	built-ins/Function/prototype/toString/proxy-function-expression.js	strict
-fail	built-ins/Function/prototype/toString/proxy-generator-function.js	sloppy
-fail	built-ins/Function/prototype/toString/proxy-generator-function.js	strict
-fail	built-ins/Function/prototype/toString/proxy-method-definition.js	sloppy
-fail	built-ins/Function/prototype/toString/proxy-method-definition.js	strict
 fail	built-ins/Function/prototype/toString/setter-class-expression-static.js	sloppy
 fail	built-ins/Function/prototype/toString/setter-class-expression-static.js	strict
 fail	built-ins/Function/prototype/toString/setter-class-expression.js	sloppy
@@ -488,8 +396,6 @@ fail	built-ins/Function/prototype/toString/setter-class-statement.js	sloppy
 fail	built-ins/Function/prototype/toString/setter-class-statement.js	strict
 fail	built-ins/Function/prototype/toString/setter-object.js	sloppy
 fail	built-ins/Function/prototype/toString/setter-object.js	strict
-fail	built-ins/Function/prototype/toString/symbol-named-builtins.js	sloppy
-fail	built-ins/Function/prototype/toString/symbol-named-builtins.js	strict
 fail	built-ins/JSON/stringify/value-bigint-cross-realm.js	sloppy
 fail	built-ins/JSON/stringify/value-bigint-cross-realm.js	strict
 fail	built-ins/JSON/stringify/value-bigint-order.js	sloppy
@@ -502,8 +408,6 @@ fail	built-ins/JSON/stringify/value-bigint-tojson.js	sloppy
 fail	built-ins/JSON/stringify/value-bigint-tojson.js	strict
 fail	built-ins/JSON/stringify/value-bigint.js	sloppy
 fail	built-ins/JSON/stringify/value-bigint.js	strict
-fail	built-ins/JSON/stringify/value-tojson-not-function.js	sloppy
-fail	built-ins/JSON/stringify/value-tojson-not-function.js	strict
 fail	built-ins/Map/bigint-number-same-value.js	sloppy
 fail	built-ins/Map/bigint-number-same-value.js	strict
 fail	built-ins/Map/valid-keys.js	sloppy
@@ -514,102 +418,18 @@ fail	built-ins/Number/prototype/toFixed/toFixed-tonumber-throws-typeerror-bigint
 fail	built-ins/Number/prototype/toFixed/toFixed-tonumber-throws-typeerror-bigint.js	strict
 fail	built-ins/Object/bigint.js	sloppy
 fail	built-ins/Object/bigint.js	strict
-fail	built-ins/Object/create/15.2.3.5-4-119.js	sloppy
-fail	built-ins/Object/create/15.2.3.5-4-119.js	strict
-fail	built-ins/Object/create/15.2.3.5-4-12.js	sloppy
-fail	built-ins/Object/create/15.2.3.5-4-12.js	strict
-fail	built-ins/Object/create/15.2.3.5-4-144.js	sloppy
-fail	built-ins/Object/create/15.2.3.5-4-144.js	strict
-fail	built-ins/Object/create/15.2.3.5-4-172.js	sloppy
-fail	built-ins/Object/create/15.2.3.5-4-172.js	strict
-fail	built-ins/Object/create/15.2.3.5-4-198.js	sloppy
-fail	built-ins/Object/create/15.2.3.5-4-198.js	strict
-fail	built-ins/Object/create/15.2.3.5-4-223.js	sloppy
-fail	built-ins/Object/create/15.2.3.5-4-223.js	strict
-fail	built-ins/Object/create/15.2.3.5-4-250.js	sloppy
-fail	built-ins/Object/create/15.2.3.5-4-250.js	strict
-fail	built-ins/Object/create/15.2.3.5-4-286.js	sloppy
-fail	built-ins/Object/create/15.2.3.5-4-286.js	strict
-fail	built-ins/Object/create/15.2.3.5-4-35.js	sloppy
-fail	built-ins/Object/create/15.2.3.5-4-35.js	strict
-fail	built-ins/Object/create/15.2.3.5-4-66.js	sloppy
-fail	built-ins/Object/create/15.2.3.5-4-66.js	strict
-fail	built-ins/Object/create/15.2.3.5-4-91.js	sloppy
-fail	built-ins/Object/create/15.2.3.5-4-91.js	strict
 fail	built-ins/Object/create/properties-arg-to-object-bigint.js	sloppy
 fail	built-ins/Object/create/properties-arg-to-object-bigint.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-2-13.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-2-13.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-5-a-14.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-5-a-14.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-104.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-104.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-132.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-132.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-158.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-158.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-183.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-183.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-211.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-211.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-246.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-246.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-26.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-26.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-51.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-51.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-79.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-5-b-79.js	strict
-fail	built-ins/Object/defineProperties/15.2.3.7-6-a-19.js	sloppy
-fail	built-ins/Object/defineProperties/15.2.3.7-6-a-19.js	strict
 fail	built-ins/Object/defineProperties/property-description-must-be-an-object-not-bigint.js	sloppy
 fail	built-ins/Object/defineProperties/property-description-must-be-an-object-not-bigint.js	strict
 fail	built-ins/Object/defineProperties/typedarray-backed-by-resizable-buffer.js	sloppy
 fail	built-ins/Object/defineProperties/typedarray-backed-by-resizable-buffer.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-118.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-118.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-146-1.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-146-1.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-146.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-146.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-172-1.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-172-1.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-172.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-172.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-197.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-197.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-225-1.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-225-1.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-225.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-225.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-255-1.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-255-1.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-255.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-255.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-40-1.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-40-1.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-40.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-40.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-65.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-65.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-93-1.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-93-1.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-3-93.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-3-93.js	strict
 fail	built-ins/Object/defineProperty/15.2.3.6-4-292-1.js	sloppy
 fail	built-ins/Object/defineProperty/15.2.3.6-4-293-2.js	sloppy
 fail	built-ins/Object/defineProperty/15.2.3.6-4-293-3.js	sloppy
 fail	built-ins/Object/defineProperty/15.2.3.6-4-294-1.js	sloppy
 fail	built-ins/Object/defineProperty/15.2.3.6-4-295-1.js	sloppy
 fail	built-ins/Object/defineProperty/15.2.3.6-4-296-1.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-4-393.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-4-393.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-4-40.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-4-40.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-4-409.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-4-409.js	strict
-fail	built-ins/Object/defineProperty/15.2.3.6-4-585.js	sloppy
-fail	built-ins/Object/defineProperty/15.2.3.6-4-585.js	strict
 fail	built-ins/Object/defineProperty/coerced-P-grow.js	sloppy
 fail	built-ins/Object/defineProperty/coerced-P-grow.js	strict
 fail	built-ins/Object/defineProperty/coerced-P-shrink.js	sloppy
@@ -618,74 +438,18 @@ fail	built-ins/Object/defineProperty/property-description-must-be-an-object-not-
 fail	built-ins/Object/defineProperty/property-description-must-be-an-object-not-bigint.js	strict
 fail	built-ins/Object/defineProperty/typedarray-backed-by-resizable-buffer.js	sloppy
 fail	built-ins/Object/defineProperty/typedarray-backed-by-resizable-buffer.js	strict
-fail	built-ins/Object/freeze/15.2.3.9-2-d-7.js	sloppy
-fail	built-ins/Object/freeze/15.2.3.9-2-d-7.js	strict
 fail	built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js	sloppy
 fail	built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js	strict
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-163.js	sloppy
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-163.js	strict
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-165.js	sloppy
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-165.js	strict
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-166.js	sloppy
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-166.js	strict
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-167.js	sloppy
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-167.js	strict
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-211.js	sloppy
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-211.js	strict
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-212.js	sloppy
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-212.js	strict
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-213.js	sloppy
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-213.js	strict
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-214.js	sloppy
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-214.js	strict
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-215.js	sloppy
-fail	built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-215.js	strict
-fail	built-ins/Object/getOwnPropertyDescriptors/order-after-define-property.js	sloppy
-fail	built-ins/Object/getOwnPropertyDescriptors/order-after-define-property.js	strict
-fail	built-ins/Object/getOwnPropertyNames/15.2.3.4-4-1.js	sloppy
-fail	built-ins/Object/getOwnPropertyNames/15.2.3.4-4-1.js	strict
-fail	built-ins/Object/getPrototypeOf/15.2.3.2-2-10.js	sloppy
-fail	built-ins/Object/getPrototypeOf/15.2.3.2-2-10.js	strict
-fail	built-ins/Object/getPrototypeOf/15.2.3.2-2-26.js	sloppy
-fail	built-ins/Object/getPrototypeOf/15.2.3.2-2-26.js	strict
-fail	built-ins/Object/internals/DefineOwnProperty/consistent-value-regexp-dollar1.js	sloppy
-fail	built-ins/Object/internals/DefineOwnProperty/consistent-value-regexp-dollar1.js	strict
-fail	built-ins/Object/internals/DefineOwnProperty/consistent-writable-regexp-dollar1.js	sloppy
-fail	built-ins/Object/internals/DefineOwnProperty/consistent-writable-regexp-dollar1.js	strict
-fail	built-ins/Object/isExtensible/15.2.3.13-2-10.js	sloppy
-fail	built-ins/Object/isExtensible/15.2.3.13-2-10.js	strict
-fail	built-ins/Object/isExtensible/15.2.3.13-2-20.js	sloppy
-fail	built-ins/Object/isExtensible/15.2.3.13-2-20.js	strict
-fail	built-ins/Object/isFrozen/15.2.3.12-3-17.js	sloppy
-fail	built-ins/Object/isFrozen/15.2.3.12-3-17.js	strict
-fail	built-ins/Object/isFrozen/15.2.3.12-3-18.js	sloppy
-fail	built-ins/Object/isFrozen/15.2.3.12-3-18.js	strict
-fail	built-ins/Object/isSealed/15.2.3.11-4-17.js	sloppy
-fail	built-ins/Object/isSealed/15.2.3.11-4-17.js	strict
-fail	built-ins/Object/isSealed/15.2.3.11-4-18.js	sloppy
-fail	built-ins/Object/isSealed/15.2.3.11-4-18.js	strict
-fail	built-ins/Object/preventExtensions/15.2.3.10-3-19.js	sloppy
-fail	built-ins/Object/preventExtensions/15.2.3.10-3-19.js	strict
-fail	built-ins/Object/preventExtensions/15.2.3.10-3-9.js	sloppy
-fail	built-ins/Object/preventExtensions/15.2.3.10-3-9.js	strict
 fail	built-ins/Object/prototype/setPrototypeOf-with-non-circular-values-__proto__.js	sloppy
 fail	built-ins/Object/prototype/setPrototypeOf-with-non-circular-values-__proto__.js	strict
 fail	built-ins/Object/prototype/setPrototypeOf-with-non-circular-values.js	sloppy
 fail	built-ins/Object/prototype/setPrototypeOf-with-non-circular-values.js	strict
 fail	built-ins/Object/prototype/toString/Object.prototype.toString.call-bigint.js	sloppy
 fail	built-ins/Object/prototype/toString/Object.prototype.toString.call-bigint.js	strict
-fail	built-ins/Object/prototype/toString/Object.prototype.toString.call-regexp.js	sloppy
-fail	built-ins/Object/prototype/toString/Object.prototype.toString.call-regexp.js	strict
 fail	built-ins/Object/prototype/toString/symbol-tag-non-str-bigint.js	sloppy
 fail	built-ins/Object/prototype/toString/symbol-tag-non-str-bigint.js	strict
 fail	built-ins/Object/prototype/toString/symbol-tag-override-bigint.js	sloppy
 fail	built-ins/Object/prototype/toString/symbol-tag-override-bigint.js	strict
-fail	built-ins/Object/prototype/toString/symbol-tag-override-instances.js	sloppy
-fail	built-ins/Object/prototype/toString/symbol-tag-override-instances.js	strict
-fail	built-ins/Object/seal/object-seal-o-is-a-reg-exp-object.js	sloppy
-fail	built-ins/Object/seal/object-seal-o-is-a-reg-exp-object.js	strict
-fail	built-ins/Object/seal/object-seal-p-is-own-property-of-a-reg-exp-object-that-uses-object-s-get-own-property.js	sloppy
-fail	built-ins/Object/seal/object-seal-p-is-own-property-of-a-reg-exp-object-that-uses-object-s-get-own-property.js	strict
 fail	built-ins/Object/seal/seal-arraybuffer.js	sloppy
 fail	built-ins/Object/seal/seal-arraybuffer.js	strict
 fail	built-ins/Object/seal/seal-bigint64array.js	sloppy
@@ -706,8 +470,6 @@ fail	built-ins/Object/seal/seal-int32array.js	sloppy
 fail	built-ins/Object/seal/seal-int32array.js	strict
 fail	built-ins/Object/seal/seal-int8array.js	sloppy
 fail	built-ins/Object/seal/seal-int8array.js	strict
-fail	built-ins/Object/seal/seal-regexp.js	sloppy
-fail	built-ins/Object/seal/seal-regexp.js	strict
 fail	built-ins/Object/seal/seal-sharedarraybuffer.js	sloppy
 fail	built-ins/Object/seal/seal-sharedarraybuffer.js	strict
 fail	built-ins/Object/seal/seal-uint16array.js	sloppy
@@ -722,14 +484,6 @@ fail	built-ins/Object/seal/seal-weakref.js	sloppy
 fail	built-ins/Object/seal/seal-weakref.js	strict
 fail	built-ins/Object/setPrototypeOf/bigint.js	sloppy
 fail	built-ins/Object/setPrototypeOf/bigint.js	strict
-fail	built-ins/Proxy/defineProperty/trap-is-null-target-is-proxy.js	sloppy
-fail	built-ins/Proxy/defineProperty/trap-is-null-target-is-proxy.js	strict
-fail	built-ins/Proxy/deleteProperty/trap-is-null-target-is-proxy.js	sloppy
-fail	built-ins/Proxy/deleteProperty/trap-is-null-target-is-proxy.js	strict
-fail	built-ins/Proxy/get/trap-is-missing-target-is-proxy.js	sloppy
-fail	built-ins/Proxy/get/trap-is-missing-target-is-proxy.js	strict
-fail	built-ins/Proxy/getOwnPropertyDescriptor/trap-is-undefined-target-is-proxy.js	sloppy
-fail	built-ins/Proxy/getOwnPropertyDescriptor/trap-is-undefined-target-is-proxy.js	strict
 fail	built-ins/Proxy/has/call-with.js	sloppy
 fail	built-ins/Proxy/has/null-handler-using-with.js	sloppy
 fail	built-ins/Proxy/has/return-false-target-not-extensible-using-with.js	sloppy
@@ -737,15 +491,9 @@ fail	built-ins/Proxy/has/return-false-target-prop-exists-using-with.js	sloppy
 fail	built-ins/Proxy/has/return-false-targetdesc-not-configurable-using-with.js	sloppy
 fail	built-ins/Proxy/has/return-is-abrupt-with.js	sloppy
 fail	built-ins/Proxy/has/return-true-target-prop-exists-using-with.js	sloppy
-fail	built-ins/Proxy/has/trap-is-missing-target-is-proxy.js	sloppy
-fail	built-ins/Proxy/has/trap-is-missing-target-is-proxy.js	strict
 fail	built-ins/Proxy/has/trap-is-not-callable-using-with.js	sloppy
 fail	built-ins/Proxy/has/trap-is-undefined-using-with.js	sloppy
-fail	built-ins/Proxy/isExtensible/trap-is-missing-target-is-proxy.js	sloppy
-fail	built-ins/Proxy/isExtensible/trap-is-missing-target-is-proxy.js	strict
 fail	built-ins/Proxy/revocable/tco-fn-realm.js	strict
-fail	built-ins/Proxy/set/trap-is-missing-target-is-proxy.js	sloppy
-fail	built-ins/Proxy/set/trap-is-missing-target-is-proxy.js	strict
 fail	built-ins/Set/bigint-number-same-value.js	sloppy
 fail	built-ins/Set/bigint-number-same-value.js	strict
 fail	built-ins/Set/prototype/difference/called-with-object.js	sloppy
@@ -795,309 +543,27 @@ fail	built-ins/Set/valid-values.js	strict
 fail	built-ins/String/S15.5.5.1_A4_T1.js	sloppy
 fail	built-ins/String/fromCharCode/touint16-tonumber-throws-bigint.js	sloppy
 fail	built-ins/String/fromCharCode/touint16-tonumber-throws-bigint.js	strict
-fail	built-ins/String/prototype/endsWith/return-abrupt-from-searchstring-regexp-test.js	sloppy
-fail	built-ins/String/prototype/endsWith/return-abrupt-from-searchstring-regexp-test.js	strict
-fail	built-ins/String/prototype/endsWith/searchstring-is-regexp-throws.js	sloppy
-fail	built-ins/String/prototype/endsWith/searchstring-is-regexp-throws.js	strict
-fail	built-ins/String/prototype/includes/return-abrupt-from-searchstring-regexp-test.js	sloppy
-fail	built-ins/String/prototype/includes/return-abrupt-from-searchstring-regexp-test.js	strict
-fail	built-ins/String/prototype/includes/searchstring-is-regexp-throws.js	sloppy
-fail	built-ins/String/prototype/includes/searchstring-is-regexp-throws.js	strict
 fail	built-ins/String/prototype/indexOf/position-tointeger-bigint.js	sloppy
 fail	built-ins/String/prototype/indexOf/position-tointeger-bigint.js	strict
 fail	built-ins/String/prototype/indexOf/searchstring-tostring-bigint.js	sloppy
 fail	built-ins/String/prototype/indexOf/searchstring-tostring-bigint.js	strict
 fail	built-ins/String/prototype/isWellFormed/to-string-primitive.js	sloppy
 fail	built-ins/String/prototype/isWellFormed/to-string-primitive.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T14.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T14.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T4.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T4.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T6.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T6.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T7.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T7.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T8.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T8.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T9.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T9.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T10.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T10.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T11.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T11.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T12.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T12.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T13.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T13.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T14.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T14.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T15.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T15.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T16.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T16.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T17.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T17.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T18.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T18.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T2.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T2.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T3.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T3.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T4.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T4.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T5.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T5.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T6.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T6.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T7.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T7.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T8.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T8.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T9.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A2_T9.js	strict
-fail	built-ins/String/prototype/match/cstm-matcher-is-null.js	sloppy
-fail	built-ins/String/prototype/match/cstm-matcher-is-null.js	strict
 fail	built-ins/String/prototype/match/cstm-matcher-on-bigint-primitive.js	sloppy
 fail	built-ins/String/prototype/match/cstm-matcher-on-bigint-primitive.js	strict
-fail	built-ins/String/prototype/match/duplicate-named-groups-properties.js	sloppy
-fail	built-ins/String/prototype/match/duplicate-named-groups-properties.js	strict
-fail	built-ins/String/prototype/match/duplicate-named-indices-groups-properties.js	sloppy
-fail	built-ins/String/prototype/match/duplicate-named-indices-groups-properties.js	strict
-fail	built-ins/String/prototype/match/invoke-builtin-match.js	sloppy
-fail	built-ins/String/prototype/match/invoke-builtin-match.js	strict
-fail	built-ins/String/prototype/match/regexp-prototype-match-v-u-flag.js	sloppy
-fail	built-ins/String/prototype/match/regexp-prototype-match-v-u-flag.js	strict
-fail	built-ins/String/prototype/match/this-value-not-obj-coercible.js	sloppy
-fail	built-ins/String/prototype/match/this-value-not-obj-coercible.js	strict
 fail	built-ins/String/prototype/matchAll/cstm-matchall-on-bigint-primitive.js	sloppy
 fail	built-ins/String/prototype/matchAll/cstm-matchall-on-bigint-primitive.js	strict
-fail	built-ins/String/prototype/matchAll/cstm-matchall-on-boolean-primitive.js	sloppy
-fail	built-ins/String/prototype/matchAll/cstm-matchall-on-boolean-primitive.js	strict
-fail	built-ins/String/prototype/matchAll/cstm-matchall-on-number-primitive.js	sloppy
-fail	built-ins/String/prototype/matchAll/cstm-matchall-on-number-primitive.js	strict
-fail	built-ins/String/prototype/matchAll/cstm-matchall-on-string-primitive.js	sloppy
-fail	built-ins/String/prototype/matchAll/cstm-matchall-on-string-primitive.js	strict
-fail	built-ins/String/prototype/matchAll/flags-nonglobal-throws.js	sloppy
-fail	built-ins/String/prototype/matchAll/flags-nonglobal-throws.js	strict
-fail	built-ins/String/prototype/matchAll/flags-undefined-throws.js	sloppy
-fail	built-ins/String/prototype/matchAll/flags-undefined-throws.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-get-matchAll-throws.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-get-matchAll-throws.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-is-null.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-is-null.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-is-undefined-or-null-invokes-matchAll.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-is-undefined-or-null-invokes-matchAll.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-is-undefined.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-is-undefined.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-matchAll-is-undefined-or-null.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-matchAll-is-undefined-or-null.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-matchAll-not-callable.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-matchAll-not-callable.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-matchAll-throws.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-matchAll-throws.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-prototype-get-matchAll-throws.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-prototype-get-matchAll-throws.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-prototype-has-no-matchAll.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-prototype-has-no-matchAll.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-prototype-matchAll-invocation.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-prototype-matchAll-invocation.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-prototype-matchAll-throws.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-prototype-matchAll-throws.js	strict
-fail	built-ins/String/prototype/matchAll/regexp-prototype-matchAll-v-u-flag.js	sloppy
-fail	built-ins/String/prototype/matchAll/regexp-prototype-matchAll-v-u-flag.js	strict
-fail	built-ins/String/prototype/matchAll/toString-this-val.js	sloppy
-fail	built-ins/String/prototype/matchAll/toString-this-val.js	strict
-fail	built-ins/String/prototype/replace/15.5.4.11-1.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A12.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A1_T14.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A1_T14.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A1_T15.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A1_T15.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A1_T16.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A1_T16.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A1_T17.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A1_T17.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A1_T8.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A1_T8.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T1.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T1.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T10.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T10.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T2.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T2.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T3.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T3.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T4.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T4.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T5.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T5.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T6.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T6.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T7.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T7.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T8.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T8.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T9.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A2_T9.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A3_T1.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A3_T1.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A3_T2.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A3_T2.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A3_T3.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A3_T3.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A4_T1.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A4_T1.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A4_T2.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A4_T2.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A4_T3.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A4_T3.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A4_T4.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A4_T4.js	strict
-fail	built-ins/String/prototype/replace/S15.5.4.11_A5_T1.js	sloppy
-fail	built-ins/String/prototype/replace/S15.5.4.11_A5_T1.js	strict
 fail	built-ins/String/prototype/replace/cstm-replace-on-bigint-primitive.js	sloppy
 fail	built-ins/String/prototype/replace/cstm-replace-on-bigint-primitive.js	strict
-fail	built-ins/String/prototype/replace/regexp-capture-by-index.js	sloppy
-fail	built-ins/String/prototype/replace/regexp-capture-by-index.js	strict
-fail	built-ins/String/prototype/replace/regexp-prototype-replace-v-u-flag.js	sloppy
-fail	built-ins/String/prototype/replace/regexp-prototype-replace-v-u-flag.js	strict
-fail	built-ins/String/prototype/replace/replaceValue-evaluation-order-regexp-object.js	sloppy
-fail	built-ins/String/prototype/replace/replaceValue-evaluation-order-regexp-object.js	strict
 fail	built-ins/String/prototype/replaceAll/cstm-replaceall-on-bigint-primitive.js	sloppy
 fail	built-ins/String/prototype/replaceAll/cstm-replaceall-on-bigint-primitive.js	strict
-fail	built-ins/String/prototype/replaceAll/getSubstitution-0x0024-0x003C.js	sloppy
-fail	built-ins/String/prototype/replaceAll/getSubstitution-0x0024-0x003C.js	strict
-fail	built-ins/String/prototype/replaceAll/getSubstitution-0x0024N.js	sloppy
-fail	built-ins/String/prototype/replaceAll/getSubstitution-0x0024N.js	strict
-fail	built-ins/String/prototype/replaceAll/getSubstitution-0x0024NN.js	sloppy
-fail	built-ins/String/prototype/replaceAll/getSubstitution-0x0024NN.js	strict
-fail	built-ins/String/prototype/replaceAll/searchValue-flags-no-g-throws.js	sloppy
-fail	built-ins/String/prototype/replaceAll/searchValue-flags-no-g-throws.js	strict
-fail	built-ins/String/prototype/replaceAll/searchValue-get-flags-abrupt.js	sloppy
-fail	built-ins/String/prototype/replaceAll/searchValue-get-flags-abrupt.js	strict
-fail	built-ins/String/prototype/replaceAll/searchValue-replacer-RegExp-call-fn.js	sloppy
-fail	built-ins/String/prototype/replaceAll/searchValue-replacer-RegExp-call-fn.js	strict
-fail	built-ins/String/prototype/replaceAll/searchValue-replacer-RegExp-call.js	sloppy
-fail	built-ins/String/prototype/replaceAll/searchValue-replacer-RegExp-call.js	strict
-fail	built-ins/String/prototype/replaceAll/searchValue-replacer-before-tostring.js	sloppy
-fail	built-ins/String/prototype/replaceAll/searchValue-replacer-before-tostring.js	strict
-fail	built-ins/String/prototype/replaceAll/searchValue-replacer-call.js	sloppy
-fail	built-ins/String/prototype/replaceAll/searchValue-replacer-call.js	strict
-fail	built-ins/String/prototype/replaceAll/searchValue-tostring-regexp.js	sloppy
-fail	built-ins/String/prototype/replaceAll/searchValue-tostring-regexp.js	strict
-fail	built-ins/String/prototype/search/S15.5.4.12_A1_T14.js	sloppy
-fail	built-ins/String/prototype/search/S15.5.4.12_A1_T14.js	strict
-fail	built-ins/String/prototype/search/S15.5.4.12_A2_T3.js	sloppy
-fail	built-ins/String/prototype/search/S15.5.4.12_A2_T3.js	strict
-fail	built-ins/String/prototype/search/S15.5.4.12_A2_T4.js	sloppy
-fail	built-ins/String/prototype/search/S15.5.4.12_A2_T4.js	strict
-fail	built-ins/String/prototype/search/S15.5.4.12_A2_T5.js	sloppy
-fail	built-ins/String/prototype/search/S15.5.4.12_A2_T5.js	strict
-fail	built-ins/String/prototype/search/S15.5.4.12_A3_T1.js	sloppy
-fail	built-ins/String/prototype/search/S15.5.4.12_A3_T1.js	strict
-fail	built-ins/String/prototype/search/S15.5.4.12_A3_T2.js	sloppy
-fail	built-ins/String/prototype/search/S15.5.4.12_A3_T2.js	strict
-fail	built-ins/String/prototype/search/cstm-search-is-null.js	sloppy
-fail	built-ins/String/prototype/search/cstm-search-is-null.js	strict
 fail	built-ins/String/prototype/search/cstm-search-on-bigint-primitive.js	sloppy
 fail	built-ins/String/prototype/search/cstm-search-on-bigint-primitive.js	strict
-fail	built-ins/String/prototype/search/invoke-builtin-search-searcher-undef.js	sloppy
-fail	built-ins/String/prototype/search/invoke-builtin-search-searcher-undef.js	strict
-fail	built-ins/String/prototype/search/invoke-builtin-search.js	sloppy
-fail	built-ins/String/prototype/search/invoke-builtin-search.js	strict
-fail	built-ins/String/prototype/search/regexp-prototype-search-v-flag.js	sloppy
-fail	built-ins/String/prototype/search/regexp-prototype-search-v-flag.js	strict
-fail	built-ins/String/prototype/search/regexp-prototype-search-v-u-flag.js	sloppy
-fail	built-ins/String/prototype/search/regexp-prototype-search-v-u-flag.js	strict
-fail	built-ins/String/prototype/search/this-value-not-obj-coercible.js	sloppy
-fail	built-ins/String/prototype/search/this-value-not-obj-coercible.js	strict
-fail	built-ins/String/prototype/split/argument-is-new-reg-exp-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/argument-is-new-reg-exp-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/argument-is-reg-exp-a-z-and-instance-is-string-abc.js	sloppy
-fail	built-ins/String/prototype/split/argument-is-reg-exp-a-z-and-instance-is-string-abc.js	strict
-fail	built-ins/String/prototype/split/argument-is-regexp-a-z-and-instance-is-string-abc.js	sloppy
-fail	built-ins/String/prototype/split/argument-is-regexp-a-z-and-instance-is-string-abc.js	strict
-fail	built-ins/String/prototype/split/argument-is-regexp-and-instance-is-number.js	sloppy
-fail	built-ins/String/prototype/split/argument-is-regexp-and-instance-is-number.js	strict
-fail	built-ins/String/prototype/split/argument-is-regexp-d-and-instance-is-string-dfe23iu-34-65.js	sloppy
-fail	built-ins/String/prototype/split/argument-is-regexp-d-and-instance-is-string-dfe23iu-34-65.js	strict
-fail	built-ins/String/prototype/split/argument-is-regexp-l-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/argument-is-regexp-l-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/argument-is-regexp-reg-exp-d-and-instance-is-string-dfe23iu-34-65.js	sloppy
-fail	built-ins/String/prototype/split/argument-is-regexp-reg-exp-d-and-instance-is-string-dfe23iu-34-65.js	strict
-fail	built-ins/String/prototype/split/argument-is-regexp-s-and-instance-is-string-a-b-c-de-f.js	sloppy
-fail	built-ins/String/prototype/split/argument-is-regexp-s-and-instance-is-string-a-b-c-de-f.js	strict
-fail	built-ins/String/prototype/split/argument-is-regexp-x-and-instance-is-string-a-b-c-de-f.js	sloppy
-fail	built-ins/String/prototype/split/argument-is-regexp-x-and-instance-is-string-a-b-c-de-f.js	strict
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-0-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-0-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-1-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-1-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-2-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-2-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-3-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-3-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-4-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-4-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-hi-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-hi-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-undefined-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-undefined-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-void-0-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-new-reg-exp-and-void-0-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-0-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-0-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-1-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-1-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-2-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-2-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-3-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-3-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-4-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-4-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-hi-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-hi-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-undefined-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-undefined-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-void-0-and-instance-is-string-hello.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-regexp-l-and-void-0-and-instance-is-string-hello.js	strict
-fail	built-ins/String/prototype/split/arguments-are-regexp-s-and-3-and-instance-is-string-a-b-c-de-f.js	sloppy
-fail	built-ins/String/prototype/split/arguments-are-regexp-s-and-3-and-instance-is-string-a-b-c-de-f.js	strict
-fail	built-ins/String/prototype/split/call-split-2-instance-is-string-one-two-three-four-five.js	sloppy
-fail	built-ins/String/prototype/split/call-split-2-instance-is-string-one-two-three-four-five.js	strict
-fail	built-ins/String/prototype/split/call-split-new-reg-exp.js	sloppy
-fail	built-ins/String/prototype/split/call-split-new-reg-exp.js	strict
 fail	built-ins/String/prototype/split/cstm-split-on-bigint-primitive.js	sloppy
 fail	built-ins/String/prototype/split/cstm-split-on-bigint-primitive.js	strict
-fail	built-ins/String/prototype/split/separator-regexp-comma-instance-is-string-one-1-two-2-four-4.js	sloppy
-fail	built-ins/String/prototype/split/separator-regexp-comma-instance-is-string-one-1-two-2-four-4.js	strict
-fail	built-ins/String/prototype/split/separator-regexp-limit-string-via-eval.js	sloppy
-fail	built-ins/String/prototype/split/separator-regexp-limit-string-via-eval.js	strict
-fail	built-ins/String/prototype/split/separator-regexp.js	sloppy
-fail	built-ins/String/prototype/split/separator-regexp.js	strict
-fail	built-ins/String/prototype/split/transferred-to-number-separator-override-tostring-returns-regexp.js	sloppy
-fail	built-ins/String/prototype/split/transferred-to-number-separator-override-tostring-returns-regexp.js	strict
-fail	built-ins/String/prototype/startsWith/return-abrupt-from-searchstring-regexp-test.js	sloppy
-fail	built-ins/String/prototype/startsWith/return-abrupt-from-searchstring-regexp-test.js	strict
-fail	built-ins/String/prototype/startsWith/searchstring-is-regexp-throws.js	sloppy
-fail	built-ins/String/prototype/startsWith/searchstring-is-regexp-throws.js	strict
-fail	built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T14.js	sloppy
-fail	built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T14.js	strict
-fail	built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T14.js	sloppy
-fail	built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T14.js	strict
-fail	built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T14.js	sloppy
-fail	built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T14.js	strict
 fail	built-ins/String/prototype/toString/non-generic-realm.js	sloppy
 fail	built-ins/String/prototype/toString/non-generic-realm.js	strict
-fail	built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T14.js	sloppy
-fail	built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T14.js	strict
 fail	built-ins/String/prototype/toWellFormed/to-string-primitive.js	sloppy
 fail	built-ins/String/prototype/toWellFormed/to-string-primitive.js	strict
-fail	built-ins/String/prototype/trim/15.5.4.20-2-49.js	sloppy
-fail	built-ins/String/prototype/trim/15.5.4.20-2-49.js	strict
 fail	built-ins/String/prototype/valueOf/non-generic-realm.js	sloppy
 fail	built-ins/String/prototype/valueOf/non-generic-realm.js	strict
-fail	built-ins/Symbol/species/builtin-getter-name.js	sloppy
-fail	built-ins/Symbol/species/builtin-getter-name.js	strict
-fail	built-ins/Symbol/species/subclassing.js	sloppy
-fail	built-ins/Symbol/species/subclassing.js	strict

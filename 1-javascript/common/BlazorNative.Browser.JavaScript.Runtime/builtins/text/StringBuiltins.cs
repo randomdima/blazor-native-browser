@@ -4,7 +4,7 @@ using static BlazorNative.Browser.JavaScript.Builtins;
 
 namespace BlazorNative.Browser.JavaScript;
 
-/// <summary>String and String.prototype (ECMA-262 §22.1), without the RegExp-based methods' regex paths (JS5).</summary>
+/// <summary>String and String.prototype (ECMA-262 §22.1); the RegExp-based methods hand over to RegExp's Symbol methods.</summary>
 static class StringBuiltins
 {
     public static void Install(Realm r)
@@ -324,14 +324,7 @@ static class StringBuiltins
         return -1;
     }
 
-    /// <summary>IsRegExp (§7.2.8).</summary>
-    static bool IsRegExp(JsValue v)
-    {
-        if (v.O is not JsObject o)
-            return false;
-        var match = o.Get(JsSymbol.Match);
-        return match.IsUndefined ? o.BuiltinTag == "RegExp" : Conversions.ToBoolean(match);
-    }
+    static bool IsRegExp(JsValue v) => RegExpBuiltins.IsRegExp(v);
 
     /// <summary>matchAll's and replaceAll's check that a regular expression argument has the <c>g</c> flag.</summary>
     static void RequireGlobalIfRegExp(JsValue v, string method)
@@ -351,24 +344,7 @@ static class StringBuiltins
         if (regexp.IsObject && Operators.GetMethod(regexp, symbol) is { } own)
             return own.Call1(regexp, t);
         string s = Conversions.ToString(t);
-        string pattern = regexp.IsUndefined ? "" : Conversions.ToString(regexp);
-        if (r.RegExpConstructor is null && flags is null && pattern.AsSpan().IndexOfAny(@"^$\.*+?()[]{}|") < 0)
-        {
-            // A pattern without syntax matches itself: what a RegExp would give, before RegExp exists.
-            int index = s.IndexOf(pattern, StringComparison.Ordinal);
-            if (symbol == JsSymbol.Search)
-                return index;
-            if (index < 0)
-                return JsValue.Null;
-            var match = r.NewArray([pattern]);
-            match.CreateDataProperty("index", index);
-            match.CreateDataProperty("input", s);
-            match.CreateDataProperty("groups", JsValue.Undefined);
-            return match;
-        }
-        if (r.RegExpConstructor is null)
-            throw JsException.SyntaxError($"String.prototype.{method} needs RegExp, which is not supported yet (Browser-Plan JS5)");
-        var rx = r.RegExpConstructor.Construct([pattern, flags is null ? JsValue.Undefined : flags], r.RegExpConstructor);
+        var rx = RegExpBuiltins.Create(r, regexp, flags is null ? JsValue.Undefined : flags);
         return Operators.Call(rx.Get(symbol), rx, [s]);
     }
 

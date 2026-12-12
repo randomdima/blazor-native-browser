@@ -101,8 +101,7 @@ sealed partial class FunctionEmitter
                 il.Emit(OpCodes.Ldsfld, R.Null);
                 return Kind.Value;
             case RegExpLiteral re:
-                il.Emit(OpCodes.Ldstr, re.RegExp.Pattern);
-                il.Emit(OpCodes.Ldstr, re.RegExp.Flags);
+                EmitConstant(new RegExpSite(re.RegExp.Pattern, re.RegExp.Flags));
                 LoadRealm();
                 Call(nameof(Op.RegExpLiteral));
                 return Kind.Value;
