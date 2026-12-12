@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The browser app as a package (the Pack target): published framework-dependent into apps/browser/, for a runtime
+       that puts it on its disk (os.net's image, as Blazor Native's BlazorNative.Samples). Not for building against. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>Blazor Native Browser, published framework-dependent: for runtimes that install it as an app.</Description>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- NU5128, NU5100: no lib/ folder, and assemblies outside it, by design: the app is run, not referenced. -->
+    <NoWarn>$(NoWarn);NU5128;NU5100</NoWarn>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddBrowserApp</TargetsForTfmSpecificContentInPackage>
+    <AppsPublishDir>$(BaseIntermediateOutputPath)apps/</AppsPublishDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <BrowserApp Include="app/BlazorNative.Browser.App/BlazorNative.Browser.App.csproj" Folder="browser" />
+  </ItemGroup>
+  <!-- Built under this project's global properties, then published without building (as BlazorNative.Samples does, for
+       the reason its comment gives: a Publish with properties of its own builds every reference again). -->
+  <Target Name="AddBrowserApp">
+    <RemoveDir Directories="$(AppsPublishDir)" />
+    <MSBuild Projects="@(BrowserApp)" Targets="Build" Properties="Configuration=$(Configuration)" />
+    <MSBuild Projects="@(BrowserApp)" Targets="Publish" Properties="Configuration=$(Configuration);NoBuild=true;PublishDir=$([System.IO.Path]::GetFullPath('$(AppsPublishDir)'))%(BrowserApp.Folder)/" />
+    <ItemGroup>
+      <_AppFile Include="$(AppsPublishDir)**/*" Exclude="$(AppsPublishDir)**/*.pdb" />
+      <TfmSpecificPackageFile Include="@(_AppFile)" PackagePath="apps/" />
+    </ItemGroup>
+  </Target>
+</Project>

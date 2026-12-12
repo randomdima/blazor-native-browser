@@ -16,6 +16,14 @@ Findings, gotchas, tools and environment facts that are not decisions (those are
 - **Inline `svg` is parsed, not drawn** (Blazor Native's Design.md §3.4): the toolbar's icons are SVG files in `wwwroot` shown as `img`, their strokes in explicit colours (`currentColor` is black in an image).
 - **The app tests need a Vulkan device:** `AppTests` runs `browser.dll` headless (exit code 3 without one fails the test), with a local `HttpListener` server, and keeps each run's last frame and log in `build/test-results/browser/` to be looked at.
 
+## On os.net
+
+- **The browser reaches os.net as a package** (`-t:Pack`, `BlazorNative.Browser.Apps`), which os.net's `4-apps/ui/browser` unpacks for its data disk; os.net's `NuGet.config` names `../blazor-native-browser/build/packages`. Pack, then build os.net's image (`dotnet build -p:Image=browser` there): its restore takes the new contents, as packing again drops the version from the NuGet cache.
+- **Reading its screen in QEMU:** os.net's `/screen` cannot read back an app's Venus scanout (`Unreadable: browser's lease of the virtio-gpu scanout`); QEMU's VNC (127.0.0.1:5900 with `--headless`) can. On the device `/screen` (`osnet-remote screen FILE`) reads the AMD scanout.
+- **Driving it:** `osnet-remote input -` takes `click X Y`, `key end`, `key shift+home`, `type TEXT`, `key enter`, `wait MS` lines, in device px (the device's 200 % doubles the CSS px: the address at about (1200, 44), Back at (48, 44)).
+- **A test server for the device:** the development machine's firewall refuses the LAN's connections to an ad-hoc port, so the device's pages were files put on its `/disk` (`osnet-remote put`) and `http://example.com/` over the internet; QEMU's guest reaches the development machine's loopback as `10.0.2.2`.
+- **Trying a change on os.net without an image:** `osnet-remote put` the new `browser.dll` over `/disk/apps/browser.dll` and `start browser`; os.net builds the reflection metadata of a changed assembly at its start.
+
 ## test262
 
 - **Fetching:** the `Test262` target fetches test262 once, at `Test262Commit` (`common/build/Test262.targets`), as a shallow, sparse, blob-filtered git checkout of `test/` and `harness/` into `build/deps/test262` (about 15 s); the commit checked out is compared with the pin, and `build/deps/test262.complete` holds it so a later run does not fetch. Changing the pin fetches again.

@@ -1,6 +1,6 @@
 <Project DefaultTargets="Build">
   <!-- The build's root: `dotnet build BlazorNative.Browser.proj` builds every project BlazorNative.Browser.slnx lists; the
-       rest are targets (`-t:Test`, `-t:Test262`). A plain project over the solution, as Blazor Native's BlazorNative.proj:
+       rest are targets (`-t:Test`, `-t:Test262`, `-t:Pack`). A plain project over the solution, as Blazor Native's BlazorNative.proj:
        the solution stays the one list of projects. With both files at the root a bare `dotnet build` fails with MSB1011:
        name one.
 
@@ -36,4 +36,5 @@
 
   <Import Project="common/build/Tests.targets" />
   <Import Project="common/build/Test262.targets" />
+  <Import Project="common/build/Pack.targets" />
 </Project>

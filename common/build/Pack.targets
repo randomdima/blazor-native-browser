@@ -1,0 +1,16 @@
+<Project>
+  <!-- Pack: the browser app as a package in build/packages (3-browser/BlazorNative.Browser.Apps.csproj), for os.net's
+       image. Packing a version again drops that version from the NuGet cache (NUGET_PACKAGES, else ~/.nuget/packages), so
+       a consumer restores the new contents, as Blazor Native's Pack does. -->
+  <PropertyGroup>
+    <BrowserPackageVersion>0.1.0-dev</BrowserPackageVersion>
+    <NuGetCache>$([MSBuild]::EnsureTrailingSlash($([MSBuild]::ValueOrDefault('$(NUGET_PACKAGES)', '$([System.Environment]::GetFolderPath(SpecialFolder.UserProfile))/.nuget/packages'))))</NuGetCache>
+  </PropertyGroup>
+
+  <Target Name="Pack">
+    <Delete Files="$(BuildDir)packages/BlazorNative.Browser.Apps.$(BrowserPackageVersion).nupkg" />
+    <Exec Command="&quot;$(Dotnet)&quot; pack 3-browser/BlazorNative.Browser.Apps.csproj -c Release --nologo -v q -o &quot;$(BuildDir)packages&quot; -p:Version=$(BrowserPackageVersion)" />
+    <RemoveDir Directories="$(NuGetCache)blazornative.browser.apps/$(BrowserPackageVersion)" />
+    <Message Importance="high" Text="$(BuildDir)packages/BlazorNative.Browser.Apps.$(BrowserPackageVersion).nupkg" />
+  </Target>
+</Project>

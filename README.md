@@ -36,6 +36,7 @@ The build's root is `BlazorNative.Browser.proj`; its targets are in `common/buil
 | `dotnet build BlazorNative.Browser.proj -t:Test` | Builds, then the tree check (the docs' links, host code apart, the folder, layer and project rules) and `BlazorNative.Browser.Tests`; results in `build/test-results`. |
 | `dotnet build BlazorNative.Browser.proj -t:Test262` | Fetches test262 at its pinned commit into `build/deps/test262` (once), runs the JS1 gate subset (`common/tests/test262-subsets/js1.txt`) in-process through the compiler (`compile` engine: a fresh realm per test, eager parse) and writes pass rates per directory and per feature to `build/test262/compile-js1.md`, a summary on stdout. Fails when a directory's or feature's rate drops below the stored baseline `common/tests/test262-baselines/compile-js1.tsv`; `-p:Test262Accept=true` records the run as the new baseline. `-p:Test262Subset=none` runs the whole suite, `-p:Test262Engine=parse` only Acornima's parse phase, `-p:Test262Filter="language/expressions built-ins/Array"` some directories (not compared). |
 | `dotnet run --file common/tools/tree-check.cs -- --report` | The tree check alone, listing violations without failing. |
+| `dotnet build BlazorNative.Browser.proj -t:Pack` | Packs the browser app, published framework-dependent, as `build/packages/BlazorNative.Browser.Apps.0.1.0-dev.nupkg`, for os.net's image; packing again drops that version from the NuGet cache. |
 | `dotnet clean BlazorNative.Browser.proj` | Deletes `build/`, the fetched test262 with it. |
 
 ## Running the browser
@@ -50,5 +51,7 @@ The toolbar has Back, Reload, the address (Enter goes there: a URL, a host such 
 
 Headless, as Blazor Native's apps run (its README, Building): `BLAZOR_NATIVE_PLATFORM=Headless` draws off screen, `BLAZOR_NATIVE_HEADLESS_PNG=FILE` writes the last frame, `BLAZOR_NATIVE_HEADLESS_INPUT="wait 800; click 600,22; key End; key Shift+Home; type localhost:8080; key Enter"` drives it.
 
-What shows: well-formed pages (Blazor Native's strict parser; most real sites show the error page with its diagnostics until its spec HTML parser, Browser-Plan §4.2), their stylesheets and PNG and SVG images. No JavaScript runs yet. Under os.net's desktop as a view (a tab) the content area cannot show pages yet (Browser-Plan §4.2, Tech-Debt B2).
+What shows: well-formed pages (Blazor Native's strict parser; most real sites show the error page with its diagnostics until its spec HTML parser, Browser-Plan §4.2), their stylesheets and PNG and SVG images. No JavaScript runs yet.
+
+On os.net: pack it here (`-t:Pack`), then in os.net `dotnet run --project common/tools/qemu -- --image=browser` boots into it full screen (os.net's `4-apps/ui/README.md`). From the desktop's home screen it opens as a tab, where the content area cannot show pages yet (Browser-Plan §4.2, Tech-Debt B2).
 
