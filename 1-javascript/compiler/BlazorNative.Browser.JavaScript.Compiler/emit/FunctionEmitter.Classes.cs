@@ -132,9 +132,12 @@ sealed partial class FunctionEmitter
                     }
                     else
                         keys = instanceKeys;
+                    // The key first, into a local: a computed key may suspend (await), which needs the stack empty.
+                    EmitKey(pd.Key, pd.Computed);
+                    il.Emit(OpCodes.Stloc, key);
                     il.Emit(OpCodes.Ldloc, keys);
                     il.Emit(OpCodes.Ldc_I4, e.KeyIndex);
-                    EmitKey(pd.Key, pd.Computed);
+                    il.Emit(OpCodes.Ldloc, key);
                     il.Emit(OpCodes.Stelem_Ref);
                     break;
                 }

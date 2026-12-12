@@ -23,6 +23,8 @@ enum BindingKind
     This,
     NewTarget,
     Arguments,
+    /// <summary>A module's import binding: read through its <see cref="Binding.ImportCell"/>, never written.</summary>
+    Import,
 }
 
 enum ScopeKind { Script, Function, Block, Catch, Class, Switch, Loop }
@@ -54,6 +56,8 @@ sealed class Binding
     public bool IsNumber;
     /// <summary>Writes, for the numeric inference: declarators, assignments and updates.</summary>
     public List<Node> Writes;
+    /// <summary>For an import binding: where it reads, set when the module links.</summary>
+    public ImportCell ImportCell;
     /// <summary>Source starts of the binding's references, for the numeric inference's checks.</summary>
     public List<int> References;
 
@@ -61,7 +65,7 @@ sealed class Binding
     /// <summary>Has a temporal dead zone: a lexical binding, or a parameter of a list with parameter expressions (an
     /// earlier default may read a later parameter before it is bound).</summary>
     public bool HasTdz => IsLexical || Kind == BindingKind.Parameter && DeclarationEnd > 0;
-    public bool IsConst => Kind is BindingKind.Const or BindingKind.ClassInner;
+    public bool IsConst => Kind is BindingKind.Const or BindingKind.ClassInner or BindingKind.Import;
 
     public override string ToString() => $"{Name}:{Kind}{(Captured ? " captured" : "")}{(IsNumber ? " number" : "")}";
 }
@@ -137,6 +141,8 @@ sealed class FunctionInfo
     public bool UsesRuntimeAsync(CompileOptions options) => IsAsync && !IsGenerator && options.RuntimeAsync;
     /// <summary>A class constructor with no source: <c>constructor(...args) { super(...args) }</c> or empty.</summary>
     public bool IsDefaultConstructor;
+    /// <summary>For a module's top level: its imports and exports.</summary>
+    public ModuleAnalysis Module;
     /// <summary>For a class constructor or initializer: the class.</summary>
     public ClassInfo Class;
     /// <summary>For an initializer: the elements it runs, in order.</summary>

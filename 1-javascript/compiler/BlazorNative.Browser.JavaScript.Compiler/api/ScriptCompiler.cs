@@ -19,6 +19,8 @@ public sealed class CompileOptions
     /// <remarks>The environment variable <c>BNB_JS_RUNTIME_ASYNC=1</c> turns it on by default, for measuring the two.</remarks>
     public bool RuntimeAsync { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_RUNTIME_ASYNC") == "1";
     public string SourceName { get; init; } = "script";
+    /// <summary>The URL <c>import()</c> in a script resolves against (the host's module loader decides what null means).</summary>
+    public string BaseUrl { get; init; }
     /// <summary>Strict eval code: parsed as strict code, its top-level declarations its own, not the global object's.</summary>
     public bool StrictEval { get; init; }
 }
@@ -114,6 +116,30 @@ public static class ScriptCompiler
 
     public static JsValue Evaluate(Realm realm, string source, CompileOptions options = null) => Compile(realm, source, options).Run();
 
+    /// <summary>ParseModule: compiles a module's source into its record, at <paramref name="url"/> in the realm's module
+    /// map's terms; a syntax error is thrown as a JavaScript SyntaxError.</summary>
+    public static ModuleRecord CompileModule(Realm realm, string url, string source, CompileOptions options = null)
+    {
+        var unit = new CompilationUnit(realm, source, options ?? new CompileOptions { SourceName = url });
+        return ModuleRecord.FromSource(realm, url, unit.CompileModule());
+    }
+
+    /// <summary>Loads, links and evaluates the module graph at <paramref name="specifier"/> through the realm's module
+    /// loader, as a top-level <c>import()</c>: a promise of the module's namespace.</summary>
+    public static JsValue ImportModule(Realm realm, string specifier, string referrerUrl = null)
+    {
+        var previous = Realm.CurrentOrNull;
+        Realm.Current = realm;
+        try
+        {
+            return ModuleRecord.DynamicImport(realm, referrerUrl, specifier, JsValue.Undefined);
+        }
+        finally
+        {
+            Realm.Current = previous;
+        }
+    }
+
     /// <summary>The lazy pre-parse alone (Browser-Plan §4.1, step 1): the tokenizer pass finding skippable functions, then
     /// Acornima's parse of the script's skeleton; no analysis. Times in ms; the top-level functions skipped.</summary>
     public static (double ScanMs, double SkeletonParseMs, int Skipped) PreParse(string source)
@@ -141,9 +167,16 @@ public static class ScriptCompiler
     /// <summary>Gives a realm the compiler's services: <c>new Function</c> and script evaluation for hosts.</summary>
     public static void Install(Realm realm, CompileOptions options = null)
     {
-        realm.ScriptEvaluator = (r, text) => Evaluate(r, text, options);
-        realm.EvalEvaluator = (r, text, strict) => Evaluate(r, text, new CompileOptions
+        realm.ModuleCompiler = (r, url, text) => CompileModule(r, url, text, new CompileOptions
         {
+            SourceName = url,
+            Lazy = options?.Lazy ?? true,
+            InterruptChecks = options?.InterruptChecks ?? false,
+        });
+        realm.ScriptEvaluator = (r, text) => Evaluate(r, text, options);
+        realm.EvalEvaluator = (r, text, strict, baseUrl) => Evaluate(r, text, new CompileOptions
+        {
+            BaseUrl = baseUrl,
             Lazy = false,
             InterruptChecks = options?.InterruptChecks ?? false,
             StrictEval = strict || HasUseStrict(text),
@@ -152,7 +185,7 @@ public static class ScriptCompiler
         {
             if (a.Length == 0)
                 return JsValue.Undefined;
-            return a[0].O is string code ? realm.EvalEvaluator(realm, code, false) : a[0];
+            return a[0].O is string code ? realm.EvalEvaluator(realm, code, false, options?.BaseUrl) : a[0];
         });
         realm.DynamicFunction = (r, kind, parameters, body) =>
         {

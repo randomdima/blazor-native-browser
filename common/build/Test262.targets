@@ -21,7 +21,7 @@
     <Test262Dir>$(BuildDir)deps/test262/</Test262Dir>
     <Test262Engine Condition="'$(Test262Engine)' == ''">compile</Test262Engine>
     <!-- Every stage's gate subset (Browser-Plan §7), run by default. -->
-    <Test262GateSubsets>js1;js2;js3</Test262GateSubsets>
+    <Test262GateSubsets>js1;js2;js3;js4</Test262GateSubsets>
     <Test262Subset Condition="'$(Test262Subset)' == ''">$(Test262GateSubsets)</Test262Subset>
     <_Test262Subsets>$(MSBuildThisFileDirectory)../tests/test262-subsets/</_Test262Subsets>
     <_Test262Baselines>$(MSBuildThisFileDirectory)../tests/test262-baselines/</_Test262Baselines>

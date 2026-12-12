@@ -189,7 +189,7 @@ sealed partial class Analyzer
                 Use(b, position);
                 return b;
             }
-            if (name == "arguments" && s.Kind == ScopeKind.Function && !s.Function.IsArrow && s.Function.Kind != FunctionKind.Initializer)
+            if (name == "arguments" && s.Kind == ScopeKind.Function && !s.Function.IsArrow && s.Function.Kind is not (FunctionKind.Initializer or FunctionKind.Module))
             {
                 var owner = s.Function;
                 owner.UsesArguments = true;
@@ -300,6 +300,8 @@ sealed partial class Analyzer
                 return;
             case ThisExpression te:
                 te.UserData = ResolveThis(te.Start);
+                return;
+            case MetaProperty { Meta.Name: "import" }:
                 return;
             case MetaProperty mp:
             {
@@ -481,8 +483,6 @@ sealed partial class Analyzer
                 return;
             case WithStatement:
                 throw new NotSupportedException("with (JS7)");
-            case ImportExpression:
-                throw new NotSupportedException("import() (JS4)");
         }
         foreach (var c in n.ChildNodes)
             Visit(c);
@@ -623,15 +623,16 @@ sealed partial class Analyzer
     {
         // A suspending function binds its parameters in one method and runs its body in another: the function scope's
         // bindings (and a function expression's own name) live in environments both reach.
-        if (info.IsSuspending)
+        if (info.IsSuspending || info.Kind == FunctionKind.Module)
             foreach (var s in info.AllScopes)
                 if (s == info.Scope || s.Node is Identifier)
                     foreach (var b in s.Bindings)
-                        b.Captured = true;
+                        if (b.Kind != BindingKind.Import)
+                            b.Captured = true;
         foreach (var s in info.AllScopes)
         {
             foreach (var b in s.Bindings)
-                if (b.Captured && b.Slot < 0)
+                if (b.Captured && b.Slot < 0 && b.Kind != BindingKind.Import)
                     b.Slot = s.EnvironmentSize++;
             if (s.Kind == ScopeKind.Loop && s.Node is ForStatement && s.HasEnvironment)
                 s.PerIteration = true;

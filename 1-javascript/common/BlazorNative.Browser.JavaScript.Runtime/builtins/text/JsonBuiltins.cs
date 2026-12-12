@@ -26,6 +26,9 @@ static class JsonBuiltins
         });
     }
 
+    /// <summary>JSON.parse without a reviver: a JSON module's value.</summary>
+    internal static JsValue Parse(Realm r, string text) => new Parser(r, text).ParseTop();
+
     /// <summary>InternalizeJSONProperty.</summary>
     static JsValue Revive(Realm r, JsObject holder, object key, JsFunction reviver)
     {

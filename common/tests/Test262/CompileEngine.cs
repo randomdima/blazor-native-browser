@@ -14,18 +14,20 @@ namespace Test262;
 sealed class CompileEngine : IEngine
 {
     const int TimeoutMs = 10_000;
-    readonly string harnessDirectory;
+    readonly string harnessDirectory, testDirectory;
     readonly ConcurrentDictionary<string, string> harness = new();
     static readonly CompileOptions Options = new() { Lazy = false, InterruptChecks = true };
 
-    public CompileEngine(string suite) => harnessDirectory = Path.Combine(suite, "harness");
+    public CompileEngine(string suite)
+    {
+        harnessDirectory = Path.Combine(suite, "harness");
+        testDirectory = Path.Combine(suite, "test");
+    }
 
     string Harness(string name) => harness.GetOrAdd(name, n => File.ReadAllText(Path.Combine(harnessDirectory, n)));
 
     public Outcome Run(TestFile test, Scenario scenario)
     {
-        if (scenario == Scenario.Module)
-            return Outcome.Fail("modules are not supported yet (JS4)");
         var host = new Host();
         var realm = NewRealm(host);
         ScriptCompiler.Deadline = Environment.TickCount64 + TimeoutMs;
@@ -56,10 +58,13 @@ sealed class CompileEngine : IEngine
             return Outcome.Fail("harness: " + Describe(e, realm));
         }
 
+        string path = Path.GetFullPath(Path.Combine(testDirectory, test.Path));
+        if (scenario == Scenario.Module)
+            return RunModule(test, path, realm, host, isAsync);
         CompiledScript script;
         try
         {
-            script = ScriptCompiler.Compile(realm, test.SourceFor(scenario), Options);
+            script = ScriptCompiler.Compile(realm, test.SourceFor(scenario), new CompileOptions { Lazy = false, InterruptChecks = true, BaseUrl = path });
         }
         catch (JsException e) when (e.Kind == ErrorKind.SyntaxError && e.IsPending)
         {
@@ -89,6 +94,68 @@ sealed class CompileEngine : IEngine
         {
             return Outcome.Fail(Describe(e, realm));
         }
+        return Completed(test, host, isAsync);
+    }
+
+    /// <summary>A module test: the file is the graph's root, its imports loaded from disk beside it. Its own syntax errors
+    /// are the parse phase's, loading and linking errors the resolution phase's, evaluation's the runtime phase's.</summary>
+    Outcome RunModule(TestFile test, string path, Realm realm, Host host, bool isAsync)
+    {
+        ModuleRecord module;
+        try
+        {
+            module = ScriptCompiler.CompileModule(realm, path, test.Source, new CompileOptions { Lazy = false, InterruptChecks = true, SourceName = path });
+        }
+        catch (JsException e) when (e.Kind == ErrorKind.SyntaxError && e.IsPending)
+        {
+            return test.NegativePhase == "parse" ? Outcome.Pass : Outcome.Fail("parse: " + e.Message);
+        }
+        catch (Exception e)
+        {
+            return Outcome.Fail("compile: " + Describe(e, realm));
+        }
+        if (test.NegativePhase == "parse")
+            return Outcome.Fail($"parsed; expected {test.NegativeType} at parse");
+        realm.Modules[(path, ModuleType.JavaScript)] = module;
+        try
+        {
+            var loading = module.LoadRequestedModules();
+            host.Drain();
+            if (loading.State == PromiseState.Rejected)
+                return Expected(test, "resolution", loading.Result, realm);
+            try
+            {
+                module.Link();
+            }
+            catch (JsException e)
+            {
+                return Expected(test, "resolution", e.GetValue(realm), realm);
+            }
+            if (test.NegativePhase == "resolution")
+                return Outcome.Fail($"linked; expected {test.NegativeType} at resolution");
+            var evaluation = module.Evaluate();
+            host.Drain();
+            if (evaluation.State == PromiseState.Rejected)
+                return Expected(test, "runtime", evaluation.Result, realm);
+        }
+        catch (Exception e)
+        {
+            return Outcome.Fail(Describe(e, realm));
+        }
+        return Completed(test, host, isAsync);
+    }
+
+    /// <summary>An error at <paramref name="phase"/>: a pass if the test expects that error there.</summary>
+    static Outcome Expected(TestFile test, string phase, JsValue error, Realm realm)
+    {
+        string name = ConstructorName(error, realm);
+        return test.NegativePhase == phase && name == test.NegativeType
+            ? Outcome.Pass
+            : Outcome.Fail($"{phase}: threw {name}{(test.NegativePhase is null ? "" : $", expected {test.NegativeType} at {test.NegativePhase}")}: {Safe(() => Conversions.ToDisplayString(error))}");
+    }
+
+    static Outcome Completed(TestFile test, Host host, bool isAsync)
+    {
         if (test.NegativePhase is not null)
             return Outcome.Fail($"completed; expected {test.NegativeType} at {test.NegativePhase}");
         if (!isAsync)
@@ -129,7 +196,7 @@ sealed class CompileEngine : IEngine
 
     static Realm NewRealm(Host host)
     {
-        var realm = new Realm { Jobs = host.Jobs };
+        var realm = new Realm { Jobs = host.Jobs, ModuleLoader = FileModuleLoader.Instance };
         ScriptCompiler.Install(realm, Options);
         var dollar262 = realm.NewObject();
         realm.Method(dollar262, "evalScript", 1, (_, a) =>
@@ -197,5 +264,26 @@ sealed class CompileEngine : IEngine
         {
             return "(" + e.GetType().Name + ")";
         }
+    }
+}
+
+/// <summary>Modules from disk, specifiers resolved against the importing file (test262's fixtures sit beside their tests).</summary>
+sealed class FileModuleLoader : IModuleLoader
+{
+    public static readonly FileModuleLoader Instance = new();
+
+    public string Resolve(string specifier, string referrerUrl)
+    {
+        if (referrerUrl is null || !(specifier.StartsWith("./", StringComparison.Ordinal) || specifier.StartsWith("../", StringComparison.Ordinal) || specifier.StartsWith('/')))
+            throw JsException.TypeError($"Cannot resolve module specifier '{specifier}'");
+        return Path.GetFullPath(Path.Combine(Path.GetDirectoryName(referrerUrl), specifier));
+    }
+
+    public void Fetch(string url, ModuleType type, Action<string> loaded, Action<JsValue> failed)
+    {
+        if (File.Exists(url))
+            loaded(File.ReadAllText(url));
+        else
+            failed(new JsValue(Realm.Current.NewError(ErrorKind.TypeError, $"Cannot find module '{url}'")));
     }
 }

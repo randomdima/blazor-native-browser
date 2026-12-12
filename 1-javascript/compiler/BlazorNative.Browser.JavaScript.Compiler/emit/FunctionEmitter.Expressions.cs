@@ -119,8 +119,22 @@ sealed partial class FunctionEmitter
             case ThisExpression te:
                 EmitThis((Binding)te.UserData);
                 return Kind.Value;
+            case MetaProperty { Meta.Name: "import" }:
+                EmitConstant(unit.Referrer);
+                Call(nameof(Op.ImportMeta));
+                return Kind.Value;
             case MetaProperty mp:
                 return LoadBinding((Binding)mp.UserData);
+            case ImportExpression ie:
+                EmitValue(ie.Source);
+                if (ie.Options is null)
+                    Undefined();
+                else
+                    EmitValue(ie.Options);
+                EmitConstant(unit.Referrer);
+                LoadRealm();
+                Call(nameof(Op.DynamicImport));
+                return Kind.Value;
             case ArrayExpression ae:
                 EmitArray(ae);
                 return Kind.Value;
@@ -701,6 +715,7 @@ sealed partial class FunctionEmitter
             EmitIdentifier(evalName);
             EmitArgumentArray(ce.Arguments);
             il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+            EmitConstant(unit.Referrer);
             LoadRealm();
             Call(nameof(Op.CallEval));
             return;

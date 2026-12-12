@@ -19,6 +19,8 @@ public enum FunctionKind : byte
     Initializer,
     /// <summary>A script's top level.</summary>
     Script,
+    /// <summary>A module's top level: its bindings are the module environment it is given.</summary>
+    Module,
 }
 
 // The compiled forms of a function (Browser-Plan §4.1): one DynamicMethod per function, with its parameters as IL

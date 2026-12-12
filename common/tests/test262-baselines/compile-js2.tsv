@@ -1,6 +1,6 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	built-ins	20846	21841
+dir	built-ins	20847	21841
 dir	built-ins/Array	5703	5943
 dir	built-ins/Boolean	101	101
 dir	built-ins/Date	1196	1204
@@ -12,7 +12,7 @@ dir	built-ins/Math	634	634
 dir	built-ins/NativeErrors	188	188
 dir	built-ins/Number	676	680
 dir	built-ins/Object	6592	6802
-dir	built-ins/Proxy	582	607
+dir	built-ins/Proxy	583	607
 dir	built-ins/Reflect	306	306
 dir	built-ins/Set	718	764
 dir	built-ins/String	2138	2443
@@ -35,8 +35,8 @@ feature	Object.fromEntries	50	50
 feature	Object.hasOwn	124	124
 feature	Object.is	4	4
 feature	Promise	2	2
-feature	Proxy	794	841
-feature	Reflect	496	511
+feature	Proxy	795	841
+feature	Reflect	497	511
 feature	Reflect.construct	616	616
 feature	Reflect.set	54	54
 feature	Reflect.setPrototypeOf	42	46
@@ -743,7 +743,6 @@ fail	built-ins/Proxy/has/trap-is-not-callable-using-with.js	sloppy
 fail	built-ins/Proxy/has/trap-is-undefined-using-with.js	sloppy
 fail	built-ins/Proxy/isExtensible/trap-is-missing-target-is-proxy.js	sloppy
 fail	built-ins/Proxy/isExtensible/trap-is-missing-target-is-proxy.js	strict
-fail	built-ins/Proxy/preventExtensions/trap-is-undefined-target-is-proxy.js	module
 fail	built-ins/Proxy/revocable/tco-fn-realm.js	strict
 fail	built-ins/Proxy/set/trap-is-missing-target-is-proxy.js	sloppy
 fail	built-ins/Proxy/set/trap-is-missing-target-is-proxy.js	strict

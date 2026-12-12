@@ -46,6 +46,12 @@ public sealed partial class Realm
     public JsFunction PromiseConstructor;
     /// <summary>Where this realm's promise jobs go; realms of one agent share one.</summary>
     public IJobQueue Jobs = new MicrotaskQueue();
+    /// <summary>HostLoadImportedModule's host side; null: imports fail with a TypeError.</summary>
+    public IModuleLoader ModuleLoader;
+    /// <summary>The module map: one record per URL and type (§16.2.1.10).</summary>
+    public readonly Dictionary<(string Url, ModuleType Type), ModuleRecord> Modules = [];
+    /// <summary>ParseModule: compiles a module's source into its record; set by the compiler's host.</summary>
+    public Func<Realm, string, string, ModuleRecord> ModuleCompiler;
     /// <summary>HostPromiseRejectionTracker (§27.2.1.9); null when the host does not track rejections.</summary>
     public Action<JsObject, PromiseRejectionOperation> PromiseRejectionTracker;
     /// <summary>%ThrowTypeError%: the accessor of strict arguments' <c>callee</c>.</summary>
@@ -58,8 +64,9 @@ public sealed partial class Realm
     public int LexicalVersion;
     /// <summary>Compiles source for <c>$262.evalScript</c> and the like; set by the compiler's host.</summary>
     public Func<Realm, string, JsValue> ScriptEvaluator;
-    /// <summary>Evaluates eval code (the source, whether the caller is strict); set by the compiler's host.</summary>
-    public Func<Realm, string, bool, JsValue> EvalEvaluator;
+    /// <summary>Evaluates eval code (the source, whether the caller is strict, the base URL its <c>import()</c> resolves
+    /// against); set by the compiler's host.</summary>
+    public Func<Realm, string, bool, string, JsValue> EvalEvaluator;
     /// <summary>%eval%: a call to it by the name <c>eval</c> is a direct eval.</summary>
     public JsFunction EvalFunction;
     /// <summary>Compiles <c>new Function(params, body)</c> and its generator and async kinds (the keyword prefix:

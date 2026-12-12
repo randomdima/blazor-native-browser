@@ -1,12 +1,12 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	language	7032	7212
+dir	language	7036	7212
 dir	language/arguments-object	91	91
 dir	language/asi	102	102
 dir	language/block-scope	94	94
 dir	language/comments	18	20
 dir	language/computed-property-names	43	43
-dir	language/expressions	3430	3484
+dir	language/expressions	3432	3484
 dir	language/function-code	107	108
 dir	language/future-reserved-words	48	48
 dir	language/global-code	36	36
@@ -20,20 +20,20 @@ dir	language/reserved-words	26	26
 dir	language/rest-parameters	11	11
 dir	language/source-text	1	1
 dir	language/statementList	64	80
-dir	language/statements	2251	2301
+dir	language/statements	2253	2301
 dir	language/types	100	100
 dir	language/white-space	40	65
 feature	(none)	4631	4738
 feature	arrow-function	52	52
 feature	class	1964	2032
 feature	class-fields-private	757	783
-feature	class-fields-public	1279	1330
+feature	class-fields-public	1283	1330
 feature	class-methods-private	421	427
 feature	class-static-block	64	64
 feature	class-static-fields-private	196	197
-feature	class-static-fields-public	253	259
+feature	class-static-fields-public	257	259
 feature	class-static-methods-private	215	218
-feature	computed-property-names	273	277
+feature	computed-property-names	277	277
 feature	let	29	29
 feature	new.target	35	47
 feature	super	6	6
@@ -47,8 +47,6 @@ fail	language/expressions/assignment/destructuring/target-assign-throws-iterator
 fail	language/expressions/assignment/fn-name-lhs-cover.js	strict
 fail	language/expressions/assignment/target-super-computed-reference.js	strict
 fail	language/expressions/class/constructor-this-tdz-during-initializers.js	strict
-fail	language/expressions/class/cpn-class-expr-fields-computed-property-name-from-yield-expression.js	strict
-fail	language/expressions/class/cpn-class-expr-fields-methods-computed-property-name-from-yield-expression.js	strict
 fail	language/expressions/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-1.js	strict
 fail	language/expressions/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-2.js	strict
 fail	language/expressions/class/elements/arrow-body-direct-eval-err-contains-arguments.js	strict
@@ -143,8 +141,6 @@ fail	language/statementList/eval-fn-regexp-literal-flags.js	strict
 fail	language/statementList/eval-fn-regexp-literal.js	strict
 fail	language/statementList/fn-regexp-literal-flags.js	strict
 fail	language/statementList/fn-regexp-literal.js	strict
-fail	language/statements/class/cpn-class-decl-fields-computed-property-name-from-yield-expression.js	strict
-fail	language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-yield-expression.js	strict
 fail	language/statements/class/definition/this-access-restriction.js	strict
 fail	language/statements/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-1.js	strict
 fail	language/statements/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-2.js	strict

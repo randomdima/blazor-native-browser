@@ -149,6 +149,9 @@ sealed partial class FunctionEmitter
             case Script script:
                 EmitScriptBody(script);
                 break;
+            case Module module:
+                EmitStatements(module.Body);
+                break;
             case IFunction f when !info.IsDefaultConstructor:
                 if (info.IsClassConstructor && info.Kind == FunctionKind.BaseConstructor)
                     EmitInitializeInstance();
@@ -193,6 +196,20 @@ sealed partial class FunctionEmitter
             StoreBinding(b, Kind.Value);
         }
         scope = fs;
+        if (info.Kind == FunctionKind.Module)
+        {
+            // The module environment, made and initialized by the module's record (InitializeEnvironment).
+            fs.EnvironmentLocal = DeclareLocal(typeof(JsValue[]));
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(OpCodes.Ldfld, R.FunctionEnv);
+            il.Emit(OpCodes.Stloc, fs.EnvironmentLocal);
+            if (info.This is { Captured: true } moduleThis)
+            {
+                Undefined();
+                StoreBinding(moduleThis, Kind.Value);
+            }
+            return;
+        }
         if (fs.HasEnvironment)
             NewEnvironment(fs, EmitParentEnvironment);
         if (info.This is { } thisBinding && (thisBinding.References is not null || thisBinding.Captured || info.IsClassConstructor || info.Kind == FunctionKind.Initializer))
@@ -451,6 +468,12 @@ sealed partial class FunctionEmitter
     /// <summary>Loads a binding in its natural kind (a number binding as a double), checking the TDZ if it needs it.</summary>
     Kind LoadBinding(Binding b, bool checkTdz = true)
     {
+        if (b.Kind == BindingKind.Import)
+        {
+            EmitConstant(b.ImportCell);
+            Call(nameof(Op.ReadImport));
+            return Kind.Value;
+        }
         if (inlined is not null && inlined.TryGetValue(b, out var arg))
         {
             il.Emit(OpCodes.Ldloc, arg.Local);
@@ -847,6 +870,14 @@ sealed partial class FunctionEmitter
             case SwitchStatement sw:
                 EmitSwitch(sw);
                 return;
+            case ImportDeclaration or ExportAllDeclaration or ExportNamedDeclaration { Declaration: null }:
+                return;
+            case ExportNamedDeclaration { Declaration: Statement exported }:
+                EmitStatement(exported);
+                return;
+            case ExportDefaultDeclaration ed:
+                EmitExportDefault(ed);
+                return;
             case ClassDeclaration cd:
                 EmitClass(cd);
                 if (cd.Id.UserData is Binding b)
@@ -864,6 +895,26 @@ sealed partial class FunctionEmitter
                 throw new NotSupportedException("with (JS7)");
         }
         throw new NotSupportedException("statement " + s.Type);
+    }
+
+    /// <summary><c>export default</c>: a function is hoisted with the module; a class or a value goes in its binding.</summary>
+    void EmitExportDefault(ExportDefaultDeclaration ed)
+    {
+        switch (ed.Declaration)
+        {
+            case FunctionDeclaration:
+                return;
+            case ClassDeclaration { Id: not null } named:
+                EmitStatement(named);
+                return;
+            case ClassDeclaration anonymous:
+                EmitClass(anonymous, "default");
+                break;
+            default:
+                EmitNamed((Expression)ed.Declaration, "default");
+                break;
+        }
+        StoreBinding(info.Module.Default, Kind.Value);
     }
 
     static bool IsLoop(Statement s) => s is WhileStatement or DoWhileStatement or ForStatement or ForInStatement or ForOfStatement;

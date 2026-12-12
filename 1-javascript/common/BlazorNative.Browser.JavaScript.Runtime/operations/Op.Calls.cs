@@ -113,7 +113,7 @@ public static partial class Op
     /// <c>eval(...)</c>: when the name is still %eval%, a direct eval with the caller's strictness. The code runs in the
     /// global scope: a direct eval cannot yet see the caller's local bindings (Browser-Plan JS7, Tech-Debt J2).
     /// </summary>
-    public static JsValue CallEval(JsValue f, JsValue[] args, bool strict, Realm realm)
+    public static JsValue CallEval(JsValue f, JsValue[] args, bool strict, ModuleCode referrer, Realm realm)
     {
         if (f.O is JsFunction fn && fn == realm.EvalFunction)
         {
@@ -121,7 +121,7 @@ public static partial class Op
                 return JsValue.Undefined;
             if (args[0].O is not string code)
                 return args[0];
-            return realm.EvalEvaluator(realm, code, strict);
+            return realm.EvalEvaluator(realm, code, strict, referrer.BaseUrl);
         }
         return CallN(f, JsValue.Undefined, args);
     }

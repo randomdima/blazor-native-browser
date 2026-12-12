@@ -269,12 +269,13 @@ sealed partial class FunctionEmitter
             }
         }
         scope = fs;
-        var f = (IFunction)info.Node;
-        if (f.Body is FunctionBody body)
+        if (info.Node is Module module)
+            EmitStatements(module.Body);
+        else if (((IFunction)info.Node).Body is FunctionBody body)
             EmitStatements(body.Body);
         else
         {
-            EmitValue((Expression)f.Body);
+            EmitValue((Expression)((IFunction)info.Node).Body);
             il.Emit(OpCodes.Stloc, returnLocal);
         }
         il.MarkLabel(returnLabel);
@@ -528,6 +529,11 @@ sealed partial class FunctionEmitter
                     yield return tt.Tag;
                 foreach (var x in tt.Quasi.Expressions)
                     yield return x;
+                break;
+            case ImportExpression ie:
+                yield return ie.Source;
+                if (ie.Options is not null)
+                    yield return ie.Options;
                 break;
             case UnaryExpression { Operator: Acornima.Operator.Delete, Argument: MemberExpression { Object: not Super, Computed: true } dm }:
                 yield return dm.Object;
