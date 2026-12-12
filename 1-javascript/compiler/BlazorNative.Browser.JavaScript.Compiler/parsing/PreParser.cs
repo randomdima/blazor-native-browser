@@ -1,0 +1,215 @@
+using Acornima;
+using Acornima.Ast;
+
+namespace BlazorNative.Browser.JavaScript.Compiler;
+
+/// <summary>
+/// A plain function (<c>function</c> declaration or expression) whose body the pre-parse skipped (Browser-Plan §4.1, step
+/// 1): its source range, the lazy functions directly inside its body, and every identifier its text contains, a
+/// superset of the names it uses from enclosing functions (those names are compiled as captured).
+/// </summary>
+sealed class LazyFunction
+{
+    public int Start;
+    /// <summary>The body's <c>{</c> and <c>}</c>.</summary>
+    public int BodyOpen, BodyClose;
+    public readonly List<LazyFunction> Children = [];
+    public HashSet<string> Names = new(StringComparer.Ordinal);
+    /// <summary>Names its tokens may assign (before an assignment operator, beside <c>++</c>/<c>--</c>, before
+    /// <c>in</c>/<c>of</c>): a function declaration named here is not called directly.</summary>
+    public HashSet<string> Assigned = new(StringComparer.Ordinal);
+
+    public int End => BodyClose + 1;
+    public override string ToString() => $"lazy [{Start}, {End})";
+}
+
+/// <summary>Source with the bodies of some lazy functions cut out, and the map back to the original positions.</summary>
+sealed class Skeleton
+{
+    public string Text;
+    /// <summary>Original position of skeleton position 0.</summary>
+    public int Origin;
+    /// <summary>Skeleton positions at which text was removed, ascending, and how much.</summary>
+    public readonly List<(int At, int Length)> Cuts = [];
+    /// <summary>The lazy function whose body starts (its <c>{</c>) at a skeleton position.</summary>
+    public readonly Dictionary<int, LazyFunction> ByBodyOpen = [];
+
+    public int ToOriginal(int position)
+    {
+        int original = position;
+        foreach (var (at, length) in Cuts)
+        {
+            if (at > position)
+                break;
+            original += length;
+        }
+        return original + Origin;
+    }
+
+    public LazyFunction LazyOf(IFunction f) => f.Body is BlockStatement body && ByBodyOpen.TryGetValue(body.Start, out var lazy) ? lazy : null;
+}
+
+/// <summary>
+/// The lazy pre-parse: Acornima's tokenizer over the whole source (no tree), finding the plain functions whose bodies can
+/// be skipped. A function is skipped only where the tokens cannot be a method named <c>function</c>; functions inside a
+/// parameter list stay with their function. The skeleton of a region (the script, or one function at its first call)
+/// is its text with its lazy children's bodies cut, parsed by Acornima as usual.
+/// </summary>
+/// <remarks>Early errors inside a skipped body are reported when the function is first called, not when the script is
+/// loaded (Tech-Debt J1).</remarks>
+static class PreParser
+{
+#pragma warning disable CS0618 // Skip: patterns are JS5's (Browser-Plan §3.6), not Acornima's .NET conversion
+    static readonly TokenizerOptions Options = new()
+    {
+        EcmaVersion = EcmaVersion.Latest,
+        RegExpParseMode = RegExpParseMode.Skip,
+        Tolerant = true,
+    };
+#pragma warning restore CS0618
+
+    enum Header { None, AfterFunction, AfterStar, AfterName, InParameters, AfterParameters }
+
+    /// <summary>The top-level lazy functions of <paramref name="source"/>, each with its lazy children; empty if the
+    /// tokens do not balance (the parse then reports the error).</summary>
+    public static List<LazyFunction> Scan(string source)
+    {
+        var top = new List<LazyFunction>();
+        var tokenizer = new Tokenizer(source, Options);
+        var context = new TokenizerContext(false, false, false);
+        // Per open brace: the lazy function whose body it opens, or null.
+        var braces = new Stack<LazyFunction>();
+        var open = new Stack<LazyFunction>();
+        var state = Header.None;
+        LazyFunction candidate = null;
+        int parameterDepth = 0;
+        string prev = null, prevIdentifier = null;
+        bool prevIsName = false, prevIsUpdate = false, ambiguous = false;
+        while (true)
+        {
+            Token t;
+            try
+            {
+                t = tokenizer.GetToken(context);
+            }
+            catch (ParseErrorException)
+            {
+                return [];
+            }
+            if (t.Kind == TokenKind.EOF)
+                break;
+            string punct = t.Kind == TokenKind.Punctuator ? (string)t.Value : null;
+            bool isName = t.Kind is TokenKind.Identifier or TokenKind.Keyword;
+            var owner = candidate ?? (open.Count > 0 ? open.Peek() : null);
+            if (t.Kind == TokenKind.Identifier)
+            {
+                owner?.Names.Add((string)t.Value);
+                if (prevIsUpdate)
+                    owner?.Assigned.Add((string)t.Value);
+            }
+            if (prevIdentifier is not null && (punct is not null && IsAssignment(punct) || t.Kind is TokenKind.Keyword or TokenKind.Identifier && (string)t.Value is "in" or "of"))
+                owner?.Assigned.Add(prevIdentifier);
+            prevIdentifier = t.Kind == TokenKind.Identifier ? (string)t.Value : null;
+            prevIsUpdate = punct is "++" or "--";
+
+            switch (state)
+            {
+                case Header.AfterFunction when punct == "*":
+                    state = Header.AfterStar;
+                    goto Next;
+                case Header.AfterFunction or Header.AfterStar when isName:
+                    state = Header.AfterName;
+                    goto Next;
+                case Header.AfterFunction or Header.AfterStar when punct == "(" && ambiguous:
+                    // `function (` after these tokens may be a method named `function`: left to the parse.
+                    candidate = null;
+                    state = Header.None;
+                    break;
+                case Header.AfterFunction or Header.AfterStar or Header.AfterName when punct == "(":
+                    state = Header.InParameters;
+                    parameterDepth = 1;
+                    goto Next;
+                case Header.InParameters:
+                    if (punct is "(")
+                        parameterDepth++;
+                    else if (punct is ")" && --parameterDepth == 0)
+                    {
+                        state = Header.AfterParameters;
+                        goto Next;
+                    }
+                    break;
+                case Header.AfterParameters when punct == "{":
+                    candidate.BodyOpen = t.Start;
+                    braces.Push(candidate);
+                    if (open.Count > 0)
+                        open.Peek().Children.Add(candidate);
+                    else
+                        top.Add(candidate);
+                    open.Push(candidate);
+                    candidate = null;
+                    state = Header.None;
+                    goto Next;
+                case not Header.None:
+                    // Not a plain function after all: its tokens count as the enclosing function's.
+                    if (open.Count > 0)
+                    {
+                        open.Peek().Names.UnionWith(candidate.Names);
+                        open.Peek().Assigned.UnionWith(candidate.Assigned);
+                    }
+                    candidate = null;
+                    state = Header.None;
+                    break;
+            }
+
+            if (state == Header.None && t.Kind == TokenKind.Keyword && (string)t.Value == "function" && prev is not ("." or "?."))
+            {
+                ambiguous = prevIsName ? prev is "static" or "get" or "set" or "async" : prev is "{" or "," or "}" or ";";
+                candidate = new LazyFunction { Start = t.Start };
+                state = Header.AfterFunction;
+                goto Next;
+            }
+            if (punct is "{" or "${")
+                braces.Push(null);
+            else if (punct == "}" && braces.Count > 0 && braces.Pop() is { } closed)
+            {
+                closed.BodyClose = t.Start;
+                open.Pop();
+                if (open.Count > 0)
+                {
+                    open.Peek().Names.UnionWith(closed.Names);
+                    open.Peek().Assigned.UnionWith(closed.Assigned);
+                }
+            }
+        Next:
+            prev = punct ?? t.Value as string;
+            prevIsName = isName;
+        }
+        return open.Count == 0 && braces.Count == 0 ? top : [];
+    }
+
+    static bool IsAssignment(string punct) => punct is "=" or "+=" or "-=" or "*=" or "/=" or "%=" or "**=" or "<<=" or ">>=" or ">>>="
+        or "&=" or "|=" or "^=" or "&&=" or "||=" or "??=" or "++" or "--";
+
+    /// <summary>The text of [<paramref name="start"/>, <paramref name="end"/>) with the bodies of <paramref name="lazy"/> cut to <c>{}</c>.</summary>
+    public static Skeleton Build(string source, int start, int end, List<LazyFunction> lazy)
+    {
+        var skeleton = new Skeleton { Origin = start };
+        if (lazy.Count == 0)
+        {
+            skeleton.Text = start == 0 && end == source.Length ? source : source[start..end];
+            return skeleton;
+        }
+        var sb = new System.Text.StringBuilder(end - start);
+        int at = start;
+        foreach (var f in lazy)
+        {
+            sb.Append(source, at, f.BodyOpen + 1 - at);
+            skeleton.ByBodyOpen[sb.Length - 1] = f;
+            skeleton.Cuts.Add((sb.Length, f.BodyClose - f.BodyOpen - 1));
+            at = f.BodyClose;
+        }
+        sb.Append(source, at, end - at);
+        skeleton.Text = sb.ToString();
+        return skeleton;
+    }
+}

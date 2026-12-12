@@ -1,0 +1,179 @@
+using System.Reflection.Emit;
+using Acornima.Ast;
+
+namespace BlazorNative.Browser.JavaScript.Compiler;
+
+enum BindingKind
+{
+    Var,
+    Let,
+    Const,
+    /// <summary>A class declaration's outer binding: let-like.</summary>
+    Class,
+    /// <summary>A function declaration: var-like at a function's top level, let-like in a block.</summary>
+    Function,
+    Parameter,
+    CatchParameter,
+    /// <summary>A named function expression's own name: read-only, a failed write is silent in sloppy code.</summary>
+    SelfName,
+    /// <summary>A class's own name inside its body: const.</summary>
+    ClassInner,
+    /// <summary>A class's private name <c>#x</c>, holding the <see cref="PrivateName"/> of one evaluation of the class.</summary>
+    PrivateName,
+    This,
+    NewTarget,
+    Arguments,
+}
+
+enum ScopeKind { Script, Function, Block, Catch, Class, Switch, Loop }
+
+/// <summary>A declared name and where it lives: an IL local or argument, or a slot of its scope's environment array
+/// when a nested function captures it.</summary>
+sealed class Binding
+{
+    public string Name;
+    public BindingKind Kind;
+    public Scope Scope;
+    public bool Captured;
+    /// <summary>The environment slot when captured (slot 0 is the parent environment).</summary>
+    public int Slot = -1;
+    public LocalBuilder Local;
+    /// <summary>A parameter passed as an IL argument: its argument index.</summary>
+    public int Argument = -1;
+    /// <summary>A parameter passed in the argument array: its index there.</summary>
+    public int ArrayIndex = -1;
+    /// <summary>Reads may come before the declaration runs: they check for the temporal dead zone.</summary>
+    public bool NeedsTdz;
+    /// <summary>Source end of the declaration; reads before it, or from functions made before it, need TDZ checks.</summary>
+    public int DeclarationEnd;
+    /// <summary>Assigned somewhere other than its declaration.</summary>
+    public bool Reassigned;
+    /// <summary>For a function declaration: the function, a direct call's target while never reassigned.</summary>
+    public FunctionInfo Function;
+    /// <summary>Holds only numbers: a <c>double</c> IL local (Browser-Plan §4.1, typed IL where types are proven).</summary>
+    public bool IsNumber;
+    /// <summary>Writes, for the numeric inference: declarators, assignments and updates.</summary>
+    public List<Node> Writes;
+    /// <summary>Source starts of the binding's references, for the numeric inference's checks.</summary>
+    public List<int> References;
+
+    public bool IsLexical => Kind is BindingKind.Let or BindingKind.Const or BindingKind.Class or BindingKind.ClassInner;
+    public bool IsConst => Kind is BindingKind.Const or BindingKind.ClassInner;
+
+    public override string ToString() => $"{Name}:{Kind}{(Captured ? " captured" : "")}{(IsNumber ? " number" : "")}";
+}
+
+sealed class Scope
+{
+    public ScopeKind Kind;
+    public Scope Parent;
+    public FunctionInfo Function;
+    public Node Node;
+    public readonly Dictionary<string, Binding> Names = new(StringComparer.Ordinal);
+    public readonly List<Binding> Bindings = [];
+    /// <summary>Function declarations hoisted to this scope's start.</summary>
+    public readonly List<FunctionDeclaration> HoistedFunctions = [];
+    /// <summary>Slots of the environment array, slot 0 for the parent: more than one means the scope has an environment.</summary>
+    public int EnvironmentSize = 1;
+    public LocalBuilder EnvironmentLocal;
+    /// <summary>A <c>for (let …)</c> head whose bindings closures capture: copied per iteration.</summary>
+    public bool PerIteration;
+
+    public bool HasEnvironment => EnvironmentSize > 1;
+
+    public Binding Find(string name) => Names.GetValueOrDefault(name);
+
+    public Binding Declare(string name, BindingKind kind, int declarationEnd)
+    {
+        if (Names.TryGetValue(name, out var existing))
+            return existing;
+        var b = new Binding { Name = name, Kind = kind, Scope = this, DeclarationEnd = declarationEnd };
+        Names[name] = b;
+        Bindings.Add(b);
+        return b;
+    }
+
+    public override string ToString() => $"{Kind} scope of {Function}: {string.Join(", ", Bindings)}";
+}
+
+/// <summary>The compiler's view of one function (or a script, a class's constructor, field initializer or static
+/// block): its scopes, what it uses, and its <see cref="FunctionCode"/>.</summary>
+sealed class FunctionInfo
+{
+    public FunctionKind Kind;
+    public string Name;
+    public bool Strict;
+    public FunctionInfo Parent;
+    /// <summary>The scope the closure is made in; null for a script.</summary>
+    public Scope DefinitionScope;
+    /// <summary>The function's own scope: parameters, <c>var</c>s, top-level lexical declarations.</summary>
+    public Scope Scope;
+    /// <summary>The AST: a function node, a class body (default constructor, initializers), a static block or a script.</summary>
+    public Node Node;
+    /// <summary>For a function the pre-parse skipped: its source range, parsed at the first call.</summary>
+    public LazyFunction Lazy;
+    /// <summary>The parse the node comes from, for source positions.</summary>
+    public Skeleton Skeleton;
+    /// <summary>A function declaration (not an expression): its name is a binding of the enclosing scope, not its own.</summary>
+    public bool IsDeclaration;
+    public readonly List<Binding> Parameters = [];
+    public Binding This, NewTarget, Arguments;
+    public bool UsesArguments;
+    /// <summary>A class constructor with no source: <c>constructor(...args) { super(...args) }</c> or empty.</summary>
+    public bool IsDefaultConstructor;
+    /// <summary>For a class constructor or initializer: the class.</summary>
+    public ClassInfo Class;
+    /// <summary>For an initializer: the elements it runs, in order.</summary>
+    public List<ClassElement> Elements;
+    /// <summary>Where the closure is made: a function declaration's hoisting scope start, else the expression's start.</summary>
+    public int CreationPosition;
+    public FunctionCode Code;
+    public DynamicMethod Method;
+    /// <summary>Analysed: scopes and bindings are final (after the lazy parse, for a skipped function).</summary>
+    public bool Analyzed;
+    public readonly List<FunctionInfo> Children = [];
+    /// <summary>Every scope whose bindings belong to this function (a class scope belongs to the function the class is in).</summary>
+    public readonly List<Scope> AllScopes = [];
+
+    public bool IsArrow => Kind == FunctionKind.Arrow;
+    public bool UsesArgumentArray => UsesArguments || Parameters.Count > FunctionCode.MaxRegisterParameters || IsDefaultConstructor && Kind == FunctionKind.DerivedConstructor;
+    public bool IsClassConstructor => Kind is FunctionKind.BaseConstructor or FunctionKind.DerivedConstructor;
+
+    /// <summary>The nearest non-arrow function: the owner of <c>this</c>, <c>new.target</c> and <c>arguments</c>.</summary>
+    public FunctionInfo ThisOwner
+    {
+        get
+        {
+            var f = this;
+            while (f.IsArrow)
+                f = f.Parent;
+            return f;
+        }
+    }
+
+    public override string ToString() => $"{Kind} {Name}";
+}
+
+/// <summary>A class body as the compiler lays it out: its scope, its constructor and the elements its initializers run.</summary>
+sealed class ClassInfo
+{
+    public IClass Node;
+    public Scope Scope;
+    public FunctionInfo Constructor;
+    /// <summary>Runs the instance fields; null when there are none.</summary>
+    public FunctionInfo InstanceInitializer;
+    /// <summary>Static fields and blocks, each its own initializer, run in order after the class is made.</summary>
+    public readonly List<FunctionInfo> StaticInitializers = [];
+    public bool HasHeritage;
+    public string Name;
+}
+
+/// <summary>A field of a class: its key (computed with the class) and initializer.</summary>
+sealed class ClassElement
+{
+    public ClassProperty Node;
+    /// <summary>The index of its key in the class's field keys (public fields), or -1 for a private field.</summary>
+    public int KeyIndex = -1;
+    public Binding PrivateName;
+    public StaticBlock Block;
+}

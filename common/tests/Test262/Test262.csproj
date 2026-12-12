@@ -7,6 +7,9 @@
     <PackageReference Include="Acornima" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../../../1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="BlazorNative.Browser.Tests" />
   </ItemGroup>
 </Project>

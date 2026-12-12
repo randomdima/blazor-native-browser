@@ -1,0 +1,145 @@
+namespace BlazorNative.Browser.JavaScript;
+
+/// <summary>A global lexical binding (a script's top-level <c>let</c>, <c>const</c> or <c>class</c>), shared by every script of its realm.</summary>
+public sealed class LexicalCell
+{
+    public JsValue Value = JsValue.Uninitialized;
+    public bool IsConst;
+}
+
+/// <summary>
+/// A realm (ECMA-262 §9.3): the intrinsics, the global object and the global lexical bindings. Compiled code is compiled
+/// for one realm; the runtime's slow paths that need intrinsics without a function at hand use <see cref="Current"/>.
+/// </summary>
+public sealed partial class Realm
+{
+    [ThreadStatic] static Realm current;
+
+    /// <summary>The realm whose code is running on this thread.</summary>
+    public static Realm Current
+    {
+        get => current ?? throw new InvalidOperationException("no JavaScript realm is active on this thread");
+        set => current = value;
+    }
+
+    public static Realm CurrentOrNull => current;
+
+    public readonly JsObject ObjectPrototype;
+    public readonly NativeFunction FunctionPrototype;
+    public JsArray ArrayPrototype;
+    public JsObject StringPrototype, NumberPrototype, BooleanPrototype, SymbolPrototype, DatePrototype;
+    public JsObject IteratorPrototype, ArrayIteratorPrototype, StringIteratorPrototype;
+    public JsObject ErrorPrototype;
+    public readonly JsObject[] ErrorPrototypes = new JsObject[7];
+    public readonly JsFunction[] ErrorConstructors = new JsFunction[7];
+    public JsFunction ObjectConstructor, FunctionConstructor, ArrayConstructor, StringConstructor, NumberConstructor, BooleanConstructor, SymbolConstructor;
+    public JsFunction ArrayProtoValues;
+    /// <summary>%ArrayIteratorPrototype%.next as installed: a <c>for-of</c> over an array walks it directly while it is.</summary>
+    public JsFunction ArrayIteratorNext;
+    /// <summary>%ThrowTypeError%: the accessor of strict arguments' <c>callee</c>.</summary>
+    public NativeFunction ThrowTypeError;
+    public readonly JsObject GlobalObject;
+    public readonly Dictionary<string, LexicalCell> Lexicals = new(StringComparer.Ordinal);
+    /// <summary>The names scripts declared with <c>var</c> or <c>function</c> (VarNames of the global environment).</summary>
+    public readonly HashSet<string> VarNames = new(StringComparer.Ordinal);
+    /// <summary>Bumped when a global lexical binding is made: cached global object entries may now be shadowed.</summary>
+    public int LexicalVersion;
+    /// <summary>Compiles source for <c>$262.evalScript</c> and the like; set by the compiler's host.</summary>
+    public Func<Realm, string, JsValue> ScriptEvaluator;
+    /// <summary>Evaluates eval code (the source, whether the caller is strict); set by the compiler's host.</summary>
+    public Func<Realm, string, bool, JsValue> EvalEvaluator;
+    /// <summary>%eval%: a call to it by the name <c>eval</c> is a direct eval.</summary>
+    public JsFunction EvalFunction;
+    /// <summary>Compiles <c>new Function(params, body)</c>; set by the compiler's host.</summary>
+    public Func<Realm, string[], string, JsFunction> DynamicFunction;
+    /// <summary>The <c>Symbol.for</c> registry.</summary>
+    public readonly Dictionary<string, JsSymbol> SymbolRegistry = new(StringComparer.Ordinal);
+
+    /// <summary><c>Math.random</c>'s generator.</summary>
+    public Random Random = new();
+
+    public readonly Shape EmptyObjectShape;
+    /// <summary>The shape a function's own <c>prototype</c> object starts with (it gets <c>constructor</c>, often more).</summary>
+    public readonly Shape EmptyFunctionPrototypeShape;
+    public readonly Shape ArrayShape;
+
+    public Realm()
+    {
+        ObjectPrototype = new JsObject(Shape.Root(null, 0));
+        FunctionPrototype = new NativeFunction(this, "", 0, static (_, _) => JsValue.Undefined, proto: ObjectPrototype);
+        GlobalObject = new JsObject(Shape.NewDictionary(ObjectPrototype, 0));
+        EmptyObjectShape = Shape.Root(ObjectPrototype, 4);
+        EmptyFunctionPrototypeShape = Shape.Root(ObjectPrototype, 2);
+        var previous = current;
+        current = this;
+        try
+        {
+            Builtins.Install(this);
+            ArrayShape = Shape.Root(ArrayPrototype, 0);
+        }
+        finally
+        {
+            current = previous;
+        }
+    }
+
+    // ---- making objects
+
+    public JsObject NewObject() => new Preset4(EmptyObjectShape);
+
+    public JsArray NewArray(int capacity = 0) => new(ArrayShape, capacity);
+
+    public JsArray NewArray(JsValue[] items) => new(ArrayShape, items);
+
+    public JsArray NewArray(IEnumerable<JsValue> items) => new(ArrayShape, items.ToArray());
+
+    public ErrorObject NewError(ErrorKind kind, string message)
+    {
+        var error = new ErrorObject(Shape.Root(ErrorPrototypes[(int)kind], 0));
+        if (message is not null)
+            error.AddProperty("message", new JsValue(message), PropertyFlags.Hidden);
+        return error;
+    }
+
+    /// <summary>ToObject of a primitive.</summary>
+    public JsObject Wrap(JsValue v) => new PrimitiveObject(Shape.Root(PrototypeOfPrimitive(v), 0), v);
+
+    public JsObject PrototypeOfPrimitive(JsValue v) => v.O switch
+    {
+        null => NumberPrototype,
+        string => StringPrototype,
+        JsSymbol => SymbolPrototype,
+        _ when v.IsBoolean => BooleanPrototype,
+        _ => throw JsException.TypeError($"Cannot convert {Conversions.ToDisplayString(v)} to object"),
+    };
+
+    // ---- defining built-ins
+
+    public NativeFunction Function(string name, int length, NativeCall call) => new(this, name, length, call);
+
+    public NativeFunction Method(JsObject target, object key, int length, NativeCall call)
+    {
+        var f = new NativeFunction(this, JsFunction.NameFor(key), length, call);
+        target.AddProperty(key, new JsValue(f), PropertyFlags.Hidden);
+        return f;
+    }
+
+    public void Getter(JsObject target, object key, NativeCall get, NativeCall set = null, PropertyFlags flags = PropertyFlags.Configurable)
+    {
+        var g = new NativeFunction(this, JsFunction.NameFor(key, "get"), 0, get);
+        var s = set is null ? null : new NativeFunction(this, JsFunction.NameFor(key, "set"), 1, set);
+        target.AddProperty(key, new JsValue(new Accessor(g, s)), flags | PropertyFlags.Accessor);
+    }
+
+    /// <summary>A constructor with its prototype object linked both ways, installed on the global object.</summary>
+    public NativeFunction Constructor(string name, int length, JsObject prototype, NativeCall call, NativeConstruct construct, JsObject proto = null)
+    {
+        var c = new NativeFunction(this, name, length, call, construct, proto);
+        c.AddProperty("prototype", new JsValue(prototype), PropertyFlags.None);
+        prototype.AddProperty("constructor", new JsValue(c), PropertyFlags.Hidden);
+        GlobalObject.AddProperty(name, new JsValue(c), PropertyFlags.Hidden);
+        return c;
+    }
+
+    public static JsValue Arg(ReadOnlySpan<JsValue> args, int i) => i < args.Length ? args[i] : JsValue.Undefined;
+}

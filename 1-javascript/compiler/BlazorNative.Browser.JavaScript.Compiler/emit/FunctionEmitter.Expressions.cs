@@ -1,0 +1,998 @@
+using System.Reflection.Emit;
+using Acornima;
+using Acornima.Ast;
+
+namespace BlazorNative.Browser.JavaScript.Compiler;
+
+/// <summary>Expressions: each emitted in its natural kind (a number as a double, a comparison as a bool), converted
+/// where the consumer needs another.</summary>
+sealed partial class FunctionEmitter
+{
+    void EmitValue(Expression e) => Convert(Emit(e), Kind.Value);
+
+    void EmitNumber(Expression e) => Convert(Emit(e), Kind.Number);
+
+    void EmitBool(Expression e) => Convert(Emit(e), Kind.Bool);
+
+    void EmitDiscard(Expression e)
+    {
+        switch (e)
+        {
+            case AssignmentExpression ae:
+                EmitAssignment(ae, want: false);
+                return;
+            case UpdateExpression ue:
+                EmitUpdate(ue, want: false);
+                return;
+            case SequenceExpression se:
+                foreach (var x in se.Expressions)
+                    EmitDiscard(x);
+                return;
+        }
+        Emit(e);
+        il.Emit(OpCodes.Pop);
+    }
+
+    /// <summary>NamedEvaluation: an anonymous function or class gets <paramref name="name"/>.</summary>
+    void EmitNamed(Expression e, string name)
+    {
+        switch (e)
+        {
+            case FunctionExpression { Id: null } fe:
+                EmitClosure((FunctionInfo)fe.UserData, () => EmitString(name));
+                return;
+            case ArrowFunctionExpression af:
+                EmitClosure((FunctionInfo)af.UserData, () => EmitString(name));
+                return;
+            case ClassExpression { Id: null } ce:
+                EmitClass(ce, name);
+                return;
+        }
+        EmitValue(e);
+    }
+
+    void EmitString(string s)
+    {
+        il.Emit(OpCodes.Ldstr, s);
+        il.Emit(OpCodes.Newobj, R.ObjectValue);
+    }
+
+    Kind Emit(Expression e)
+    {
+        switch (e)
+        {
+            case NumericLiteral n:
+                il.Emit(OpCodes.Ldc_R8, n.Value);
+                return Kind.Number;
+            case StringLiteral s:
+                EmitString(s.Value);
+                return Kind.Value;
+            case BooleanLiteral b:
+                il.Emit(b.Value ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+                return Kind.Bool;
+            case NullLiteral:
+                il.Emit(OpCodes.Ldsfld, R.Null);
+                return Kind.Value;
+            case RegExpLiteral re:
+                il.Emit(OpCodes.Ldstr, re.RegExp.Pattern);
+                il.Emit(OpCodes.Ldstr, re.RegExp.Flags);
+                LoadRealm();
+                Call(nameof(Op.RegExpLiteral));
+                return Kind.Value;
+            case Literal:
+                throw new NotSupportedException("BigInt (JS8)");
+            case TemplateLiteral t:
+                EmitTemplate(t);
+                return Kind.Value;
+            case TaggedTemplateExpression tt:
+                EmitTaggedTemplate(tt);
+                return Kind.Value;
+            case Identifier id:
+                return EmitIdentifier(id);
+            case ThisExpression te:
+                EmitThis((Binding)te.UserData);
+                return Kind.Value;
+            case MetaProperty mp:
+                return LoadBinding((Binding)mp.UserData);
+            case ArrayExpression ae:
+                EmitArray(ae);
+                return Kind.Value;
+            case ObjectExpression oe:
+                EmitObject(oe);
+                return Kind.Value;
+            case FunctionExpression fe:
+                EmitClosure((FunctionInfo)fe.UserData, () => EmitString(fe.Id?.Name ?? ""));
+                return Kind.Value;
+            case ArrowFunctionExpression af:
+                EmitClosure((FunctionInfo)af.UserData, () => EmitString(""));
+                return Kind.Value;
+            case ClassExpression ce:
+                EmitClass(ce, ce.Id?.Name ?? "");
+                return Kind.Value;
+            case MemberExpression me:
+                EmitMemberGet(me);
+                return Kind.Value;
+            case CallExpression ce:
+                EmitCall(ce);
+                return Kind.Value;
+            case NewExpression ne:
+                EmitNew(ne);
+                return Kind.Value;
+            case UpdateExpression ue:
+                return EmitUpdate(ue, want: true);
+            case UnaryExpression ue:
+                return EmitUnary(ue);
+            case LogicalExpression le:
+                return EmitLogical(le);
+            case BinaryExpression be:
+                return EmitBinary(be);
+            case AssignmentExpression ae:
+                return EmitAssignment(ae, want: true);
+            case ConditionalExpression ce:
+            {
+                var otherwise = il.DefineLabel();
+                var end = il.DefineLabel();
+                bool numbers = IsNumeric(ce.Consequent) && IsNumeric(ce.Alternate);
+                var kind = numbers ? Kind.Number : Kind.Value;
+                EmitBranch(ce.Test, otherwise, false);
+                Convert(Emit(ce.Consequent), kind);
+                il.Emit(OpCodes.Br, end);
+                il.MarkLabel(otherwise);
+                Convert(Emit(ce.Alternate), kind);
+                il.MarkLabel(end);
+                return kind;
+            }
+            case SequenceExpression se:
+            {
+                for (int i = 0; i < se.Expressions.Count - 1; i++)
+                    EmitDiscard(se.Expressions[i]);
+                return Emit(se.Expressions[^1]);
+            }
+            case ChainExpression:
+                throw new NotSupportedException("optional chaining (JS3)");
+            case ParenthesizedExpression pe:
+                return Emit(pe.Expression);
+        }
+        throw new NotSupportedException("expression " + e.Type);
+    }
+
+    /// <summary>Whether an expression's natural kind is a number, without emitting it.</summary>
+    static bool IsNumeric(Expression e) => e switch
+    {
+        NumericLiteral => true,
+        Identifier { UserData: Binding { IsNumber: true } } => true,
+        UnaryExpression { Operator: Operator.UnaryNegation or Operator.UnaryPlus or Operator.BitwiseNot } and not UpdateExpression => true,
+        UpdateExpression => true,
+        BinaryExpression { Operator: Operator.Subtraction or Operator.Multiplication or Operator.Division or Operator.Remainder or Operator.Exponentiation
+            or Operator.BitwiseAnd or Operator.BitwiseOr or Operator.BitwiseXor or Operator.LeftShift or Operator.RightShift or Operator.UnsignedRightShift } => true,
+        BinaryExpression { Operator: Operator.Addition } add and not LogicalExpression => IsNumeric(add.Left) && IsNumeric(add.Right),
+        ConditionalExpression c => IsNumeric(c.Consequent) && IsNumeric(c.Alternate),
+        _ => false,
+    };
+
+    /// <summary>An expression with no side effects and no conversion of its own: its value can be computed later.</summary>
+    static bool IsPure(Expression e) => e switch
+    {
+        Literal and not RegExpLiteral => true,
+        Identifier { UserData: Binding { NeedsTdz: false } b } => !b.Captured || !b.IsLexical,
+        ThisExpression => true,
+        _ => false,
+    };
+
+    // ---- names
+
+    Kind EmitIdentifier(Identifier id)
+    {
+        if (id.UserData is Binding b)
+            return LoadBinding(b);
+        switch (id.Name)
+        {
+            case "undefined":
+                Undefined();
+                return Kind.Value;
+            case "NaN":
+                il.Emit(OpCodes.Ldc_R8, double.NaN);
+                return Kind.Number;
+            case "Infinity":
+                il.Emit(OpCodes.Ldc_R8, double.PositiveInfinity);
+                return Kind.Number;
+        }
+        EmitConstant(new GlobalSite(id.Name, strict));
+        LoadRealm();
+        Call(nameof(Op.GetGlobal));
+        return Kind.Value;
+    }
+
+    void EmitThis(Binding b)
+    {
+        LoadBinding(b, checkTdz: false);
+        if (b.Scope.Function.Kind == FunctionKind.DerivedConstructor)
+            Call(nameof(Op.CheckThis));
+    }
+
+    // ---- literals
+
+    void EmitTemplate(TemplateLiteral t)
+    {
+        il.Emit(OpCodes.Ldstr, t.Quasis[0].Value.Cooked);
+        for (int i = 0; i < t.Expressions.Count; i++)
+        {
+            EmitValue(t.Expressions[i]);
+            Call(nameof(Op.TemplateString));
+            Call(nameof(Op.Concat));
+            il.Emit(OpCodes.Ldstr, t.Quasis[i + 1].Value.Cooked);
+            Call(nameof(Op.Concat));
+        }
+        il.Emit(OpCodes.Newobj, R.ObjectValue);
+    }
+
+    void EmitTaggedTemplate(TaggedTemplateExpression tt)
+    {
+        var quasi = tt.Quasi;
+        var site = new TemplateSite(quasi.Quasis.Select(q => q.Value.Cooked).ToArray(), quasi.Quasis.Select(q => q.Value.Raw).ToArray());
+        EmitCallee(tt.Tag, out var thisValue);
+        il.Emit(OpCodes.Ldloc, thisValue);
+        Free(thisValue);
+        il.Emit(OpCodes.Ldc_I4, quasi.Expressions.Count + 1);
+        il.Emit(OpCodes.Newarr, R.V);
+        il.Emit(OpCodes.Dup);
+        il.Emit(OpCodes.Ldc_I4_0);
+        EmitConstant(site);
+        LoadRealm();
+        Call(nameof(Op.GetTemplateObject));
+        il.Emit(OpCodes.Stelem, R.V);
+        for (int i = 0; i < quasi.Expressions.Count; i++)
+        {
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Ldc_I4, i + 1);
+            EmitValue(quasi.Expressions[i]);
+            il.Emit(OpCodes.Stelem, R.V);
+        }
+        Call(nameof(Op.CallN));
+    }
+
+    void EmitArray(ArrayExpression ae)
+    {
+        LoadRealm();
+        il.Emit(OpCodes.Ldc_I4, ae.Elements.Count);
+        il.Emit(OpCodes.Newarr, R.V);
+        for (int i = 0; i < ae.Elements.Count; i++)
+        {
+            var element = ae.Elements[i];
+            if (element is SpreadElement)
+                throw new NotSupportedException("spread (JS3)");
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Ldc_I4, i);
+            if (element is null)
+                il.Emit(OpCodes.Ldsfld, R.Hole);
+            else
+                EmitValue((Expression)element);
+            il.Emit(OpCodes.Stelem, R.V);
+        }
+        Call(nameof(Op.NewArray));
+    }
+
+    /// <summary>A property key known at compile time, or null when it is computed.</summary>
+    static string StaticKey(Expression key, bool computed) => computed ? key switch
+    {
+        StringLiteral s => s.Value,
+        NumericLiteral n => Conversions.NumberToString(n.Value),
+        _ => null,
+    } : key switch
+    {
+        Identifier id => id.Name,
+        StringLiteral s => s.Value,
+        NumericLiteral n => Conversions.NumberToString(n.Value),
+        BigIntLiteral b => b.Value.ToString(),
+        _ => null,
+    };
+
+    /// <summary>Pushes a property key as an object (string or symbol): a constant, or the computed key converted.</summary>
+    void EmitKey(Expression key, bool computed)
+    {
+        if (StaticKey(key, computed) is { } name)
+            il.Emit(OpCodes.Ldstr, name);
+        else
+        {
+            EmitValue(key);
+            Call(nameof(Op.ToPropertyKey));
+        }
+    }
+
+    void EmitObject(ObjectExpression oe)
+    {
+        var obj = Temp(typeof(JsObject));
+        EmitConstant(new AllocationSite(unit.Realm, oe.Properties.Count));
+        Call(nameof(Op.NewObject));
+        il.Emit(OpCodes.Stloc, obj);
+        foreach (var node in oe.Properties)
+        {
+            var p = (Property)node;
+            string name = StaticKey(p.Key, p.Computed);
+            if (p.Kind == PropertyKind.Init && !p.Method)
+            {
+                var value = (Expression)p.Value;
+                if (!p.Computed && !p.Shorthand && name == "__proto__")
+                {
+                    il.Emit(OpCodes.Ldloc, obj);
+                    EmitValue(value);
+                    Call(nameof(Op.SetLiteralPrototype));
+                }
+                else if (name is not null && !p.Computed)
+                {
+                    il.Emit(OpCodes.Ldloc, obj);
+                    EmitNamed(value, name);
+                    EmitConstant(new PropertySite(name, strict));
+                    Call(nameof(Op.InitProperty));
+                }
+                else
+                {
+                    var key = Temp(typeof(object));
+                    EmitKey(p.Key, p.Computed);
+                    il.Emit(OpCodes.Stloc, key);
+                    il.Emit(OpCodes.Ldloc, obj);
+                    il.Emit(OpCodes.Ldloc, key);
+                    if (value is FunctionExpression { Id: null } or ArrowFunctionExpression or ClassExpression { Id: null })
+                        EmitNamedDynamic(value, key);
+                    else
+                        EmitValue(value);
+                    Call(nameof(Op.InitComputed));
+                    Free(key);
+                }
+                continue;
+            }
+            // Methods and accessors.
+            var keyLocal = Temp(typeof(object));
+            EmitKey(p.Key, p.Computed);
+            il.Emit(OpCodes.Stloc, keyLocal);
+            var method = (FunctionInfo)((Node)p.Value).UserData;
+            il.Emit(OpCodes.Ldloc, obj);
+            il.Emit(OpCodes.Ldloc, keyLocal);
+            EmitMethodClosure(method, obj, keyLocal);
+            if (p.Kind is PropertyKind.Get or PropertyKind.Set)
+            {
+                il.Emit(p.Kind == PropertyKind.Get ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+                il.Emit(OpCodes.Ldc_I4_1);
+                Call(nameof(Op.DefineAccessor));
+            }
+            else
+                Call(nameof(Op.InitComputed));
+            Free(keyLocal);
+        }
+        il.Emit(OpCodes.Ldloc, obj);
+        il.Emit(OpCodes.Newobj, R.ObjectValue);
+        Free(obj);
+    }
+
+    /// <summary>An anonymous function or class named by a key computed at run time.</summary>
+    void EmitNamedDynamic(Expression value, LocalBuilder key)
+    {
+        void Name()
+        {
+            il.Emit(OpCodes.Ldloc, key);
+            il.Emit(OpCodes.Ldnull);
+            il.Emit(OpCodes.Call, typeof(JsFunction).GetMethod(nameof(JsFunction.NameFor)));
+            il.Emit(OpCodes.Newobj, R.ObjectValue);
+        }
+        switch (value)
+        {
+            case ClassExpression ce:
+                EmitClass(ce, null, Name);
+                return;
+            default:
+                EmitClosure((FunctionInfo)value.UserData, Name);
+                return;
+        }
+    }
+
+    // ---- closures
+
+    /// <summary>A closure of <paramref name="child"/> over the current environment; <paramref name="name"/> pushes its name.</summary>
+    void EmitClosure(FunctionInfo child, Action name)
+    {
+        EmitConstant(child.Code);
+        EmitParentEnvironment();
+        if (child.IsArrow)
+        {
+            il.Emit(OpCodes.Ldarg_0);
+            name();
+            Call(nameof(Op.MakeArrow));
+        }
+        else
+        {
+            LoadRealm();
+            name();
+            Call(nameof(Op.MakeFunction));
+        }
+    }
+
+    void EmitClosure(FunctionInfo child, JsValue name) => EmitClosure(child, () => EmitString(name.AsString));
+
+    /// <summary>A method, getter or setter with <paramref name="home"/> (a JsObject local) and key (an object local).</summary>
+    void EmitMethodClosure(FunctionInfo method, LocalBuilder home, LocalBuilder key)
+    {
+        EmitConstant(method.Code);
+        EmitParentEnvironment();
+        LoadRealm();
+        il.Emit(OpCodes.Ldloc, home);
+        il.Emit(OpCodes.Ldloc, key);
+        Call(nameof(Op.MakeMethod));
+    }
+
+    // ---- members
+
+    /// <summary>The value of a private name binding as a <see cref="PrivateName"/>.</summary>
+    void EmitPrivateName(Node privateIdentifier)
+    {
+        LoadBinding((Binding)privateIdentifier.UserData, checkTdz: false);
+        il.Emit(OpCodes.Ldfld, R.O);
+        il.Emit(OpCodes.Castclass, typeof(PrivateName));
+    }
+
+    void EmitHome()
+    {
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldfld, R.FunctionHome);
+    }
+
+    void EmitMemberGet(MemberExpression me)
+    {
+        if (me.Object is Super sup)
+        {
+            EmitHome();
+            EmitThis((Binding)sup.UserData);
+            EmitKey(me.Property, me.Computed);
+            Call(nameof(Op.SuperGet));
+            return;
+        }
+        EmitValue(me.Object);
+        EmitMemberGetOnStack(me);
+    }
+
+    /// <summary>The member read with its object already on the stack.</summary>
+    void EmitMemberGetOnStack(MemberExpression me)
+    {
+        if (me.Property is PrivateIdentifier pid)
+        {
+            EmitPrivateName(pid);
+            Call(nameof(Op.GetPrivate));
+            return;
+        }
+        string name = StaticKey(me.Property, me.Computed);
+        if (name is not null && !Conversions.TryGetArrayIndex(name, out _))
+        {
+            EmitConstant(new PropertySite(name, strict));
+            Call(name == "length" ? nameof(Op.GetLength) : nameof(Op.GetNamed));
+            return;
+        }
+        EmitValue(me.Property);
+        Call(nameof(Op.GetElement));
+    }
+
+    // ---- calls
+
+    /// <summary>Pushes the function to call and leaves its <c>this</c> in a temporary (the caller frees it).</summary>
+    void EmitCallee(Expression callee, out LocalBuilder thisValue)
+    {
+        thisValue = Temp(typeof(JsValue));
+        if (callee is MemberExpression me)
+        {
+            if (me.Object is Super sup)
+            {
+                EmitThis((Binding)sup.UserData);
+                il.Emit(OpCodes.Stloc, thisValue);
+                EmitHome();
+                il.Emit(OpCodes.Ldloc, thisValue);
+                EmitKey(me.Property, me.Computed);
+                Call(nameof(Op.SuperGet));
+                return;
+            }
+            EmitValue(me.Object);
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Stloc, thisValue);
+            EmitMemberGetOnStack(me);
+            return;
+        }
+        EmitValue(callee);
+        Undefined();
+        il.Emit(OpCodes.Stloc, thisValue);
+    }
+
+    void EmitArguments(in NodeList<Expression> args)
+    {
+        if (args.Count <= 3)
+        {
+            foreach (var a in args)
+            {
+                if (a is SpreadElement)
+                    throw new NotSupportedException("spread (JS3)");
+                EmitValue(a);
+            }
+            return;
+        }
+        EmitArgumentArray(args);
+    }
+
+    void EmitArgumentArray(in NodeList<Expression> args)
+    {
+        il.Emit(OpCodes.Ldc_I4, args.Count);
+        il.Emit(OpCodes.Newarr, R.V);
+        for (int i = 0; i < args.Count; i++)
+        {
+            if (args[i] is SpreadElement)
+                throw new NotSupportedException("spread (JS3)");
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Ldc_I4, i);
+            EmitValue(args[i]);
+            il.Emit(OpCodes.Stelem, R.V);
+        }
+    }
+
+    static string CallOp(int count) => count switch { 0 => nameof(Op.Call0), 1 => nameof(Op.Call1), 2 => nameof(Op.Call2), 3 => nameof(Op.Call3), _ => nameof(Op.CallN) };
+
+    void EmitCall(CallExpression ce)
+    {
+        if (ce.Optional)
+            throw new NotSupportedException("optional call (JS3)");
+        if (ce.Callee is Super)
+        {
+            EmitSuperCall(ce);
+            return;
+        }
+        if (TryEmitDirectCall(ce))
+            return;
+        if (ce.Callee is Identifier { UserData: null, Name: "eval" } evalName)
+        {
+            EmitIdentifier(evalName);
+            EmitArgumentArray(ce.Arguments);
+            il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+            LoadRealm();
+            Call(nameof(Op.CallEval));
+            return;
+        }
+        var args = ce.Arguments;
+        // o.m(pure args): the method read and the call in one runtime helper.
+        if (ce.Callee is MemberExpression { Object: not Super, Computed: false, Property: Identifier pname, Optional: false } m && args.Count <= 3 && AllPure(args))
+        {
+            EmitValue(m.Object);
+            EmitConstant(new PropertySite(pname.Name, strict));
+            EmitArguments(args);
+            Call(args.Count switch { 0 => nameof(Op.CallMethod0), 1 => nameof(Op.CallMethod1), 2 => nameof(Op.CallMethod2), _ => nameof(Op.CallMethod3) });
+            return;
+        }
+        EmitCallee(ce.Callee, out var thisValue);
+        il.Emit(OpCodes.Ldloc, thisValue);
+        Free(thisValue);
+        EmitArguments(args);
+        Call(CallOp(args.Count));
+    }
+
+    static bool AllPure(in NodeList<Expression> args)
+    {
+        foreach (var a in args)
+            if (!IsPure(a))
+                return false;
+        return true;
+    }
+
+    /// <summary>A call to a function declaration never reassigned: an IL <c>call</c> of its method (Browser-Plan §4.1).</summary>
+    bool TryEmitDirectCall(CallExpression ce)
+    {
+        if (!unit.Options.DirectCalls || ce.Callee is not Identifier { UserData: Binding { Kind: BindingKind.Function, Writes: null, Reassigned: false, Function: { } target } b })
+            return false;
+        if (target.Kind != FunctionKind.Normal || target.Lazy is not null && !unit.Prepare(target))
+            return false;
+        if (target.UsesArgumentArray || ce.Arguments.Any(a => a is SpreadElement))
+            return false;
+        unit.Emit(target);
+        LoadBinding(b);
+        il.Emit(OpCodes.Ldfld, R.O);
+        il.Emit(OpCodes.Castclass, typeof(ScriptFunction));
+        Undefined();
+        il.Emit(OpCodes.Ldnull);
+        int count = target.Parameters.Count;
+        for (int i = 0; i < ce.Arguments.Count; i++)
+        {
+            EmitValue(ce.Arguments[i]);
+            if (i >= count)
+                il.Emit(OpCodes.Pop);
+        }
+        for (int i = ce.Arguments.Count; i < count; i++)
+            Undefined();
+        il.Emit(OpCodes.Call, target.Method);
+        return true;
+    }
+
+    void EmitNew(NewExpression ne)
+    {
+        EmitValue(ne.Callee);
+        int n = ne.Arguments.Count;
+        if (n <= 3)
+        {
+            EmitArguments(ne.Arguments);
+            Call(n switch { 0 => nameof(Op.New0), 1 => nameof(Op.New1), 2 => nameof(Op.New2), _ => nameof(Op.New3) });
+        }
+        else
+        {
+            EmitArgumentArray(ne.Arguments);
+            Call(nameof(Op.New));
+        }
+    }
+
+    void EmitSuperCall(CallExpression ce)
+    {
+        var thisBinding = (Binding)ce.Callee.UserData;
+        var owner = thisBinding.Scope.Function;
+        il.Emit(OpCodes.Ldarg_0);
+        if (info.IsArrow)
+            il.Emit(OpCodes.Ldfld, R.FunctionOuter);
+        LoadBinding(owner.NewTarget);
+        il.Emit(OpCodes.Ldfld, R.O);
+        il.Emit(OpCodes.Castclass, typeof(JsObject));
+        LoadBinding(thisBinding, checkTdz: false);
+        EmitArgumentArray(ce.Arguments);
+        Call(nameof(Op.SuperCall));
+        il.Emit(OpCodes.Dup);
+        StoreBinding(thisBinding, Kind.Value);
+    }
+
+    // ---- operators
+
+    Kind EmitUnary(UnaryExpression ue)
+    {
+        switch (ue.Operator)
+        {
+            case Operator.UnaryNegation:
+                EmitNumber(ue.Argument);
+                il.Emit(OpCodes.Neg);
+                return Kind.Number;
+            case Operator.UnaryPlus:
+                EmitNumber(ue.Argument);
+                return Kind.Number;
+            case Operator.LogicalNot:
+                EmitBool(ue.Argument);
+                il.Emit(OpCodes.Ldc_I4_0);
+                il.Emit(OpCodes.Ceq);
+                return Kind.Bool;
+            case Operator.BitwiseNot:
+                EmitInt32(ue.Argument);
+                il.Emit(OpCodes.Not);
+                il.Emit(OpCodes.Conv_R8);
+                return Kind.Number;
+            case Operator.Void:
+                EmitDiscard(ue.Argument);
+                Undefined();
+                return Kind.Value;
+            case Operator.TypeOf:
+                if (ue.Argument is Identifier { UserData: null } gid && gid.Name is not ("undefined" or "NaN" or "Infinity"))
+                {
+                    EmitConstant(new GlobalSite(gid.Name, strict));
+                    LoadRealm();
+                    Call(nameof(Op.GetGlobalForTypeof));
+                }
+                else
+                    EmitValue(ue.Argument);
+                Call(nameof(Op.TypeOf));
+                return Kind.Value;
+            case Operator.Delete:
+                return EmitDelete(ue.Argument);
+        }
+        throw new NotSupportedException("unary " + ue.Operator);
+    }
+
+    Kind EmitDelete(Expression target)
+    {
+        switch (target)
+        {
+            case MemberExpression { Object: Super }:
+                il.Emit(OpCodes.Ldstr, "Unsupported reference to 'super'");
+                Call(nameof(Op.ThrowSuperDelete));
+                il.Emit(OpCodes.Ldc_I4_0);
+                return Kind.Bool;
+            case MemberExpression me when StaticKey(me.Property, me.Computed) is { } name:
+                EmitValue(me.Object);
+                il.Emit(OpCodes.Ldstr, name);
+                il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+                Call(nameof(Op.DeleteMember));
+                return Kind.Bool;
+            case MemberExpression me:
+                EmitValue(me.Object);
+                EmitValue(me.Property);
+                il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+                Call(nameof(Op.DeleteElement));
+                return Kind.Bool;
+            case Identifier { UserData: null } id:
+                il.Emit(OpCodes.Ldstr, id.Name);
+                LoadRealm();
+                Call(nameof(Op.DeleteGlobal));
+                return Kind.Bool;
+            case Identifier:
+                il.Emit(OpCodes.Ldc_I4_0);
+                return Kind.Bool;
+            default:
+                EmitDiscard(target);
+                il.Emit(OpCodes.Ldc_I4_1);
+                return Kind.Bool;
+        }
+    }
+
+    void EmitInt32(Expression e)
+    {
+        var k = Emit(e);
+        if (k == Kind.Value)
+            Call(nameof(Op.ToInt32));
+        else
+        {
+            Convert(k, Kind.Number);
+            il.Emit(OpCodes.Call, R.DoubleToInt32);
+        }
+    }
+
+    /// <summary>Both operands as doubles, converted in order after both are evaluated (ApplyStringOrNumericBinaryOperator).</summary>
+    void EmitNumericOperands(Expression left, Expression right)
+    {
+        var lk = Emit(left);
+        if (lk != Kind.Value)
+        {
+            Convert(lk, Kind.Number);
+            EmitNumber(right);
+            return;
+        }
+        var rk = Emit(right);
+        if (rk != Kind.Value)
+        {
+            Convert(rk, Kind.Number);
+            var t = Temp(typeof(double));
+            il.Emit(OpCodes.Stloc, t);
+            Call(nameof(Op.ToNumber));
+            il.Emit(OpCodes.Ldloc, t);
+            Free(t);
+            return;
+        }
+        var tv = Temp(typeof(JsValue));
+        il.Emit(OpCodes.Stloc, tv);
+        Call(nameof(Op.ToNumber));
+        il.Emit(OpCodes.Ldloc, tv);
+        Call(nameof(Op.ToNumber));
+        Free(tv);
+    }
+
+    /// <summary>The two doubles on the stack as int32s, left then right.</summary>
+    void ToInt32Pair()
+    {
+        il.Emit(OpCodes.Call, R.DoubleToInt32);
+        var t = Temp(typeof(int));
+        il.Emit(OpCodes.Stloc, t);
+        il.Emit(OpCodes.Call, R.DoubleToInt32);
+        il.Emit(OpCodes.Ldloc, t);
+        Free(t);
+    }
+
+    Kind EmitBinary(BinaryExpression be)
+    {
+        switch (be.Operator)
+        {
+            case Operator.Addition:
+                if (IsNumeric(be.Left) && IsNumeric(be.Right))
+                {
+                    EmitNumber(be.Left);
+                    EmitNumber(be.Right);
+                    il.Emit(OpCodes.Add);
+                    return Kind.Number;
+                }
+                EmitValue(be.Left);
+                EmitValue(be.Right);
+                Call(nameof(Op.Add));
+                return Kind.Value;
+            case Operator.Subtraction:
+            case Operator.Multiplication:
+            case Operator.Division:
+            case Operator.Remainder:
+            case Operator.Exponentiation:
+                EmitNumericOperands(be.Left, be.Right);
+                ArithmeticOp(be.Operator);
+                return Kind.Number;
+            case Operator.BitwiseAnd:
+            case Operator.BitwiseOr:
+            case Operator.BitwiseXor:
+            case Operator.LeftShift:
+            case Operator.RightShift:
+            case Operator.UnsignedRightShift:
+                EmitNumericOperands(be.Left, be.Right);
+                ToInt32Pair();
+                return BitwiseOp(be.Operator);
+            case Operator.LessThan:
+            case Operator.LessThanOrEqual:
+            case Operator.GreaterThan:
+            case Operator.GreaterThanOrEqual:
+                if (IsNumeric(be.Left) && IsNumeric(be.Right))
+                {
+                    EmitNumber(be.Left);
+                    EmitNumber(be.Right);
+                    switch (be.Operator)
+                    {
+                        case Operator.LessThan: il.Emit(OpCodes.Clt); break;
+                        case Operator.GreaterThan: il.Emit(OpCodes.Cgt); break;
+                        case Operator.LessThanOrEqual: il.Emit(OpCodes.Cgt_Un); il.Emit(OpCodes.Ldc_I4_0); il.Emit(OpCodes.Ceq); break;
+                        default: il.Emit(OpCodes.Clt_Un); il.Emit(OpCodes.Ldc_I4_0); il.Emit(OpCodes.Ceq); break;
+                    }
+                    return Kind.Bool;
+                }
+                EmitValue(be.Left);
+                EmitValue(be.Right);
+                Call(be.Operator switch
+                {
+                    Operator.LessThan => nameof(Op.LessThan),
+                    Operator.GreaterThan => nameof(Op.GreaterThan),
+                    Operator.LessThanOrEqual => nameof(Op.LessThanOrEqual),
+                    _ => nameof(Op.GreaterThanOrEqual),
+                });
+                return Kind.Bool;
+            case Operator.StrictEquality:
+            case Operator.StrictInequality:
+            case Operator.Equality:
+            case Operator.Inequality:
+            {
+                bool negate = be.Operator is Operator.StrictInequality or Operator.Inequality;
+                if (IsNumeric(be.Left) && IsNumeric(be.Right))
+                {
+                    EmitNumber(be.Left);
+                    EmitNumber(be.Right);
+                    il.Emit(OpCodes.Ceq);
+                }
+                else
+                {
+                    EmitValue(be.Left);
+                    EmitValue(be.Right);
+                    Call(be.Operator is Operator.StrictEquality or Operator.StrictInequality ? nameof(Op.StrictEquals) : nameof(Op.LooseEquals));
+                }
+                if (negate)
+                {
+                    il.Emit(OpCodes.Ldc_I4_0);
+                    il.Emit(OpCodes.Ceq);
+                }
+                return Kind.Bool;
+            }
+            case Operator.InstanceOf:
+                EmitValue(be.Left);
+                EmitValue(be.Right);
+                Call(nameof(Op.InstanceOf));
+                return Kind.Bool;
+            case Operator.In:
+                if (be.Left is PrivateIdentifier pid)
+                {
+                    EmitPrivateName(pid);
+                    EmitValue(be.Right);
+                    Call(nameof(Op.HasPrivate));
+                    return Kind.Bool;
+                }
+                EmitValue(be.Left);
+                EmitValue(be.Right);
+                Call(nameof(Op.In));
+                return Kind.Bool;
+        }
+        throw new NotSupportedException("binary " + be.Operator);
+    }
+
+    void ArithmeticOp(Operator op)
+    {
+        switch (op)
+        {
+            case Operator.Addition or Operator.AdditionAssignment: il.Emit(OpCodes.Add); break;
+            case Operator.Subtraction or Operator.SubtractionAssignment: il.Emit(OpCodes.Sub); break;
+            case Operator.Multiplication or Operator.MultiplicationAssignment: il.Emit(OpCodes.Mul); break;
+            case Operator.Division or Operator.DivisionAssignment: il.Emit(OpCodes.Div); break;
+            case Operator.Remainder or Operator.RemainderAssignment: il.Emit(OpCodes.Rem); break;
+            default: Call(nameof(Op.Pow)); break;
+        }
+    }
+
+    /// <summary>A bitwise operator over two int32s on the stack; the result as a double.</summary>
+    Kind BitwiseOp(Operator op)
+    {
+        switch (op)
+        {
+            case Operator.BitwiseAnd or Operator.BitwiseAndAssignment: il.Emit(OpCodes.And); break;
+            case Operator.BitwiseOr or Operator.BitwiseOrAssignment: il.Emit(OpCodes.Or); break;
+            case Operator.BitwiseXor or Operator.BitwiseXorAssignment: il.Emit(OpCodes.Xor); break;
+            case Operator.LeftShift or Operator.LeftShiftAssignment:
+                il.Emit(OpCodes.Ldc_I4, 31);
+                il.Emit(OpCodes.And);
+                il.Emit(OpCodes.Shl);
+                break;
+            case Operator.RightShift or Operator.RightShiftAssignment:
+                il.Emit(OpCodes.Ldc_I4, 31);
+                il.Emit(OpCodes.And);
+                il.Emit(OpCodes.Shr);
+                break;
+            default:
+                Call(nameof(Op.UnsignedShiftRight));
+                return Kind.Number;
+        }
+        il.Emit(OpCodes.Conv_R8);
+        return Kind.Number;
+    }
+
+    Kind EmitLogical(LogicalExpression le)
+    {
+        var end = il.DefineLabel();
+        EmitValue(le.Left);
+        il.Emit(OpCodes.Dup);
+        switch (le.Operator)
+        {
+            case Operator.LogicalAnd:
+                Call(nameof(Op.ToBoolean));
+                il.Emit(OpCodes.Brfalse, end);
+                break;
+            case Operator.LogicalOr:
+                Call(nameof(Op.ToBoolean));
+                il.Emit(OpCodes.Brtrue, end);
+                break;
+            default:
+                Call(nameof(Op.IsNullish));
+                il.Emit(OpCodes.Brfalse, end);
+                break;
+        }
+        il.Emit(OpCodes.Pop);
+        EmitValue(le.Right);
+        il.MarkLabel(end);
+        return Kind.Value;
+    }
+
+    /// <summary>Jumps to <paramref name="target"/> when the condition's truth is <paramref name="when"/>.</summary>
+    void EmitBranch(Expression e, Label target, bool when)
+    {
+        switch (e)
+        {
+            case UnaryExpression { Operator: Operator.LogicalNot } not and not UpdateExpression:
+                EmitBranch(not.Argument, target, !when);
+                return;
+            case LogicalExpression { Operator: Operator.LogicalAnd } and:
+                if (when)
+                {
+                    var skip = il.DefineLabel();
+                    EmitBranch(and.Left, skip, false);
+                    EmitBranch(and.Right, target, true);
+                    il.MarkLabel(skip);
+                }
+                else
+                {
+                    EmitBranch(and.Left, target, false);
+                    EmitBranch(and.Right, target, false);
+                }
+                return;
+            case LogicalExpression { Operator: Operator.LogicalOr } or:
+                if (when)
+                {
+                    EmitBranch(or.Left, target, true);
+                    EmitBranch(or.Right, target, true);
+                }
+                else
+                {
+                    var skip = il.DefineLabel();
+                    EmitBranch(or.Left, skip, true);
+                    EmitBranch(or.Right, target, false);
+                    il.MarkLabel(skip);
+                }
+                return;
+            case BinaryExpression { Operator: Operator.LessThan or Operator.LessThanOrEqual or Operator.GreaterThan or Operator.GreaterThanOrEqual } cmp
+                when cmp is not LogicalExpression && IsNumeric(cmp.Left) && IsNumeric(cmp.Right):
+                EmitNumber(cmp.Left);
+                EmitNumber(cmp.Right);
+                il.Emit((cmp.Operator, when) switch
+                {
+                    (Operator.LessThan, true) => OpCodes.Blt,
+                    (Operator.LessThan, false) => OpCodes.Bge_Un,
+                    (Operator.LessThanOrEqual, true) => OpCodes.Ble,
+                    (Operator.LessThanOrEqual, false) => OpCodes.Bgt_Un,
+                    (Operator.GreaterThan, true) => OpCodes.Bgt,
+                    (Operator.GreaterThan, false) => OpCodes.Ble_Un,
+                    (Operator.GreaterThanOrEqual, true) => OpCodes.Bge,
+                    _ => OpCodes.Blt_Un,
+                }, target);
+                return;
+        }
+        EmitBool(e);
+        il.Emit(when ? OpCodes.Brtrue : OpCodes.Brfalse, target);
+    }
+}

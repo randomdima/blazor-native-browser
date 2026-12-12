@@ -1,0 +1,109 @@
+namespace BlazorNative.Browser.JavaScript;
+
+/// <summary>
+/// The inline cache of one named property access site (Browser-Plan §4.1). A read caches the receiver's shape with
+/// either the slot of an own data property, or what the prototype chain gave (a value, a getter, or absence) while
+/// <see cref="Shape.Epoch"/> is unchanged; up to four earlier entries stay in <see cref="Poly"/> for polymorphic sites.
+/// A write caches an own writable slot or an add transition.
+/// </summary>
+public sealed class PropertySite
+{
+    public enum HitKind : byte { None, Own, ProtoValue, ProtoGetter, Missing }
+
+    public struct Entry
+    {
+        public Shape Shape;
+        public int Slot;
+        public int Epoch;
+        public JsValue Value;
+        public HitKind Kind;
+    }
+
+    public readonly object Key;
+    /// <summary>A failed assignment throws (strict code).</summary>
+    public readonly bool Strict;
+
+    // The monomorphic read entry, in fields for the inlined fast path.
+    public Shape Shape;
+    public int Slot = -1;
+    public int Epoch = -1;
+    public JsValue Value;
+    public HitKind Kind;
+    public Entry[] Poly;
+    int polyNext;
+
+    // Writes.
+    public Shape SetShape;
+    public int SetSlot;
+    public Shape AddFrom, AddTo;
+    public int AddEpoch = -1;
+
+    // Reads on string primitives: found on String.prototype while the epoch holds.
+    public int StringEpoch = -1;
+    public JsValue StringValue;
+    public object StringRealm;
+
+    public PropertySite(object key, bool strict)
+    {
+        Key = key;
+        Strict = strict;
+    }
+
+    internal void Fill(Shape shape, int slot, int epoch, JsValue value, HitKind kind)
+    {
+        if (Shape is not null && Shape != shape)
+        {
+            Poly ??= new Entry[4];
+            Poly[polyNext++ & 3] = new Entry { Shape = Shape, Slot = Slot, Epoch = Epoch, Value = Value, Kind = Kind };
+        }
+        Shape = shape;
+        Slot = slot;
+        Epoch = epoch;
+        Value = value;
+        Kind = kind;
+    }
+
+    public override string ToString() => JsFunction.NameFor(Key);
+}
+
+/// <summary>An access to a global name: a global lexical binding, else an entry of the global object's map, cached
+/// while neither the map nor the set of lexical bindings changes.</summary>
+public sealed class GlobalSite
+{
+    public readonly string Name;
+    public readonly bool Strict;
+    public LexicalCell Lexical;
+    public int MapVersion = -1;
+    public int LexicalVersion = -1;
+    public int Index;
+
+    public GlobalSite(string name, bool strict)
+    {
+        Name = name;
+        Strict = strict;
+    }
+
+    public override string ToString() => Name;
+}
+
+/// <summary>An allocation site of object literals: the shape objects start with, sized for the literal (Browser-Plan §3.5).</summary>
+public sealed class AllocationSite
+{
+    public readonly Shape Root;
+
+    public AllocationSite(Realm realm, int properties) => Root = Shape.Root(realm.ObjectPrototype, PresetObjects.CapacityFor(properties));
+}
+
+/// <summary>A tagged template's call site: its template object, made once per realm (GetTemplateObject).</summary>
+public sealed class TemplateSite
+{
+    public readonly string[] Cooked;
+    public readonly string[] Raw;
+    public JsArray Template;
+
+    public TemplateSite(string[] cooked, string[] raw)
+    {
+        Cooked = cooked;
+        Raw = raw;
+    }
+}

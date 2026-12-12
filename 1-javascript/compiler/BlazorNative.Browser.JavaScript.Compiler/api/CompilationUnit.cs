@@ -1,0 +1,211 @@
+using System.Diagnostics;
+using System.Reflection.Emit;
+using Acornima;
+using Acornima.Ast;
+
+namespace BlazorNative.Browser.JavaScript.Compiler;
+
+/// <summary>The names a script declares at its top level (for GlobalDeclarationInstantiation), in source order.</summary>
+sealed class GlobalDeclarations
+{
+    public readonly List<string> Vars = [];
+    public readonly List<string> Functions = [];
+    public readonly List<string> Lets = [];
+    public readonly List<string> Consts = [];
+}
+
+/// <summary>
+/// One script's compilation: its source, its parse (a skeleton when lazy), and the functions found so far. A function is
+/// emitted at its first call (<see cref="FunctionCode.Compiler"/>), after being parsed and analysed if the pre-parse
+/// skipped it; known callees it calls directly are emitted with it, since a direct <c>call</c> needs the callee's method.
+/// </summary>
+sealed class CompilationUnit
+{
+    public readonly Realm Realm;
+    public readonly string Source;
+    public readonly CompileOptions Options;
+    public readonly CompilerStatistics Statistics = new();
+    GlobalDeclarations globals;
+    readonly Parser parser;
+    readonly List<FunctionInfo> unfinished = [];
+    readonly object gate = new();
+    int depth;
+
+#pragma warning disable CS0618 // Validate: early errors in patterns; running them is JS5's (Browser-Plan §3.6)
+    static readonly ParserOptions ParserOptions = new() { EcmaVersion = EcmaVersion.Latest, RegExpParseMode = RegExpParseMode.Validate };
+#pragma warning restore CS0618
+
+    public CompilationUnit(Realm realm, string source, CompileOptions options)
+    {
+        Realm = realm;
+        Source = source;
+        Options = options;
+        parser = new Parser(ParserOptions);
+        Statistics.SourceChars = source.Length;
+    }
+
+    public GlobalDeclarations Globals(FunctionInfo script) =>
+        script.Kind == FunctionKind.Script ? globals ??= new GlobalDeclarations() : throw new InvalidOperationException("not a script");
+
+    public GlobalDeclarations ScriptGlobals => globals ?? new GlobalDeclarations();
+
+    public FunctionCode NewCode(FunctionInfo info)
+    {
+        Statistics.FunctionsSeen++;
+        var code = new FunctionCode
+        {
+            Name = info.Name,
+            Kind = info.Kind,
+            Strict = info.Strict,
+            Compiler = Compile,
+            Pending = info,
+            Source = Source,
+        };
+        var range = info.Class?.Node is Node classNode ? classNode : info.Node;
+        if (info.Lazy is not null)
+            (code.SourceStart, code.SourceEnd) = (info.Lazy.Start, info.Lazy.End);
+        else if (range is not null && info.Skeleton is { } sk)
+            (code.SourceStart, code.SourceEnd) = (sk.ToOriginal(range.Start), sk.ToOriginal(range.End));
+        return code;
+    }
+
+    /// <summary>Parses the script (its skeleton when lazy), analyses it and emits its top level.</summary>
+    public FunctionCode CompileScript()
+    {
+        long t0 = Stopwatch.GetTimestamp();
+        Skeleton skeleton;
+        if (Options.Lazy)
+        {
+            var lazy = PreParser.Scan(Source);
+            Statistics.PreParseMs += ScriptCompiler.Elapsed(t0);
+            skeleton = PreParser.Build(Source, 0, Source.Length, lazy);
+        }
+        else
+            skeleton = PreParser.Build(Source, 0, Source.Length, []);
+        long t1 = Stopwatch.GetTimestamp();
+        Script script;
+        try
+        {
+            script = parser.ParseScript(skeleton.Text, Options.SourceName);
+        }
+        catch (ParseErrorException e)
+        {
+            throw JsException.SyntaxError(e.Message);
+        }
+        Statistics.ParseMs += ScriptCompiler.Elapsed(t1);
+
+        long t2 = Stopwatch.GetTimestamp();
+        var analyzer = new Analyzer(this, skeleton);
+        currentSkeleton = skeleton;
+        var info = analyzer.AnalyzeScript(script);
+        LayOutTree(info);
+        Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t2);
+        lock (gate)
+        {
+            Emit(info);
+            Flush();
+        }
+        return info.Code;
+    }
+
+    /// <summary>The skeleton the analysis in progress reads (for source positions of the functions it finds).</summary>
+    internal Skeleton currentSkeleton;
+
+    /// <summary>The first call of a function: emits it (and its direct callees) and makes the delegates.</summary>
+    Delegate Compile(FunctionCode code)
+    {
+        lock (gate)
+        {
+            if (code.Delegate is null)
+            {
+                Emit((FunctionInfo)code.Pending);
+                Flush();
+            }
+            return code.Delegate;
+        }
+    }
+
+    /// <summary>Emits <paramref name="info"/> unless it already is; its method exists from the start of its emission, so
+    /// a direct call to a function being emitted (recursion) is fine.</summary>
+    public void Emit(FunctionInfo info)
+    {
+        if (info.Method is not null)
+            return;
+        if (info.Lazy is not null)
+            ParseLazy(info);
+        long t = Stopwatch.GetTimestamp();
+        int signature = info.UsesArgumentArray ? FunctionCode.ArraySignature : info.Parameters.Count;
+        info.Code.Signature = signature;
+        info.Method = new DynamicMethod("js:" + (info.Name.Length == 0 ? "anonymous" : info.Name), typeof(JsValue), R.ParameterTypes(signature), typeof(CompilationUnit).Module, skipVisibility: true);
+        depth++;
+        try
+        {
+            var emitter = new FunctionEmitter(this, info);
+            emitter.Emit();
+            Statistics.IlBytes += info.Method.GetILGenerator().ILOffset;
+        }
+        finally
+        {
+            depth--;
+        }
+        unfinished.Add(info);
+        Statistics.FunctionsCompiled++;
+        Statistics.EmitMs += ScriptCompiler.Elapsed(t);
+    }
+
+    /// <summary>Parses and analyses a function the pre-parse skipped, without emitting it (a direct call's target).</summary>
+    public bool Prepare(FunctionInfo info)
+    {
+        if (info.Lazy is not null)
+            ParseLazy(info);
+        return true;
+    }
+
+    /// <summary>Makes the delegates of everything emitted, once no emission is in progress (a method's callees must be
+    /// complete before it is compiled).</summary>
+    void Flush()
+    {
+        if (depth > 0)
+            return;
+        foreach (var f in unfinished)
+        {
+            f.Code.Delegate = f.Method.CreateDelegate(R.DelegateType(f.Code.Signature));
+            f.Code.Pending = null;
+        }
+        unfinished.Clear();
+    }
+
+    /// <summary>Parses a function the pre-parse skipped, with its own lazy children skipped, and analyses it.</summary>
+    void ParseLazy(FunctionInfo info)
+    {
+        var lazy = info.Lazy;
+        long t0 = Stopwatch.GetTimestamp();
+        var skeleton = PreParser.Build(Source, lazy.Start, lazy.End, lazy.Children);
+        Expression node;
+        try
+        {
+            node = parser.ParseExpression(skeleton.Text, Options.SourceName, info.Strict);
+        }
+        catch (ParseErrorException e)
+        {
+            throw JsException.SyntaxError(e.Message);
+        }
+        Statistics.ParseMs += ScriptCompiler.Elapsed(t0);
+        long t1 = Stopwatch.GetTimestamp();
+        var saved = currentSkeleton;
+        currentSkeleton = skeleton;
+        info.Skeleton = skeleton;
+        new Analyzer(this, skeleton).AnalyzeLazy(info, (IFunction)node);
+        LayOutTree(info);
+        currentSkeleton = saved;
+        Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t1);
+    }
+
+    static void LayOutTree(FunctionInfo info)
+    {
+        Analyzer.LayOut(info);
+        foreach (var child in info.Children)
+            if (child.Lazy is null && child.Method is null)
+                LayOutTree(child);
+    }
+}

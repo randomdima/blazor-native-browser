@@ -1,0 +1,204 @@
+using System.Runtime.CompilerServices;
+
+namespace BlazorNative.Browser.JavaScript;
+
+/// <summary>Calls, <c>new</c>, <c>super</c>, and the per-call checks compiled code makes.</summary>
+public static partial class Op
+{
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static JsException NotCallable(JsValue f) => JsException.TypeError($"{Conversions.ToDisplayString(f)} is not a function");
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue Call0(JsValue f, JsValue thisValue) =>
+        f.O is JsFunction fn ? fn.Call0(thisValue) : throw NotCallable(f);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue Call1(JsValue f, JsValue thisValue, JsValue a0) =>
+        f.O is JsFunction fn ? fn.Call1(thisValue, a0) : throw NotCallable(f);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue Call2(JsValue f, JsValue thisValue, JsValue a0, JsValue a1) =>
+        f.O is JsFunction fn ? fn.Call2(thisValue, a0, a1) : throw NotCallable(f);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue Call3(JsValue f, JsValue thisValue, JsValue a0, JsValue a1, JsValue a2) =>
+        f.O is JsFunction fn ? fn.Call3(thisValue, a0, a1, a2) : throw NotCallable(f);
+
+    public static JsValue CallN(JsValue f, JsValue thisValue, JsValue[] args) =>
+        f.O is JsFunction fn ? fn.Call(thisValue, args) : throw NotCallable(f);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static JsException NotCallableMember(JsValue f, PropertySite site) =>
+        JsException.TypeError($"{(f.IsUndefined ? site.ToString() : Conversions.ToDisplayString(f))} is not a function");
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue CallMethod0(JsValue target, PropertySite site)
+    {
+        var f = GetNamed(target, site);
+        return f.O is JsFunction fn ? fn.Call0(target) : throw NotCallableMember(f, site);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue CallMethod1(JsValue target, PropertySite site, JsValue a0)
+    {
+        var f = GetNamed(target, site);
+        return f.O is JsFunction fn ? fn.Call1(target, a0) : throw NotCallableMember(f, site);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue CallMethod2(JsValue target, PropertySite site, JsValue a0, JsValue a1)
+    {
+        var f = GetNamed(target, site);
+        return f.O is JsFunction fn ? fn.Call2(target, a0, a1) : throw NotCallableMember(f, site);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue CallMethod3(JsValue target, PropertySite site, JsValue a0, JsValue a1, JsValue a2)
+    {
+        var f = GetNamed(target, site);
+        return f.O is JsFunction fn ? fn.Call3(target, a0, a1, a2) : throw NotCallableMember(f, site);
+    }
+
+    public static JsValue CallMethodN(JsValue target, PropertySite site, JsValue[] args)
+    {
+        var f = GetNamed(target, site);
+        return f.O is JsFunction fn ? fn.Call(target, args) : throw NotCallableMember(f, site);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static JsException NotConstructor(JsValue f) => JsException.TypeError($"{Conversions.ToDisplayString(f)} is not a constructor");
+
+    public static JsValue New(JsValue f, JsValue[] args) =>
+        f.O is JsFunction fn && fn.IsConstructor ? new JsValue(fn.Construct(args, fn)) : throw NotConstructor(f);
+
+    public static JsValue New0(JsValue f) =>
+        f.O is JsFunction fn && fn.IsConstructor ? new JsValue(fn.Construct(default, fn)) : throw NotConstructor(f);
+
+    public static JsValue New1(JsValue f, JsValue a0) =>
+        f.O is JsFunction fn && fn.IsConstructor ? new JsValue(fn.Construct([a0], fn)) : throw NotConstructor(f);
+
+    public static JsValue New2(JsValue f, JsValue a0, JsValue a1) =>
+        f.O is JsFunction fn && fn.IsConstructor ? new JsValue(fn.Construct([a0, a1], fn)) : throw NotConstructor(f);
+
+    public static JsValue New3(JsValue f, JsValue a0, JsValue a1, JsValue a2) =>
+        f.O is JsFunction fn && fn.IsConstructor ? new JsValue(fn.Construct([a0, a1, a2], fn)) : throw NotConstructor(f);
+
+    /// <summary>
+    /// <c>eval(...)</c>: when the name is still %eval%, a direct eval with the caller's strictness. The code runs in the
+    /// global scope: a direct eval cannot yet see the caller's local bindings (Browser-Plan JS7, Tech-Debt J2).
+    /// </summary>
+    public static JsValue CallEval(JsValue f, JsValue[] args, bool strict, Realm realm)
+    {
+        if (f.O is JsFunction fn && fn == realm.EvalFunction)
+        {
+            if (args.Length == 0)
+                return JsValue.Undefined;
+            if (args[0].O is not string code)
+                return args[0];
+            return realm.EvalEvaluator(realm, code, strict);
+        }
+        return CallN(f, JsValue.Undefined, args);
+    }
+
+    /// <summary>Deep recursion throws RangeError before the .NET stack overflows (Browser-Plan §4.1).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void CheckStack()
+    {
+        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+            throw JsException.RangeError("Maximum call stack size exceeded");
+    }
+
+    // ---- this and super
+
+    /// <summary>Sloppy-mode <c>this</c> (OrdinaryCallBindThis): undefined and null become the global object, primitives objects.</summary>
+    public static JsValue SloppyThis(JsValue thisValue, ScriptFunction f)
+    {
+        if (thisValue.O is JsObject)
+            return thisValue;
+        if (thisValue.IsNullish)
+            return new JsValue(f.Realm.GlobalObject);
+        return new JsValue(f.Realm.Wrap(thisValue));
+    }
+
+    /// <summary>A derived constructor's <c>this</c> before <c>super()</c> bound it.</summary>
+    public static JsValue CheckThis(JsValue thisValue)
+    {
+        if (thisValue.IsUninitialized)
+            throw JsException.ReferenceError("Must call super constructor in derived class before accessing 'this' or returning from derived constructor");
+        return thisValue;
+    }
+
+    /// <summary>A class constructor called without <c>new</c>.</summary>
+    public static void ThrowClassCall(ScriptFunction f) =>
+        throw JsException.TypeError($"Class constructor {f.Code.Name} cannot be invoked without 'new'");
+
+    /// <summary><c>super(...args)</c>: constructs the parent with <c>new.target</c>, then runs the class's field
+    /// initializers on the result. <paramref name="current"/> is the derived constructor's function object.</summary>
+    public static JsValue SuperCall(ScriptFunction current, JsObject newTarget, JsValue thisValue, JsValue[] args)
+    {
+        var parent = current.GetPrototypeOf();
+        if (parent is not JsFunction pf || !pf.IsConstructor)
+            throw JsException.TypeError("Super constructor is not a constructor");
+        if (newTarget is null)
+            throw JsException.SyntaxError("'super' keyword unexpected here");
+        var result = pf.Construct(args, newTarget);
+        if (!thisValue.IsUninitialized)
+            throw JsException.ReferenceError("Super constructor may only be called once");
+        InitializeInstance(result, current);
+        return new JsValue(result);
+    }
+
+    /// <summary>The <c>super.x</c> base: the home object's prototype.</summary>
+    public static JsValue SuperBase(JsObject home)
+    {
+        var p = home?.GetPrototypeOf();
+        return p is null ? JsValue.Null : new JsValue(p);
+    }
+
+    public static JsValue SuperGet(JsObject home, JsValue thisValue, object key)
+    {
+        var p = home.GetPrototypeOf();
+        if (p is null)
+            throw JsException.TypeError($"Cannot read properties of null (reading '{JsFunction.NameFor(key)}')");
+        return p.Get(key, thisValue);
+    }
+
+    public static void SuperSet(JsObject home, JsValue thisValue, object key, JsValue value, bool strict)
+    {
+        var p = home.GetPrototypeOf();
+        if (p is null)
+            throw JsException.TypeError($"Cannot set properties of null (setting '{JsFunction.NameFor(key)}')");
+        if (!p.Set(key, value, thisValue) && strict)
+            throw JsException.TypeError($"Cannot assign to read only property '{JsFunction.NameFor(key)}' of object");
+    }
+
+    /// <summary>A derived constructor's result (§10.2.2 [[Construct]] step 10–12).</summary>
+    public static JsValue DerivedReturn(JsValue result, JsValue thisValue)
+    {
+        if (result.IsObject)
+            return result;
+        if (!result.IsUndefined)
+            throw JsException.TypeError("Derived constructors may only return object or undefined");
+        return CheckThis(thisValue);
+    }
+
+    public static void ThrowSuperDelete(string message) => throw JsException.ReferenceError(message);
+
+    /// <summary>Gives a new instance its class's private methods and fields (InitializeInstanceElements).</summary>
+    public static void InitializeInstance(JsObject instance, ScriptFunction constructor)
+    {
+        var elements = constructor.Elements;
+        if (elements is null)
+            return;
+        if (elements.PrivateMethods is { } methods)
+        {
+            foreach (var (name, value, kind) in methods)
+            {
+                if (instance.FindPrivate(name) >= 0)
+                    throw JsException.TypeError("Cannot initialize private methods twice on the same object");
+                instance.AddPrivate(name, value, kind);
+            }
+        }
+        elements.FieldInitializer?.Call0(new JsValue(instance));
+    }
+}

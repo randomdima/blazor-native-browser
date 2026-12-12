@@ -7,4 +7,16 @@ JavaScript compiled to IL: the compiler and the runtime library it emits calls i
 | [common/](common/) | `BlazorNative.Browser.JavaScript.Runtime`: values, objects, built-ins (§3.4); the layer's base assembly |
 | [compiler/](compiler/) | `BlazorNative.Browser.JavaScript.Compiler`: Acornima's tree to IL, one `DynamicMethod` per function (§3.2, §3.3, §4.1) |
 
-Both are empty until spike SP1 decides the value representation, the call convention and the object layouts (Browser-Plan §7, §8). Their conformance is measured by `common/tests/Test262` (README.md, Building).
+From JS1: strict-mode ES5 with `let`/`const`, arrows, template literals and classes, compiled at each function's first call over SP1's design (a 16-byte struct value, preset object layouts with shapes and inline caches, direct calls to known callees, delegates otherwise). Their conformance is measured by `common/tests/Test262` (README.md, Building).
+
+| Folder | Holds |
+| --- | --- |
+| `common/…Runtime/values/` | `JsValue`, symbols, conversions, the exception crossing .NET frames |
+| `common/…Runtime/objects/` | shapes, preset layouts, ordinary and exotic objects (arrays, wrappers) |
+| `common/…Runtime/functions/` | function objects: built-in, bound, compiled (`ScriptFunction`, `FunctionCode`) |
+| `common/…Runtime/operations/` | what compiled code calls (`Op`: inline caches, operators, calls, classes, globals) |
+| `common/…Runtime/realm/`, `builtins/` | the realm and its intrinsics, the ECMAScript built-ins JS1 needs |
+| `compiler/…Compiler/api/` | `ScriptCompiler` (compile, evaluate, install on a realm), a script's compilation unit |
+| `compiler/…Compiler/parsing/` | the lazy pre-parse over Acornima's tokenizer, skeletons |
+| `compiler/…Compiler/analysis/` | scopes and bindings, captures, TDZ, the numeric-local inference |
+| `compiler/…Compiler/emit/` | IL emission, one `DynamicMethod` per function |

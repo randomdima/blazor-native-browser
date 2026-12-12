@@ -25,6 +25,7 @@ static class Engines
     public static readonly IReadOnlyDictionary<string, Func<string, IEngine>> ByName = new Dictionary<string, Func<string, IEngine>>
     {
         ["parse"] = _ => new ParseEngine(),
+        ["compile"] = suite => new CompileEngine(suite),
     };
 }
 

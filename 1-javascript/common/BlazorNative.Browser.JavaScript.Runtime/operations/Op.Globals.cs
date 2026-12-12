@@ -1,0 +1,282 @@
+using System.Runtime.CompilerServices;
+
+namespace BlazorNative.Browser.JavaScript;
+
+/// <summary>Global names (the global object and the global lexical bindings), script declarations, and iteration.</summary>
+public static partial class Op
+{
+    // ---- global names
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue GetGlobal(GlobalSite site, Realm realm)
+    {
+        if (site.Lexical is { } cell)
+        {
+            var v = cell.Value;
+            if (!v.IsUninitialized)
+                return v;
+        }
+        else
+        {
+            var map = realm.GlobalObject.Shape.Map;
+            if (site.MapVersion == map.Version && site.LexicalVersion == realm.LexicalVersion)
+            {
+                ref var e = ref map.At(site.Index);
+                if ((e.Flags & PropertyFlags.Accessor) == 0)
+                    return e.Value;
+            }
+        }
+        return GetGlobalSlow(site, realm, throwIfMissing: true);
+    }
+
+    /// <summary><c>typeof name</c>: an unresolvable name is undefined.</summary>
+    public static JsValue GetGlobalForTypeof(GlobalSite site, Realm realm) => GetGlobalSlow(site, realm, throwIfMissing: false);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static JsValue GetGlobalSlow(GlobalSite site, Realm realm, bool throwIfMissing)
+    {
+        if (realm.Lexicals.TryGetValue(site.Name, out var cell))
+        {
+            site.Lexical = cell;
+            if (cell.Value.IsUninitialized)
+                ThrowTdz(site.Name);
+            return cell.Value;
+        }
+        var g = realm.GlobalObject;
+        var map = g.Shape.Map;
+        if (map.TryFind(site.Name, out int index))
+        {
+            site.MapVersion = map.Version;
+            site.LexicalVersion = realm.LexicalVersion;
+            site.Index = index;
+            ref var e = ref map.At(index);
+            if ((e.Flags & PropertyFlags.Accessor) == 0)
+                return e.Value;
+            var getter = ((Accessor)e.Value.O).Get;
+            return getter is null ? JsValue.Undefined : getter.Call0(new JsValue(g));
+        }
+        if (g.HasProperty(site.Name))
+            return g.Get(site.Name);
+        if (throwIfMissing)
+            ThrowUnresolvable(site.Name);
+        return JsValue.Undefined;
+    }
+
+    public static void SetGlobal(GlobalSite site, Realm realm, JsValue value)
+    {
+        if (site.Lexical is { } cell)
+        {
+            if (cell.Value.IsUninitialized)
+                ThrowTdz(site.Name);
+            if (cell.IsConst)
+                ThrowConstAssign(site.Name);
+            cell.Value = value;
+            return;
+        }
+        var map = realm.GlobalObject.Shape.Map;
+        if (site.MapVersion == map.Version && site.LexicalVersion == realm.LexicalVersion)
+        {
+            ref var e = ref map.At(site.Index);
+            if ((e.Flags & (PropertyFlags.Accessor | PropertyFlags.Writable)) == PropertyFlags.Writable)
+            {
+                e.Value = value;
+                return;
+            }
+        }
+        SetGlobalSlow(site, realm, value);
+    }
+
+    static void SetGlobalSlow(GlobalSite site, Realm realm, JsValue value)
+    {
+        if (realm.Lexicals.TryGetValue(site.Name, out var cell))
+        {
+            site.Lexical = cell;
+            SetGlobal(site, realm, value);
+            return;
+        }
+        var g = realm.GlobalObject;
+        if (!g.HasProperty(site.Name))
+        {
+            if (site.Strict)
+                ThrowUnresolvable(site.Name);
+            g.Set(site.Name, value);
+            return;
+        }
+        if (!g.Set(site.Name, value) && site.Strict)
+            throw JsException.TypeError($"Cannot assign to read only property '{site.Name}' of object");
+        var map = g.Shape.Map;
+        if (map.TryFind(site.Name, out int index))
+        {
+            site.MapVersion = map.Version;
+            site.LexicalVersion = realm.LexicalVersion;
+            site.Index = index;
+        }
+    }
+
+    /// <summary>A <c>delete name</c> of a global (sloppy code only).</summary>
+    public static bool DeleteGlobal(string name, Realm realm) =>
+        !realm.Lexicals.ContainsKey(name) && realm.GlobalObject.Delete(name);
+
+    /// <summary>Initializes a script's top-level <c>let</c>, <c>const</c> or <c>class</c> binding.</summary>
+    public static void InitGlobalLexical(Realm realm, string name, JsValue value) => realm.Lexicals[name].Value = value;
+
+    /// <summary>
+    /// GlobalDeclarationInstantiation (§16.1.7): checks a script's top-level names against what earlier scripts declared,
+    /// then creates its <c>var</c> bindings and uninitialized lexical bindings. Function declarations are bound after,
+    /// by <see cref="DeclareGlobalFunction"/>.
+    /// </summary>
+    public static void DeclareGlobals(Realm realm, string[] vars, string[] functions, string[] lets, string[] consts)
+    {
+        var g = realm.GlobalObject;
+        foreach (string name in lets.Concat(consts))
+        {
+            if (realm.VarNames.Contains(name) || realm.Lexicals.ContainsKey(name))
+                throw JsException.SyntaxError($"Identifier '{name}' has already been declared");
+            if (g.TryGetOwnSlot(name, out _, out var flags) && (flags & PropertyFlags.Configurable) == 0)
+                throw JsException.SyntaxError($"Identifier '{name}' has already been declared");
+        }
+        foreach (string name in vars.Concat(functions))
+            if (realm.Lexicals.ContainsKey(name))
+                throw JsException.SyntaxError($"Identifier '{name}' has already been declared");
+        foreach (string name in functions)
+        {
+            if (!g.TryGetOwnSlot(name, out var v, out var flags))
+            {
+                if (!g.IsExtensible())
+                    throw JsException.TypeError($"Cannot declare global function '{name}'");
+            }
+            else if ((flags & PropertyFlags.Configurable) == 0 && ((flags & PropertyFlags.Accessor) != 0 || (flags & (PropertyFlags.Writable | PropertyFlags.Enumerable)) != (PropertyFlags.Writable | PropertyFlags.Enumerable)))
+                throw JsException.TypeError($"Cannot redefine global function '{name}'");
+        }
+        foreach (string name in vars)
+            if (!g.HasOwnProperty(name) && !g.IsExtensible())
+                throw JsException.TypeError($"Cannot declare global variable '{name}'");
+        foreach (string name in lets)
+            realm.Lexicals[name] = new LexicalCell();
+        foreach (string name in consts)
+            realm.Lexicals[name] = new LexicalCell { IsConst = true };
+        if (lets.Length + consts.Length > 0)
+            realm.LexicalVersion++;
+        foreach (string name in vars)
+        {
+            if (!g.HasOwnProperty(name))
+                g.DefineOwnProperty(name, PropertyDescriptor.Data(JsValue.Undefined, PropertyFlags.Writable | PropertyFlags.Enumerable));
+            realm.VarNames.Add(name);
+        }
+    }
+
+    /// <summary>CreateGlobalFunctionBinding.</summary>
+    public static void DeclareGlobalFunction(Realm realm, string name, JsValue fn)
+    {
+        var g = realm.GlobalObject;
+        bool fresh = !g.TryGetOwnSlot(name, out _, out var flags) || (flags & PropertyFlags.Configurable) != 0;
+        var desc = fresh
+            ? PropertyDescriptor.Data(fn, PropertyFlags.Writable | PropertyFlags.Enumerable)
+            : new PropertyDescriptor { Value = fn, Present = PropertyDescriptor.Fields.Value };
+        if (!g.DefineOwnProperty(name, desc))
+            throw JsException.TypeError($"Cannot redefine global function '{name}'");
+        g.Set(name, fn);
+        realm.VarNames.Add(name);
+    }
+
+    // ---- for-in
+
+    /// <summary>EnumerateObjectProperties: enumerable string keys along the prototype chain, each once, skipping keys
+    /// deleted before they are reached.</summary>
+    public sealed class ForInIterator
+    {
+        JsObject current;
+        List<object> keys;
+        int index;
+        readonly HashSet<string> visited = new(StringComparer.Ordinal);
+
+        public ForInIterator(JsObject o) => current = o;
+
+        public bool Next(out JsValue key)
+        {
+            while (current is not null)
+            {
+                keys ??= current.OwnPropertyKeys();
+                while (index < keys.Count)
+                {
+                    if (keys[index++] is not string k || !visited.Add(k))
+                        continue;
+                    if (current.GetOwnProperty(k, out var d) && d.Enumerable)
+                    {
+                        key = new JsValue(k);
+                        return true;
+                    }
+                }
+                current = current.GetPrototypeOf();
+                keys = null;
+                index = 0;
+            }
+            key = default;
+            return false;
+        }
+    }
+
+    public static ForInIterator ForInStart(JsValue v) => new(v.IsNullish ? null : Conversions.ToObject(v));
+
+    // ---- for-of
+
+    /// <summary>A <c>for-of</c> loop's iterator: an array with its default iterator walked by index, else the protocol.</summary>
+    public sealed class ForOfIterator
+    {
+        public IteratorBuiltins.Record Record;
+        public JsArray Array;
+        public uint Index;
+    }
+
+    public static ForOfIterator ForOfStart(JsValue v, Realm realm)
+    {
+        if (v.O is JsArray a && a.Get(JsSymbol.Iterator).O == realm.ArrayProtoValues && realm.ArrayIteratorPrototype.Get("next").O == realm.ArrayIteratorNext)
+            return new ForOfIterator { Array = a };
+        return new ForOfIterator { Record = IteratorBuiltins.GetIterator(v) };
+    }
+
+    public static bool ForOfNext(ForOfIterator it, out JsValue value)
+    {
+        if (it.Array is { } a)
+        {
+            if (it.Index >= a.Length)
+            {
+                it.Array = null;
+                value = default;
+                return false;
+            }
+            uint i = it.Index++;
+            if (!a.TryGetDense(i, out value))
+                value = a.Get(Conversions.IndexToString(i));
+            return true;
+        }
+        if (it.Record is null || it.Record.Done)
+        {
+            value = default;
+            return false;
+        }
+        return IteratorBuiltins.Step(it.Record, out value);
+    }
+
+    /// <summary>Leaving a <c>for-of</c> early by <c>break</c>, <c>return</c> or <c>continue</c> to an outer loop.</summary>
+    public static void ForOfClose(ForOfIterator it)
+    {
+        if (it.Record is { Done: false } r)
+        {
+            r.Done = true;
+            IteratorBuiltins.Close(r);
+        }
+        it.Array = null;
+    }
+
+    /// <summary>Leaving a <c>for-of</c> by an exception from its body.</summary>
+    public static void ForOfCloseAfterThrow(ForOfIterator it)
+    {
+        if (it.Record is { Done: false } r)
+        {
+            r.Done = true;
+            IteratorBuiltins.CloseAfterThrow(r);
+        }
+        it.Array = null;
+    }
+}

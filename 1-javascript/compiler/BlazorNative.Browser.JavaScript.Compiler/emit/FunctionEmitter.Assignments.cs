@@ -1,0 +1,400 @@
+using System.Reflection.Emit;
+using Acornima;
+using Acornima.Ast;
+
+namespace BlazorNative.Browser.JavaScript.Compiler;
+
+/// <summary>Assignments, compound assignments and updates, to bindings, globals, members, private and super members.</summary>
+sealed partial class FunctionEmitter
+{
+    /// <summary>A reference evaluated once: its base and key in temporaries, then read and written.</summary>
+    sealed class Reference
+    {
+        public Binding Binding;
+        public GlobalSite Global;
+        public PropertySite Site;
+        public LocalBuilder Base;
+        public LocalBuilder Key;
+        public bool Private, Super;
+        public Node PrivateName;
+        public Binding This;
+    }
+
+    Reference EvaluateReference(Expression target)
+    {
+        switch (target)
+        {
+            case Identifier { UserData: Binding b }:
+                return new Reference { Binding = b };
+            case Identifier id:
+                return new Reference { Global = new GlobalSite(id.Name, strict) };
+            case MemberExpression { Object: Super sup } sm:
+            {
+                var r = new Reference { Super = true, This = (Binding)sup.UserData, Key = Temp(typeof(object)) };
+                EmitKey(sm.Property, sm.Computed);
+                il.Emit(OpCodes.Stloc, r.Key);
+                return r;
+            }
+            case MemberExpression me:
+            {
+                var r = new Reference { Base = Temp(typeof(JsValue)) };
+                EmitValue(me.Object);
+                il.Emit(OpCodes.Stloc, r.Base);
+                if (me.Property is PrivateIdentifier pid)
+                {
+                    r.Private = true;
+                    r.PrivateName = pid;
+                }
+                else if (StaticKey(me.Property, me.Computed) is { } name && !Conversions.TryGetArrayIndex(name, out _))
+                    r.Site = new PropertySite(name, strict);
+                else
+                {
+                    r.Key = Temp(typeof(object));
+                    EmitValue(me.Property);
+                    ConvertKey(r);
+                }
+                return r;
+            }
+        }
+        throw new NotSupportedException("assignment target " + target.Type);
+    }
+
+    /// <summary>The computed key on the stack, converted once (after the base is checked) into the reference's key.</summary>
+    void ConvertKey(Reference r)
+    {
+        var raw = Temp(typeof(JsValue));
+        il.Emit(OpCodes.Stloc, raw);
+        il.Emit(OpCodes.Ldloc, r.Base);
+        il.Emit(OpCodes.Ldloc, raw);
+        Call(nameof(Op.ComputedKey));
+        il.Emit(OpCodes.Stloc, r.Key);
+        Free(raw);
+    }
+
+    void FreeReference(Reference r)
+    {
+        if (r.Base is not null)
+            Free(r.Base);
+        if (r.Key is not null)
+            Free(r.Key);
+    }
+
+    /// <summary>GetValue of an evaluated reference.</summary>
+    Kind ReadReference(Reference r)
+    {
+        if (r.Binding is { } b)
+            return LoadBinding(b);
+        if (r.Global is { } g)
+        {
+            EmitConstant(g);
+            LoadRealm();
+            Call(nameof(Op.GetGlobal));
+            return Kind.Value;
+        }
+        if (r.Super)
+        {
+            EmitHome();
+            EmitThis(r.This);
+            il.Emit(OpCodes.Ldloc, r.Key);
+            Call(nameof(Op.SuperGet));
+            return Kind.Value;
+        }
+        il.Emit(OpCodes.Ldloc, r.Base);
+        if (r.Private)
+        {
+            EmitPrivateName(r.PrivateName);
+            Call(nameof(Op.GetPrivate));
+        }
+        else if (r.Site is { } site)
+        {
+            EmitConstant(site);
+            Call(nameof(Op.GetNamed));
+        }
+        else
+        {
+            il.Emit(OpCodes.Ldloc, r.Key);
+            Call(nameof(Op.GetKey));
+        }
+        return Kind.Value;
+    }
+
+    /// <summary>PutValue of the value on the stack (of <paramref name="kind"/>) into an evaluated reference.</summary>
+    void WriteReference(Reference r, Kind kind)
+    {
+        if (r.Binding is { } b)
+        {
+            AssignBinding(b, kind);
+            return;
+        }
+        Convert(kind, Kind.Value);
+        il.Emit(OpCodes.Stloc, storeTemp);
+        if (r.Global is { } g)
+        {
+            EmitConstant(g);
+            LoadRealm();
+            il.Emit(OpCodes.Ldloc, storeTemp);
+            Call(nameof(Op.SetGlobal));
+            return;
+        }
+        if (r.Super)
+        {
+            EmitHome();
+            EmitThis(r.This);
+            il.Emit(OpCodes.Ldloc, r.Key);
+            il.Emit(OpCodes.Ldloc, storeTemp);
+            il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+            Call(nameof(Op.SuperSet));
+            return;
+        }
+        il.Emit(OpCodes.Ldloc, r.Base);
+        if (r.Private)
+        {
+            EmitPrivateName(r.PrivateName);
+            il.Emit(OpCodes.Ldloc, storeTemp);
+            Call(nameof(Op.SetPrivate));
+        }
+        else if (r.Site is { } site)
+        {
+            il.Emit(OpCodes.Ldloc, storeTemp);
+            EmitConstant(site);
+            Call(nameof(Op.SetNamed));
+        }
+        else
+        {
+            il.Emit(OpCodes.Ldloc, r.Key);
+            il.Emit(OpCodes.Ldloc, storeTemp);
+            il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+            Call(nameof(Op.SetKey));
+        }
+    }
+
+    /// <summary>A plain assignment of what <paramref name="value"/> pushes to <paramref name="target"/>; the value stays
+    /// on the stack (as <see cref="Kind.Value"/>) if <paramref name="want"/>.</summary>
+    void EmitAssignTo(Expression target, Func<Kind> value, bool want)
+    {
+        // Members: base, key, then the value, then the store with the inline cache.
+        if (target is MemberExpression { Object: not Super, Property: not PrivateIdentifier } me)
+        {
+            string name = StaticKey(me.Property, me.Computed);
+            EmitValue(me.Object);
+            if (name is not null && !Conversions.TryGetArrayIndex(name, out _))
+            {
+                Convert(value(), Kind.Value);
+                if (want)
+                {
+                    il.Emit(OpCodes.Dup);
+                    il.Emit(OpCodes.Stloc, storeTemp);
+                }
+                EmitConstant(new PropertySite(name, strict));
+                Call(nameof(Op.SetNamed));
+            }
+            else
+            {
+                EmitValue(me.Property);
+                Convert(value(), Kind.Value);
+                if (want)
+                {
+                    il.Emit(OpCodes.Dup);
+                    il.Emit(OpCodes.Stloc, storeTemp);
+                }
+                il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+                Call(nameof(Op.SetElement));
+            }
+            if (want)
+                il.Emit(OpCodes.Ldloc, storeTemp);
+            return;
+        }
+        var r = EvaluateReference(target);
+        var k = value();
+        if (want)
+        {
+            Convert(k, Kind.Value);
+            k = Kind.Value;
+            il.Emit(OpCodes.Dup);
+            var keep = Temp(typeof(JsValue));
+            il.Emit(OpCodes.Stloc, keep);
+            WriteReference(r, k);
+            il.Emit(OpCodes.Ldloc, keep);
+            Free(keep);
+        }
+        else
+            WriteReference(r, k);
+        FreeReference(r);
+    }
+
+    Kind EmitAssignment(AssignmentExpression ae, bool want)
+    {
+        var target = (Expression)ae.Left;
+        if (ae.Operator == Operator.Assignment)
+        {
+            if (target is Identifier { UserData: Binding b } id)
+            {
+                Kind k;
+                if (b.IsNumber)
+                {
+                    EmitNumber(ae.Right);
+                    k = Kind.Number;
+                }
+                else
+                {
+                    EmitNamed(ae.Right, id.Name);
+                    k = Kind.Value;
+                }
+                if (want)
+                    il.Emit(OpCodes.Dup);
+                AssignBinding(b, k);
+                return want ? k : Kind.Value;
+            }
+            string name = target is Identifier gid ? gid.Name : null;
+            EmitAssignTo(target, () =>
+            {
+                if (name is not null)
+                    EmitNamed(ae.Right, name);
+                else
+                    EmitValue(ae.Right);
+                return Kind.Value;
+            }, want);
+            return Kind.Value;
+        }
+        if (ae.Operator is Operator.LogicalAndAssignment or Operator.LogicalOrAssignment or Operator.NullishCoalescingAssignment)
+            return EmitLogicalAssignment(ae, want);
+
+        // Compound: read, operate, write; the reference evaluated once.
+        var r = EvaluateReference(target);
+        Kind result;
+        if (r.Binding is { IsNumber: true } && ae.Operator != Operator.AdditionAssignment || r.Binding is { IsNumber: true } && IsNumeric(ae.Right))
+        {
+            ReadReference(r);
+            result = CompoundNumeric(ae.Operator, Kind.Number, ae.Right);
+        }
+        else if (ae.Operator == Operator.AdditionAssignment)
+        {
+            Convert(ReadReference(r), Kind.Value);
+            EmitValue(ae.Right);
+            Call(nameof(Op.Add));
+            result = Kind.Value;
+        }
+        else
+            result = CompoundNumeric(ae.Operator, ReadReference(r), ae.Right);
+        if (want)
+        {
+            il.Emit(OpCodes.Dup);
+            var keep = Temp(result == Kind.Number ? typeof(double) : typeof(JsValue));
+            il.Emit(OpCodes.Stloc, keep);
+            WriteReference(r, result);
+            il.Emit(OpCodes.Ldloc, keep);
+            Free(keep);
+        }
+        else
+            WriteReference(r, result);
+        FreeReference(r);
+        return result;
+    }
+
+    /// <summary>The current value (of <paramref name="current"/> kind) on the stack, combined with the right side.</summary>
+    Kind CompoundNumeric(Operator op, Kind current, Expression right)
+    {
+        if (current == Kind.Value)
+        {
+            var rk = Emit(right);
+            if (rk == Kind.Value)
+            {
+                var t = Temp(typeof(JsValue));
+                il.Emit(OpCodes.Stloc, t);
+                Call(nameof(Op.ToNumber));
+                il.Emit(OpCodes.Ldloc, t);
+                Call(nameof(Op.ToNumber));
+                Free(t);
+            }
+            else
+            {
+                Convert(rk, Kind.Number);
+                var t = Temp(typeof(double));
+                il.Emit(OpCodes.Stloc, t);
+                Call(nameof(Op.ToNumber));
+                il.Emit(OpCodes.Ldloc, t);
+                Free(t);
+            }
+        }
+        else
+        {
+            Convert(current, Kind.Number);
+            EmitNumber(right);
+        }
+        switch (op)
+        {
+            case Operator.BitwiseAndAssignment or Operator.BitwiseOrAssignment or Operator.BitwiseXorAssignment
+                or Operator.LeftShiftAssignment or Operator.RightShiftAssignment or Operator.UnsignedRightShiftAssignment:
+                ToInt32Pair();
+                return BitwiseOp(op);
+            default:
+                ArithmeticOp(op);
+                return Kind.Number;
+        }
+    }
+
+    Kind EmitLogicalAssignment(AssignmentExpression ae, bool want)
+    {
+        var target = (Expression)ae.Left;
+        var r = EvaluateReference(target);
+        var end = il.DefineLabel();
+        Convert(ReadReference(r), Kind.Value);
+        il.Emit(OpCodes.Dup);
+        switch (ae.Operator)
+        {
+            case Operator.LogicalAndAssignment:
+                Call(nameof(Op.ToBoolean));
+                il.Emit(OpCodes.Brfalse, end);
+                break;
+            case Operator.LogicalOrAssignment:
+                Call(nameof(Op.ToBoolean));
+                il.Emit(OpCodes.Brtrue, end);
+                break;
+            default:
+                Call(nameof(Op.IsNullish));
+                il.Emit(OpCodes.Brfalse, end);
+                break;
+        }
+        il.Emit(OpCodes.Pop);
+        if (target is Identifier id)
+            EmitNamed(ae.Right, id.Name);
+        else
+            EmitValue(ae.Right);
+        il.Emit(OpCodes.Dup);
+        var keep = Temp(typeof(JsValue));
+        il.Emit(OpCodes.Stloc, keep);
+        WriteReference(r, Kind.Value);
+        il.Emit(OpCodes.Ldloc, keep);
+        Free(keep);
+        il.MarkLabel(end);
+        FreeReference(r);
+        if (!want)
+            il.Emit(OpCodes.Pop);
+        return Kind.Value;
+    }
+
+    Kind EmitUpdate(UpdateExpression ue, bool want)
+    {
+        var r = EvaluateReference(ue.Argument);
+        Convert(ReadReference(r), Kind.Number);
+        var old = Temp(typeof(double));
+        if (want && !ue.Prefix)
+        {
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Stloc, old);
+        }
+        il.Emit(OpCodes.Ldc_R8, 1.0);
+        il.Emit(ue.Operator == Operator.Increment ? OpCodes.Add : OpCodes.Sub);
+        if (want && ue.Prefix)
+        {
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Stloc, old);
+        }
+        WriteReference(r, Kind.Number);
+        FreeReference(r);
+        if (want)
+            il.Emit(OpCodes.Ldloc, old);
+        Free(old);
+        return Kind.Number;
+    }
+}

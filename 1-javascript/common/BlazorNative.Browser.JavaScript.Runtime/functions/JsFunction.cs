@@ -1,0 +1,106 @@
+namespace BlazorNative.Browser.JavaScript;
+
+/// <summary>
+/// A callable object. Calls with up to three arguments have their own entry points, so a call site passes arguments in
+/// registers and no array is made; <see cref="Call(JsValue, ReadOnlySpan{JsValue})"/> takes any number.
+/// </summary>
+public abstract class JsFunction : JsObject
+{
+    public readonly Realm Realm;
+
+    protected JsFunction(Shape shape, Realm realm) : base(shape) => Realm = realm;
+
+    public override string BuiltinTag => "Function";
+    public override bool IsCallable => true;
+
+    public abstract JsValue Call(JsValue thisValue, ReadOnlySpan<JsValue> args);
+
+    public virtual JsValue Call0(JsValue thisValue) => Call(thisValue, default);
+    public virtual JsValue Call1(JsValue thisValue, JsValue a0) => Call(thisValue, [a0]);
+    public virtual JsValue Call2(JsValue thisValue, JsValue a0, JsValue a1) => Call(thisValue, [a0, a1]);
+    public virtual JsValue Call3(JsValue thisValue, JsValue a0, JsValue a1, JsValue a2) => Call(thisValue, [a0, a1, a2]);
+
+    /// <summary>[[Construct]]; only for objects whose <see cref="JsObject.IsConstructor"/> is true.</summary>
+    public virtual JsObject Construct(ReadOnlySpan<JsValue> args, JsObject newTarget) => throw JsException.TypeError("not a constructor");
+
+    /// <summary>Sets <c>length</c> and <c>name</c>, in that order, as every function has them (SetFunctionLength, SetFunctionName).</summary>
+    public void InitLengthAndName(double length, JsValue name)
+    {
+        AddProperty("length", new JsValue(length), PropertyFlags.Configurable);
+        AddProperty("name", name, PropertyFlags.Configurable);
+    }
+
+    /// <summary>The name a property key gives a function (SetFunctionName): a symbol's description in brackets, with an
+    /// optional <c>get</c> or <c>set</c> prefix.</summary>
+    public static string NameFor(object key, string prefix = null)
+    {
+        string name = key switch
+        {
+            JsSymbol { Description: null } => "",
+            JsSymbol symbol => "[" + symbol.Description + "]",
+            PrivateName p => p.Name,
+            _ => (string)key,
+        };
+        return prefix is null ? name : prefix + " " + name;
+    }
+}
+
+/// <summary>A built-in's behaviour when called: <paramref name="args"/> holds exactly what the caller passed.</summary>
+public delegate JsValue NativeCall(JsValue thisValue, ReadOnlySpan<JsValue> args);
+
+/// <summary>A built-in constructor's behaviour under <c>new</c> (or <c>super()</c>).</summary>
+public delegate JsObject NativeConstruct(ReadOnlySpan<JsValue> args, JsObject newTarget);
+
+/// <summary>A built-in function (ECMA-262 §10.3).</summary>
+public sealed class NativeFunction : JsFunction
+{
+    readonly NativeCall call;
+    readonly NativeConstruct construct;
+
+    public NativeFunction(Realm realm, string name, int length, NativeCall call, NativeConstruct construct = null, JsObject proto = null)
+        : base(Shape.Root(proto ?? realm.FunctionPrototype, 0), realm)
+    {
+        this.call = call;
+        this.construct = construct;
+        InitLengthAndName(length, name);
+    }
+
+    public override bool IsConstructor => construct is not null;
+
+    public override JsValue Call(JsValue thisValue, ReadOnlySpan<JsValue> args) => call(thisValue, args);
+    public override JsValue Call0(JsValue thisValue) => call(thisValue, default);
+
+    public override JsObject Construct(ReadOnlySpan<JsValue> args, JsObject newTarget) =>
+        construct is null ? throw JsException.TypeError("not a constructor") : construct(args, newTarget);
+}
+
+/// <summary>A function made by <c>Function.prototype.bind</c> (ECMA-262 §10.4.1).</summary>
+public sealed class BoundFunction : JsFunction
+{
+    public readonly JsFunction Target;
+    public readonly JsValue BoundThis;
+    public readonly JsValue[] BoundArgs;
+
+    public BoundFunction(Realm realm, JsFunction target, JsValue boundThis, JsValue[] boundArgs)
+        : base(Shape.Root(target.GetPrototypeOf(), 0), realm)
+    {
+        Target = target;
+        BoundThis = boundThis;
+        BoundArgs = boundArgs;
+    }
+
+    public override bool IsConstructor => Target.IsConstructor;
+
+    public override JsValue Call(JsValue thisValue, ReadOnlySpan<JsValue> args) => Target.Call(BoundThis, Concat(args));
+
+    public override JsObject Construct(ReadOnlySpan<JsValue> args, JsObject newTarget) =>
+        Target.Construct(Concat(args), newTarget == this ? Target : newTarget);
+
+    JsValue[] Concat(ReadOnlySpan<JsValue> args)
+    {
+        var all = new JsValue[BoundArgs.Length + args.Length];
+        BoundArgs.CopyTo(all, 0);
+        args.CopyTo(all.AsSpan(BoundArgs.Length));
+        return all;
+    }
+}

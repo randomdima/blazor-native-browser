@@ -1,0 +1,1100 @@
+using System.Reflection.Emit;
+using Acornima.Ast;
+
+namespace BlazorNative.Browser.JavaScript.Compiler;
+
+/// <summary>
+/// Emits one function's IL (Browser-Plan §4.1, step 5). The method takes the function object, <c>this</c>,
+/// <c>new.target</c> and its parameters; bindings are IL locals unless captured, then slots of their scope's
+/// environment array. Values are <see cref="JsValue"/>s on the stack, or <c>double</c>s and <c>bool</c>s where the
+/// expression is known to give one. This part: the prologue, bindings, scopes, control flow and statements.
+/// </summary>
+sealed partial class FunctionEmitter
+{
+    readonly CompilationUnit unit;
+    readonly FunctionInfo info;
+    readonly ILGenerator il;
+    readonly List<object> constants = [];
+    readonly bool strict;
+    LocalBuilder constantsLocal, realmLocal, returnLocal, storeTemp, storeTempNumber;
+    Label returnLabel;
+    Scope scope;
+
+    public FunctionEmitter(CompilationUnit unit, FunctionInfo info)
+    {
+        this.unit = unit;
+        this.info = info;
+        il = info.Method.GetILGenerator();
+        strict = info.Strict;
+    }
+
+    // ---- kinds of values on the stack
+
+    enum Kind { Value, Number, Bool }
+
+    void Convert(Kind from, Kind to)
+    {
+        if (from == to)
+            return;
+        switch (from, to)
+        {
+            case (Kind.Number, Kind.Value):
+                il.Emit(OpCodes.Newobj, R.NumberValue);
+                break;
+            case (Kind.Bool, Kind.Value):
+                il.Emit(OpCodes.Call, R.Op(nameof(Op.Boxed)));
+                break;
+            case (Kind.Value, Kind.Number):
+                il.Emit(OpCodes.Call, R.Op(nameof(Op.ToNumber)));
+                break;
+            case (Kind.Value, Kind.Bool):
+                il.Emit(OpCodes.Call, R.Op(nameof(Op.ToBoolean)));
+                break;
+            case (Kind.Bool, Kind.Number):
+                il.Emit(OpCodes.Conv_R8);
+                break;
+            case (Kind.Number, Kind.Bool):
+                il.Emit(OpCodes.Newobj, R.NumberValue);
+                il.Emit(OpCodes.Call, R.Op(nameof(Op.ToBoolean)));
+                break;
+        }
+    }
+
+    // ---- constants and temporaries
+
+    void EmitConstant<T>(T value) where T : class
+    {
+        int index = constants.Count;
+        constants.Add(value);
+        il.Emit(OpCodes.Ldloc, constantsLocal);
+        il.Emit(OpCodes.Ldc_I4, index);
+        il.Emit(OpCodes.Ldelem_Ref);
+        il.Emit(OpCodes.Call, R.UnsafeAs.MakeGenericMethod(typeof(T)));
+    }
+
+    readonly Dictionary<Type, Stack<LocalBuilder>> temps = [];
+
+    LocalBuilder Temp(Type t) => temps.TryGetValue(t, out var s) && s.Count > 0 ? s.Pop() : il.DeclareLocal(t);
+
+    void Free(LocalBuilder local)
+    {
+        if (!temps.TryGetValue(local.LocalType, out var s))
+            temps[local.LocalType] = s = new Stack<LocalBuilder>();
+        s.Push(local);
+    }
+
+    void Undefined() => il.Emit(OpCodes.Ldsfld, R.Undefined);
+
+    void Call(string op) => il.Emit(OpCodes.Call, R.Op(op));
+
+    void LoadRealm() => il.Emit(OpCodes.Ldloc, realmLocal);
+
+    // ---- the method
+
+    public void Emit()
+    {
+        constantsLocal = il.DeclareLocal(typeof(object[]));
+        realmLocal = il.DeclareLocal(typeof(Realm));
+        returnLocal = il.DeclareLocal(typeof(JsValue));
+        storeTemp = il.DeclareLocal(typeof(JsValue));
+        storeTempNumber = il.DeclareLocal(typeof(double));
+        returnLabel = il.DefineLabel();
+        if (unit.Options.InferNumbers)
+            NumericInference.Run(info);
+
+        if (unit.Options.InterruptChecks)
+            il.Emit(OpCodes.Call, R.Interrupted);
+        Call(nameof(Op.CheckStack));
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldfld, R.CodeOfFunction);
+        il.Emit(OpCodes.Ldfld, R.Constants);
+        il.Emit(OpCodes.Stloc, constantsLocal);
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldfld, R.FunctionRealm);
+        il.Emit(OpCodes.Stloc, realmLocal);
+        Undefined();
+        il.Emit(OpCodes.Stloc, returnLocal);
+        if (info.IsClassConstructor)
+        {
+            var ok = il.DefineLabel();
+            il.Emit(OpCodes.Ldarg_2);
+            il.Emit(OpCodes.Brtrue, ok);
+            il.Emit(OpCodes.Ldarg_0);
+            Call(nameof(Op.ThrowClassCall));
+            il.MarkLabel(ok);
+        }
+        EnterFunctionScope();
+
+        switch (info.Node)
+        {
+            case Script script:
+                EmitScriptBody(script);
+                break;
+            case IFunction f when !info.IsDefaultConstructor:
+                if (info.IsClassConstructor && info.Kind == FunctionKind.BaseConstructor)
+                    EmitInitializeInstance();
+                if (f.Body is FunctionBody body)
+                    EmitStatements(body.Body);
+                else
+                {
+                    EmitValue((Expression)f.Body);
+                    il.Emit(OpCodes.Stloc, returnLocal);
+                }
+                break;
+            default:
+                if (info.Kind == FunctionKind.Initializer)
+                    EmitInitializerBody();
+                else
+                    EmitDefaultConstructor();
+                break;
+        }
+
+        il.MarkLabel(returnLabel);
+        if (info.Kind == FunctionKind.DerivedConstructor)
+            EmitDerivedReturn();
+        il.Emit(OpCodes.Ldloc, returnLocal);
+        il.Emit(OpCodes.Ret);
+        info.Code.Constants = constants.ToArray();
+    }
+
+    // ---- scopes and bindings
+
+    /// <summary>The prologue's bindings: the function's environment, <c>this</c>, <c>new.target</c>, <c>arguments</c>,
+    /// parameters, hoisted <c>var</c>s and function declarations.</summary>
+    void EnterFunctionScope()
+    {
+        var fs = info.Scope;
+        // A named function expression's own name, when captured, sits in an environment of its own above the parameters.
+        if (fs.Parent is { } self && self.Function == info && self.HasEnvironment)
+        {
+            NewEnvironment(self, () => { il.Emit(OpCodes.Ldarg_0); il.Emit(OpCodes.Ldfld, R.FunctionEnv); });
+            var b = self.Bindings[0];
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(OpCodes.Newobj, R.ObjectValue);
+            StoreBinding(b, Kind.Value);
+        }
+        scope = fs;
+        if (fs.HasEnvironment)
+            NewEnvironment(fs, EmitParentEnvironment);
+        if (info.This is { } thisBinding)
+        {
+            if (info.Kind == FunctionKind.Script)
+            {
+                LoadRealm();
+                il.Emit(OpCodes.Ldfld, typeof(Realm).GetField(nameof(Realm.GlobalObject)));
+                il.Emit(OpCodes.Newobj, R.ObjectValue);
+            }
+            else if (!strict && info.Kind == FunctionKind.Normal)
+            {
+                il.Emit(OpCodes.Ldarg_1);
+                il.Emit(OpCodes.Ldarg_0);
+                Call(nameof(Op.SloppyThis));
+            }
+            else
+                il.Emit(OpCodes.Ldarg_1);
+            StoreBinding(thisBinding, Kind.Value);
+        }
+        if (info.NewTarget is { } nt)
+        {
+            il.Emit(OpCodes.Ldarg_2);
+            Call(nameof(Op.NewTarget));
+            StoreBinding(nt, Kind.Value);
+        }
+        bool array = info.Code.Signature == FunctionCode.ArraySignature;
+        if (info.Arguments is { } args)
+        {
+            il.Emit(OpCodes.Ldarg_3);
+            LoadRealm();
+            Call(nameof(Op.CreateArguments));
+            StoreBinding(args, Kind.Value);
+        }
+        for (int i = 0; i < info.Parameters.Count; i++)
+        {
+            var p = info.Parameters[i];
+            if (array)
+            {
+                // args.Length > i ? args[i] : undefined
+                var has = il.DefineLabel();
+                var done = il.DefineLabel();
+                il.Emit(OpCodes.Ldarg_3);
+                il.Emit(OpCodes.Ldlen);
+                il.Emit(OpCodes.Conv_I4);
+                il.Emit(OpCodes.Ldc_I4, i);
+                il.Emit(OpCodes.Bgt, has);
+                Undefined();
+                il.Emit(OpCodes.Br, done);
+                il.MarkLabel(has);
+                il.Emit(OpCodes.Ldarg_3);
+                il.Emit(OpCodes.Ldc_I4, i);
+                il.Emit(OpCodes.Ldelem, R.V);
+                il.MarkLabel(done);
+                StoreBinding(p, Kind.Value);
+            }
+            else if (p.Captured || ParameterHasDefault(i) || info.Parameters.IndexOf(p) != i)
+            {
+                il.Emit(OpCodes.Ldarg, 3 + i);
+                StoreBinding(p, Kind.Value);
+            }
+            else
+                p.Argument = 3 + i;
+        }
+        EmitParameterDefaults();
+        InitializeScopeBindings(fs);
+        if (info.Kind != FunctionKind.Script)
+            HoistFunctions(fs);
+    }
+
+    bool ParameterHasDefault(int i) => info.Node is IFunction f && i < f.Params.Count && f.Params[i] is AssignmentPattern;
+
+    /// <summary><c>function f(a = x)</c>: an undefined argument takes the default, evaluated in order.</summary>
+    void EmitParameterDefaults()
+    {
+        if (info.Node is not IFunction f || info.IsDefaultConstructor)
+            return;
+        for (int i = 0; i < f.Params.Count; i++)
+        {
+            if (f.Params[i] is not AssignmentPattern ap)
+                continue;
+            var p = info.Parameters[i];
+            var skip = il.DefineLabel();
+            LoadBinding(p);
+            il.Emit(OpCodes.Ldfld, R.O);
+            il.Emit(OpCodes.Ldsfld, typeof(Tag).GetField(nameof(Tag.Undefined)));
+            il.Emit(OpCodes.Bne_Un, skip);
+            EmitNamed(ap.Right, p.Name);
+            StoreBinding(p, Kind.Value);
+            il.MarkLabel(skip);
+        }
+    }
+
+    /// <summary>A new environment array for <paramref name="s"/>: its slot 0 the parent environment.</summary>
+    void NewEnvironment(Scope s, Action emitParent)
+    {
+        // The parent is read before this scope's local exists, so it is never this scope's own (older) environment.
+        s.EnvironmentLocal = null;
+        il.Emit(OpCodes.Ldc_I4, s.EnvironmentSize);
+        il.Emit(OpCodes.Newarr, R.V);
+        il.Emit(OpCodes.Dup);
+        il.Emit(OpCodes.Ldc_I4_0);
+        emitParent();
+        il.Emit(OpCodes.Newobj, R.ObjectValue);
+        il.Emit(OpCodes.Stelem, R.V);
+        s.EnvironmentLocal = il.DeclareLocal(typeof(JsValue[]));
+        il.Emit(OpCodes.Stloc, s.EnvironmentLocal);
+    }
+
+    /// <summary>The environment new closures and scopes get as their parent: the innermost scope of this function that
+    /// has one, else the function's own.</summary>
+    void EmitParentEnvironment() => EmitEnvironmentAbove(scope);
+
+    void EmitEnvironmentAbove(Scope from)
+    {
+        for (var s = from; s is not null && s.Function == info; s = s.Parent)
+        {
+            if (s.HasEnvironment && s.EnvironmentLocal is not null)
+            {
+                il.Emit(OpCodes.Ldloc, s.EnvironmentLocal);
+                return;
+            }
+        }
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldfld, R.FunctionEnv);
+    }
+
+    /// <summary>Enters a block-level scope: its environment, its uninitialized lexical bindings, its hoisted functions.</summary>
+    void EnterScope(Scope s)
+    {
+        if (s is null)
+            return;
+        if (s.HasEnvironment)
+            NewEnvironment(s, EmitParentEnvironment);
+        scope = s;
+        InitializeScopeBindings(s);
+        HoistFunctions(s);
+    }
+
+    void ExitScope(Scope s)
+    {
+        if (s is not null)
+            scope = s.Parent;
+    }
+
+    void InitializeScopeBindings(Scope s)
+    {
+        foreach (var b in s.Bindings)
+        {
+            switch (b.Kind)
+            {
+                case BindingKind.Var:
+                    if (b.IsNumber)
+                    {
+                        il.Emit(OpCodes.Ldc_R8, 0.0);
+                        StoreBinding(b, Kind.Number);
+                    }
+                    else
+                    {
+                        Undefined();
+                        StoreBinding(b, Kind.Value);
+                    }
+                    break;
+                case BindingKind.Let or BindingKind.Const or BindingKind.Class or BindingKind.ClassInner:
+                    if (b.Captured || b.NeedsTdz)
+                    {
+                        il.Emit(OpCodes.Ldsfld, R.Uninitialized);
+                        StoreBinding(b, Kind.Value);
+                    }
+                    break;
+            }
+        }
+    }
+
+    void HoistFunctions(Scope s)
+    {
+        foreach (var fd in s.HoistedFunctions)
+        {
+            var child = (FunctionInfo)fd.UserData;
+            EmitClosure(child, new JsValue(fd.Id.Name));
+            if (s.Kind == ScopeKind.Script)
+            {
+                il.Emit(OpCodes.Stloc, storeTemp);
+                LoadRealm();
+                il.Emit(OpCodes.Ldstr, fd.Id.Name);
+                il.Emit(OpCodes.Ldloc, storeTemp);
+                Call(nameof(Op.DeclareGlobalFunction));
+            }
+            else
+                StoreBinding((Binding)fd.Id.UserData, Kind.Value);
+        }
+    }
+
+    /// <summary>The binding's storage: its environment slot, IL argument or local.</summary>
+    LocalBuilder LocalOf(Binding b) => b.Local ??= il.DeclareLocal(b.IsNumber ? typeof(double) : typeof(JsValue));
+
+    /// <summary>Loads the environment array holding <paramref name="b"/>: this function's scope local, or a walk up
+    /// from the closure's environment.</summary>
+    void EmitEnvironmentOf(Binding b)
+    {
+        var target = b.Scope;
+        if (b.Slot < 0)
+            throw new InvalidOperationException($"binding {b.Name} was captured after its function was laid out");
+        if (target.Function == info)
+        {
+            il.Emit(OpCodes.Ldloc, target.EnvironmentLocal ?? throw new InvalidOperationException($"scope of {b.Name} has no environment yet"));
+            return;
+        }
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldfld, R.FunctionEnv);
+        for (var s = info.DefinitionScope; s != target; s = s.Parent)
+        {
+            if (s is null)
+                throw new InvalidOperationException($"binding {b.Name} not on the scope chain");
+            if (!s.HasEnvironment)
+                continue;
+            il.Emit(OpCodes.Ldc_I4_0);
+            il.Emit(OpCodes.Ldelem, R.V);
+            il.Emit(OpCodes.Ldfld, R.O);
+            il.Emit(OpCodes.Castclass, typeof(JsValue[]));
+        }
+    }
+
+    /// <summary>Loads a binding in its natural kind (a number binding as a double), checking the TDZ if it needs it.</summary>
+    Kind LoadBinding(Binding b, bool checkTdz = true)
+    {
+        if (b.Captured)
+        {
+            EmitEnvironmentOf(b);
+            il.Emit(OpCodes.Ldc_I4, b.Slot);
+            il.Emit(OpCodes.Ldelem, R.V);
+        }
+        else if (b.Kind == BindingKind.SelfName)
+        {
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(OpCodes.Newobj, R.ObjectValue);
+            return Kind.Value;
+        }
+        else if (b.Argument >= 0)
+            il.Emit(OpCodes.Ldarg, b.Argument);
+        else
+        {
+            il.Emit(OpCodes.Ldloc, LocalOf(b));
+            if (b.IsNumber)
+                return Kind.Number;
+        }
+        if (checkTdz && (b.NeedsTdz || b.Captured && b.IsLexical && NeedsCapturedTdz(b)))
+        {
+            il.Emit(OpCodes.Ldstr, b.Name);
+            Call(nameof(Op.CheckTdz));
+        }
+        return Kind.Value;
+    }
+
+    /// <summary>A captured lexical binding read from another function needs a check if that function can run before the
+    /// binding is initialized (decided by the analysis, <see cref="Binding.NeedsTdz"/>).</summary>
+    static bool NeedsCapturedTdz(Binding b) => b.NeedsTdz;
+
+    /// <summary>Stores the value on the stack (of kind <paramref name="kind"/>) into the binding, no checks.</summary>
+    void StoreBinding(Binding b, Kind kind)
+    {
+        if (b.Captured)
+        {
+            Convert(kind, Kind.Value);
+            il.Emit(OpCodes.Stloc, storeTemp);
+            EmitEnvironmentOf(b);
+            il.Emit(OpCodes.Ldc_I4, b.Slot);
+            il.Emit(OpCodes.Ldloc, storeTemp);
+            il.Emit(OpCodes.Stelem, R.V);
+        }
+        else if (b.Argument >= 0)
+        {
+            Convert(kind, Kind.Value);
+            il.Emit(OpCodes.Starg, b.Argument);
+        }
+        else if (b.Kind == BindingKind.SelfName)
+            il.Emit(OpCodes.Pop);
+        else
+        {
+            Convert(kind, b.IsNumber ? Kind.Number : Kind.Value);
+            il.Emit(OpCodes.Stloc, LocalOf(b));
+        }
+    }
+
+    /// <summary>An assignment to an existing binding: TDZ and const checks first.</summary>
+    void AssignBinding(Binding b, Kind kind)
+    {
+        if (b.IsConst || b.Kind == BindingKind.SelfName)
+        {
+            il.Emit(OpCodes.Pop);
+            if (b.NeedsTdz || b.Captured)
+            {
+                LoadBinding(b);
+                il.Emit(OpCodes.Pop);
+            }
+            if (b.Kind == BindingKind.SelfName && !strict)
+                return;
+            il.Emit(OpCodes.Ldstr, b.Name);
+            Call(nameof(Op.ThrowConstAssign));
+            return;
+        }
+        if (b.IsLexical && (b.NeedsTdz || b.Captured && b.NeedsTdz))
+        {
+            LoadBinding(b);
+            il.Emit(OpCodes.Pop);
+        }
+        StoreBinding(b, kind);
+    }
+
+    // ---- control flow
+
+    sealed class JumpTarget
+    {
+        public Label Label;
+        public int TryDepth;
+        public int ContextDepth;
+    }
+
+    /// <summary>A region a jump out of must pass through: a lowered <c>finally</c>, or a <c>for-of</c> whose iterator closes.</summary>
+    abstract class Region
+    {
+        public int TryDepth;
+    }
+
+    sealed class FinallyRegion : Region
+    {
+        public Label Finally;
+        public LocalBuilder Exit;
+        public readonly List<JumpTarget> Exits = [];
+    }
+
+    sealed class IteratorRegion : Region
+    {
+        public LocalBuilder Iterator;
+    }
+
+    sealed class LabelSet
+    {
+        public readonly List<string> Names = [];
+        public JumpTarget Break;
+        public JumpTarget Continue;
+    }
+
+    readonly List<LabelSet> labelSets = [];
+    readonly List<Region> regions = [];
+    int tryDepth;
+    List<string> pendingLabels;
+
+    JumpTarget Target() => new() { Label = il.DefineLabel(), TryDepth = tryDepth, ContextDepth = regions.Count };
+
+    JumpTarget ReturnTarget => returnTarget ??= new JumpTarget { Label = returnLabel, TryDepth = 0, ContextDepth = 0 };
+    JumpTarget returnTarget;
+
+    void Jump(JumpTarget target)
+    {
+        for (int i = regions.Count - 1; i >= target.ContextDepth; i--)
+        {
+            switch (regions[i])
+            {
+                case IteratorRegion it:
+                    il.Emit(OpCodes.Ldloc, it.Iterator);
+                    Call(nameof(Op.ForOfClose));
+                    break;
+                case FinallyRegion fin:
+                    int k = fin.Exits.IndexOf(target);
+                    if (k < 0)
+                    {
+                        fin.Exits.Add(target);
+                        k = fin.Exits.Count - 1;
+                    }
+                    il.Emit(OpCodes.Ldc_I4, k + 1);
+                    il.Emit(OpCodes.Stloc, fin.Exit);
+                    il.Emit(OpCodes.Leave, fin.Finally);
+                    return;
+            }
+        }
+        il.Emit(tryDepth > target.TryDepth ? OpCodes.Leave : OpCodes.Br, target.Label);
+    }
+
+    /// <summary>A loop's or labelled statement's label set: the labels written before it, and its own break target.</summary>
+    LabelSet PushLabels(bool loop)
+    {
+        var set = new LabelSet { Break = Target() };
+        if (pendingLabels is not null)
+        {
+            set.Names.AddRange(pendingLabels);
+            pendingLabels = null;
+        }
+        if (loop)
+            set.Continue = Target();
+        labelSets.Add(set);
+        return set;
+    }
+
+    void PopLabels(LabelSet set)
+    {
+        labelSets.Remove(set);
+        il.MarkLabel(set.Break.Label);
+    }
+
+    void EmitBreak(Identifier label)
+    {
+        for (int i = labelSets.Count - 1; i >= 0; i--)
+        {
+            var set = labelSets[i];
+            if (label is null ? set.Continue is not null || set.Names.Contains("<switch>") : set.Names.Contains(label.Name))
+            {
+                Jump(set.Break);
+                return;
+            }
+        }
+        throw new InvalidOperationException("break target not found");
+    }
+
+    void EmitContinue(Identifier label)
+    {
+        for (int i = labelSets.Count - 1; i >= 0; i--)
+        {
+            var set = labelSets[i];
+            if (set.Continue is not null && (label is null || set.Names.Contains(label.Name)))
+            {
+                Jump(set.Continue);
+                return;
+            }
+        }
+        throw new InvalidOperationException("continue target not found");
+    }
+
+    void InterruptCheck()
+    {
+        if (unit.Options.InterruptChecks)
+            il.Emit(OpCodes.Call, R.Interrupted);
+    }
+
+    // ---- statements
+
+    void EmitScriptBody(Script script)
+    {
+        var g = unit.ScriptGlobals;
+        LoadRealm();
+        EmitStringArray(g.Vars);
+        EmitStringArray(g.Functions);
+        EmitStringArray(g.Lets);
+        EmitStringArray(g.Consts);
+        Call(nameof(Op.DeclareGlobals));
+        HoistFunctions(info.Scope);
+        foreach (var s in script.Body)
+        {
+            if (s is ExpressionStatement es and not Directive)
+            {
+                EmitValue(es.Expression);
+                il.Emit(OpCodes.Stloc, returnLocal);
+            }
+            else
+                EmitStatement(s);
+        }
+    }
+
+    void EmitStringArray(List<string> items)
+    {
+        il.Emit(OpCodes.Ldc_I4, items.Count);
+        il.Emit(OpCodes.Newarr, typeof(string));
+        for (int i = 0; i < items.Count; i++)
+        {
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Ldc_I4, i);
+            il.Emit(OpCodes.Ldstr, items[i]);
+            il.Emit(OpCodes.Stelem_Ref);
+        }
+    }
+
+    void EmitStatements(in NodeList<Statement> statements)
+    {
+        foreach (var s in statements)
+            EmitStatement(s);
+    }
+
+    void EmitStatement(Statement s)
+    {
+        switch (s)
+        {
+            case Directive or EmptyStatement or DebuggerStatement or FunctionDeclaration:
+                return;
+            case ExpressionStatement es:
+                EmitDiscard(es.Expression);
+                return;
+            case VariableDeclaration vd:
+                EmitVariableDeclaration(vd);
+                return;
+            case ReturnStatement rs:
+                if (rs.Argument is not null)
+                {
+                    EmitValue(rs.Argument);
+                    il.Emit(OpCodes.Stloc, returnLocal);
+                }
+                else
+                {
+                    Undefined();
+                    il.Emit(OpCodes.Stloc, returnLocal);
+                }
+                Jump(ReturnTarget);
+                return;
+            case IfStatement ifs:
+            {
+                var otherwise = il.DefineLabel();
+                var end = il.DefineLabel();
+                EmitBranch(ifs.Test, otherwise, false);
+                EmitStatement(ifs.Consequent);
+                if (ifs.Alternate is not null)
+                {
+                    il.Emit(OpCodes.Br, end);
+                    il.MarkLabel(otherwise);
+                    EmitStatement(ifs.Alternate);
+                }
+                else
+                    il.MarkLabel(otherwise);
+                il.MarkLabel(end);
+                return;
+            }
+            case BlockStatement block:
+            {
+                var bs = block.UserData as Scope;
+                LabelSet set = pendingLabels is not null ? PushLabels(false) : null;
+                EnterScope(bs);
+                EmitStatements(block.Body);
+                ExitScope(bs);
+                if (set is not null)
+                    PopLabels(set);
+                return;
+            }
+            case ThrowStatement ts:
+                EmitValue(ts.Argument);
+                Call(nameof(Op.Throw));
+                il.Emit(OpCodes.Throw);
+                return;
+            case WhileStatement ws:
+            {
+                var set = PushLabels(true);
+                il.MarkLabel(set.Continue.Label);
+                InterruptCheck();
+                EmitBranch(ws.Test, set.Break.Label, false);
+                EmitStatement(ws.Body);
+                il.Emit(OpCodes.Br, set.Continue.Label);
+                PopLabels(set);
+                return;
+            }
+            case DoWhileStatement dw:
+            {
+                var set = PushLabels(true);
+                var top = il.DefineLabel();
+                il.MarkLabel(top);
+                InterruptCheck();
+                EmitStatement(dw.Body);
+                il.MarkLabel(set.Continue.Label);
+                EmitBranch(dw.Test, top, true);
+                PopLabels(set);
+                return;
+            }
+            case ForStatement fs:
+                EmitFor(fs);
+                return;
+            case ForInStatement fi:
+                EmitForIn(fi);
+                return;
+            case ForOfStatement fo:
+                EmitForOf(fo);
+                return;
+            case BreakStatement bs2:
+                EmitBreak(bs2.Label);
+                return;
+            case ContinueStatement cs:
+                EmitContinue(cs.Label);
+                return;
+            case LabeledStatement ls:
+            {
+                (pendingLabels ??= []).Add(ls.Label.Name);
+                if (IsLoop(ls.Body) || ls.Body is LabeledStatement)
+                    EmitStatement(ls.Body);
+                else
+                {
+                    var set = PushLabels(false);
+                    EmitStatement(ls.Body);
+                    PopLabels(set);
+                }
+                return;
+            }
+            case TryStatement ts2:
+                EmitTry(ts2);
+                return;
+            case SwitchStatement sw:
+                EmitSwitch(sw);
+                return;
+            case ClassDeclaration cd:
+                EmitClass(cd);
+                if (cd.Id.UserData is Binding b)
+                    StoreBinding(b, Kind.Value);
+                else
+                {
+                    il.Emit(OpCodes.Stloc, storeTemp);
+                    LoadRealm();
+                    il.Emit(OpCodes.Ldstr, cd.Id.Name);
+                    il.Emit(OpCodes.Ldloc, storeTemp);
+                    Call(nameof(Op.InitGlobalLexical));
+                }
+                return;
+            case WithStatement:
+                throw new NotSupportedException("with (JS7)");
+        }
+        throw new NotSupportedException("statement " + s.Type);
+    }
+
+    static bool IsLoop(Statement s) => s is WhileStatement or DoWhileStatement or ForStatement or ForInStatement or ForOfStatement;
+
+    void EmitVariableDeclaration(VariableDeclaration vd)
+    {
+        foreach (var d in vd.Declarations)
+        {
+            var id = (Identifier)d.Id;
+            var b = id.UserData as Binding;
+            if (d.Init is null)
+            {
+                if (vd.Kind == VariableDeclarationKind.Var)
+                    continue;
+                // `let x;` initializes x to undefined.
+                if (b is null)
+                {
+                    LoadRealm();
+                    il.Emit(OpCodes.Ldstr, id.Name);
+                    Undefined();
+                    Call(nameof(Op.InitGlobalLexical));
+                }
+                else
+                {
+                    Undefined();
+                    StoreBinding(b, Kind.Value);
+                }
+                continue;
+            }
+            if (b is null)
+            {
+                if (vd.Kind == VariableDeclarationKind.Var)
+                {
+                    var site = new GlobalSite(id.Name, strict);
+                    EmitNamed(d.Init, id.Name);
+                    il.Emit(OpCodes.Stloc, storeTemp);
+                    EmitConstant(site);
+                    LoadRealm();
+                    il.Emit(OpCodes.Ldloc, storeTemp);
+                    Call(nameof(Op.SetGlobal));
+                }
+                else
+                {
+                    EmitNamed(d.Init, id.Name);
+                    il.Emit(OpCodes.Stloc, storeTemp);
+                    LoadRealm();
+                    il.Emit(OpCodes.Ldstr, id.Name);
+                    il.Emit(OpCodes.Ldloc, storeTemp);
+                    Call(nameof(Op.InitGlobalLexical));
+                }
+                continue;
+            }
+            if (b.IsNumber)
+            {
+                EmitNumber(d.Init);
+                StoreBinding(b, Kind.Number);
+            }
+            else
+            {
+                EmitNamed(d.Init, id.Name);
+                StoreBinding(b, Kind.Value);
+            }
+        }
+    }
+
+    void EmitFor(ForStatement fs)
+    {
+        var loopScope = fs.UserData as Scope;
+        var set = PushLabels(true);
+        EnterScope(loopScope);
+        if (fs.Init is VariableDeclaration vd)
+            EmitVariableDeclaration(vd);
+        else if (fs.Init is Expression init)
+            EmitDiscard(init);
+        if (loopScope is { PerIteration: true })
+            CopyEnvironment(loopScope);
+        var top = il.DefineLabel();
+        il.MarkLabel(top);
+        InterruptCheck();
+        if (fs.Test is not null)
+            EmitBranch(fs.Test, set.Break.Label, false);
+        EmitStatement(fs.Body);
+        il.MarkLabel(set.Continue.Label);
+        if (loopScope is { PerIteration: true })
+            CopyEnvironment(loopScope);
+        if (fs.Update is not null)
+            EmitDiscard(fs.Update);
+        il.Emit(OpCodes.Br, top);
+        ExitScope(loopScope);
+        PopLabels(set);
+    }
+
+    /// <summary>CreatePerIterationEnvironment: closures made in one iteration keep that iteration's bindings.</summary>
+    void CopyEnvironment(Scope s)
+    {
+        il.Emit(OpCodes.Ldloc, s.EnvironmentLocal);
+        il.Emit(OpCodes.Callvirt, typeof(Array).GetMethod(nameof(Array.Clone)));
+        il.Emit(OpCodes.Castclass, typeof(JsValue[]));
+        il.Emit(OpCodes.Stloc, s.EnvironmentLocal);
+    }
+
+    void EmitForIn(ForInStatement fi)
+    {
+        var loopScope = fi.UserData as Scope;
+        var set = PushLabels(true);
+        var iterator = Temp(typeof(Op.ForInIterator));
+        EnterScope(loopScope);
+        EmitValue(fi.Right);
+        Call(nameof(Op.ForInStart));
+        il.Emit(OpCodes.Stloc, iterator);
+        ExitScope(loopScope);
+        var key = Temp(typeof(JsValue));
+        il.MarkLabel(set.Continue.Label);
+        InterruptCheck();
+        il.Emit(OpCodes.Ldloc, iterator);
+        il.Emit(OpCodes.Ldloca, key);
+        il.Emit(OpCodes.Callvirt, typeof(Op.ForInIterator).GetMethod(nameof(Op.ForInIterator.Next)));
+        il.Emit(OpCodes.Brfalse, set.Break.Label);
+        EnterScope(loopScope);
+        EmitLoopTarget(fi.Left, key);
+        EmitStatement(fi.Body);
+        ExitScope(loopScope);
+        il.Emit(OpCodes.Br, set.Continue.Label);
+        PopLabels(set);
+        Free(key);
+        Free(iterator);
+    }
+
+    /// <summary>Assigns a <c>for-in</c>/<c>for-of</c> value to the loop's declaration or target.</summary>
+    void EmitLoopTarget(Node left, LocalBuilder value)
+    {
+        switch (left)
+        {
+            case VariableDeclaration vd:
+            {
+                var id = (Identifier)vd.Declarations[0].Id;
+                if (id.UserData is Binding b)
+                {
+                    il.Emit(OpCodes.Ldloc, value);
+                    StoreBinding(b, Kind.Value);
+                }
+                else if (vd.Kind == VariableDeclarationKind.Var)
+                {
+                    EmitConstant(new GlobalSite(id.Name, strict));
+                    LoadRealm();
+                    il.Emit(OpCodes.Ldloc, value);
+                    Call(nameof(Op.SetGlobal));
+                }
+                else
+                {
+                    LoadRealm();
+                    il.Emit(OpCodes.Ldstr, id.Name);
+                    il.Emit(OpCodes.Ldloc, value);
+                    Call(nameof(Op.InitGlobalLexical));
+                }
+                break;
+            }
+            default:
+                EmitAssignTo((Expression)left, () => { il.Emit(OpCodes.Ldloc, value); return Kind.Value; }, false);
+                break;
+        }
+    }
+
+    void EmitForOf(ForOfStatement fo)
+    {
+        var loopScope = fo.UserData as Scope;
+        var set = PushLabels(true);
+        var iterator = il.DeclareLocal(typeof(Op.ForOfIterator));
+        EnterScope(loopScope);
+        EmitValue(fo.Right);
+        LoadRealm();
+        Call(nameof(Op.ForOfStart));
+        il.Emit(OpCodes.Stloc, iterator);
+        ExitScope(loopScope);
+        var value = il.DeclareLocal(typeof(JsValue));
+        // The continue target sits inside the iterator's region (no close) but outside the body's try.
+        il.MarkLabel(set.Continue.Label);
+        InterruptCheck();
+        il.Emit(OpCodes.Ldloc, iterator);
+        il.Emit(OpCodes.Ldloca, value);
+        Call(nameof(Op.ForOfNext));
+        il.Emit(OpCodes.Brfalse, set.Break.Label);
+        var region = new IteratorRegion { Iterator = iterator, TryDepth = tryDepth };
+        regions.Add(region);
+        set.Continue.ContextDepth = regions.Count;
+        il.BeginExceptionBlock();
+        tryDepth++;
+        EnterScope(loopScope);
+        EmitLoopTarget(fo.Left, value);
+        EmitStatement(fo.Body);
+        ExitScope(loopScope);
+        il.Emit(OpCodes.Leave, set.Continue.Label);
+        tryDepth--;
+        regions.Remove(region);
+        il.BeginCatchBlock(typeof(Exception));
+        il.Emit(OpCodes.Pop);
+        il.Emit(OpCodes.Ldloc, iterator);
+        Call(nameof(Op.ForOfCloseAfterThrow));
+        il.Emit(OpCodes.Rethrow);
+        il.EndExceptionBlock();
+        PopLabels(set);
+    }
+
+    void EmitTry(TryStatement ts)
+    {
+        LabelSet set = pendingLabels is not null ? PushLabels(false) : null;
+        if (ts.Finalizer is null)
+            EmitTryCatch(ts);
+        else
+        {
+            // finally lowered by hand: the protected part's exits go through the finally code, then on to where they
+            // were going (a return, break or continue in the finally code overrides them, as in JavaScript).
+            var region = new FinallyRegion { Finally = il.DefineLabel(), Exit = il.DeclareLocal(typeof(int)), TryDepth = tryDepth };
+            var exception = il.DeclareLocal(typeof(Exception));
+            il.Emit(OpCodes.Ldc_I4_0);
+            il.Emit(OpCodes.Stloc, region.Exit);
+            il.Emit(OpCodes.Ldnull);
+            il.Emit(OpCodes.Stloc, exception);
+            regions.Add(region);
+            il.BeginExceptionBlock();
+            tryDepth++;
+            if (ts.Handler is not null)
+                EmitTryCatch(ts);
+            else
+                EmitStatement(ts.Block);
+            il.Emit(OpCodes.Leave, region.Finally);
+            tryDepth--;
+            regions.Remove(region);
+            il.BeginCatchBlock(typeof(Exception));
+            il.Emit(OpCodes.Stloc, exception);
+            il.Emit(OpCodes.Leave, region.Finally);
+            il.EndExceptionBlock();
+            il.MarkLabel(region.Finally);
+            EmitStatement(ts.Finalizer);
+            var noThrow = il.DefineLabel();
+            il.Emit(OpCodes.Ldloc, exception);
+            il.Emit(OpCodes.Brfalse, noThrow);
+            il.Emit(OpCodes.Ldloc, exception);
+            Call(nameof(Op.Rethrow));
+            il.MarkLabel(noThrow);
+            for (int k = 0; k < region.Exits.Count; k++)
+            {
+                var next = il.DefineLabel();
+                il.Emit(OpCodes.Ldloc, region.Exit);
+                il.Emit(OpCodes.Ldc_I4, k + 1);
+                il.Emit(OpCodes.Bne_Un, next);
+                Jump(region.Exits[k]);
+                il.MarkLabel(next);
+            }
+        }
+        if (set is not null)
+            PopLabels(set);
+    }
+
+    void EmitTryCatch(TryStatement ts)
+    {
+        var end = il.DefineLabel();
+        int depth = tryDepth;
+        il.BeginExceptionBlock();
+        tryDepth++;
+        EmitStatement(ts.Block);
+        il.Emit(OpCodes.Leave, end);
+        il.BeginCatchBlock(typeof(Exception));
+        LoadRealm();
+        Call(nameof(Op.CatchValue));
+        var cc = ts.Handler;
+        var cs = cc.UserData as Scope;
+        EnterScope(cs);
+        if (cc.Param is Identifier pid)
+            StoreBinding((Binding)pid.UserData, Kind.Value);
+        else
+            il.Emit(OpCodes.Pop);
+        EmitStatement(cc.Body);
+        ExitScope(cs);
+        il.Emit(OpCodes.Leave, end);
+        tryDepth = depth;
+        il.EndExceptionBlock();
+        il.MarkLabel(end);
+    }
+
+    void EmitSwitch(SwitchStatement sw)
+    {
+        var set = PushLabels(false);
+        set.Names.Add("<switch>");
+        var discriminant = il.DeclareLocal(typeof(JsValue));
+        EmitValue(sw.Discriminant);
+        il.Emit(OpCodes.Stloc, discriminant);
+        var switchScope = sw.UserData as Scope;
+        EnterScope(switchScope);
+        var bodies = new Label[sw.Cases.Count];
+        int defaultIndex = -1;
+        for (int i = 0; i < sw.Cases.Count; i++)
+        {
+            bodies[i] = il.DefineLabel();
+            var c = sw.Cases[i];
+            if (c.Test is null)
+            {
+                defaultIndex = i;
+                continue;
+            }
+            il.Emit(OpCodes.Ldloc, discriminant);
+            EmitValue(c.Test);
+            Call(nameof(Op.StrictEquals));
+            il.Emit(OpCodes.Brtrue, bodies[i]);
+        }
+        il.Emit(OpCodes.Br, defaultIndex >= 0 ? bodies[defaultIndex] : set.Break.Label);
+        for (int i = 0; i < sw.Cases.Count; i++)
+        {
+            il.MarkLabel(bodies[i]);
+            EmitStatements(sw.Cases[i].Consequent);
+        }
+        ExitScope(switchScope);
+        PopLabels(set);
+    }
+}

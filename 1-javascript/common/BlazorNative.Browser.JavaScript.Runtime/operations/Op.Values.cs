@@ -1,0 +1,89 @@
+using System.Runtime.CompilerServices;
+
+namespace BlazorNative.Browser.JavaScript;
+
+/// <summary>Operators for compiled code: numbers inline, everything else out of line.</summary>
+public static partial class Op
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue Add(JsValue a, JsValue b)
+    {
+        if (a.O is null && b.O is null)
+            return new JsValue(a.D + b.D);
+        return AddSlow(a, b);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static JsValue AddSlow(JsValue a, JsValue b) => Operators.Add(a, b);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double ToNumber(JsValue v) => v.O is null ? v.D : Conversions.ToNumberSlow(v);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue ToNumeric(JsValue v) => v.O is null ? v : new JsValue(Conversions.ToNumberSlow(v));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int ToInt32(JsValue v) => v.O is null ? Conversions.DoubleToInt32(v.D) : Conversions.ToInt32(v);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool ToBoolean(JsValue v) => Conversions.ToBoolean(v);
+
+    public static double Mod(double a, double b) => a % b;
+
+    public static double Pow(double a, double b) => Operators.Exponentiate(a, b);
+
+    /// <summary><c>&gt;&gt;&gt;</c>: the result as a double, as it may exceed int.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double UnsignedShiftRight(int a, int b) => (double)((uint)a >> (b & 31));
+
+    // ---- comparisons: numbers inline
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool LessThan(JsValue a, JsValue b) => a.O is null && b.O is null ? a.D < b.D : Operators.LessThan(a, b, true) == true;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool GreaterThan(JsValue a, JsValue b) => a.O is null && b.O is null ? a.D > b.D : Operators.LessThan(b, a, false) == true;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool LessThanOrEqual(JsValue a, JsValue b) => a.O is null && b.O is null ? a.D <= b.D : Operators.LessThan(b, a, false) == false;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool GreaterThanOrEqual(JsValue a, JsValue b) => a.O is null && b.O is null ? a.D >= b.D : Operators.LessThan(a, b, true) == false;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool StrictEquals(JsValue a, JsValue b) => Operators.StrictEquals(a, b);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool LooseEquals(JsValue a, JsValue b) => a.O is null && b.O is null ? a.D == b.D : Operators.LooseEquals(a, b);
+
+    public static JsValue TypeOf(JsValue v) => new(Operators.TypeOf(v));
+
+    public static bool InstanceOf(JsValue v, JsValue target) => Operators.InstanceOf(v, target);
+
+    public static bool In(JsValue key, JsValue target) => Operators.In(key, target);
+
+    /// <summary><c>#x in obj</c>.</summary>
+    public static bool HasPrivate(PrivateName name, JsValue target)
+    {
+        if (target.O is not JsObject o)
+            throw JsException.TypeError("Cannot use 'in' operator to search for a private field in a non-object");
+        return o.FindPrivate(name) >= 0;
+    }
+
+    public static string ToStringForConcat(JsValue v) => Conversions.ToString(v);
+
+    /// <summary>A template literal's substitution.</summary>
+    public static string TemplateString(JsValue v) => v.O as string ?? Conversions.ToString(v);
+
+    public static string Concat(string a, string b) => string.Concat(a, b);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsNullish(JsValue v) => v.IsNullish;
+
+    public static JsValue RegExpLiteral(string pattern, string flags, Realm realm) =>
+        throw JsException.SyntaxError($"RegExp literals are not supported yet (Browser-Plan JS5): /{pattern}/{flags}");
+
+    public static JsValue Boxed(bool b) => b ? JsValue.True : JsValue.False;
+
+    public static JsValue Number(double d) => new(d);
+}

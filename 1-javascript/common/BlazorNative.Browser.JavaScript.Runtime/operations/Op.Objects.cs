@@ -1,0 +1,338 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
+
+namespace BlazorNative.Browser.JavaScript;
+
+/// <summary>Making objects, functions and classes; private elements; exceptions and bindings.</summary>
+public static partial class Op
+{
+    // ---- literals
+
+    public static JsObject NewObject(AllocationSite site) => PresetObjects.Create(site.Root);
+
+    /// <summary>A literal's <c>key: value</c> (CreateDataPropertyOrThrow on a fresh object), its transition cached at the site.</summary>
+    public static void InitProperty(JsObject o, JsValue value, PropertySite site)
+    {
+        Shape s = o.Shape;
+        if (s == site.AddFrom)
+        {
+            Shape next = site.AddTo;
+            int slot = s.Count;
+            o.EnsureSlot(slot, s.InlineCapacity);
+            o.Shape = next;
+            SlotOf(o, next, slot) = value;
+            return;
+        }
+        o.CreateDataProperty(site.Key, value);
+        Shape after = o.Shape;
+        if (s.Kind == ShapeKind.Shared && after.Kind == ShapeKind.Shared && after.Count == s.Count + 1)
+        {
+            site.AddFrom = s;
+            site.AddTo = after;
+        }
+    }
+
+    public static void InitComputed(JsObject o, object key, JsValue value)
+    {
+        if (!o.CreateDataProperty(key, value))
+            throw JsException.TypeError($"Cannot define property {JsFunction.NameFor(key)}");
+    }
+
+    /// <summary>A literal's or class's <c>get</c>/<c>set</c>, merged with the other half if it is already there.</summary>
+    public static void DefineAccessor(JsObject o, object key, JsValue fn, bool getter, bool enumerable)
+    {
+        var f = (JsFunction)fn.O;
+        var desc = new PropertyDescriptor
+        {
+            Enumerable = enumerable,
+            Configurable = true,
+            Present = PropertyDescriptor.Fields.Enumerable | PropertyDescriptor.Fields.Configurable | (getter ? PropertyDescriptor.Fields.Get : PropertyDescriptor.Fields.Set),
+        };
+        if (getter)
+            desc.Get = f;
+        else
+            desc.Set = f;
+        if (!o.DefineOwnProperty(key, desc))
+            throw JsException.TypeError($"Cannot redefine property: {JsFunction.NameFor(key)}");
+    }
+
+    /// <summary>A class method: writable, configurable, not enumerable.</summary>
+    public static void DefineMethod(JsObject o, object key, JsValue fn)
+    {
+        if (!o.DefineOwnProperty(key, PropertyDescriptor.Data(fn, PropertyFlags.Hidden)))
+            throw JsException.TypeError($"Cannot redefine property: {JsFunction.NameFor(key)}");
+    }
+
+    /// <summary><c>__proto__: v</c> in a literal.</summary>
+    public static void SetLiteralPrototype(JsObject o, JsValue v)
+    {
+        if (v.O is JsObject p)
+            o.SetPrototypeOf(p);
+        else if (v.IsNull)
+            o.SetPrototypeOf(null);
+    }
+
+    public static JsValue NewArray(Realm realm, JsValue[] items) => new(realm.NewArray(items));
+
+    public static JsValue GetTemplateObject(TemplateSite site, Realm realm)
+    {
+        if (site.Template is { } cached && cached.Shape.Proto == realm.ArrayPrototype)
+            return cached;
+        var raw = realm.NewArray(site.Raw.Select(s => new JsValue(s)).ToArray());
+        var cooked = realm.NewArray(site.Cooked.Select(s => s is null ? JsValue.Undefined : new JsValue(s)).ToArray());
+        SetIntegrityFrozen(raw);
+        cooked.DefineOwnProperty("raw", PropertyDescriptor.Data(raw, PropertyFlags.None));
+        SetIntegrityFrozen(cooked);
+        site.Template = cooked;
+        return cooked;
+    }
+
+    static void SetIntegrityFrozen(JsObject o)
+    {
+        o.PreventExtensions();
+        foreach (var key in o.OwnPropertyKeys())
+        {
+            var d = new PropertyDescriptor { Present = PropertyDescriptor.Fields.Configurable | PropertyDescriptor.Fields.Writable };
+            o.GetOwnProperty(key, out var current);
+            if (current.IsAccessor)
+                d.Present = PropertyDescriptor.Fields.Configurable;
+            o.DefineOwnProperty(key, d);
+        }
+    }
+
+    // ---- functions
+
+    static Shape FunctionShape(Realm realm) => Shape.Root(realm.FunctionPrototype, 0);
+
+    /// <summary>A <c>function</c> closure: <c>length</c>, <c>name</c> and its own <c>prototype</c> object.</summary>
+    public static JsValue MakeFunction(FunctionCode code, JsValue[] env, Realm realm, JsValue name)
+    {
+        var f = new ScriptFunction(FunctionShape(realm), realm, code, env);
+        f.InitLengthAndName(code.Length, name);
+        if (code.Kind == FunctionKind.Normal)
+        {
+            var proto = new Preset2(realm.EmptyFunctionPrototypeShape);
+            proto.AddProperty("constructor", new JsValue(f), PropertyFlags.Hidden);
+            f.AddProperty("prototype", new JsValue(proto), PropertyFlags.Writable);
+        }
+        return new JsValue(f);
+    }
+
+    /// <summary>An arrow function: it takes <c>this</c>, <c>super</c> and <c>new.target</c> from the function it is made in.</summary>
+    public static JsValue MakeArrow(FunctionCode code, JsValue[] env, ScriptFunction current, JsValue name)
+    {
+        var realm = current.Realm;
+        var f = new ScriptFunction(FunctionShape(realm), realm, code, env);
+        var outer = current.Code.Kind == FunctionKind.Arrow ? current.Outer : current;
+        f.Outer = outer;
+        f.HomeObject = outer?.HomeObject;
+        f.InitLengthAndName(code.Length, name);
+        return new JsValue(f);
+    }
+
+    /// <summary>A method, getter or setter of a literal or class: <paramref name="home"/> is where <c>super</c> starts.</summary>
+    public static JsValue MakeMethod(FunctionCode code, JsValue[] env, Realm realm, JsObject home, object key)
+    {
+        var f = new ScriptFunction(FunctionShape(realm), realm, code, env) { HomeObject = home };
+        string prefix = code.Kind switch { FunctionKind.Getter => "get", FunctionKind.Setter => "set", _ => null };
+        f.InitLengthAndName(code.Length, JsFunction.NameFor(key, prefix));
+        return new JsValue(f);
+    }
+
+    /// <summary>A class's field initializer or static block runner, sharing the class's elements for the field keys.</summary>
+    public static JsValue MakeInitializer(FunctionCode code, JsValue[] env, Realm realm, JsObject home, ClassElements elements)
+    {
+        var f = new ScriptFunction(FunctionShape(realm), realm, code, env) { HomeObject = home, Elements = elements };
+        return new JsValue(f);
+    }
+
+    /// <summary>The class's own elements object, made on first use.</summary>
+    public static ClassElements Elements(ScriptFunction f) => f.Elements ??= new ClassElements();
+
+    public static ClassElements ElementsWithKeys(object[] keys) => new() { FieldKeys = keys };
+
+    /// <summary>The field key <paramref name="i"/> of the initializer running.</summary>
+    public static object FieldKey(ScriptFunction initializer, int i) => initializer.Elements.FieldKeys[i];
+
+    // ---- classes
+
+    /// <summary>ClassDefinitionEvaluation's heritage: the prototype's parent and the constructor's.</summary>
+    public static JsValue ClassProtoParent(JsValue superclass, Realm realm, out JsObject constructorParent)
+    {
+        if (superclass.IsNull)
+        {
+            constructorParent = realm.FunctionPrototype;
+            return JsValue.Null;
+        }
+        if (!Operators.IsConstructor(superclass))
+            throw JsException.TypeError($"Class extends value {Conversions.ToDisplayString(superclass)} is not a constructor or null");
+        var sc = (JsObject)superclass.O;
+        var protoParent = sc.Get("prototype");
+        if (!protoParent.IsObject && !protoParent.IsNull)
+            throw JsException.TypeError("Class extends value does not have valid prototype property");
+        constructorParent = sc;
+        return protoParent;
+    }
+
+    /// <summary>The class constructor <c>F</c> with its prototype object (its home object).</summary>
+    public static JsValue MakeClass(FunctionCode code, JsValue[] env, Realm realm, JsValue protoParent, JsObject constructorParent, JsValue name, bool hasHeritage)
+    {
+        var proto = new JsObject(Shape.Root(hasHeritage ? protoParent.AsObject : realm.ObjectPrototype, 0));
+        var f = new ScriptFunction(Shape.Root(constructorParent ?? realm.FunctionPrototype, 0), realm, code, env) { HomeObject = proto };
+        f.InitLengthAndName(code.Length, name);
+        f.AddProperty("prototype", new JsValue(proto), PropertyFlags.None);
+        proto.AddProperty("constructor", new JsValue(f), PropertyFlags.Hidden);
+        return new JsValue(f);
+    }
+
+    public static JsObject HomeOf(JsValue f) => ((ScriptFunction)f.O).HomeObject;
+
+    public static void SetFieldKeys(JsValue f, object[] keys) => Elements((ScriptFunction)f.O).FieldKeys = keys;
+
+    public static void SetFieldInitializer(JsValue f, JsValue initializer) => Elements((ScriptFunction)f.O).FieldInitializer = (ScriptFunction)initializer.O;
+
+    /// <summary>An instance private method or accessor half, kept for InitializeInstance; a getter and setter of one name merge.</summary>
+    public static void AddPrivateMethod(JsValue f, PrivateName name, JsValue fn, int kind)
+    {
+        var list = Elements((ScriptFunction)f.O).PrivateMethods ??= [];
+        AddPrivateTo(list, name, fn, kind);
+    }
+
+    static void AddPrivateTo(List<(PrivateName, JsValue, JsObject.PrivateKind)> list, PrivateName name, JsValue fn, int kind)
+    {
+        if (kind == 0)
+        {
+            list.Add((name, fn, JsObject.PrivateKind.Method));
+            return;
+        }
+        int i = list.FindIndex(e => e.Item1 == name);
+        Accessor acc = i >= 0 ? (Accessor)list[i].Item2.O : new Accessor(null, null);
+        if (kind == 1)
+            acc.Get = (JsFunction)fn.O;
+        else
+            acc.Set = (JsFunction)fn.O;
+        if (i < 0)
+            list.Add((name, new JsValue(acc), JsObject.PrivateKind.Accessor));
+    }
+
+    /// <summary>A static private method or accessor half, added to the class itself.</summary>
+    public static void AddStaticPrivateMethod(JsValue f, PrivateName name, JsValue fn, int kind)
+    {
+        var o = (JsObject)f.O;
+        if (kind == 0)
+        {
+            o.AddPrivate(name, fn, JsObject.PrivateKind.Method);
+            return;
+        }
+        int i = o.FindPrivate(name);
+        if (i < 0)
+        {
+            o.AddPrivate(name, new JsValue(new Accessor(null, null)), JsObject.PrivateKind.Accessor);
+            i = o.FindPrivate(name);
+        }
+        var acc = (Accessor)o.PrivateAt(i).Value.O;
+        if (kind == 1)
+            acc.Get = (JsFunction)fn.O;
+        else
+            acc.Set = (JsFunction)fn.O;
+    }
+
+    public static PrivateName NewPrivateName(string name) => new(name);
+
+    public static void DefineField(JsValue target, object key, JsValue value)
+    {
+        var o = (JsObject)target.O;
+        if (!o.CreateDataProperty(key, value))
+            throw JsException.TypeError($"Cannot define property {JsFunction.NameFor(key)}");
+    }
+
+    public static void DefinePrivateField(JsValue target, PrivateName name, JsValue value)
+    {
+        var o = (JsObject)target.O;
+        if (o.FindPrivate(name) >= 0)
+            throw JsException.TypeError($"Cannot initialize {name.Name} twice on the same object");
+        o.AddPrivate(name, value, JsObject.PrivateKind.Field);
+    }
+
+    public static JsValue GetPrivate(JsValue target, PrivateName name)
+    {
+        int i = target.O is JsObject o ? o.FindPrivate(name) : -1;
+        if (i < 0)
+            throw JsException.TypeError($"Cannot read private member {name.Name} from an object whose class did not declare it");
+        ref var e = ref ((JsObject)target.O).PrivateAt(i);
+        if (e.Kind != JsObject.PrivateKind.Accessor)
+            return e.Value;
+        var getter = ((Accessor)e.Value.O).Get ?? throw JsException.TypeError($"'{name.Name}' was defined without a getter");
+        return getter.Call0(target);
+    }
+
+    public static void SetPrivate(JsValue target, PrivateName name, JsValue value)
+    {
+        int i = target.O is JsObject o ? o.FindPrivate(name) : -1;
+        if (i < 0)
+            throw JsException.TypeError($"Cannot write private member {name.Name} to an object whose class did not declare it");
+        ref var e = ref ((JsObject)target.O).PrivateAt(i);
+        switch (e.Kind)
+        {
+            case JsObject.PrivateKind.Field:
+                e.Value = value;
+                return;
+            case JsObject.PrivateKind.Method:
+                throw JsException.TypeError($"Private method '{name.Name}' is not writable");
+            default:
+                var setter = ((Accessor)e.Value.O).Set ?? throw JsException.TypeError($"'{name.Name}' was defined without a setter");
+                setter.Call1(target, value);
+                return;
+        }
+    }
+
+    // ---- arguments, new.target
+
+    /// <summary>An unmapped arguments object (CreateUnmappedArgumentsObject).</summary>
+    public static JsValue CreateArguments(JsValue[] args, Realm realm)
+    {
+        var o = new ArgumentsObject(Shape.Root(realm.ObjectPrototype, 0));
+        for (int i = 0; i < args.Length; i++)
+            o.AddProperty(Conversions.IndexToString((uint)i), args[i], PropertyFlags.Default);
+        o.AddProperty("length", new JsValue((double)args.Length), PropertyFlags.Hidden);
+        o.AddProperty(JsSymbol.Iterator, new JsValue(realm.ArrayProtoValues), PropertyFlags.Hidden);
+        o.AddProperty("callee", new JsValue(new Accessor(realm.ThrowTypeError, realm.ThrowTypeError)), PropertyFlags.Accessor);
+        return new JsValue(o);
+    }
+
+    public static JsValue NewTarget(JsObject newTarget) => newTarget is null ? JsValue.Undefined : new JsValue(newTarget);
+
+    // ---- exceptions
+
+    public static Exception Throw(JsValue value) => new JsException(value);
+
+    /// <summary>The JavaScript value of a caught exception; anything not from JavaScript propagates.</summary>
+    public static JsValue CatchValue(Exception e, Realm realm)
+    {
+        if (e is JsException js)
+            return js.GetValue(realm);
+        if (e is InsufficientExecutionStackException)
+            return new JsValue(realm.NewError(ErrorKind.RangeError, "Maximum call stack size exceeded"));
+        ExceptionDispatchInfo.Capture(e).Throw();
+        return default;
+    }
+
+    /// <summary>Rethrows an exception a lowered <c>finally</c> held.</summary>
+    public static void Rethrow(Exception e) => ExceptionDispatchInfo.Capture(e).Throw();
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static void ThrowTdz(string name) => throw JsException.ReferenceError($"Cannot access '{name}' before initialization");
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static void ThrowConstAssign(string name) => throw JsException.TypeError($"Assignment to constant variable '{name}'.");
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static void ThrowUnresolvable(string name) => throw JsException.ReferenceError($"{name} is not defined");
+
+    public static JsValue CheckTdz(JsValue v, string name)
+    {
+        if (v.IsUninitialized)
+            ThrowTdz(name);
+        return v;
+    }
+}

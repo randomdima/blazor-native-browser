@@ -39,6 +39,13 @@ static class Report
         return text.ToString();
     }
 
+    /// <summary>Every bucket the report has (top and second-level directories, features), keyed by kind and name.</summary>
+    public static IEnumerable<(string Key, int Pass, int Total)> Buckets(Run run) =>
+        By(run.Files, f => [Directory(f.Test.Path, 1)]).Select(r => ("dir\t" + r.Key, r.Pass, r.Total))
+            .Concat(By(run.Files, f => [Directory(f.Test.Path, 2)]).Select(r => ("dir\t" + r.Key, r.Pass, r.Total)))
+            .Concat(By(run.Files, f => f.Test.Features.Count == 0 ? ["(none)"] : f.Test.Features).Select(r => ("feature\t" + r.Key, r.Pass, r.Total)))
+            .DistinctBy(b => b.Item1);
+
     static void Table(StringBuilder text, string title, IEnumerable<Row> rows)
     {
         text.AppendLine();

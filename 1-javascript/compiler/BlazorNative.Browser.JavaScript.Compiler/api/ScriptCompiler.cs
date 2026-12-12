@@ -1,0 +1,144 @@
+using System.Diagnostics;
+
+namespace BlazorNative.Browser.JavaScript.Compiler;
+
+public sealed class CompileOptions
+{
+    /// <summary>Skip plain functions' bodies at load and parse each at its first call (Browser-Plan §4.1, step 1).
+    /// Early errors inside a skipped body then surface at that call (Tech-Debt J1).</summary>
+    public bool Lazy { get; init; } = true;
+    /// <summary>Emit a check of <see cref="ScriptCompiler.Deadline"/> at function entries and loop back edges, so a host
+    /// (the test262 runner) can stop code that does not end.</summary>
+    public bool InterruptChecks { get; init; }
+    /// <summary>Call known callees with a direct IL <c>call</c> (Browser-Plan §4.1).</summary>
+    public bool DirectCalls { get; init; } = true;
+    /// <summary>Keep locals that only ever hold numbers as <c>double</c> IL locals.</summary>
+    public bool InferNumbers { get; init; } = true;
+    public string SourceName { get; init; } = "script";
+    /// <summary>Strict eval code: its top-level declarations are its own, not the global object's.</summary>
+    public bool StrictEval { get; init; }
+}
+
+/// <summary>What one script's compilation cost, the compiler's own work only (the JIT's is not in it).</summary>
+public sealed class CompilerStatistics
+{
+    public int SourceChars;
+    /// <summary>The lazy pre-parse: the tokenizer pass that finds skippable functions.</summary>
+    public double PreParseMs;
+    /// <summary>Acornima's parses: the script (its skeleton when lazy) and each skipped function at its first call.</summary>
+    public double ParseMs;
+    public double AnalyzeMs;
+    /// <summary>IL emission, up to the delegate's creation (whose cost is the runtime's).</summary>
+    public double EmitMs;
+    /// <summary>Functions emitted (compiled at their first call), the script's top level included.</summary>
+    public int FunctionsCompiled;
+    /// <summary>Functions the script holds, skipped ones counted once parsed.</summary>
+    public int FunctionsSeen;
+    public int IlBytes;
+
+    public double CompilerMs => PreParseMs + ParseMs + AnalyzeMs + EmitMs;
+    public double MsPerFunction => FunctionsCompiled == 0 ? 0 : CompilerMs / FunctionsCompiled;
+
+    public void Add(CompilerStatistics other)
+    {
+        SourceChars += other.SourceChars;
+        PreParseMs += other.PreParseMs;
+        ParseMs += other.ParseMs;
+        AnalyzeMs += other.AnalyzeMs;
+        EmitMs += other.EmitMs;
+        FunctionsCompiled += other.FunctionsCompiled;
+        FunctionsSeen += other.FunctionsSeen;
+        IlBytes += other.IlBytes;
+    }
+}
+
+/// <summary>A compiled script, ready to run in its realm.</summary>
+public sealed class CompiledScript
+{
+    readonly Realm realm;
+    readonly FunctionCode code;
+
+    internal CompiledScript(Realm realm, FunctionCode code, CompilerStatistics statistics)
+    {
+        this.realm = realm;
+        this.code = code;
+        Statistics = statistics;
+    }
+
+    /// <summary>Grows as the script's functions compile at their first calls.</summary>
+    public CompilerStatistics Statistics { get; }
+
+    /// <summary>Runs the top level with the realm current on this thread; returns the last top-level expression statement's value.</summary>
+    public JsValue Run()
+    {
+        var previous = Realm.CurrentOrNull;
+        Realm.Current = realm;
+        try
+        {
+            var f = new ScriptFunction(Shape.Root(realm.FunctionPrototype, 0), realm, code, null);
+            return f.Call0(new JsValue(realm.GlobalObject));
+        }
+        finally
+        {
+            Realm.Current = previous;
+        }
+    }
+}
+
+/// <summary>JavaScript source to IL (Browser-Plan §3.1, §4.1): one <see cref="System.Reflection.Emit.DynamicMethod"/>
+/// per function, emitted at the function's first call.</summary>
+public static class ScriptCompiler
+{
+    /// <summary>With <see cref="CompileOptions.InterruptChecks"/>: compiled code on this thread throws once
+    /// <see cref="Environment.TickCount64"/> passes this.</summary>
+    [ThreadStatic] public static long Deadline;
+
+    public static void ThrowInterrupted()
+    {
+        if (Deadline != 0 && Environment.TickCount64 > Deadline)
+            throw new TimeoutException("script interrupted: deadline passed");
+    }
+
+    /// <summary>Parses and compiles <paramref name="source"/>'s top level; a syntax error is thrown as a JavaScript SyntaxError.</summary>
+    public static CompiledScript Compile(Realm realm, string source, CompileOptions options = null)
+    {
+        options ??= new CompileOptions();
+        var unit = new CompilationUnit(realm, source, options);
+        var code = unit.CompileScript();
+        return new CompiledScript(realm, code, unit.Statistics);
+    }
+
+    public static JsValue Evaluate(Realm realm, string source, CompileOptions options = null) => Compile(realm, source, options).Run();
+
+    /// <summary>Gives a realm the compiler's services: <c>new Function</c> and script evaluation for hosts.</summary>
+    public static void Install(Realm realm, CompileOptions options = null)
+    {
+        realm.ScriptEvaluator = (r, text) => Evaluate(r, text, options);
+        realm.EvalEvaluator = (r, text, strict) => Evaluate(r, strict ? "\"use strict\";" + text : text, new CompileOptions
+        {
+            Lazy = false,
+            InterruptChecks = options?.InterruptChecks ?? false,
+            StrictEval = strict || HasUseStrict(text),
+        });
+        realm.EvalFunction = realm.Method(realm.GlobalObject, "eval", 1, (_, a) =>
+        {
+            if (a.Length == 0)
+                return JsValue.Undefined;
+            return a[0].O is string code ? realm.EvalEvaluator(realm, code, false) : a[0];
+        });
+        realm.DynamicFunction = (r, parameters, body) =>
+        {
+            string text = "(function anonymous(" + string.Join(",", parameters) + "\n) {\n" + body + "\n})";
+            var result = Compile(r, text, new CompileOptions { Lazy = false, InterruptChecks = options?.InterruptChecks ?? false }).Run();
+            return (JsFunction)result.O;
+        };
+    }
+
+    static bool HasUseStrict(string text)
+    {
+        string t = text.TrimStart();
+        return t.StartsWith("\"use strict\"", StringComparison.Ordinal) || t.StartsWith("'use strict'", StringComparison.Ordinal);
+    }
+
+    internal static double Elapsed(long start) => Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+}
