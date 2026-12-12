@@ -12,6 +12,7 @@ The plan covers the browser's own work: the JavaScript compiler and runtime libr
 - **HTML and CSS belong to Blazor Native.** The HTML5 spec parser and web-compatible CSS are Blazor Native's work (§4.2). This plan does not schedule them.
 - **Security is out of scope for now.** Same-origin policy, CORS, sandboxing, site isolation and the trust of web content are deferred (§5). Nothing here may make them impossible later.
 - **The browser lives in its own project,** `blazor-native-browser`.
+- **Target .NET 11 and use its latest features; prefer runtime and BCL facilities over our own** (user, 2026-12-12): net11.0 with SDK 11.0.100, C# at its newest; a runtime or BCL facility (runtime async, `SearchValues`, frozen collections, `Lock`, Reflection.Emit's newer builders) replaces code of our own where it is as fast or faster, measured where it matters (JS3's results, "Runtime async").
 
 ### 1.2 What Blazor Native gives (verified against `../blazor-native`, 2026-12-12)
 
@@ -243,7 +244,7 @@ Spikes first. Each spike is throwaway work in `.tmp/`, with its findings recorde
 | JS6 | Type inference and typed IL; preset object layouts; guards with built-in prototype epochs | Benchmarks: the typed groups ahead of Node |
 | JS7 | Sloppy mode and Annex B as pages use them: direct `eval`, `new Function`, `with`, mapped `arguments`, function-in-block, `__proto__` | test262 sloppy and Annex B tests |
 | JS8 | Typed arrays, ArrayBuffer, DataView, BigInt, WeakRef, FinalizationRegistry, `Intl` (a subset over .NET globalization) | test262 for each |
-| JS9 | Code cache; recompiling functions whose guards keep failing, if JS6's measurements call for it | Repeat-visit compile time; polymorphic benchmarks |
+| JS9 | Code cache (`PersistedAssemblyBuilder` can write compiled code as an assembly to load on a repeat visit: to weigh against keeping the emitted IL); recompiling functions whose guards keep failing, if JS6's measurements call for it | Repeat-visit compile time; polymorphic benchmarks |
 
 **JS1's results (2026-12-12).** The runtime is `1-javascript/common/BlazorNative.Browser.JavaScript.Runtime` (values, objects, functions, the `Op` entry points compiled code calls, the realm, the built-ins), the compiler `1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler` (`ScriptCompiler`; the pre-parse, the scope analysis, the IL emission); their layout is in `1-javascript/README.md`. What JS1 decided beyond §4.1:
 - **Calling convention:** a compiled function's `DynamicMethod` takes the function object, `this`, `new.target` and up to six parameters as IL arguments (an argument array beyond six, or when it uses `arguments`); calls go through per-arity virtual entry points (`Call0`–`Call3`), so no array is made, with the sealed `ScriptFunction` tested first. Direct `call`s go to function declarations never reassigned and, behind a guard on the closure's code, to the script's top-level declarations; a callee whose body is one small `return` is inlined at known call sites, its numeric arguments staying doubles.

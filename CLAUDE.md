@@ -43,6 +43,8 @@ The project-wide docs sit at the root (Browser-Plan §4.5); a doc about one laye
 - **HTML and CSS belong to Blazor Native.** The spec HTML parser, web-compatible CSS, the asynchronous resource port and the DOM surface the bindings need are Blazor Native's work, asked for in Browser-Plan §4.2 and planned there. Nothing here parses HTML, styles or lays out.
 - **Security is deferred,** not dropped: same-origin policy, CORS, sandboxing, site isolation and the trust of web content are out of scope for now (Browser-Plan §5). Nothing here may make them impossible later; origins are tracked on every document, request and storage area from the start, even while nothing checks them.
 - **Legacy features stay** where real pages use them, on slow paths behind guards; features are not dropped to gain speed.
+- **The JavaScript target is ES2025** (Browser-Plan §2): nothing newer, built-in or syntax; test262 features beyond it are listed in `common/tests/test262-subsets/excluded-features.txt`.
+- **Target .NET 11 and use its latest features; prefer runtime and BCL facilities over our own** (Browser-Plan §1.1): what the runtime or BCL provides replaces our own code where it is as fast or faster; a workaround for an older runtime goes once it is no longer needed.
 
 ## Relations to the other projects
 
