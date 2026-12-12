@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The web-platform-tests runner (Browser-Plan.md §6, WP1): run by the Wpt target (common/build/Wpt.targets). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../2-web/scripting/BlazorNative.Browser.Web.Scripting/BlazorNative.Browser.Web.Scripting.csproj" />
+  </ItemGroup>
+</Project>

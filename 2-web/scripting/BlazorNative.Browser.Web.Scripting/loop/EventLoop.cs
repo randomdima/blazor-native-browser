@@ -1,0 +1,430 @@
+using System.Diagnostics;
+using BlazorNative.Browser.JavaScript;
+
+namespace BlazorNative.Browser.Web.Scripting;
+
+/// <summary>
+/// A page's event loop (WHATWG HTML §8.1.7; Browser-Plan §4.4): tasks run one at a time, each followed by a microtask
+/// checkpoint; timers (§8.6) become tasks when due; animation frame callbacks run before a frame is styled and laid out.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Who runs it changes once (<see cref="Attach"/>). While the page is parsed, off the UI thread and before it is shown,
+/// the parser runs it whenever it waits (for a script, for the network: HTML's "spin the event loop"), through
+/// <see cref="WorkAvailable"/> and <see cref="RunReady"/>. Once shown, it runs on its <see cref="EventLoopHost"/>'s thread,
+/// a turn posted whenever work arrives, so an idle page posts nothing. Between the two nothing runs: the engine reads the
+/// document off the UI thread then.
+/// </para>
+/// <para>
+/// <see cref="Queue"/> and the wake-ups are thread-safe; everything else is used on the thread that runs the loop.
+/// </para>
+/// </remarks>
+public sealed class EventLoop : IDisposable
+{
+    /// <summary>How long a turn on the host's thread may run tasks before it lets a frame be drawn and posts another.</summary>
+    public static readonly TimeSpan TurnBudget = TimeSpan.FromMilliseconds(8);
+
+    /// <summary>HTML §8.6's clamp: a timer nested deeper than this waits at least <see cref="NestedMinimumMs"/>.</summary>
+    private const int NestingClamp = 5, NestedMinimumMs = 4;
+
+    private readonly Lock _gate = new Lock();
+    private readonly Queue<Action> _tasks = new Queue<Action>();
+    private readonly TimeProvider _time;
+    private readonly ITimer _wake;
+    private readonly Dictionary<int, TimerEntry> _timers = new Dictionary<int, TimerEntry>();
+    private readonly PriorityQueue<TimerEntry, (long Due, long Order)> _due = new PriorityQueue<TimerEntry, (long, long)>();
+    private readonly List<FrameCallback> _frames = new List<FrameCallback>();
+    private EventLoopHost _host;
+    private bool _turnPosted, _workSignaled, _frameRequested, _checkpointing, _disposed;
+    private TaskCompletionSource _work;
+    private TimerEntry _runningTimer;
+    private int _nextTimerId, _nextFrameId, _scriptDepth;
+    private long _order, _armedDue = long.MaxValue;
+
+    public EventLoop(TimeProvider time = null)
+    {
+        _time = time ?? TimeProvider.System;
+        _wake = _time.CreateTimer(static loop => ((EventLoop)loop).Wake(), this, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>The microtask queue, set as every realm's <see cref="Realm.Jobs"/> of this loop.</summary>
+    public MicrotaskQueue Microtasks { get; } = new MicrotaskQueue();
+
+    /// <summary>The realm made current while the loop runs work.</summary>
+    public Realm Realm { get; set; }
+
+    /// <summary>HTML's "report the exception": an exception out of a task, a microtask or a callback.</summary>
+    public Action<Exception> ReportException { get; set; }
+
+    /// <summary>After each microtask checkpoint: the unhandled rejections' notifications (§8.1.7.3's last step).</summary>
+    public Action AfterCheckpoint { get; set; }
+
+    /// <summary>Whether a host runs the loop (the page is shown).</summary>
+    public bool Attached => _host != null;
+
+    /// <summary>Turns run on the host's thread, and tasks run in all.</summary>
+    public long Turns { get; private set; }
+    public long TasksRun { get; private set; }
+
+    /// <summary>The time a timer due now would be due at, in <see cref="TimeProvider"/> ticks.</summary>
+    public long Now => _time.GetTimestamp();
+
+    // ---- tasks
+
+    /// <summary>Queues a task; from any thread.</summary>
+    public void Queue(Action task)
+    {
+        lock (_gate)
+        {
+            if (_disposed)
+                return;
+            _tasks.Enqueue(task);
+        }
+        Wake();
+    }
+
+    /// <summary>
+    /// Runs <paramref name="script"/> as HTML's "run a classic script" brackets it: an exception is reported, and the
+    /// microtask checkpoint follows once no script is running (a script that <c>document.write</c>s a nested one does not
+    /// drain the queue in between).
+    /// </summary>
+    public void RunScript(Action script)
+    {
+        _scriptDepth++;
+        try
+        {
+            script();
+        }
+        catch (Exception e)
+        {
+            Report(e);
+        }
+        finally
+        {
+            _scriptDepth--;
+        }
+        if (_scriptDepth == 0)
+            PerformMicrotaskCheckpoint();
+    }
+
+    /// <summary>HTML §8.1.7.3: the microtask queue run to its end, an exception out of one reported and the rest still run.</summary>
+    public void PerformMicrotaskCheckpoint()
+    {
+        if (_checkpointing || _disposed)
+            return;
+        _checkpointing = true;
+        TimerEntry timer = _runningTimer;
+        _runningTimer = null;                           // a microtask is no timer's task: it nests nothing (§8.6)
+        try
+        {
+            while (true)
+            {
+                try
+                {
+                    if (!Microtasks.RunOne())
+                        break;
+                }
+                catch (Exception e)
+                {
+                    Report(e);
+                }
+            }
+            AfterCheckpoint?.Invoke();
+        }
+        finally
+        {
+            _checkpointing = false;
+            _runningTimer = timer;
+        }
+    }
+
+    private void Report(Exception e)
+    {
+        try
+        {
+            ReportException?.Invoke(e);
+        }
+        catch (Exception)
+        {
+        }
+    }
+
+    // ---- who runs it
+
+    /// <summary>Whether a task waits or a timer is due: the parser's spin of the loop has something to run.</summary>
+    public Task WorkAvailable
+    {
+        get
+        {
+            lock (_gate)
+            {
+                if (_workSignaled || _tasks.Count > 0)
+                    return Task.CompletedTask;
+                _work ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                return _work.Task;
+            }
+        }
+    }
+
+    /// <summary>Runs what is ready: due timers and queued tasks, each with its checkpoint. On the parser's flow before the page is shown.</summary>
+    public void RunReady() => Turn(budgeted: false);
+
+    /// <summary>The page is shown: the loop runs on <paramref name="host"/>'s thread from now on. Called on that thread.</summary>
+    public void Attach(EventLoopHost host)
+    {
+        lock (_gate)
+            _host = host ?? throw new ArgumentNullException(nameof(host));
+        if (_frames.Count > 0)
+            AskFrame();
+        Wake();
+    }
+
+    private void Wake()
+    {
+        EventLoopHost host;
+        lock (_gate)
+        {
+            if (_disposed)
+                return;
+            host = _host;
+            if (host == null)
+            {
+                _workSignaled = true;
+                TaskCompletionSource work = _work;
+                _work = null;
+                work?.TrySetResult();
+                return;
+            }
+            if (_turnPosted)
+                return;
+            _turnPosted = true;
+        }
+        host.Post(PostedTurn);
+    }
+
+    private void PostedTurn()
+    {
+        lock (_gate)
+            _turnPosted = false;
+        Turn(budgeted: true);
+    }
+
+    private void Turn(bool budgeted)
+    {
+        lock (_gate)
+            _workSignaled = false;
+        if (_disposed)
+            return;
+        Realm previous = Realm.CurrentOrNull;
+        if (Realm != null)
+            Realm.Current = Realm;
+        try
+        {
+            if (budgeted)
+                Turns++;
+            long start = Stopwatch.GetTimestamp();
+            QueueDueTimers();
+            while (!_disposed)
+            {
+                Action task;
+                lock (_gate)
+                {
+                    if (!_tasks.TryDequeue(out task))
+                        break;
+                }
+                TasksRun++;
+                RunScript(task);
+                if (budgeted && Stopwatch.GetElapsedTime(start) > TurnBudget)
+                    break;
+            }
+        }
+        finally
+        {
+            Realm.Current = previous;
+        }
+        ArmWake();
+        bool more;
+        lock (_gate)
+            more = _tasks.Count > 0;
+        if (more)
+            Wake();
+    }
+
+    // ---- timers (HTML §8.6)
+
+    private sealed class TimerEntry(int id, Action callback, int timeoutMs, bool repeat)
+    {
+        public readonly int Id = id;
+        public readonly Action Callback = callback;
+        public readonly int TimeoutMs = timeoutMs;
+        public readonly bool Repeat = repeat;
+        /// <summary>The timer nesting level of the task that runs it.</summary>
+        public int Nesting;
+        public long Due;
+        public bool Cleared;
+    }
+
+    /// <summary>
+    /// The timer initialization steps: <paramref name="callback"/> runs as a task once <paramref name="timeoutMs"/> has
+    /// passed (at least 4 ms when nested more than five deep), again every time for <paramref name="repeat"/>; the id is
+    /// greater than zero and unique among the loop's timers.
+    /// </summary>
+    public int SetTimer(Action callback, int timeoutMs, bool repeat)
+    {
+        var entry = new TimerEntry(++_nextTimerId, callback, Math.Max(0, timeoutMs), repeat);
+        _timers.Add(entry.Id, entry);
+        Schedule(entry, _runningTimer?.Nesting ?? 0);
+        return entry.Id;
+    }
+
+    public void ClearTimer(int id)
+    {
+        if (_timers.Remove(id, out TimerEntry entry))
+            entry.Cleared = true;
+    }
+
+    /// <summary>How many timers are set and not cleared.</summary>
+    public int TimerCount => _timers.Count;
+
+    private void Schedule(TimerEntry entry, int nesting)
+    {
+        int timeout = nesting > NestingClamp && entry.TimeoutMs < NestedMinimumMs ? NestedMinimumMs : entry.TimeoutMs;
+        entry.Nesting = nesting + 1;
+        entry.Due = _time.GetTimestamp() + (long)(timeout * (double)_time.TimestampFrequency / 1000);
+        _due.Enqueue(entry, (entry.Due, ++_order));
+        if (entry.Due < _armedDue)
+            ArmWake();
+    }
+
+    /// <summary>Due timers become tasks, in the order of their due times and, for equal ones, of their setting.</summary>
+    private void QueueDueTimers()
+    {
+        long now = _time.GetTimestamp();
+        while (_due.TryPeek(out TimerEntry entry, out (long Due, long Order) key) && key.Due <= now)
+        {
+            _due.Dequeue();
+            if (!entry.Cleared)
+            {
+                lock (_gate)
+                    _tasks.Enqueue(() => RunTimer(entry));
+            }
+        }
+    }
+
+    private void RunTimer(TimerEntry entry)
+    {
+        if (entry.Cleared)
+            return;
+        if (!entry.Repeat)
+            _timers.Remove(entry.Id);
+        _runningTimer = entry;
+        try
+        {
+            entry.Callback();
+        }
+        finally
+        {
+            _runningTimer = null;
+            if (entry.Repeat && !entry.Cleared && !_disposed)
+                Schedule(entry, entry.Nesting);
+        }
+    }
+
+    private void ArmWake()
+    {
+        if (_disposed)
+            return;
+        while (_due.TryPeek(out TimerEntry first, out _) && first.Cleared)
+            _due.Dequeue();
+        if (!_due.TryPeek(out _, out (long Due, long Order) key))
+        {
+            _armedDue = long.MaxValue;
+            _wake.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            return;
+        }
+        _armedDue = key.Due;
+        TimeSpan wait = _time.GetElapsedTime(_time.GetTimestamp(), key.Due);
+        _wake.Change(wait > TimeSpan.Zero ? wait : TimeSpan.Zero, Timeout.InfiniteTimeSpan);
+    }
+
+    // ---- animation frames (HTML §8.10.1)
+
+    private sealed class FrameCallback(int id, Action<double> callback)
+    {
+        public readonly int Id = id;
+        public readonly Action<double> Callback = callback;
+        public bool Cancelled;
+    }
+
+    /// <summary>Runs <paramref name="callback"/> before the next frame, with the frame's time on <see cref="Stopwatch"/>'s clock in ms.</summary>
+    public int RequestAnimationFrame(Action<double> callback)
+    {
+        var entry = new FrameCallback(++_nextFrameId, callback);
+        _frames.Add(entry);
+        if (_host != null)
+            AskFrame();
+        return entry.Id;
+    }
+
+    public void CancelAnimationFrame(int id)
+    {
+        int at = _frames.FindIndex(f => f.Id == id);
+        if (at < 0)
+            return;
+        _frames[at].Cancelled = true;
+        _frames.RemoveAt(at);
+    }
+
+    private void AskFrame()
+    {
+        if (_frameRequested || _disposed)
+            return;
+        _frameRequested = true;
+        _host.RequestFrame(RunFrame);
+    }
+
+    /// <summary>"Run the animation frame callbacks": those asked for before this frame; those they ask for wait for the next.</summary>
+    private void RunFrame(double now)
+    {
+        _frameRequested = false;
+        if (_disposed || _frames.Count == 0)
+            return;
+        FrameCallback[] callbacks = [.. _frames];
+        _frames.Clear();
+        Realm previous = Realm.CurrentOrNull;
+        if (Realm != null)
+            Realm.Current = Realm;
+        try
+        {
+            foreach (FrameCallback callback in callbacks)
+            {
+                if (!callback.Cancelled)
+                    RunScript(() => callback.Callback(now));
+            }
+        }
+        finally
+        {
+            Realm.Current = previous;
+        }
+    }
+
+    /// <summary>The page is gone: nothing more runs, its timers and frames forgotten.</summary>
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            _disposed = true;
+            _tasks.Clear();
+            _work?.TrySetResult();
+            _work = null;
+        }
+        _wake.Dispose();
+        foreach (TimerEntry entry in _timers.Values)
+            entry.Cleared = true;
+        _timers.Clear();
+        _due.Clear();
+        _frames.Clear();
+    }
+
+    public bool IsDisposed => _disposed;
+}

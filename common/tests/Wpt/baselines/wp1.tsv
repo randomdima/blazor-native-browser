@@ -1,0 +1,52 @@
+# web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
+# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+html/webappapis/animation-frames/callback-cross-realm-report-exception.html	(harness)	ERROR
+html/webappapis/animation-frames/callback-exception.html	(harness)	ERROR
+html/webappapis/animation-frames/callback-handle.html	(harness)	ERROR
+html/webappapis/animation-frames/callback-invoked.html	(harness)	ERROR
+html/webappapis/animation-frames/callback-multicalls.html	(harness)	ERROR
+html/webappapis/animation-frames/callback-timestamp.html	(harness)	ERROR
+html/webappapis/animation-frames/cancel-invoked.html	(harness)	ERROR
+html/webappapis/animation-frames/cancel-pending.html	(harness)	ERROR
+html/webappapis/animation-frames/nested-raf-not-sync.html	(harness)	ERROR
+html/webappapis/animation-frames/no-interference-timers.html	(harness)	ERROR
+html/webappapis/animation-frames/same-dispatch-time.html	(harness)	ERROR
+html/webappapis/animation-frames/spurious-frame-callbacks-optimization.html	(harness)	ERROR
+html/webappapis/microtask-queuing/queue-microtask-cross-realm-callback-report-exception.html	(harness)	ERROR
+html/webappapis/microtask-queuing/queue-microtask-exceptions.any.js	(harness)	OK
+html/webappapis/microtask-queuing/queue-microtask-exceptions.any.js	It rethrows exceptions	PASS
+html/webappapis/microtask-queuing/queue-microtask.any.js	(harness)	OK
+html/webappapis/microtask-queuing/queue-microtask.any.js	It exists and is a function	PASS
+html/webappapis/microtask-queuing/queue-microtask.window.js	(harness)	OK
+html/webappapis/microtask-queuing/queue-microtask.window.js	It interleaves with MutationObservers as expected	FAIL
+html/webappapis/microtask-queuing/queue-microtask.window.js	It interleaves with MutationObservers and promises together as expected	FAIL
+html/webappapis/timers/arguments.html	(harness)	ERROR
+html/webappapis/timers/clearinterval-from-callback.any.js	(harness)	OK
+html/webappapis/timers/clearinterval-from-callback.any.js	Clearing an interval from the callback should still clear it.	PASS
+html/webappapis/timers/cleartimeout-clearinterval.any.js	(harness)	OK
+html/webappapis/timers/cleartimeout-clearinterval.any.js	Clear timeout with clearInterval	PASS
+html/webappapis/timers/cleartimeout-clearinterval.any.js	Clear interval with clearTimeout	PASS
+html/webappapis/timers/errors.html	(harness)	ERROR
+html/webappapis/timers/evil-spec-example.any.js	(harness)	OK
+html/webappapis/timers/evil-spec-example.any.js	Interaction of setTimeout and WebIDL	PASS
+html/webappapis/timers/missing-timeout-setinterval.any.js	(harness)	OK
+html/webappapis/timers/missing-timeout-setinterval.any.js	Calling setInterval with no interval should be the same as if called with 0 interval	PASS
+html/webappapis/timers/missing-timeout-setinterval.any.js	Calling setInterval with undefined interval should be the same as if called with 0 interval	PASS
+html/webappapis/timers/negative-setinterval.any.js	(harness)	OK
+html/webappapis/timers/negative-setinterval.any.js	negative-setinterval	PASS
+html/webappapis/timers/negative-settimeout.any.js	(harness)	OK
+html/webappapis/timers/negative-settimeout.any.js	negative-settimeout	PASS
+html/webappapis/timers/setinterval-cross-realm-callback-report-exception.html	(harness)	ERROR
+html/webappapis/timers/setinterval-settimeout-clamping.any.js	(harness)	OK
+html/webappapis/timers/setinterval-settimeout-clamping.any.js	setInterval(0) before setTimeout(0)	PASS
+html/webappapis/timers/setinterval-settimeout-clamping.any.js	setTimeout(0) before setInterval(0)	PASS
+html/webappapis/timers/settimeout-cross-realm-callback-report-exception.html	(harness)	ERROR
+html/webappapis/timers/settimeout-detached-iframe.html	(harness)	ERROR
+html/webappapis/timers/settimeout-setinterval-handles.html	(harness)	ERROR
+html/webappapis/timers/timer-nesting-not-inherited-in-microtask.html	(harness)	ERROR
+html/webappapis/timers/type-long-setinterval.any.js	(harness)	OK
+html/webappapis/timers/type-long-setinterval.any.js	type-long-setinterval	PASS
+html/webappapis/timers/type-long-settimeout.any.js	(harness)	OK
+html/webappapis/timers/type-long-settimeout.any.js	type-long-settimeout	PASS
+html/webappapis/timers/zero-settimeout.any.js	(harness)	OK
+html/webappapis/timers/zero-settimeout.any.js	A 0ms timeout should not be clamped to 1ms	PASS

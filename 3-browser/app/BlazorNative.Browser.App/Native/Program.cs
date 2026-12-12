@@ -6,8 +6,8 @@ using BlazorNative.Components;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-// browser [--Browser:Url=URL] [--Browser:Home=URL] [--Seconds=N]: the browser's native startup (Browser-Plan BR0). It opens URL, else the
-// home page (about:home); --Seconds ends it after N seconds (headless runs).
+// browser [--Browser:Url=URL] [--Browser:Home=URL] [--Browser:Scripts=false] [--Seconds=N]: the browser's native startup
+// (Browser-Plan BR0). It opens URL, else the home page (about:home); --Seconds ends it after N seconds (headless runs).
 BlazorNativeHostBuilder builder = BlazorNativeHostBuilder.CreateDefault(args);
 BrowserStartup.Configure(builder);
 int seconds = builder.Configuration.GetValue("Seconds", 0);
@@ -27,7 +27,11 @@ public static class BrowserStartup
         });
         builder.Services.AddSingleton(_ => new WebNetwork());
         builder.Services.AddSingleton<IPageLoader, NetworkPageLoader>();
-        builder.Services.AddSingleton<IPageScripts, NoPageScripts>();
+        // --Browser:Scripts=false runs no script, as a browser with JavaScript off.
+        if (configuration.GetValue("Browser:Scripts", true))
+            builder.Services.AddSingleton<IPageScripts, PageScripts>();
+        else
+            builder.Services.AddSingleton<IPageScripts, NoPageScripts>();
         builder.Services.AddSingleton<IContentArea, NativeContentArea>();
         builder.Services.AddSingleton<IBrowserLog, ConsoleBrowserLog>();
     }

@@ -30,7 +30,8 @@ string output = Option("--out") ?? "build/bench/js1.md";
 var only = Option("--only")?.Split(',').ToHashSet();
 bool eager = args.Contains("--eager");
 
-var benchmarks = Directory.GetDirectories(benchDir).Order(StringComparer.Ordinal)
+// Each group is a folder with its bench.json (this runner's own folder is beside them).
+var benchmarks = Directory.GetDirectories(benchDir).Where(g => File.Exists(Path.Combine(g, "bench.json"))).Order(StringComparer.Ordinal)
     .SelectMany(g => JsonSerializer.Deserialize<List<Entry>>(File.ReadAllText(Path.Combine(g, "bench.json")), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
         .Select(e => e with { File = Path.Combine(g, e.File) }))
     .Where(e => StageNumber(e.MinStage) <= StageNumber(stage) && (only is null || only.Contains(e.Name)))

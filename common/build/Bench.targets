@@ -1,6 +1,6 @@
 <Project>
   <!-- The JavaScript benchmarks (Browser-Plan.md §6): common/tests/bench through the engine and through Node, each in
-       fresh processes, by the runner common/tests/JsBench; a Markdown report in build/bench/STAGE.md, a summary on
+       fresh processes, by the runner common/tests/bench/JsBench; a Markdown report in build/bench/STAGE.md, a summary on
        stdout. Fails when a benchmark fails its own validation. Node is optional: without it only the engine runs.
 
        Properties: BenchStage (JS1: the benchmarks whose features that stage gives), BenchRuns (5 processes each),

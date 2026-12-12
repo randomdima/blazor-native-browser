@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A page's scripts (Browser-Plan.md §4.4, WP1): the event loop with its timers, microtasks and animation frames, the
+       window's first bindings, and the HTML standard's script processing over Blazor Native's HTML parser and DOM. Portable
+       .NET; it names Blazor Native only where it binds to the engine's parser and DOM. -->
+  <ItemGroup>
+    <ProjectReference Include="../../../1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="BlazorNative.Html" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BlazorNative.Browser.Tests" />
+  </ItemGroup>
+</Project>

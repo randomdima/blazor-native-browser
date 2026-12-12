@@ -1,18 +1,20 @@
+using BlazorNative.Browser.Web.Scripting;
 using BlazorNative.Dom;
+using BlazorNative.Html;
 
 namespace BlazorNative.Browser.App.Native;
 
 /// <summary>
-/// Where the JavaScript engine plugs in (Browser-Plan BR0, the seam WP1 fills): told of each document the content area
-/// shows and of each it lets go. BR0 registers <see cref="NoPageScripts"/>; WP1 registers the engine's, a realm per document.
+/// Where the JavaScript engine plugs in (Browser-Plan BR0, the seam WP1 fills): given each document the parser begins, and
+/// told of each the content area shows and lets go. <see cref="NoPageScripts"/> runs none; <see cref="PageScripts"/>
+/// (WP1) a realm and an event loop per document.
 /// </summary>
 /// <remarks>
-/// <see cref="DocumentLoaded"/> is called on the UI thread, before the document is first styled and laid out, so script
-/// that changes the DOM there changes what is first drawn. The engine does not run script (Blazor Native's
-/// Browser-Requirements §3): it parses with Blazor Native's HTML parser, which stops at each script's end tag (WR3) when
-/// <see cref="RunsScripts"/> says scripting is on, and <see cref="ScriptReachedAsync"/> runs it there, in document order,
-/// with the document parsed up to it; off the UI thread, before the document is shown. Events (the document's load, the
-/// page's input) come later through the same interface.
+/// The engine does not run script (Blazor Native's Browser-Requirements §3): it parses with Blazor Native's HTML parser,
+/// which stops at each script's end tag (WR3) when <see cref="RunsScripts"/> says scripting is on. The
+/// <see cref="PageScripting"/> <see cref="Begin"/> gives then runs the scripts as the parser reaches them, off the UI
+/// thread and before the document is shown, driven by <see cref="PageParser"/>. <see cref="DocumentLoaded"/> is called on
+/// the UI thread before the document is first styled and laid out, and its event loop runs there from then on.
 /// </remarks>
 public interface IPageScripts
 {
@@ -23,15 +25,15 @@ public interface IPageScripts
     bool RunsScripts => false;
 
     /// <summary>
-    /// A script the parser reached (its end tag), the document parsed up to it: run it now, an external one once fetched;
-    /// <see cref="PageScript.Write"/> is its <c>document.write</c>. Parsing goes on when the task completes.
+    /// The parser begins a document with scripting on: what runs its scripts, driven by the parser's flow; null for none.
+    /// The caller disposes it when the parse fails or is given up; else it lives until <see cref="DocumentUnloaded"/>.
     /// </summary>
-    Task ScriptReachedAsync(PageScript script, CancellationToken cancellation) => Task.CompletedTask;
+    PageScripting Begin(Uri url, HtmlDocumentParser parser) => null;
 
-    /// <summary>A document about to be shown, with its scripts in document order.</summary>
+    /// <summary>A document about to be shown, with its scripts in document order. On the UI thread.</summary>
     void DocumentLoaded(PageDocument page);
 
-    /// <summary>A document no longer shown: navigated away from, or the browser closing. Its realm can go.</summary>
+    /// <summary>A document no longer shown: navigated away from, or the browser closing. Its realm can go. On the UI thread.</summary>
     void DocumentUnloaded(PageDocument page);
 }
 
@@ -45,17 +47,7 @@ public interface IPageScripts
 /// </param>
 public sealed record PageDocument(Uri Url, Document Document, IReadOnlyList<Element> Scripts, DocumentView View);
 
-/// <summary>A script the parser stopped at.</summary>
-/// <param name="Url">The document's URL after redirects.</param>
-/// <param name="Document">The document, parsed up to the script.</param>
-/// <param name="Script">The <c>script</c> element; its <c>src</c> or text says what it runs.</param>
-/// <param name="Write">
-/// <c>document.write</c>: the text inserted after the script and parsed there and then; false once the script's turn is
-/// over (a write from elsewhere opens a new document, which is the browser's to do).
-/// </param>
-public sealed record PageScript(Uri Url, Document Document, Element Script, Func<string, bool> Write);
-
-/// <summary>BR0's script engine: none. Scripts are left as text.</summary>
+/// <summary>No script engine: scripts are left as text, and <c>noscript</c> shows (<c>--Browser:Scripts=false</c>).</summary>
 public sealed class NoPageScripts : IPageScripts
 {
     public void DocumentLoaded(PageDocument page)

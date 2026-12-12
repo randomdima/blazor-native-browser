@@ -351,14 +351,15 @@ public static partial class Op
             SetOnPrimitive(target, k, value, strict);
     }
 
-    [ThreadStatic] static JsObject safeProto;
+    // Weak: a thread's cache must not keep a realm alive (one per thread that ran script) once its page is gone.
+    [ThreadStatic] static WeakReference<JsObject> safeProto;
     [ThreadStatic] static int safeEpoch;
 
     /// <summary>Whether no object on the chain from <paramref name="proto"/> has an array-index property, so a new
     /// element can be stored directly (no setter or read-only element to honour).</summary>
     static bool IndexSafe(JsObject proto)
     {
-        if (proto == safeProto && safeEpoch == Shape.Epoch)
+        if (safeEpoch == Shape.Epoch && safeProto is not null && safeProto.TryGetTarget(out JsObject safe) && safe == proto)
             return true;
         int epoch = Shape.Epoch;
         for (JsObject o = proto; o is not null; o = o.GetPrototypeOf())
@@ -375,7 +376,10 @@ public static partial class Op
                 if (key is string s && Conversions.TryGetArrayIndex(s, out _))
                     return false;
         }
-        safeProto = proto;
+        if (safeProto is null)
+            safeProto = new WeakReference<JsObject>(proto);
+        else
+            safeProto.SetTarget(proto);
         safeEpoch = epoch;
         return true;
     }

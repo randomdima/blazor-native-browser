@@ -1,0 +1,109 @@
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using BlazorNative.Browser.Web.Network;
+using BlazorNative.Browser.Web.Scripting;
+using BlazorNative.Components;
+using BlazorNative.Dom;
+using BlazorNative.Html;
+
+namespace BlazorNative.Browser.App.Native;
+
+/// <summary>
+/// The browser's JavaScript (Browser-Plan WP1): a <see cref="PageScripting"/> per document the parser begins, its external
+/// scripts fetched through the network layer, its <c>console</c> on stdout; once shown, its event loop on the UI thread
+/// through the components' dispatcher and its animation frames through <see cref="UiWindow.RequestAnimationFrame"/>, so
+/// they run before the frame is styled and laid out.
+/// </summary>
+/// <remarks>
+/// The documents are held weakly until shown: one parsed but never shown (a navigation superseded while its view was
+/// made) goes with its document.
+/// </remarks>
+public sealed class PageScripts : IPageScripts
+{
+    private readonly ConditionalWeakTable<Document, PageScripting> _pages = new ConditionalWeakTable<Document, PageScripting>();
+    private readonly WebNetwork _network;
+    private readonly Func<EventLoopHost> _host;
+    private readonly Action<ConsoleLevel, string> _console;
+
+    public PageScripts(WebNetwork network, UiWindow window)
+        : this(network, () => EventLoopHost.Of(SynchronizationContext.Current ?? throw new InvalidOperationException("a page is shown on the UI thread, under its dispatcher"),
+            callback => window.RequestAnimationFrame(callback)), (level, text) => Console.WriteLine($"browser: console.{level.ToString().ToLowerInvariant()}: {text}"))
+    {
+    }
+
+    /// <summary>For tests: the host a shown page's loop runs on, asked for on its thread, and where the console goes.</summary>
+    internal PageScripts(WebNetwork network, Func<EventLoopHost> host, Action<ConsoleLevel, string> console)
+        => (_network, _host, _console) = (network, host, console);
+
+    public bool RunsScripts => true;
+
+    public PageScripting Begin(Uri url, HtmlDocumentParser parser)
+    {
+        var scripting = new PageScripting(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console });
+        _pages.AddOrUpdate(parser.Document, scripting);
+        return scripting;
+    }
+
+    public void DocumentLoaded(PageDocument page)
+    {
+        if (!_pages.TryGetValue(page.Document, out PageScripting scripting))
+            return;
+        scripting.Shown(_host());
+        if (scripting.Runs.Count > 0)
+            Console.WriteLine(Describe(page.Url, scripting.Runs));
+    }
+
+    /// <summary>The scripts of a document the parser began and not yet unloaded.</summary>
+    internal PageScripting Of(Document document) => _pages.TryGetValue(document, out PageScripting scripting) ? scripting : null;
+
+    public void DocumentUnloaded(PageDocument page)
+    {
+        if (_pages.TryGetValue(page.Document, out PageScripting scripting))
+        {
+            _pages.Remove(page.Document);
+            scripting.Dispose();
+        }
+    }
+
+    /// <summary>One line for a page's scripts so far: how many, their time, and the first's compile and run.</summary>
+    internal static string Describe(Uri url, IReadOnlyList<ScriptRun> runs)
+    {
+        ScriptRun first = runs[0];
+        double total = runs.Sum(r => r.CompileMs + r.RunMs);
+        int failed = runs.Count(r => r.Failed);
+        return string.Create(CultureInfo.InvariantCulture,
+            $"browser: scripts {url}: {runs.Count} run in {total:F1} ms{(failed > 0 ? $", {failed} failed" : "")}; the first compiled in {first.CompileMs:F2} ms and ran in {first.RunMs:F2} ms");
+    }
+
+    /// <summary>An external script through the network layer as the page's request, decoded (a BOM, the response's charset, the element's, else UTF-8).</summary>
+    private async Task<string> FetchAsync(ScriptRequest script, CancellationToken cancellation)
+    {
+        var request = new WebRequest(script.Url)
+        {
+            Destination = RequestDestination.Script,
+            Initiator = Origin.Of(script.Document),
+            Referrer = script.Document,
+            TopLevel = script.Document,
+        };
+        using WebResponse response = await _network.FetchAsync(request, cancellation).ConfigureAwait(false);
+        if (!response.IsSuccess)
+            throw new IOException($"HTTP {response.Status}");
+        byte[] body = await response.ReadAllAsync(cancellation).ConfigureAwait(false);
+        return Decode(body, response.Charset, script.Charset);
+    }
+
+    internal static string Decode(byte[] body, string transport, string element)
+    {
+        ReadOnlySpan<byte> bytes = body;
+        if (bytes.StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]))
+            return System.Text.Encoding.UTF8.GetString(bytes[3..]);
+        if (bytes.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xFE]))
+            return System.Text.Encoding.Unicode.GetString(bytes[2..]);
+        if (bytes.StartsWith((ReadOnlySpan<byte>)[0xFE, 0xFF]))
+            return System.Text.Encoding.BigEndianUnicode.GetString(bytes[2..]);
+        System.Text.Encoding encoding = (transport != null ? HtmlEncodings.FromLabel(transport) : null)?.Encoding
+            ?? (element != null ? HtmlEncodings.FromLabel(element) : null)?.Encoding
+            ?? System.Text.Encoding.UTF8;
+        return encoding.GetString(bytes);
+    }
+}

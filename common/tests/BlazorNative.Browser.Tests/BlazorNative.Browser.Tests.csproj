@@ -5,6 +5,7 @@
     <ProjectReference Include="../../../1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
     <ProjectReference Include="../Test262/Test262.csproj" />
     <ProjectReference Include="../../../2-web/network/BlazorNative.Browser.Web.Network/BlazorNative.Browser.Web.Network.csproj" />
+    <ProjectReference Include="../../../2-web/scripting/BlazorNative.Browser.Web.Scripting/BlazorNative.Browser.Web.Scripting.csproj" />
     <ProjectReference Include="../../../3-browser/app/BlazorNative.Browser.App/BlazorNative.Browser.App.csproj" />
   </ItemGroup>
   <ItemGroup>

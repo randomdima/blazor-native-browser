@@ -26,7 +26,7 @@ public sealed class AppTests : IDisposable
                 <h1>Hello from a local server</h1>
                 <div class="block"></div>
                 <p><img src="/dot.svg" alt="dot" /> An image by a root-relative URL, a sheet by a relative one.</p>
-                <script>document.title = "not run yet";</script>
+                <script>document.title = "Set by its script";</script>
             </body>
             </html>
             """)
@@ -39,7 +39,7 @@ public sealed class AppTests : IDisposable
     public void ShowsAPageAndItsResources()
     {
         (string output, DecodedImage frame) = Run("loaded", _server["index.html"], input: null, seconds: 3);
-        Assert.Contains($"browser: shown {_server["index.html"]} \"Local test page\"", output);
+        Assert.Contains($"browser: shown {_server["index.html"]} \"Set by its script\"", output);
         // The sheet's block, 200 x 100 CSS px at ratio 1, in the content frame below the toolbar.
         Assert.InRange(Count(frame, Green), 19_000, 20_100);
         Assert.Contains("/dot.svg", _server.Requests);
@@ -94,6 +94,30 @@ public sealed class AppTests : IDisposable
         (output, frame) = Run("progressive-first", new Uri(_server["progressive.html"] + "?again"), input: null, seconds: 4);
         Assert.Contains("\"Progressive\" in", output);
         Assert.InRange(Count(frame, 0xCF222E), 3_400, 3_700);
+    }
+
+    [Fact]
+    public void AScriptWritesIntoThePageAndATimerChangesIt()
+    {
+        _server.Add("scripted.html", "text/html", """
+            <!DOCTYPE html>
+            <html><head><title>Scripted</title><link rel="stylesheet" href="css/style.css" /></head>
+            <body>
+                <script>document.write('<div class="block"></div>');</script>
+                <p id="status">before the timer</p>
+                <script>
+                setTimeout(() => {
+                    document.getElementById('status').textContent = 'changed by the timer';
+                    requestAnimationFrame(() => console.log('frame after the change'));
+                }, 300);
+                </script>
+            </body></html>
+            """);
+        (string output, DecodedImage frame) = Run("scripted", _server["scripted.html"], input: null, seconds: 3);
+        Assert.Contains($"browser: shown {_server["scripted.html"]} \"Scripted\"", output);
+        Assert.Contains($"browser: scripts {_server["scripted.html"]}: 2 run", output);
+        Assert.Contains("browser: console.log: frame after the change", output);
+        Assert.InRange(Count(frame, Green), 19_000, 20_100);              // the written block, styled by the page's sheet
     }
 
     [Fact]

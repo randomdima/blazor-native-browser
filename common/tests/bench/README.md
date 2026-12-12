@@ -2,7 +2,7 @@
 
 SP0's benchmark set (Browser-Plan §6), as SP0 assembled it: each file is one self-contained, self-timed classic script that validates its own result (a wrong answer throws) and prints one line, `BENCH {"name", "group", "iterations", "firstMs", "worst4Ms", "avgMs", "medianMs", "totalMs"}`. `firstMs` is the first iteration, compile included; `avgMs` and `worst4Ms` are JetStream's metrics over the rest. A file needs only `console.log` or `print`, and `performance.now` or `Date.now`.
 
-`common/tests/JsBench` runs them through the engine and through Node (README.md, Building). Each group's `bench.json` gives a file's source, licence, size, and `minStage`: the first plan stage whose features it needs. The 11 JS1 files are nbody, spectralnorm, fannkuch, mandelbrot, navier-stokes and crypto (numeric), richards, splay, hash-map, cdjs and binarytrees (objects); the rest join at JS3, JS5, JS7 and JS8.
+`JsBench/` beside them runs them through the engine and through Node (README.md, Building). Each group's `bench.json` gives a file's source, licence, size, and `minStage`: the first plan stage whose features it needs. The 11 JS1 files are nbody, spectralnorm, fannkuch, mandelbrot, navier-stokes and crypto (numeric), richards, splay, hash-map, cdjs and binarytrees (objects); the rest join at JS3, JS5, JS7 and JS8.
 
 Test data, never shipped. Licences, checked at SP0 against OS-Plan §5.4, each file keeping its own notice:
 

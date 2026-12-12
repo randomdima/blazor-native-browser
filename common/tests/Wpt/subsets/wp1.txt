@@ -1,0 +1,5 @@
+# WP1's web-platform-tests (Browser-Plan WP1): HTML's timers, the microtask queue and animation frames. A directory per
+# line, every test under it that runs in a window (common/tests/Wpt/WptTest.cs); the pages among them wait for WP2's DOM.
+html/webappapis/timers/
+html/webappapis/microtask-queuing/
+html/webappapis/animation-frames/

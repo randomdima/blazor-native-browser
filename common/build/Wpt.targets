@@ -1,0 +1,64 @@
+<Project>
+  <!-- The web-platform-tests (Browser-Plan.md §6, WP1), run by common/tests/Wpt into build/wpt/.
+
+       The suite is test data, never shipped: BSD-3-Clause (its LICENSE.md). It is fetched at the pinned commit into
+       build/deps/wpt as a shallow, sparse, blob-filtered checkout of WptPaths only; the stamp file holds the commit and
+       the paths, so a new pin or a new path fetches again and a no-op run checks one file.
+
+       Properties: WptSubset (the gate subsets by default, WptGateSubsets: lists in common/tests/Wpt/subsets, each run and
+       compared in turn), WptFilter (path prefixes under the suite, space-separated; a narrowed run is not compared),
+       WptAccept (true: record this run as the baseline).
+
+       Each run is compared with its baseline, common/tests/Wpt/baselines/SUBSET.tsv, and fails when a subtest that passed
+       there does not pass now. -->
+  <PropertyGroup>
+    <WptCommit>3d7a5a5ccb0373abe7072dab20be08072ac99753</WptCommit>
+    <WptRepository>https://github.com/web-platform-tests/wpt.git</WptRepository>
+    <!-- No-cone sparse patterns: testharness.js, the licence, and every subset's directories. -->
+    <WptPaths>/LICENSE.md /resources/testharness.js /html/webappapis/</WptPaths>
+    <WptDir>$(BuildDir)deps/wpt/</WptDir>
+    <WptGateSubsets>wp1</WptGateSubsets>
+    <WptSubset Condition="'$(WptSubset)' == ''">$(WptGateSubsets)</WptSubset>
+    <_WptSubsets>$(MSBuildThisFileDirectory)../tests/Wpt/subsets/</_WptSubsets>
+    <_WptBaselines>$(MSBuildThisFileDirectory)../tests/Wpt/baselines/</_WptBaselines>
+    <_WptAccept Condition="'$(WptAccept)' == 'true'"> --accept</_WptAccept>
+  </PropertyGroup>
+
+  <Target Name="FetchWpt">
+    <PropertyGroup>
+      <_WptStamp>$(BuildDir)deps/wpt.complete</_WptStamp>
+      <_WptWanted>$(WptCommit) $(WptPaths)</_WptWanted>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(_WptStamp)" Condition="Exists('$(_WptStamp)')">
+      <Output TaskParameter="Lines" PropertyName="_WptCurrent" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <_WptFetch Condition="'$(_WptCurrent)' != '$(_WptWanted)'">true</_WptFetch>
+    </PropertyGroup>
+    <RemoveDir Condition="'$(_WptFetch)' == 'true'" Directories="$(WptDir)" />
+    <MakeDir Condition="'$(_WptFetch)' == 'true'" Directories="$(WptDir)" />
+    <Exec Condition="'$(_WptFetch)' == 'true'" WorkingDirectory="$(WptDir)"
+          Command="git init -q &amp;&amp; git remote add origin $(WptRepository) &amp;&amp; git fetch -q --depth 1 --filter=blob:none origin $(WptCommit) &amp;&amp; git sparse-checkout set --no-cone $(WptPaths) &amp;&amp; git checkout -q FETCH_HEAD" />
+    <Exec Condition="'$(_WptFetch)' == 'true'" Command="git -C $(WptDir) rev-parse HEAD" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_WptHead" />
+    </Exec>
+    <Error Condition="'$(_WptFetch)' == 'true' and '$(_WptHead)' != '$(WptCommit)'" Text="wpt checked out $(_WptHead), expected $(WptCommit)" />
+    <WriteLinesToFile Condition="'$(_WptFetch)' == 'true'" File="$(_WptStamp)" Lines="$(_WptWanted)" Overwrite="true" />
+  </Target>
+
+  <!-- Reports per directory and file in build/wpt/SUBSET.md, a summary on stdout; fails on a drop against a baseline. -->
+  <Target Name="Wpt" DependsOnTargets="FetchWpt">
+    <ItemGroup>
+      <_WptRun Include="$(WptSubset)" />
+      <_WptRun>
+        <Arguments>--subset &quot;$(_WptSubsets)%(Identity).txt&quot;</Arguments>
+      </_WptRun>
+      <_WptRun Condition="'$(WptFilter)' == ''">
+        <Arguments>%(Arguments) --baseline &quot;$(_WptBaselines)%(Identity).tsv&quot;$(_WptAccept)</Arguments>
+      </_WptRun>
+    </ItemGroup>
+    <Exec Command="&quot;$(Dotnet)&quot; build common/tests/Wpt -c $(Configuration) -v:q -nologo" />
+    <Exec Command="&quot;$(Dotnet)&quot; &quot;$(BuildDir)host/Wpt/$(Configuration)/net11.0/Wpt.dll&quot; --suite &quot;$(WptDir)&quot; --commit $(WptCommit) --out &quot;$(BuildDir)wpt&quot; %(_WptRun.Arguments) $(WptFilter)"
+          StandardOutputImportance="high" ContinueOnError="ErrorAndContinue" />
+  </Target>
+</Project>

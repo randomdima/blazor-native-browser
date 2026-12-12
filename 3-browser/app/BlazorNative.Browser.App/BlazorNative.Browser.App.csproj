@@ -14,6 +14,7 @@
     <PackageReference Include="BlazorNative.Components" />
     <PackageReference Include="BlazorNative.Html" />
     <ProjectReference Include="../../../2-web/network/BlazorNative.Browser.Web.Network/BlazorNative.Browser.Web.Network.csproj" />
+    <ProjectReference Include="../../../2-web/scripting/BlazorNative.Browser.Web.Scripting/BlazorNative.Browser.Web.Scripting.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="BuiltIn/*.html" LogicalName="BuiltIn/%(Filename)%(Extension)" />
