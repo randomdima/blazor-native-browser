@@ -38,7 +38,7 @@ The plan covers the browser's own work: the JavaScript compiler and runtime libr
 - **All JavaScript runs as IL.** Every script, including `eval`, `new Function` and inline event handlers, is compiled to IL before it runs.
 - **JavaScript that conforms.** test262 pass rates are tracked per feature and per stage, the target being ES2023 minus the deferred items (§7).
 - **Faster than V8 where the code allows.** The benchmark set (§6) runs on Node (V8) and on the browser's engine, on the same machine. Expected to be ahead on typed numeric code, DOM-heavy code and regular expressions, and behind on polymorphic framework code. The numbers decide where the compiler's work goes.
-- **Target sites as milestones,** chosen in stage SP0 and fixed in this plan: from a static page with a little script, through a vanilla-JS app (TodoMVC), to a framework SPA (a React and a Vue TodoMVC), to a large real site.
+- **Target sites as milestones** (fixed by SP0): L0 Hacker News; L1 TodoMVC ES5; L2 TodoMVC React 17 and Vue 3; L3 Speedometer's NewsSite-Next (about 1 MB of JS; its Nuxt variant is the first that needs modules); L4 a Wikipedia article; L5, a stretch checked live only, GitHub, BBC and YouTube. L1–L3 come from Speedometer 3's prebuilt copies (MIT) and are committed as fixtures, NewsSite's Unsplash images replaced; copies of real sites stay in an ignored cache.
 
 ## 3. Options and recommendations
 
@@ -88,8 +88,14 @@ The recommendation is preset layouts first. Real types only if measurements show
 
 | Option | Verdict |
 |---|---|
-| **Translate JS patterns to .NET `Regex` with `RegexOptions.Compiled`** (IL through `DynamicMethod`) | **Recommended.** .NET's regex engine is fast and compiles to IL. Needs `IsDynamicCodeSupported` true on os.net (§4.3) and a translator for JS syntax and semantics (`u`/`v` flags, named groups, lookbehind, `lastIndex`, sticky) |
-| Our own regex compiler to IL | Only for the patterns the translation cannot express exactly |
+| **Translate JS patterns to .NET `Regex`** (IL through `DynamicMethod` once compiled) | **Decided (SP4, 2026-12-12).** Our own parser of JS patterns (ES2024 with Annex B and the `u`/`v` modes) rewrites them for .NET with no `IgnoreCase` or `ECMAScript` option: case folding done in the translation, every class an explicit set, the JS meanings of `.`, `\d\w\s`, `\b`, `^`/`$`, empty backreferences, captures reset per iteration and empty iterations rejected. A wrapper gives `exec`, `lastIndex`, `replace` and `split` their JS semantics. SP4 translated 99.1% of test262's valid patterns and all 430 patterns of seven large bundles exactly (71,808 of 71,810 matches), and rejected every invalid pattern it could check. .NET's engine was within 1.7× of V8 on every pattern measured and faster on six |
+| A small JS-semantics backtracking interpreter over the translator's parse tree | **The fallback,** for what .NET cannot do exactly: case-insensitive backreferences on inputs holding one of the few characters whose .NET and JS case folding differ (each input is checked once), and anything else found later |
+| Our own regex compiler to IL | Rejected unless os.net cannot provide what `Regex`'s compiler needs (§4.3) |
+
+- **Interpreted first, compiled when hot.** `RegexOptions.Compiled` costs 0.3–17 ms at first use (median about 1 ms), and the interpreter runs 1–9× slower; a pattern is compiled after repeated use, as V8 tiers its regexes.
+- **`NonBacktracking` is never chosen automatically:** .NET 11 gives a wrong match for `(?:x|)\d+` on `x=1=2` (index 4 instead of 2).
+- **Unicode tables** (case folding, properties, `v`-mode emoji sequences) are generated from the Unicode data at build time.
+- **`split` was 6× slower than V8,** as .NET copies substrings where V8 slices them: a question for how the runtime represents strings (§8), not for the regex engine.
 
 ### 3.7 DOM and web API bindings
 
@@ -114,7 +120,7 @@ The browser's network layer (§4.4) sits above `HttpClient`: cookies, the cache,
 ### 4.1 The compiler
 
 - **Pipeline:**
-  1. Parse, lazily: a function's body is parsed when it is first called.
+  1. Parse, lazily: a function's body is parsed when it is first called. This is required, not an optimisation: YouTube ships 10.7 MB of JS, V8 pre-parses its 9.6 MB bundle in 152 ms, and a full parse runs at 10–30 MB/s (SP0). The pre-parse must reach at least 50 MB/s on SP0's 8.9 MB TypeScript bundle.
   2. Resolve scopes statically.
   3. Infer types within a function, and across a script for classes and functions called directly.
   4. Lower generators, `async`, destructuring, spread, iteration, optional chaining and classes to control flow and helper calls.
@@ -148,7 +154,7 @@ Planned in os.net, each verified on the device:
    - tiering through the precode like other methods, so first-call compiles are cheap;
    - collection with the last delegate;
    - calls to other `DynamicMethod`s and `calli`.
-2. **`IsDynamicCodeSupported` true,** once (1) is done, so compiled `Regex` and expression trees work.
+2. **Compiled `Regex`:** `Regex` checks `RuntimeFeature.IsDynamicCodeCompiled`, not `IsDynamicCodeSupported` (SP4, from dotnet/runtime's source), so os.net can turn on the one regex needs and leave System.Linq.Expressions on its interpreter. `RegexCompiler` makes three `DynamicMethod`s per pattern, whose scan calls the other two with a plain `call`: (1)'s calls between `DynamicMethod`s are what blocks it. Until then the interpreter gives the same results, slower.
 3. **TLS:** dotnet/runtime's `System.Security.Cryptography.Native` shim and OpenSSL 3 (Apache-2.0), compiled to IL through D91 and bound as a native library (Native-Libraries-Plan NL1). Stock `SslStream`, `HttpClient` and X509 then work, including ALPN. Root certificates come from a store whose licence passes §5.4 (Mozilla's `certdata.txt` is MPL-2.0: decide).
 4. **Brotli** (MIT) through D91, behind `System.IO.Compression.Native`'s Brotli exports. Until then the browser does not advertise `br`.
 5. **A correct wall clock:** NTP, or confirmation that the CMOS clock is good enough for certificate validity.
@@ -183,7 +189,7 @@ On the development machine (Linux), all of these exist already, so browser work 
 
 ## 5. Risks and failure modes
 
-- **Compile latency.** Pages ship megabytes of JS. Lazy parsing, compiling at first call, tier 0 for new `DynamicMethod`s (§4.3) and the code cache must keep page loads within budget. Measured from JS1 on.
+- **Compile latency.** Pages ship megabytes of JS, and a large share of their functions run during load: of 689 on React TodoMVC 44%, of 46,133 on YouTube 18%, about 8,600 functions (SP0). At 1 ms a function that is 9 s, so lazy parsing, compiling at first call, tier 0 for new `DynamicMethod`s (§4.3) and the code cache are requirements, not optimisations. Budget: at most 0.2 ms a function at JS1, 0.1 ms once os.net's tier 0 for `DynamicMethod`s lands. Measured from JS1 on.
 - **GC pressure.** Numbers boxed by mistake, environment objects and closures allocate. The struct value and escape-free lowering limit it. os.net has no background GC yet.
 - **No deoptimisation.** Code with types that change after a guard runs the generic path from then on. Recompiling a function whose guards keep failing is the remedy; whether it is needed is measured.
 - **The code heap,** until E49's collection lands on os.net. Long sessions would grow it. The development machine is unaffected.
@@ -196,7 +202,8 @@ On the development machine (Linux), all of these exist already, so browser work 
 
 - **test262** (Ecma's conformance suite) runs on the development machine at every stage, its pass rate reported per feature and never allowed to drop. A subset runs on os.net.
 - **web-platform-tests** subsets for the DOM, events, `fetch`, URL, encoding, timers and HTML parsing, once the bindings exist.
-- **Benchmarks against Node** on the same machine, in four groups: typed numeric kernels, polymorphic object code, DOM-heavy code (against Chromium, as Node has no DOM) and regex. Reported per stage.
+- **test262 runs in-process,** with real module semantics and `$262`, through B0's runner. Node's own harness starts a process per test (15 minutes for the suite) and runs module tests as classic scripts, so its module numbers are not a baseline. Against the ES2023 target Node passes 96.5% of 80,477 scenarios (SP0, test262 at `022c08cb`).
+- **Benchmarks against Node** on the same machine, in four groups (fixed by SP0; 21 files, each self-timed and self-checking, licences recorded per file): numeric (Benchmarks Game nbody, spectralnorm and its Float64Array variant, fannkuch, mandelbrot; Octane navier-stokes and crypto), polymorphic objects (Octane richards, splay, raytrace, earley-boyer; JetStream hash-map and cdjs; ARES-6 air and basic; Benchmarks Game binarytrees; acorn from web-tooling-benchmark), regex (Octane regexp, regex-redux, RexBench UniPoker and OfflineAssembler), and DOM-heavy (js-framework-benchmark vanillajs and Speedometer 3's TodoMVC suites, against Chromium, as Node has no DOM). Steady and first-iteration times are both reported: on small workloads the first is 4–7× the steady average, which is where compile cost shows. Node's baseline is taken again on an idle machine before it gates anything.
 - **Compile-time budget:** time from bytes received to first script run, on a fixed set of large bundles.
 - **Target sites** (fixed in SP0): each loads, renders and responds to a scripted interaction. Checked against Chromium's screenshots, as Blazor Native's references are.
 - **On os.net:** from NET0 on, every stage's gate runs on the device through `osnet-remote` as well as on the development machine.
@@ -209,25 +216,25 @@ Spikes first. Each spike is throwaway work in `.tmp/`, with its findings recorde
 
 | Stage | What | Decides |
 |---|---|---|
-| SP0 | Target sites and benchmark set chosen; test262 and the benchmarks running on Node as the baseline | §2's milestones; §6's benchmark set |
+| SP0 | Target sites and benchmark set chosen; test262 and the benchmarks running on Node as the baseline | §2's milestones; §6's benchmark set. **Done 2026-12-12** |
 | SP1 | A JS-to-IL translator for a strict subset (numbers, strings, functions, closures, objects, arrays, classes, `try`) over a minimal runtime, emitting `DynamicMethod`s. Run on the development machine and on os.net, against Node | The value representation; the call convention; preset object layouts (§3.5); compile cost per function |
-| SP2 | Jint's object model and built-ins without its evaluator, driving SP1's compiled functions; YantraJS reviewed the same way | §3.4: reuse, or our own runtime |
+| SP2 | Jint's object model and built-ins without its evaluator, driving SP1's compiled functions; YantraJS reviewed the same way | §3.4: reuse, or our own runtime. **Done 2026-12-12:** our own |
 | SP3 | One DOM interface (`Node`/`Element`/`EventTarget`) generated from Web IDL over Blazor Native's DOM, driven by compiled JS | §3.7: the generator's shape; one object or a pair per node |
-| SP4 | A JS regex corpus translated to .NET `Regex`, compiled and compared | §3.6: how far translation goes |
+| SP4 | A JS regex corpus translated to .NET `Regex`, compiled and compared | §3.6: how far translation goes. **Done 2026-12-12:** translation with a small fallback |
 
 ### JavaScript
 
 | Stage | What | Gate |
 |---|---|---|
 | B0 | The project: layout, build, tree check, CLAUDE.md, Tech-Debt, a test project; Blazor Native consumed as packages | Builds and tests on the development machine |
-| JS1 | The compiler for strict-mode ES5 plus `let`/`const`, arrows, template literals and classes; the runtime's core objects and functions | test262 for those features above a threshold set at SP0; SP1's benchmarks no slower than in SP1 |
-| JS2 | Built-ins: Object, Function, Array, String, Number, Math, JSON, Error, Symbol, Map, Set, WeakMap, WeakSet, Date | test262 for each built-in |
+| JS1 | The compiler for strict-mode ES5 plus `let`/`const`, arrows, template literals and classes; the runtime's core objects and functions | SP0's JS1 subset of test262 (7,212 strict-mode language tests; Node 99.1%) at 90% or more, never dropping (Tech-Debt C1); the 11 benchmarks that need only JS1 run and pass their own checks, none more than 10× slower than Node unexplained; at most 0.2 ms compile cost a function; the lazy pre-parse at 50 MB/s |
+| JS2 | Built-ins: Object, Function, Array, String, Number, Math, JSON, Error, Symbol, Map, Set, WeakMap, WeakSet, Date; Proxy and Reflect (Vue 3, target L2, needs them) | test262 for each built-in; the JS1 subset at 97% |
 | JS3 | Iteration protocols, destructuring, spread, rest, generators, `async`/`await`, Promise, async generators | test262 for each |
 | JS4 | Modules: static and dynamic `import`, the module graph, top-level `await` | test262 module tests |
 | JS5 | RegExp (§3.6) | test262 RegExp; SP4's corpus |
 | JS6 | Type inference and typed IL; preset object layouts; guards with built-in prototype epochs | Benchmarks: the typed groups ahead of Node |
 | JS7 | Sloppy mode and Annex B as pages use them: direct `eval`, `new Function`, `with`, mapped `arguments`, function-in-block, `__proto__` | test262 sloppy and Annex B tests |
-| JS8 | Typed arrays, ArrayBuffer, DataView, BigInt, Proxy, Reflect, WeakRef, FinalizationRegistry, `Intl` (a subset over .NET globalization) | test262 for each |
+| JS8 | Typed arrays, ArrayBuffer, DataView, BigInt, WeakRef, FinalizationRegistry, `Intl` (a subset over .NET globalization) | test262 for each |
 | JS9 | Code cache; recompiling functions whose guards keep failing, if JS6's measurements call for it | Repeat-visit compile time; polymorphic benchmarks |
 
 ### Web platform
@@ -265,8 +272,9 @@ Order:
 
 ## 8. Open decisions
 
-- Spike outcomes: the value representation, the call convention, one or two objects per DOM node, how far regex translation goes (SP1, SP3, SP4).
+- Spike outcomes: the value representation, the call convention, one or two objects per DOM node (SP1, SP3). SP1 stopped early on 2026-12-12 and is to be run again.
+- How the runtime represents strings: .NET `string`, or a representation that slices without copying (SP4's `split`) and concatenates without copying (ropes).
+- Regex details (SP4): follow the spec where V8 reports matches inside a surrogate pair in `u` mode, or V8; whether to support ES2025's inline modifiers and duplicate named groups, which Node 22 rejects.
 - The licence of the Web IDL sources and of the root certificates (§4.3).
 - How much type inference crosses function and script boundaries (JS6), against compile time.
-- The target sites and the conformance thresholds (SP0).
 - When security comes back: same-origin policy, CORS, mixed content, isolation of tabs (deferred by the user, 2026-12-12).
