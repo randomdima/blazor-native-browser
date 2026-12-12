@@ -1,0 +1,214 @@
+using BlazorNative.Browser.JavaScript;
+using BlazorNative.Dom;
+
+namespace BlazorNative.Browser.Web.Dom;
+
+/// <summary>An event listener (DOM §2.7): its type, callback and options; an event handler's own listener (HTML §8.1.8.1) has no callback.</summary>
+public sealed class Listener
+{
+    public string Type;
+    public JsObject Callback;
+    public bool Capture, Passive, Once, Removed;
+    public AbortSignalNative Signal;
+
+    /// <summary>The listener of the target's event handler of <see cref="Type"/>: it calls the handler's current value.</summary>
+    public bool IsHandler;
+}
+
+/// <summary>An event handler (HTML §8.1.8.1): a script's value, or a content attribute's text compiled on first use.</summary>
+public sealed class EventHandler
+{
+    public JsObject Value;
+
+    /// <summary>The content attribute's text the value was compiled from (or is still to be), null when script set it.</summary>
+    public string Source;
+    public bool Compiled;
+
+    /// <summary>The content attribute's text when last looked at: a change since is a new handler, else script's value stands.</summary>
+    public string Seen;
+}
+
+/// <summary>An event target's listeners and handlers (DOM §2.7): on a platform object, or the window's on <see cref="DomRealm"/>.</summary>
+public sealed class EventTargetData
+{
+    public List<Listener> Listeners = new List<Listener>();
+    public Dictionary<string, EventHandler> Handlers;
+
+    public static EventTargetData Of(DomRealm dom, JsObject target, bool make)
+    {
+        if (target is PlatformObject p)
+            return p.Events ?? (make ? p.Events = new EventTargetData() : null);
+        return target == dom.Global ? dom.WindowEvents : null;
+    }
+}
+
+/// <summary>EventTarget (DOM §2.7): adding, removing and dispatching.</summary>
+public static class EventTargetImpl
+{
+    public static EventTargetNative Construct(DomRealm dom) => new EventTargetNative();
+
+    public static void addEventListener(DomRealm dom, JsObject self, string type, JsObject callback, Union_AddEventListenerOptions_or_Boolean options)
+    {
+        (bool capture, bool passive, bool once, AbortSignalNative signal) = options.Which switch
+        {
+            0 => (options.V0.Capture, options.V0.Passive ?? DefaultPassive(dom, self, type), options.V0.Once, options.V0.Signal),
+            1 => (options.V1, DefaultPassive(dom, self, type), false, null),
+            _ => (false, DefaultPassive(dom, self, type), false, null),
+        };
+        if (callback == null || signal is { Aborted: true })
+            return;
+        EventTargetData data = EventTargetData.Of(dom, self, make: true);
+        foreach (Listener l in data.Listeners)
+        {
+            if (!l.IsHandler && l.Type == type && l.Callback == callback && l.Capture == capture)
+                return;
+        }
+        var listener = new Listener { Type = type, Callback = callback, Capture = capture, Passive = passive, Once = once, Signal = signal };
+        data.Listeners.Add(listener);
+        signal?.OnAbort.Add(() => Remove(data, listener));
+    }
+
+    /// <summary>"Default passive value" (§2.7): touch and wheel listeners on the window, the document, its root or body are passive.</summary>
+    private static bool DefaultPassive(DomRealm dom, JsObject target, string type)
+    {
+        if (type is not ("touchstart" or "touchmove" or "wheel" or "mousewheel"))
+            return false;
+        if (target == dom.Global)
+            return true;
+        return target is PlatformObject { Native: Node node } && (node is Document || node.Parent is Document || node.Parent?.Parent is Document && node is Element { Tag: KnownAtoms.Body });
+    }
+
+    public static void removeEventListener(DomRealm dom, JsObject self, string type, JsObject callback, Union_EventListenerOptions_or_Boolean options)
+    {
+        bool capture = options.Which switch { 0 => options.V0.Capture, 1 => options.V1, _ => false };
+        if (callback == null || EventTargetData.Of(dom, self, make: false) is not { } data)
+            return;
+        Listener found = data.Listeners.Find(l => !l.IsHandler && l.Type == type && l.Callback == callback && l.Capture == capture);
+        if (found != null)
+            Remove(data, found);
+    }
+
+    internal static void Remove(EventTargetData data, Listener listener)
+    {
+        listener.Removed = true;
+        data.Listeners.Remove(listener);
+    }
+
+    public static bool dispatchEvent(DomRealm dom, JsObject self, EventNative e)
+    {
+        if (e.Dispatching || !e.Initialized)
+            throw DomError.InvalidState(dom, "The event is already being dispatched, or was not initialized.");
+        e.IsTrusted = false;
+        return Dispatch(dom, self, e);
+    }
+
+    /// <summary>The parent in the event path (DOM §2.9 "get the parent"): a node's parent, the document's window but for <c>load</c>, nothing for the window.</summary>
+    private static JsObject ParentOf(DomRealm dom, JsObject target, EventNative e)
+    {
+        if (target is not PlatformObject { Native: Node node })
+            return null;
+        if (node is Document document)
+            return e.Type != "load" && dom.Host?.Document == document ? dom.Global : null;
+        return node.Parent is { } parent ? Host.WrapperOf(dom, parent) : null;
+    }
+
+    /// <summary>Dispatch (DOM §2.9) without shadow trees: the path from the target up, capturing then bubbling; whether the event was not canceled.</summary>
+    public static bool Dispatch(DomRealm dom, JsObject target, EventNative e)
+    {
+        e.Dispatching = true;
+        e.Target = target;
+        var path = new List<JsObject>();
+        for (JsObject at = target; at != null; at = ParentOf(dom, at, e))
+            path.Add(at);
+        e.Path = path;
+        JsValue previous = dom.CurrentEvent;
+        try
+        {
+            for (int i = path.Count - 1; i >= 0; i--)
+            {
+                e.Phase = (ushort)(i == 0 ? 2 : 1);
+                Invoke(dom, path[i], e, capturing: true);
+                if (e.StopPropagation)
+                    break;
+            }
+            if (!e.StopPropagation)
+            {
+                for (int i = 0; i < path.Count; i++)
+                {
+                    if (i == 0)
+                        e.Phase = 2;
+                    else if (!e.Bubbles)
+                        break;
+                    else
+                        e.Phase = 3;
+                    Invoke(dom, path[i], e, capturing: false);
+                    if (e.StopPropagation)
+                        break;
+                }
+            }
+        }
+        finally
+        {
+            dom.CurrentEvent = previous;
+            e.Phase = 0;
+            e.CurrentTarget = null;
+            e.Path = null;
+            e.Dispatching = false;
+            e.StopPropagation = e.StopImmediate = false;
+        }
+        return !e.Canceled;
+    }
+
+    private static void Invoke(DomRealm dom, JsObject at, EventNative e, bool capturing)
+    {
+        if (at is PlatformObject { Native: Element element } && element.AttributeCount > 0)
+            EventHandlers.FromAttribute(dom, at, element, e.Type);
+        if (EventTargetData.Of(dom, at, make: false) is not { Listeners.Count: > 0 } data)
+            return;
+        e.CurrentTarget = at;
+        Listener[] listeners = [.. data.Listeners];
+        foreach (Listener listener in listeners)
+        {
+            if (listener.Removed || listener.Type != e.Type || listener.Capture != capturing)
+                continue;
+            if (listener.Once)
+                Remove(data, listener);
+            if (listener.Passive)
+                e.InPassiveListener = true;
+            if (at == dom.Global)
+                dom.CurrentEvent = new JsValue(e.Wrapper);
+            try
+            {
+                if (listener.IsHandler)
+                    EventHandlers.Call(dom, at, data, e);
+                else
+                    Call(listener.Callback, at, e);
+            }
+            catch (Exception ex)
+            {
+                dom.ReportException(ex);
+            }
+            e.InPassiveListener = false;
+            if (e.StopImmediate)
+                break;
+        }
+    }
+
+    private static void Call(JsObject callback, JsObject at, EventNative e)
+    {
+        if (callback is JsFunction f)
+        {
+            f.Call1(new JsValue(at), new JsValue(e.Wrapper));
+            return;
+        }
+        JsValue handle = callback.Get("handleEvent");
+        if (handle.O is not JsFunction method)
+            throw JsException.TypeError("The listener's handleEvent is not a function");
+        method.Call1(new JsValue(callback), new JsValue(e.Wrapper));
+    }
+}
+
+/// <summary>An <c>EventTarget</c> made by <c>new EventTarget()</c>.</summary>
+public sealed class EventTargetNative : DomNative
+{
+}

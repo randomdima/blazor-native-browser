@@ -48,7 +48,7 @@ public sealed class PageScripts : IPageScripts
     {
         if (!_pages.TryGetValue(page.Document, out PageScripting scripting))
             return;
-        scripting.Shown(_host());
+        scripting.Shown(_host(), page.View, page.Interaction);
         if (scripting.Runs.Count > 0)
             Console.WriteLine(Describe(page.Url, scripting.Runs));
     }

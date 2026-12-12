@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using BlazorNative.Browser.JavaScript;
 using BlazorNative.Browser.JavaScript.Compiler;
+using BlazorNative.Browser.Web.Dom;
 using BlazorNative.Dom;
 using BlazorNative.Html;
 
@@ -25,7 +26,7 @@ namespace BlazorNative.Browser.Web.Scripting;
 /// a browser without modules. Script-blocking style sheets do not hold inline scripts (Tech-Debt W1).
 /// </para>
 /// </remarks>
-public sealed class PageScripting : IScriptDocument, IDisposable
+public sealed class PageScripting : IDomHost, IDisposable
 {
     private readonly HtmlDocumentParser _parser;
     private readonly ScriptEnvironment _environment;
@@ -34,6 +35,9 @@ public sealed class PageScripting : IScriptDocument, IDisposable
     private readonly List<PendingScript> _deferred = new List<PendingScript>();
     private readonly List<ScriptRun> _runs = new List<ScriptRun>();
     private PendingScript _blocking;
+    private Element _currentScript;
+    private BlazorNative.DocumentView _view;
+    private Func<BlazorNative.Interaction> _interaction;
     private int _asyncPending;
     private bool _parsed, _loadQueued, _modulesReported;
     private string _readyState = "loading";
@@ -57,8 +61,6 @@ public sealed class PageScripting : IScriptDocument, IDisposable
     public Uri Url { get; }
 
     public Document Document => _parser.Document;
-
-    Document IScriptDocument.Dom => _parser.Document;
 
     public Realm Realm { get; private set; }
 
@@ -139,11 +141,34 @@ public sealed class PageScripting : IScriptDocument, IDisposable
         _parsed = true;
     }
 
-    /// <summary>The document is shown: its event loop runs on <paramref name="host"/>'s thread from now on. On that thread.</summary>
-    public void Shown(EventLoopHost host)
+    /// <summary>
+    /// The document is shown: its event loop runs on <paramref name="host"/>'s thread from now on, its geometry comes from
+    /// <paramref name="view"/>, its focus moves through <paramref name="interaction"/>'s, and the engine's input reaches
+    /// its listeners as the DOM's events. On that thread.
+    /// </summary>
+    public void Shown(EventLoopHost host, BlazorNative.DocumentView view = null, Func<BlazorNative.Interaction> interaction = null)
     {
+        (_view, _interaction) = (view, interaction);
         Loop.Attach(host);
+        Document.EventHost = new UiEvents(_window.Dom) { RunScript = RunAsScript };
         QueueLoadIfDone();
+    }
+
+    /// <summary>The engine's input dispatched as script: the realm current, the microtask checkpoint after.</summary>
+    private void RunAsScript(Action dispatch)
+    {
+        if (Loop.IsDisposed)
+            return;
+        Realm previous = Realm.CurrentOrNull;
+        Realm.Current = Realm;
+        try
+        {
+            Loop.RunScript(dispatch);
+        }
+        finally
+        {
+            Realm.Current = previous;
+        }
     }
 
     /// <summary>The <c>load</c> event once parsing ended and no <c>async</c> script is still to run.</summary>
@@ -264,6 +289,8 @@ public sealed class PageScripting : IScriptDocument, IDisposable
         bool failed = true;
         Realm previous = Realm.CurrentOrNull;
         Realm.Current = Realm;
+        Element previousScript = _currentScript;
+        _currentScript = script;
         try
         {
             Loop.RunScript(() =>
@@ -293,63 +320,47 @@ public sealed class PageScripting : IScriptDocument, IDisposable
         finally
         {
             Realm.Current = previous;
+            _currentScript = previousScript;
             _runs.Add(new ScriptRun(name, compileMs, runMs, failed));
         }
     }
 
-    // ---- the document as WP1's binding sees it
+    // ---- the document as the DOM's bindings see it (IDomHost)
 
     /// <remarks>
     /// Without an insertion point (a script run by a task: <c>async</c>, <c>defer</c>, a timer) HTML calls
-    /// <c>document.open</c>, unless the script is external (its ignore-destructive-writes counter); WP1 ignores the write
-    /// either way (Tech-Debt W2).
+    /// <c>document.open</c>, unless the script is external (its ignore-destructive-writes counter); it is ignored either
+    /// way for now (Tech-Debt W2), with a warning.
     /// </remarks>
-    bool IScriptDocument.Write(string text) => !Loop.IsDisposed && _parser.Write(text);
-
-    string IScriptDocument.Title
+    bool IDomHost.Write(string text)
     {
-        get => TitleElement() is { } title ? string.Join(' ', title.TextContent.Split((char[])[' ', '\t', '\n', '\f', '\r'], StringSplitOptions.RemoveEmptyEntries)) : "";
-        set
-        {
-            Element title = TitleElement();
-            if (title == null)
-            {
-                Element head = Document.DocumentElement?.FirstElementChild is { Tag: KnownAtoms.Head } h ? h : null;
-                if (head == null)
-                    return;
-                head.AppendChild(title = Document.CreateElement(KnownAtoms.Title));
-            }
-            while (title.FirstChild != null)
-                title.RemoveChild(title.FirstChild);
-            if (value.Length > 0)
-                title.AppendChild(Document.CreateText(value));
-        }
+        if (!Loop.IsDisposed && _parser.Write(text))
+            return true;
+        _environment.Console(ConsoleLevel.Warn, "document.write outside the parser's insertion point was ignored (no document.open yet)");
+        return false;
     }
 
-    private Element TitleElement()
-    {
-        foreach (Element e in Descendants(Document))
-        {
-            if (e.Tag == KnownAtoms.Title)
-                return e;
-        }
-        return null;
-    }
+    Element IDomHost.CurrentScript => _currentScript;
 
-    private static IEnumerable<Element> Descendants(ParentNode root)
-    {
-        for (Element child = root.FirstElementChild; child != null; child = child.NextElementSibling)
-        {
-            yield return child;
-            foreach (Element e in Descendants(child))
-                yield return e;
-        }
-    }
+    BlazorNative.DocumentView IDomHost.View => _view;
+
+    bool IDomHost.Focus(Element element) => _interaction?.Invoke() is { } interaction && interaction.RequestFocus(element);
+
+    void IDomHost.Blur(Element element) => _interaction?.Invoke()?.Blur(element);
+
+    Element IDomHost.Focused => _interaction?.Invoke()?.Focused;
+
+    void IDomHost.ReportException(Exception e) => _window.ReportException(e);
+
+    JsValue IDomHost.Location => new JsValue(_window.LocationObject);
 
     /// <summary>The document is gone: its loop stops, its fetches end, and nothing holds the realm.</summary>
     public void Dispose()
     {
         _parser.ScriptReached = null;
+        if (Document.EventHost is UiEvents)
+            Document.EventHost = null;
+        DomRealm.Detach(Document);
         Loop.Dispose();
         _fetches.Cancel();
         _deferred.Clear();

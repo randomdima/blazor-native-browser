@@ -1,53 +1,36 @@
 using System.Diagnostics;
 using BlazorNative.Browser.JavaScript;
 using BlazorNative.Browser.JavaScript.Compiler;
+using BlazorNative.Browser.Web.Dom;
 
 namespace BlazorNative.Browser.Web.Scripting;
 
-/// <summary>What the WP1 <c>document</c> binding reads and does; the page's script processing provides it.</summary>
-internal interface IScriptDocument
-{
-    Uri Url { get; }
-
-    /// <summary><c>loading</c>, <c>interactive</c> or <c>complete</c>.</summary>
-    string ReadyState { get; }
-
-    /// <summary><c>document.write</c>: false when the text was ignored (no insertion point).</summary>
-    bool Write(string text);
-
-    string Title { get; set; }
-
-    /// <summary>The engine's DOM, which the element stand-ins read and change.</summary>
-    BlazorNative.Dom.Document Dom { get; }
-}
-
 /// <summary>
-/// The window's global object for WP1 (HTML §7.2, §8): <c>window</c>, <c>self</c>, the timers, <c>queueMicrotask</c>,
-/// <c>requestAnimationFrame</c>, <c>console</c>, <c>performance.now</c>, <c>reportError</c>, the error and
-/// <c>unhandledrejection</c> reports, a read-only <c>location</c> and <c>navigator</c>, and, given a document, the
-/// small <c>document</c> the script-order tests need: <c>write</c>, <c>title</c>, <c>readyState</c>, and elements found by
-/// id or as the body with only <c>id</c>, <c>tagName</c> and <c>textContent</c>. Hand-written and deliberately small: WP2
-/// generates the DOM's bindings.
+/// The window's global object (HTML §7.2, §8): the DOM's bindings (WP2's, generated from Web IDL: the window's
+/// prototype chain, <c>document</c> and every interface), and the window's own members written here: <c>window</c>,
+/// <c>self</c>, the timers, <c>queueMicrotask</c>, <c>requestAnimationFrame</c>, <c>console</c>,
+/// <c>performance.now</c>, <c>reportError</c>, the error and <c>unhandledrejection</c> reports, and a read-only
+/// <c>location</c> and <c>navigator</c> until WP3.
 /// </summary>
 internal sealed class WindowGlobal
 {
     private readonly Realm _realm;
     private readonly EventLoop _loop;
-    private readonly IScriptDocument _document;
     private readonly Action<ConsoleLevel, string> _console;
-    private readonly EventTargets _events;
     private readonly long _origin = Stopwatch.GetTimestamp();
     private readonly List<PromiseObject> _rejected = new List<PromiseObject>();
 
-    public WindowGlobal(Realm realm, EventLoop loop, Uri url, IScriptDocument document, Action<ConsoleLevel, string> console, string userAgent)
+    /// <param name="page">The page's hooks for its document; null for a window with no document.</param>
+    public WindowGlobal(Realm realm, EventLoop loop, Uri url, IDomHost page, Action<ConsoleLevel, string> console, string userAgent)
     {
-        (_realm, _loop, _document, _console) = (realm, loop, document, console);
-        _events = new EventTargets(realm);
+        (_realm, _loop, _console) = (realm, loop, console);
         JsObject window = realm.GlobalObject;
         Window = window;
+        LocationObject = Location(url);
+        Dom = DomRealm.Install(realm, page);
+        RegExpStandIn.Install(realm);
         foreach (string name in (string[])["window", "self", "top", "parent", "frames"])
             realm.Getter(window, name, (_, _) => window, flags: PropertyFlags.Configurable | PropertyFlags.Enumerable);
-        _events.Install(window);
         window.FastSet("console", ConsoleBinding.Install(realm, console));
         InstallTimers(window);
         InstallFrames(window);
@@ -61,13 +44,8 @@ internal sealed class WindowGlobal
             ReportValue(Realm.Arg(a, 0), "");
             return JsValue.Undefined;
         });
-        window.FastSet("location", Location(url));
+        window.FastSet("location", LocationObject);
         window.FastSet("navigator", Navigator(userAgent));
-        if (document != null)
-        {
-            Document = DocumentObject();
-            window.FastSet("document", Document);
-        }
         loop.Realm = realm;
         loop.ReportException = ReportException;
         loop.AfterCheckpoint = NotifyRejections;
@@ -77,8 +55,14 @@ internal sealed class WindowGlobal
 
     public JsObject Window { get; }
 
+    /// <summary>The DOM's bindings in this realm.</summary>
+    public DomRealm Dom { get; }
+
+    /// <summary>The <c>location</c> object.</summary>
+    public JsObject LocationObject { get; }
+
     /// <summary>The <c>document</c> object; null for a window with no document (the web-platform-tests' shell globals).</summary>
-    public JsObject Document { get; }
+    public JsObject Document => Dom.Document;
 
     /// <summary>Fires a simple event of <paramref name="type"/> at the document (bubbling to the window when it bubbles) or the window.</summary>
     public void Fire(string type, bool atDocument, bool bubbles = false)
@@ -86,7 +70,7 @@ internal sealed class WindowGlobal
         JsObject target = atDocument ? Document : Window;
         if (target == null)
             return;
-        _events.Dispatch(_events.NewEvent(type, bubbles), target, atDocument && bubbles ? Window : null, ReportException);
+        EventTargetImpl.Dispatch(Dom, target, EventImpl.Make(Dom, new EventNative(), InterfaceIds.Event, type, bubbles));
     }
 
     // ---- timers (HTML §8.6)
@@ -179,39 +163,22 @@ internal sealed class WindowGlobal
         }
     }
 
+    /// <summary>"Report the exception" (HTML §8.1.6.3): an <c>ErrorEvent</c> at the window (its <c>onerror</c> called with five arguments), then the console unless canceled.</summary>
     private void ReportValue(JsValue error, string filename)
     {
         string message = error.O is ErrorObject o ? ConsoleBinding.ErrorText(o) : Conversions.ToDisplayString(error);
         bool notCancelled = true;
         try
         {
-            JsObject e = _events.NewEvent("error", cancelable: true);
-            e.CreateDataProperty("message", message);
-            e.CreateDataProperty("filename", filename);
-            e.CreateDataProperty("lineno", 0.0);
-            e.CreateDataProperty("colno", 0.0);
-            e.CreateDataProperty("error", error);
-            e.Set("target", Window);
-            _events.Dispatch(e, Window, null, Swallow, handlers: false);
-            // window.onerror, after the listeners as WP1 orders handlers, takes (message, source, lineno, colno, error)
-            // and cancels by returning true (§8.1.8.1).
-            if (Window.Get("onerror") is { O: JsFunction onerror })
-            {
-                JsValue[] args = [message, filename, 0.0, 0.0, error];
-                if (ReferenceEquals(onerror.Call(Window, args).O, JsValue.True.O))
-                    e.Set("defaultPrevented", true);
-            }
-            notCancelled = !Conversions.ToBoolean(e.Get("defaultPrevented"));
+            ErrorEventNative e = EventImpl.Make(Dom, new ErrorEventNative(), InterfaceIds.ErrorEvent, "error", cancelable: true);
+            (e.Message, e.Filename, e.Error) = (message, filename, error);
+            notCancelled = EventTargetImpl.Dispatch(Dom, Window, e);
         }
         catch (Exception)
         {
         }
         if (notCancelled)
             _console(ConsoleLevel.Error, "Uncaught " + message);
-    }
-
-    private static void Swallow(Exception e)
-    {
     }
 
     private void TrackRejection(JsObject promise, PromiseRejectionOperation operation)
@@ -237,10 +204,9 @@ internal sealed class WindowGlobal
             {
                 if (promise.IsHandled)
                     continue;
-                JsObject e = _events.NewEvent("unhandledrejection", cancelable: true);
-                e.CreateDataProperty("promise", promise);
-                e.CreateDataProperty("reason", promise.Result);
-                if (_events.Dispatch(e, Window, null, ReportException))
+                PromiseRejectionEventNative e = EventImpl.Make(Dom, new PromiseRejectionEventNative(), InterfaceIds.PromiseRejectionEvent, "unhandledrejection", cancelable: true);
+                (e.Promise, e.Reason) = (promise, promise.Result);
+                if (EventTargetImpl.Dispatch(Dom, Window, e))
                     _console(ConsoleLevel.Error, "Uncaught (in promise) " + (promise.Result.O is ErrorObject o ? ConsoleBinding.ErrorText(o) : ConsoleBinding.Display(promise.Result, 1)));
             }
         });
@@ -273,62 +239,5 @@ internal sealed class WindowGlobal
         navigator.CreateDataProperty("onLine", true);
         navigator.CreateDataProperty("cookieEnabled", false);
         return navigator;
-    }
-
-    private JsObject DocumentObject()
-    {
-        JsObject document = _realm.NewObject();
-        _events.Install(document, Window);
-        NativeCall write(bool line) => (_, a) =>
-        {
-            string text = string.Concat(a.ToArray().Select(Conversions.ToString)) + (line ? "\n" : "");
-            if (!_document.Write(text))
-                _console(ConsoleLevel.Warn, "document.write outside the parser's insertion point was ignored (no document.open until WP2)");
-            return JsValue.Undefined;
-        };
-        _realm.Method(document, "write", 1, write(line: false));
-        _realm.Method(document, "writeln", 1, write(line: true));
-        _realm.Getter(document, "readyState", (_, _) => _document.ReadyState);
-        _realm.Getter(document, "URL", (_, _) => _document.Url.AbsoluteUri);
-        _realm.Getter(document, "documentURI", (_, _) => _document.Url.AbsoluteUri);
-        _realm.Getter(document, "defaultView", (_, _) => Window);
-        _realm.Getter(document, "title", (_, _) => _document.Title, (_, a) =>
-        {
-            _document.Title = Conversions.ToString(Realm.Arg(a, 0));
-            return JsValue.Undefined;
-        });
-        _realm.Method(document, "getElementById", 1, (_, a) => ElementObject(_document.Dom.GetElementById(Conversions.ToString(Realm.Arg(a, 0)))));
-        _realm.Getter(document, "documentElement", (_, _) => ElementObject(_document.Dom.DocumentElement));
-        _realm.Getter(document, "body", (_, _) =>
-        {
-            for (BlazorNative.Dom.Element e = _document.Dom.DocumentElement?.FirstElementChild; e != null; e = e.NextElementSibling)
-            {
-                if (e.Tag == BlazorNative.KnownAtoms.Body)
-                    return ElementObject(e);
-            }
-            return JsValue.Null;
-        });
-        return document;
-    }
-
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<BlazorNative.Dom.Element, JsObject> _elements = new System.Runtime.CompilerServices.ConditionalWeakTable<BlazorNative.Dom.Element, JsObject>();
-
-    /// <summary>An element's stand-in, the same object each time script sees the element (SP3's pair, until WP2's wrappers).</summary>
-    private JsValue ElementObject(BlazorNative.Dom.Element element)
-    {
-        if (element == null)
-            return JsValue.Null;
-        return _elements.GetValue(element, e =>
-        {
-            JsObject o = _realm.NewObject();
-            _realm.Getter(o, "tagName", (_, _) => e.Document.Atoms.Name(e.Tag).ToUpperInvariant());
-            _realm.Getter(o, "id", (_, _) => e.Id < 0 ? "" : e.Document.Atoms.Name(e.Id));
-            _realm.Getter(o, "textContent", (_, _) => e.TextContent, (_, a) =>
-            {
-                e.TextContent = Realm.Arg(a, 0).IsNull ? "" : Conversions.ToString(Realm.Arg(a, 0));
-                return JsValue.Undefined;
-            });
-            return o;
-        });
     }
 }

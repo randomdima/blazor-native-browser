@@ -1,0 +1,86 @@
+using BlazorNative.Browser.JavaScript;
+using BlazorNative.Dom;
+
+namespace BlazorNative.Browser.Web.Dom;
+
+/// <summary>
+/// The window's bound members (HTML §7.2, CSSOM View §4): <c>document</c>, the viewport's size and scroll position,
+/// <c>getComputedStyle</c>, <c>event</c>, its event handlers. The rest of the window (timers, <c>console</c>,
+/// <c>location</c>, <c>navigator</c>) is the scripting slice's.
+/// </summary>
+public static class WindowImpl
+{
+    /// <summary>The window's prototype chain (Web IDL §3.7.2): the global object inherits Window.prototype, then EventTarget's.</summary>
+    internal static void Install(DomRealm dom) => dom.Global.SetPrototypeOf(dom.Interfaces[InterfaceIds.Window].Prototype);
+
+    private static BlazorNative.DocumentView View(DomRealm dom) => dom.Host?.View;
+
+    public static Document get_document(DomRealm dom, JsObject self) => dom.Host?.Document;
+
+    public static CssStyleDeclarationNative getComputedStyle(DomRealm dom, JsObject self, Element element, string pseudo)
+    {
+        View(dom)?.EnsureLayout();
+        return Host.Make(dom, new CssStyleDeclarationNative(element, computed: true), InterfaceIds.CSSStyleDeclaration);
+    }
+
+    private static int Css(DomRealm dom, int units) => View(dom) is { } v ? (int)Math.Round(units / (float)BlazorNative.Layout.LayoutUnits.PerPixel / v.DeviceScale) : 0;
+
+    public static int get_innerWidth(DomRealm dom, JsObject self) => View(dom) is { } v ? Css(dom, v.Layout.ViewportWidth) : 0;
+    public static int get_innerHeight(DomRealm dom, JsObject self) => View(dom) is { } v ? Css(dom, v.Layout.ViewportHeight) : 0;
+    public static double get_scrollX(DomRealm dom, JsObject self) => Geometry.ScrollOf(dom).X;
+    public static double get_scrollY(DomRealm dom, JsObject self) => Geometry.ScrollOf(dom).Y;
+    public static double get_pageXOffset(DomRealm dom, JsObject self) => get_scrollX(dom, self);
+    public static double get_pageYOffset(DomRealm dom, JsObject self) => get_scrollY(dom, self);
+    public static double get_devicePixelRatio(DomRealm dom, JsObject self) => View(dom)?.DeviceScale ?? 1;
+
+    private static Element Root(DomRealm dom) => dom.Host?.Document?.DocumentElement;
+
+    public static void scroll(DomRealm dom, JsObject self, Dict_ScrollToOptions options)
+    {
+        if (Root(dom) is { } root)
+            Geometry.ScrollTo(dom, root, options.Left, options.Top);
+    }
+
+    public static void scroll(DomRealm dom, JsObject self, double x, double y)
+    {
+        if (Root(dom) is { } root)
+            Geometry.ScrollTo(dom, root, x, y);
+    }
+
+    public static void scrollTo(DomRealm dom, JsObject self, Dict_ScrollToOptions options) => scroll(dom, self, options);
+    public static void scrollTo(DomRealm dom, JsObject self, double x, double y) => scroll(dom, self, x, y);
+
+    public static void scrollBy(DomRealm dom, JsObject self, Dict_ScrollToOptions options)
+    {
+        (double x, double y) = Geometry.ScrollOf(dom);
+        scroll(dom, self, x + (options.Left ?? 0), y + (options.Top ?? 0));
+    }
+
+    public static void scrollBy(DomRealm dom, JsObject self, double x, double y)
+    {
+        (double sx, double sy) = Geometry.ScrollOf(dom);
+        scroll(dom, self, sx + x, sy + y);
+    }
+
+    public static JsValue get_event(DomRealm dom, JsObject self) => dom.CurrentEvent;
+
+    public static string get_name(DomRealm dom, JsObject self) => dom.WindowName;
+    public static void set_name(DomRealm dom, JsObject self, string value) => dom.WindowName = value;
+    public static uint get_length(DomRealm dom, JsObject self) => 0;
+    public static Element get_frameElement(DomRealm dom, JsObject self) => null;
+    public static JsValue get_opener(DomRealm dom, JsObject self) => JsValue.Null;
+
+    public static void set_opener(DomRealm dom, JsObject self, JsValue value)
+    {
+    }
+
+    public static bool get_closed(DomRealm dom, JsObject self) => false;
+
+    public static void focus(DomRealm dom, JsObject self)
+    {
+    }
+
+    public static void blur(DomRealm dom, JsObject self)
+    {
+    }
+}

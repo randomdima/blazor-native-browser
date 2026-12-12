@@ -2,15 +2,16 @@ using System.Text;
 using System.Text.RegularExpressions;
 using BlazorNative.Browser.JavaScript;
 
-namespace Wpt;
+namespace BlazorNative.Browser.Web.Scripting;
 
 /// <summary>
-/// A stand-in for %RegExp% over .NET's <see cref="Regex"/>, given to the runner's realms only until the engine has its own
-/// (Browser-Plan JS5): testharness.js makes regular expressions when it loads and at every assertion. Enough for its
-/// patterns (<c>exec</c>, <c>test</c>, and <c>match</c>, <c>replace</c>, <c>split</c>, <c>search</c> through their
-/// symbols), not ECMAScript's semantics: the tests measured never use one themselves.
+/// A stand-in for %RegExp% over .NET's <see cref="Regex"/>, given to a window's realm only while the engine has none of
+/// its own (Browser-Plan JS5; Tech-Debt C3): testharness.js makes regular expressions as it loads and at every assertion,
+/// and pages (TodoMVC's template) as their scripts load. <c>exec</c>, <c>test</c>, and <c>match</c>, <c>replace</c>,
+/// <c>split</c>, <c>search</c> through their symbols, with .NET's semantics, not ECMAScript's. Once JS5 sets the realm's
+/// RegExp constructor this installs nothing.
 /// </summary>
-static class RegExpStandIn
+internal static class RegExpStandIn
 {
     sealed class RegExpObject(Shape shape, Regex regex, string source, string flags) : JsObject(shape)
     {

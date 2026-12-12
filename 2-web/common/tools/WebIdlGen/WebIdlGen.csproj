@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The DOM bindings' generator (Browser-Plan §3.7, WP2): webref's parsed Web IDL and a manifest in, C# out. Host code,
+       run by the Dom project's build (its GenerateBindings target); never shipped. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+</Project>

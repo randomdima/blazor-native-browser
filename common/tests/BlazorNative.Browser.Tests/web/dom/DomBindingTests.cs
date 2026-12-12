@@ -1,0 +1,147 @@
+using BlazorNative.Browser.JavaScript;
+using BlazorNative.Browser.Tests.Web.Scripting;
+
+namespace BlazorNative.Browser.Tests.Web.Dom;
+
+/// <summary>
+/// The DOM's bindings generated from Web IDL (Browser-Plan WP2) as a page's script sees them: wrappers and prototypes,
+/// reflection, the tree's mutations and their errors, events and handlers, markup, selectors and styles.
+/// </summary>
+public sealed class DomBindingTests
+{
+    private static string Text(JsValue v) => Conversions.ToString(v);
+
+    [Fact]
+    public async Task EachNodeHasOneWrapperOfItsInterface()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><div id=a></div><a id=l href=x></a></body>");
+        Assert.Equal("true true true true true true", Text(page.Evaluate("""
+            [document.body === document.body,
+             document.getElementById('a') === document.querySelector('#a'),
+             document.body instanceof HTMLBodyElement && document.body instanceof Element && document.body instanceof EventTarget,
+             Object.getPrototypeOf(HTMLElement.prototype) === Element.prototype,
+             document.createElement('div') instanceof HTMLDivElement && document.getElementById('l') instanceof HTMLAnchorElement,
+             Object.prototype.toString.call(document.body) === '[object HTMLBodyElement]'].join(' ')
+            """)));
+        Assert.Equal("1 3 HTMLSpanElement TypeError", Text(page.Evaluate("""
+            var e; try { Node.prototype.appendChild.call({}, document.body); } catch (x) { e = x; }
+            [Node.ELEMENT_NODE, document.body.TEXT_NODE, document.createElement('span').constructor.name, e.name].join(' ')
+            """)));
+    }
+
+    [Fact]
+    public async Task AttributesAreReflectedAndListedLive()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><a id=l href='/x?y#z' class='a b' data-item-id=7>link</a></body>");
+        Assert.Equal("l|a b|http://test.invalid/x?y#z|7|2|true|a b c|hidden", Text(page.Evaluate("""
+            var a = document.getElementById('l');
+            a.classList.add('c');
+            a.dataset.state = 'hidden';
+            [a.id, a.getAttribute('class').replace(' c', ''), a.href, a.dataset.itemId, a.classList.length - 1, a.classList.contains('b'),
+             a.className, a.getAttribute('data-state')].join('|')
+            """)));
+        Assert.Equal("x|false|true", Text(page.Evaluate("""
+            var a = document.getElementById('l');
+            a.id = 'x';
+            a.classList.toggle('a');
+            [document.querySelector('a').id, a.classList.contains('a'), 'itemId' in a.dataset].join('|')
+            """)));
+    }
+
+    [Fact]
+    public async Task InvalidMutationsThrowDomExceptionsByName()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><div id=a><p id=b></p></div></body>");
+        Assert.Equal("HierarchyRequestError 3 true|NotFoundError 8|InvalidCharacterError", Text(page.Evaluate("""
+            var a = document.getElementById('a'), b = document.getElementById('b'), r = [];
+            try { b.appendChild(a); } catch (e) { r.push(e.name + ' ' + e.code + ' ' + (e instanceof DOMException && e instanceof Error)); }
+            try { a.removeChild(document.body); } catch (e) { r.push(e.name + ' ' + e.code); }
+            try { document.createElement('a b'); } catch (e) { r.push(e.name); }
+            r.join('|')
+            """)));
+    }
+
+    [Fact]
+    public async Task EventsCaptureBubbleStopAndRunHandlers()
+    {
+        using TestPage page = await TestPage.LoadAsync("""
+            <!DOCTYPE html><body><div id=outer><button id=b onclick="log.push('attribute:' + event.type)">b</button></div>
+            <script>var log = [];</script></body>
+            """);
+        Assert.Equal("capture outer:1|target b:2|handler b|bubble outer:3|bubble window|true", Text(page.Evaluate("""
+            var outer = document.getElementById('outer'), b = document.getElementById('b');
+            outer.addEventListener('change', function (e) { log.push('capture outer:' + e.eventPhase); }, true);
+            outer.addEventListener('change', function (e) { log.push('bubble outer:' + e.eventPhase); });
+            b.setAttribute('onchange', "log.push('attribute:' + event.type)");
+            b.addEventListener('change', function (e) { log.push('target b:' + e.eventPhase); }, { once: true });
+            b.onchange = null;
+            b.onchange = function () { log.push('handler b'); };
+            window.addEventListener('change', function () { log.push('bubble window'); });
+            var ok = b.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+            log.concat([ok]).join('|')
+            """)));
+        Assert.Equal("attribute:click|false|true", Text(page.Evaluate("""
+            log = [];
+            var b = document.getElementById('b');
+            b.addEventListener('click', function (e) { e.preventDefault(); e.stopImmediatePropagation(); });
+            b.addEventListener('click', function () { log.push('never'); });
+            var e = new MouseEvent('click', { bubbles: true, cancelable: true });
+            var ok = b.dispatchEvent(e);
+            [log.join(','), ok, e.defaultPrevented].join('|')
+            """)));
+    }
+
+    [Fact]
+    public async Task MarkupIsParsedAndSerializedAndQueried()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><ul id=list></ul></body>");
+        Assert.Equal("2|<li data-id=\"1\">one &amp; <b>two</b></li><li data-id=\"2\">three</li>|2|1|three", Text(page.Evaluate("""
+            var list = document.getElementById('list'), children = list.children;
+            list.innerHTML = '<li data-id="1">one &amp; <b>two</b></li><li data-id=2>three</li>';
+            var parsed = new DOMParser().parseFromString('<p>x</p><p>y</p>', 'text/html');
+            var seen = [];
+            document.querySelectorAll('li').forEach(function (li) { seen.push(li.dataset.id); });
+            [children.length, list.innerHTML, seen.length, parsed.body.childNodes.length - 1, list.querySelector('[data-id="2"]').textContent].join('|')
+            """)));
+        Assert.Equal("x,y|0", Text(page.Evaluate("""
+            var list = document.getElementById('list');
+            var parsed = new DOMParser().parseFromString('<li>x</li><li>y</li>', 'text/html');
+            list.replaceChildren(...parsed.body.childNodes);
+            [Array.prototype.map.call(list.childNodes, function (n) { return n.textContent; }).join(','), parsed.body.childNodes.length].join('|')
+            """)));
+    }
+
+    [Fact]
+    public async Task InlineStyleIsReadAndWrittenPerProperty()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><main id=m style='color: red'></main></body>");
+        Assert.Equal("red|color: red; display: none;|none|2|display: block;", Text(page.Evaluate("""
+            var m = document.getElementById('m'), r = [m.style.color];
+            m.style.display = 'none';
+            r.push(m.getAttribute('style'), m.style.getPropertyValue('display'), m.style.length);
+            m.style.color = '';
+            m.style.width = 'banana';
+            m.style.display = 'block';
+            r.push(m.style.cssText);
+            r.join('|')
+            """)));
+    }
+
+    [Fact]
+    public async Task ClickOnACheckboxTogglesItBeforeItsListenersAndFiresChange()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><input type=checkbox id=c></body>");
+        Assert.Equal("click:true|input|change|true|click:false|true", Text(page.Evaluate("""
+            var c = document.getElementById('c'), log = [];
+            c.addEventListener('click', function () { log.push('click:' + c.checked); });
+            c.addEventListener('input', function () { log.push('input'); });
+            c.addEventListener('change', function () { log.push('change'); });
+            c.click();
+            log.push(c.checked);
+            c.addEventListener('click', function (e) { e.preventDefault(); });
+            c.click();
+            log.push(c.checked);
+            log.join('|')
+            """)));
+    }
+}

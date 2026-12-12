@@ -1,0 +1,139 @@
+using System.Runtime.CompilerServices;
+using System.Text;
+using BlazorNative.Browser.JavaScript;
+
+namespace BlazorNative.Browser.Web.Dom;
+
+/// <summary>How an integer type's conversion treats values out of its range (Web IDL §3.2.4: [EnforceRange], [Clamp], or modulo).</summary>
+public enum IntegerMode
+{
+    Modulo,
+    EnforceRange,
+    Clamp,
+}
+
+/// <summary>Web IDL's conversions between JavaScript values and IDL types (§3.2), as the generated bindings call them.</summary>
+public static class Idl
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue Arg(ReadOnlySpan<JsValue> args, int i) => i < args.Length ? args[i] : JsValue.Undefined;
+
+    /// <summary>DOMString: ToString, a symbol a TypeError.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string ToDomString(JsValue v) => v.O as string ?? Slow(v);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static string Slow(JsValue v) => v.O is JsSymbol ? throw JsException.TypeError("Cannot convert a Symbol value to a string") : Conversions.ToString(v);
+
+    /// <summary>[LegacyNullToEmptyString] DOMString.</summary>
+    public static string ToStringNullEmpty(JsValue v) => v.IsNull ? "" : ToDomString(v);
+
+    /// <summary>USVString: lone surrogates become U+FFFD.</summary>
+    public static string ToUsvString(JsValue v)
+    {
+        string s = ToDomString(v);
+        for (int i = 0; i < s.Length; i++)
+        {
+            if (char.IsSurrogate(s[i]))
+                return Scalar(s);
+        }
+        return s;
+    }
+
+    private static string Scalar(string s)
+    {
+        var text = new StringBuilder(s.Length);
+        for (int i = 0; i < s.Length; i++)
+        {
+            char c = s[i];
+            if (char.IsHighSurrogate(c) && i + 1 < s.Length && char.IsLowSurrogate(s[i + 1]))
+            {
+                text.Append(c).Append(s[++i]);
+                continue;
+            }
+            text.Append(char.IsSurrogate(c) ? '�' : c);
+        }
+        return text.ToString();
+    }
+
+    /// <summary>An integer type (§3.2.4–3.2.10): ToNumber, then [EnforceRange], [Clamp], or modulo 2^bits into the range.</summary>
+    public static double ToInteger(JsValue v, double min, double max, int bits, bool signed, IntegerMode mode = IntegerMode.Modulo)
+    {
+        double x = Conversions.ToNumber(v);
+        switch (mode)
+        {
+            case IntegerMode.EnforceRange:
+                if (double.IsNaN(x) || double.IsInfinity(x))
+                    throw JsException.TypeError("Value is not a finite number");
+                x = Math.Truncate(x);
+                if (x < min || x > max)
+                    throw JsException.TypeError($"Value is outside the '{(signed ? "" : "unsigned ")}{bits}-bit' value range");
+                return x + 0.0;
+            case IntegerMode.Clamp:
+                if (double.IsNaN(x))
+                    return 0;
+                x = Math.Clamp(x, min, max);
+                return Math.Round(x, MidpointRounding.ToEven) + 0.0;
+        }
+        if (double.IsNaN(x) || double.IsInfinity(x))
+            return 0;
+        x = Math.Truncate(x);
+        if (bits == 64)
+            return x is >= -9007199254740991 and <= 9007199254740991 ? x + 0.0 : 0;
+        double size = Math.Pow(2, bits);
+        x %= size;
+        if (x < 0)
+            x += size;
+        if (signed && x >= size / 2)
+            x -= size;
+        return x + 0.0;
+    }
+
+    /// <summary>double and float: a non-finite number is a TypeError.</summary>
+    public static double ToRestrictedDouble(JsValue v, string where)
+    {
+        double x = Conversions.ToNumber(v);
+        return double.IsFinite(x) ? x : throw JsException.TypeError($"{where}: the provided double value is non-finite.");
+    }
+
+    public static JsObject ToObject(JsValue v, string where) => v.O as JsObject ?? throw JsException.TypeError($"{where} is not an object.");
+
+    /// <summary>A callback function.</summary>
+    public static JsFunction ToCallback(JsValue v, string where) => v.O as JsFunction ?? throw JsException.TypeError($"{where} is not a function.");
+
+    /// <summary>[LegacyTreatNonObjectAsNull] callbacks (event handlers): any object is kept, anything else is null.</summary>
+    public static JsObject ToHandler(JsValue v) => v.O as JsObject;
+
+    /// <summary>A callback interface (an <c>EventListener</c>, a <c>NodeFilter</c>): any object.</summary>
+    public static JsObject ToCallbackInterface(JsValue v, string where) => v.O as JsObject ?? throw JsException.TypeError($"{where} is not an object.");
+
+    /// <summary>sequence&lt;T&gt; (§3.2.26): the iterable's values converted in turn.</summary>
+    public static T[] ToSequence<T>(DomRealm dom, JsValue v, Func<DomRealm, JsValue, T> convert, string where)
+    {
+        if (v.O is not JsObject)
+            throw JsException.TypeError($"{where} is not iterable.");
+        var list = new List<T>();
+        if (v.O is JsArray array && !array.IsSparse && dom.Realm.ArrayIteratorNext != null)
+        {
+            for (uint i = 0; i < array.Length; i++)
+                list.Add(convert(dom, array.TryGetDense(i, out JsValue item) ? item : array.Get(Conversions.IndexToString(i))));
+            return [.. list];
+        }
+        IteratorBuiltins.Record record = IteratorBuiltins.GetIterator(v);
+        while (IteratorBuiltins.Step(record, out JsValue item))
+            list.Add(convert(dom, item));
+        return [.. list];
+    }
+
+    public static JsValue FromSequence<T>(DomRealm dom, T[] items, Func<DomRealm, T, JsValue> convert)
+    {
+        var values = new JsValue[items.Length];
+        for (int i = 0; i < items.Length; i++)
+            values[i] = convert(dom, items[i]);
+        return new JsValue(dom.Realm.NewArray(values));
+    }
+
+    public static JsValue FromString(string s) => s == null ? JsValue.Null : new JsValue((object)s);
+
+    public static JsValue FromObject(JsObject o) => o == null ? JsValue.Null : new JsValue(o);
+}

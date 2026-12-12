@@ -1,17 +1,32 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
 # wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
 html/webappapis/animation-frames/callback-cross-realm-report-exception.html	(harness)	ERROR
-html/webappapis/animation-frames/callback-exception.html	(harness)	ERROR
-html/webappapis/animation-frames/callback-handle.html	(harness)	ERROR
-html/webappapis/animation-frames/callback-invoked.html	(harness)	ERROR
-html/webappapis/animation-frames/callback-multicalls.html	(harness)	ERROR
-html/webappapis/animation-frames/callback-timestamp.html	(harness)	ERROR
-html/webappapis/animation-frames/cancel-invoked.html	(harness)	ERROR
-html/webappapis/animation-frames/cancel-pending.html	(harness)	ERROR
-html/webappapis/animation-frames/nested-raf-not-sync.html	(harness)	ERROR
-html/webappapis/animation-frames/no-interference-timers.html	(harness)	ERROR
-html/webappapis/animation-frames/same-dispatch-time.html	(harness)	ERROR
-html/webappapis/animation-frames/spurious-frame-callbacks-optimization.html	(harness)	ERROR
+html/webappapis/animation-frames/callback-exception.html	(harness)	OK
+html/webappapis/animation-frames/callback-exception.html	requestAnimationFrame callback exceptions are reported to error handler	PASS
+html/webappapis/animation-frames/callback-handle.html	(harness)	OK
+html/webappapis/animation-frames/callback-handle.html	Check window.requestAnimationFrame can return a valid callback handle	PASS
+html/webappapis/animation-frames/callback-invoked.html	(harness)	OK
+html/webappapis/animation-frames/callback-invoked.html	requestAnimationFrame callback is invoked at least once before the timeout	PASS
+html/webappapis/animation-frames/callback-multicalls.html	(harness)	OK
+html/webappapis/animation-frames/callback-multicalls.html	Check that multiple calls to requestAnimationFrame with the same callback will result in multiple entries being in the list with that same callback.	PASS
+html/webappapis/animation-frames/callback-timestamp.html	(harness)	OK
+html/webappapis/animation-frames/callback-timestamp.html	Check FrameRequestCallback has a DOMHighResTimeStamp argument	PASS
+html/webappapis/animation-frames/cancel-invoked.html	(harness)	OK
+html/webappapis/animation-frames/cancel-invoked.html	cancelAnimationFrame does nothing if there is no callback with the given handle	PASS
+html/webappapis/animation-frames/cancel-pending.html	(harness)	OK
+html/webappapis/animation-frames/cancel-pending.html	cancelAnimationFrame cancels a pending animation frame callback	FAIL
+html/webappapis/animation-frames/nested-raf-not-sync.html	(harness)	OK
+html/webappapis/animation-frames/nested-raf-not-sync.html	A nested animation callback runs in a later rendering update	PASS
+html/webappapis/animation-frames/no-interference-timers.html	(harness)	OK
+html/webappapis/animation-frames/no-interference-timers.html	Animation frame IDs must be unaffected by timer IDs	PASS
+html/webappapis/animation-frames/no-interference-timers.html	Animation frame callbacks must still be invoked even if passed to clearTimeout	PASS
+html/webappapis/animation-frames/no-interference-timers.html	Animation frame callbacks must still be invoked even if passed to clearInterval	PASS
+html/webappapis/animation-frames/no-interference-timers.html	setTimeout callbacks must still be invoked even if passed to cancelAnimationFrame	PASS
+html/webappapis/animation-frames/no-interference-timers.html	setInterval callbacks must still be invoked even if passed to cancelAnimationFrame	PASS
+html/webappapis/animation-frames/same-dispatch-time.html	(harness)	OK
+html/webappapis/animation-frames/same-dispatch-time.html	requestAnimationFrame will timestamp events in the same queue with the same time	PASS
+html/webappapis/animation-frames/spurious-frame-callbacks-optimization.html	(harness)	OK
+html/webappapis/animation-frames/spurious-frame-callbacks-optimization.html	Optimization of requestAnimationFrame callbacks that don't modify the DOM shouldn't break animations	PASS
 html/webappapis/microtask-queuing/queue-microtask-cross-realm-callback-report-exception.html	(harness)	ERROR
 html/webappapis/microtask-queuing/queue-microtask-exceptions.any.js	(harness)	OK
 html/webappapis/microtask-queuing/queue-microtask-exceptions.any.js	It rethrows exceptions	PASS
@@ -20,7 +35,9 @@ html/webappapis/microtask-queuing/queue-microtask.any.js	It exists and is a func
 html/webappapis/microtask-queuing/queue-microtask.window.js	(harness)	OK
 html/webappapis/microtask-queuing/queue-microtask.window.js	It interleaves with MutationObservers as expected	FAIL
 html/webappapis/microtask-queuing/queue-microtask.window.js	It interleaves with MutationObservers and promises together as expected	FAIL
-html/webappapis/timers/arguments.html	(harness)	ERROR
+html/webappapis/timers/arguments.html	(harness)	OK
+html/webappapis/timers/arguments.html	setTimeout	PASS
+html/webappapis/timers/arguments.html	setInterval	PASS
 html/webappapis/timers/clearinterval-from-callback.any.js	(harness)	OK
 html/webappapis/timers/clearinterval-from-callback.any.js	Clearing an interval from the callback should still clear it.	PASS
 html/webappapis/timers/cleartimeout-clearinterval.any.js	(harness)	OK
@@ -41,9 +58,14 @@ html/webappapis/timers/setinterval-settimeout-clamping.any.js	(harness)	OK
 html/webappapis/timers/setinterval-settimeout-clamping.any.js	setInterval(0) before setTimeout(0)	PASS
 html/webappapis/timers/setinterval-settimeout-clamping.any.js	setTimeout(0) before setInterval(0)	PASS
 html/webappapis/timers/settimeout-cross-realm-callback-report-exception.html	(harness)	ERROR
-html/webappapis/timers/settimeout-detached-iframe.html	(harness)	ERROR
-html/webappapis/timers/settimeout-setinterval-handles.html	(harness)	ERROR
-html/webappapis/timers/timer-nesting-not-inherited-in-microtask.html	(harness)	ERROR
+html/webappapis/timers/settimeout-detached-iframe.html	(harness)	OK
+html/webappapis/timers/settimeout-detached-iframe.html	setTimeout() on a detached iframe's window does not throw and its callback never runs	FAIL
+html/webappapis/timers/settimeout-setinterval-handles.html	(harness)	OK
+html/webappapis/timers/settimeout-setinterval-handles.html	setTimeout and setInterval should return numeric handles integer that is greater than zero	PASS
+html/webappapis/timers/settimeout-setinterval-handles.html	Timeouts and intervals share a set of unique active handles	PASS
+html/webappapis/timers/timer-nesting-not-inherited-in-microtask.html	(harness)	OK
+html/webappapis/timers/timer-nesting-not-inherited-in-microtask.html	Test requires performance.now() to measure approximate timing of callbacks.	PASS
+html/webappapis/timers/timer-nesting-not-inherited-in-microtask.html	Test that a timer scheduled during a microtask checkpoint does not inherit the timer nesting level of the task that just ran.	FAIL
 html/webappapis/timers/type-long-setinterval.any.js	(harness)	OK
 html/webappapis/timers/type-long-setinterval.any.js	type-long-setinterval	PASS
 html/webappapis/timers/type-long-settimeout.any.js	(harness)	OK

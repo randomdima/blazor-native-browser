@@ -66,7 +66,7 @@ static string Report(string name, string commit, TestResult[] results, TimeSpan 
     var text = new StringBuilder();
     text.AppendLine($"# web-platform-tests: {name}");
     text.AppendLine();
-    text.AppendLine($"WPT {commit ?? "(commit unknown)"}, {results.Length} files in {elapsed.TotalSeconds:F1} s. Script tests (`.any.js`, `.window.js`) run in a global without `document` (testharness.js's shell environment) until WP2's DOM; the harness's status counts as a subtest.");
+    text.AppendLine($"WPT {commit ?? "(commit unknown)"}, {results.Length} files in {elapsed.TotalSeconds:F1} s. Script tests (`.any.js`, `.window.js`) run in a global without `document` (testharness.js's shell environment), page tests on the DOM's bindings with no view; the harness's status counts as a subtest.");
     text.AppendLine();
     text.AppendLine("| Directory | Pass | Total |");
     text.AppendLine("|---|---:|---:|");

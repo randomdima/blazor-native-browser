@@ -39,6 +39,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     private Entry _shown;
     private DocumentFrames _frames;
     private FrameResolver _before;
+    private Element _frameElement;
     private int _next;
     private readonly TaskCompletionSource _ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -193,7 +194,10 @@ public sealed class NativeContentArea : IContentArea, IDisposable
         else
         {
             DocumentView view = prepared.View ?? throw new PageLoadException($"{location}: the page was prepared for a view, not a window.");
-            shown = new PageDocument(page.Url, view.Document, ScriptsOf(view.Document), view);
+            shown = new PageDocument(page.Url, view.Document, ScriptsOf(view.Document), view)
+            {
+                Interaction = () => _frameElement is { } frame ? _frames?.InteractionOf(frame) : null,
+            };
         }
         _scripts.DocumentLoaded(shown);
         string source = SourcePrefix + ++_next;
@@ -205,8 +209,14 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     }
 
     private DocumentView Resolve(Element frame, string source)
-        => Pick(source) is { } entry ? entry.Page.View
-            : _shown == null && !source.StartsWith(SourcePrefix, StringComparison.Ordinal) ? _before?.Invoke(frame, source) : null;
+    {
+        if (Pick(source) is { } entry)
+        {
+            _frameElement = frame;
+            return entry.Page.View;
+        }
+        return _shown == null && !source.StartsWith(SourcePrefix, StringComparison.Ordinal) ? _before?.Invoke(frame, source) : null;
+    }
 
     /// <summary>As a view: the document the frame shows, which the view's mirror mirrors into the host's page.</summary>
     private MirrorFrameDocument ResolveAsView(Element frame, string source)

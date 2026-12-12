@@ -1,0 +1,4 @@
+# WP2's event tests (Browser-Plan WP2): EventTarget, dispatch, the event interfaces, and AbortSignal's removal of
+# listeners. A directory per line, every test under it that runs in a window (common/tests/Wpt/WptTest.cs).
+dom/events/
+dom/abort/

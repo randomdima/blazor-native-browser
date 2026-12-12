@@ -120,6 +120,50 @@ public sealed class AppTests : IDisposable
         Assert.InRange(Count(frame, Green), 19_000, 20_100);              // the written block, styled by the page's sheet
     }
 
+    /// <summary>
+    /// Browser-Plan WP2's gate: TodoMVC's vanilla ES5 app (Speedometer 3's copy, MIT, in <c>sites/todomvc-es5</c>) on the
+    /// generated DOM bindings, driven headless: three items added by typing and Enter, the second toggled by its checkbox,
+    /// the first deleted by its button (shown on hover). A probe the server adds to the page logs the list after each
+    /// step; the last frame of each run is kept to be looked at (build/test-results/browser/todomvc-*.png).
+    /// </summary>
+    [Fact]
+    public void TodoMvcAddsTogglesAndDeletesItems()
+    {
+        string site = Path.Combine(Repository, "common", "tests", "BlazorNative.Browser.Tests", "sites", "todomvc-es5");
+        foreach (string file in Directory.EnumerateFiles(site))
+        {
+            string name = Path.GetFileName(file);
+            string type = Path.GetExtension(file) switch { ".html" => "text/html", ".css" => "text/css", ".js" => "text/javascript", _ => "text/plain" };
+            string text = File.ReadAllText(file);
+            if (name == "index.html")
+                text = text.Replace("</body>", "<script src=\"probe.js\"></script></body>");
+            _server.Add("todo/" + name, type, text);
+        }
+        _server.Add("todo/probe.js", "text/javascript", """
+            var last = '';
+            setInterval(function () {
+                var items = Array.prototype.map.call(document.querySelectorAll('.todo-list li'), function (li) {
+                    return (li.classList.contains('completed') ? '[x] ' : '[ ] ') + li.querySelector('label').textContent;
+                });
+                var state = items.join(', ') + ' | ' + document.querySelector('.todo-count').textContent;
+                if (state !== last)
+                    console.log('todo: ' + (last = state));
+            }, 50);
+            """);
+        const string add = "wait 1500; click 640,209; type Buy milk; key Enter; wait 300; type Write the bindings; key Enter; wait 300; type Walk the dog; key Enter; wait 600";
+        const string toggle = add + "; click 388,331; wait 600";
+        const string delete = toggle + "; click 880,271; wait 300; click 880,271; wait 800";
+        Uri url = _server["todo/index.html"];
+
+        (string added, _) = Run("todomvc-added", url, add, seconds: 6);
+        Assert.Contains("browser: console.log: todo: [ ] Buy milk, [ ] Write the bindings, [ ] Walk the dog | 3 items left", added);
+        (string toggled, _) = Run("todomvc-toggled", url, toggle, seconds: 7);
+        Assert.Contains("browser: console.log: todo: [ ] Buy milk, [x] Write the bindings, [ ] Walk the dog | 2 items left", toggled);
+        (string deleted, _) = Run("todomvc-deleted", url, delete, seconds: 8);
+        Assert.Contains("browser: console.log: todo: [x] Write the bindings, [ ] Walk the dog | 1 item left", deleted);
+        Assert.DoesNotContain("Uncaught", deleted);
+    }
+
     [Fact]
     public void TheErrorPageIsDrawn()
     {

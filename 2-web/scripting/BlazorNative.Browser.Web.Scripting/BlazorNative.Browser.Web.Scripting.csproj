@@ -4,6 +4,7 @@
        .NET; it names Blazor Native only where it binds to the engine's parser and DOM. -->
   <ItemGroup>
     <ProjectReference Include="../../../1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
+    <ProjectReference Include="../../common/BlazorNative.Browser.Web.Dom/BlazorNative.Browser.Web.Dom.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BlazorNative.Html" />

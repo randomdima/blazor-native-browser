@@ -45,7 +45,11 @@ public interface IPageScripts
 /// The document's view: its style, layout and frames. Null when the browser runs as a view of another app's page, where
 /// that page styles and lays the document out (Blazor Native's Mirror-Plan N10).
 /// </param>
-public sealed record PageDocument(Uri Url, Document Document, IReadOnlyList<Element> Scripts, DocumentView View);
+public sealed record PageDocument(Uri Url, Document Document, IReadOnlyList<Element> Scripts, DocumentView View)
+{
+    /// <summary>The interaction of the frame showing the document, which moves its focus; null before it shows and as a view.</summary>
+    public Func<Interaction> Interaction { get; init; }
+}
 
 /// <summary>No script engine: scripts are left as text, and <c>noscript</c> shows (<c>--Browser:Scripts=false</c>).</summary>
 public sealed class NoPageScripts : IPageScripts

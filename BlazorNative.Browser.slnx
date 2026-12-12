@@ -4,6 +4,7 @@
     <Project Path="1-javascript/compiler/BlazorNative.Browser.JavaScript.Compiler/BlazorNative.Browser.JavaScript.Compiler.csproj" />
   </Folder>
   <Folder Name="/2-web/">
+    <Project Path="2-web/common/BlazorNative.Browser.Web.Dom/BlazorNative.Browser.Web.Dom.csproj" />
     <Project Path="2-web/network/BlazorNative.Browser.Web.Network/BlazorNative.Browser.Web.Network.csproj" />
     <Project Path="2-web/scripting/BlazorNative.Browser.Web.Scripting/BlazorNative.Browser.Web.Scripting.csproj" />
   </Folder>

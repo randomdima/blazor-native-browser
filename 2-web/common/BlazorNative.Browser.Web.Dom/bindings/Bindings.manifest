@@ -1,0 +1,112 @@
+# The DOM bindings WebIdlGen generates (Browser-Plan §3.7, WP2). The IDL is webref's (common/build/Webref.targets);
+# this names what is bound, over which .NET type, from which specs and with which members.
+#
+# interface NAME native=TYPE [specs=a,b] [members=x,y] [skip=x,y]
+#   native: the receiver's .NET type: an engine node class (BlazorNative.Dom.*), a browser-side object of this assembly,
+#     `target` (any event target, the window included) or `global` (the window: [Global], its members on the global object).
+#   specs: the webref specs whose definitions, partials and `includes` count; the interface's own spec by default.
+#   members: only these (with `reflect`, every reflected attribute, and `handlers`, every event handler attribute; and
+#     `constructor`, `iterable`, `stringifier`); all of the specs' by default, but those in skip.
+# mixin NAME native=TYPE: the receiver type of the mixin's members, implemented once in NAMEImpl.
+# reflect INTERFACE.member ATTRIBUTE: reflection the spec states in prose, not in IDL.
+#
+# Each member that is not generated in full (reflection, event handlers, constants, [PutForwards], [Replaceable])
+# calls a hand-written INTERFACEImpl.member(dom, self, ...) or MIXINImpl.member: one missing fails the build.
+
+mixin ParentNode native=BlazorNative.Dom.ParentNode
+mixin NonElementParentNode native=BlazorNative.Dom.ParentNode
+mixin ChildNode native=BlazorNative.Dom.Node
+mixin NonDocumentTypeChildNode native=BlazorNative.Dom.Node
+mixin DocumentOrShadowRoot native=BlazorNative.Dom.Document
+mixin ElementCSSInlineStyle native=BlazorNative.Dom.Element
+mixin HTMLOrSVGOrMathMLElement native=BlazorNative.Dom.Element
+mixin HTMLHyperlinkElementUtils native=BlazorNative.Dom.Element
+mixin HyperlinkElementUtils native=BlazorNative.Dom.Element
+
+# ---- the DOM standard
+interface DOMException native=DomExceptionNative members=constructor,name,message,code
+interface EventTarget native=target members=constructor,addEventListener,removeEventListener,dispatchEvent
+interface AbortController native=AbortControllerNative
+interface AbortSignal native=AbortSignalNative members=abort,aborted,reason,throwIfAborted,onabort
+interface Event native=EventNative
+interface CustomEvent native=CustomEventNative
+interface Node native=BlazorNative.Dom.Node
+interface Document native=BlazorNative.Dom.Document specs=dom,html,cssom-1 members=constructor,implementation,URL,documentURI,compatMode,characterSet,charset,inputEncoding,contentType,doctype,documentElement,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,createElement,createElementNS,createDocumentFragment,createTextNode,createComment,importNode,adoptNode,createAttribute,createEvent,createNodeIterator,createTreeWalker,readyState,title,body,head,getElementsByName,currentScript,write,writeln,defaultView,hasFocus,hidden,visibilityState,getElementById,activeElement,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,handlers
+interface DocumentFragment native=BlazorNative.Dom.DocumentFragment skip=moveBefore
+interface DocumentType native=BlazorNative.Dom.DocumentType
+interface Element native=BlazorNative.Dom.Element specs=dom,html,cssom-view-1 members=namespaceURI,prefix,localName,tagName,id,className,classList,slot,hasAttributes,attributes,getAttributeNames,getAttribute,getAttributeNS,setAttribute,setAttributeNS,removeAttribute,removeAttributeNS,toggleAttribute,hasAttribute,hasAttributeNS,getAttributeNode,setAttributeNode,removeAttributeNode,closest,matches,webkitMatchesSelector,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,insertAdjacentElement,insertAdjacentText,getClientRects,getBoundingClientRect,scrollIntoView,scroll,scrollTo,scrollBy,scrollTop,scrollLeft,scrollWidth,scrollHeight,clientTop,clientLeft,clientWidth,clientHeight,innerHTML,outerHTML,insertAdjacentHTML,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,previousElementSibling,nextElementSibling,before,after,replaceWith,remove
+interface CharacterData native=BlazorNative.Dom.Node members=data,length,substringData,appendData,insertData,deleteData,replaceData,previousElementSibling,nextElementSibling,before,after,replaceWith,remove
+interface Text native=BlazorNative.Dom.TextNode members=constructor,splitText,wholeText
+interface Comment native=BlazorNative.Dom.Comment
+interface Attr native=AttrNative
+interface NamedNodeMap native=NamedNodeMapNative
+interface NodeList native=NodeListNative
+interface HTMLCollection native=HtmlCollectionNative
+interface DOMTokenList native=DOMTokenListNative
+interface DOMImplementation native=DomImplementationNative
+interface TreeWalker native=TreeWalkerNative
+interface NodeIterator native=NodeIteratorNative
+interface NodeFilter native=NodeFilterNative members=
+
+# ---- HTML: elements (by tag, from webref's element table), the window, parsing, events
+interface HTMLElement native=BlazorNative.Dom.Element specs=html,cssom-1,cssom-view-1,pointerevents4 members=reflect,handlers,hidden,click,innerText,offsetParent,offsetTop,offsetLeft,offsetWidth,offsetHeight,style,dataset,tabIndex,focus,blur
+interface HTMLUnknownElement native=BlazorNative.Dom.Element
+interface HTMLHtmlElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLHeadElement native=BlazorNative.Dom.Element
+interface HTMLBodyElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLTitleElement native=BlazorNative.Dom.Element members=text
+interface HTMLMetaElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLLinkElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLStyleElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLScriptElement native=BlazorNative.Dom.Element members=reflect,src,text
+interface HTMLDivElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLSpanElement native=BlazorNative.Dom.Element
+interface HTMLParagraphElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLHeadingElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLPreElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLBRElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLHRElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLUListElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLOListElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLLIElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLDListElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLAnchorElement native=BlazorNative.Dom.Element members=reflect,text,href,protocol,host,hostname,port,pathname,search,hash,origin
+interface HTMLImageElement native=BlazorNative.Dom.Element members=reflect,width,height,naturalWidth,naturalHeight,complete
+interface HTMLIFrameElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLFormElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLInputElement native=BlazorNative.Dom.Element members=reflect,checked,type,value,defaultValue,indeterminate,select
+interface HTMLButtonElement native=BlazorNative.Dom.Element members=reflect,type
+interface HTMLLabelElement native=BlazorNative.Dom.Element members=reflect,control
+interface HTMLSelectElement native=BlazorNative.Dom.Element members=reflect,value,selectedIndex,length,type
+interface HTMLOptionElement native=BlazorNative.Dom.Element members=reflect,selected,value,text,index
+interface HTMLTextAreaElement native=BlazorNative.Dom.Element members=reflect,value,defaultValue,type,textLength,select
+interface HTMLTableElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLTableRowElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLTableCellElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLTemplateElement native=BlazorNative.Dom.Element members=content
+interface HTMLSlotElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLCanvasElement native=BlazorNative.Dom.Element members=width,height
+interface DOMStringMap native=DOMStringMapNative
+interface DOMParser native=DomParserNative
+interface Window native=global specs=html,dom,cssom-1,cssom-view-1,pointerevents4 members=document,getComputedStyle,innerWidth,innerHeight,scrollX,scrollY,pageXOffset,pageYOffset,devicePixelRatio,scroll,scrollTo,scrollBy,event,handlers,name,length,frameElement,opener,closed,focus,blur
+interface ErrorEvent native=ErrorEventNative
+interface PromiseRejectionEvent native=PromiseRejectionEventNative
+interface HashChangeEvent native=HashChangeEventNative
+
+# ---- UI Events, Pointer Events (MouseEvent's home now), CSSOM, CSSOM View, Geometry
+interface UIEvent native=UIEventNative
+interface MouseEvent native=MouseEventNative specs=pointerevents4,cssom-view-1 skip=layerX,layerY
+interface PointerEvent native=PointerEventNative members=constructor,pointerId,width,height,pressure,tangentialPressure,tiltX,tiltY,twist,altitudeAngle,azimuthAngle,pointerType,isPrimary
+interface WheelEvent native=WheelEventNative members=constructor,deltaX,deltaY,deltaZ,deltaMode
+interface KeyboardEvent native=KeyboardEventNative skip=initKeyboardEvent
+interface FocusEvent native=FocusEventNative
+interface InputEvent native=InputEventNative members=constructor,data,isComposing,inputType
+interface CSSStyleDeclaration native=CssStyleDeclarationNative skip=parentRule
+interface CSSStyleProperties native=CssStyleDeclarationNative members=cssFloat
+interface DOMRectReadOnly native=DomRectNative skip=fromRect
+interface DOMRect native=DomRectNative skip=fromRect
+interface DOMRectList native=DomRectListNative
+
+reflect Element.id id
+reflect Element.className class
+reflect Element.slot slot

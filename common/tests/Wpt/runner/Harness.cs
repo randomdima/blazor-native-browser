@@ -12,13 +12,19 @@ namespace Wpt;
 /// </summary>
 /// <remarks>
 /// A script test runs in a <see cref="ShellGlobal"/>, a window global with no <c>document</c>, so testharness.js takes its
-/// shell environment until WP2's DOM lets its window environment (which writes its results into the page) run. A page
-/// test is parsed with its scripts by <see cref="PageScripting"/>; with no DOM yet, testharness.js fails to start in most.
+/// shell environment. A page test is parsed with its scripts by <see cref="PageScripting"/> and runs on the DOM's
+/// bindings, with no view.
 /// </remarks>
 sealed class Harness(string suite)
 {
     /// <summary>The suite's own timeouts (its docs, "writing-tests/testharness-api"): 10 s, 60 s for <c>timeout=long</c>.</summary>
     static readonly TimeSpan Normal = TimeSpan.FromSeconds(10), Long = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// What the runner waits beyond the suite's timeout: a page test's testharness.js times out by itself at the same 10 s
+    /// and reports its subtests then, which a runner timing out at the same moment would race (found at WP2).
+    /// </summary>
+    static readonly TimeSpan Grace = TimeSpan.FromSeconds(5);
 
     const string Origin = "http://web-platform.test/";
 
@@ -53,13 +59,12 @@ sealed class Harness(string suite)
         try
         {
             string failed = test.Kind == TestKind.Script ? Script(test, url, environment, thread, report, console, out global) : await PageAsync(test, url, environment, thread, report, console, g => global = g);
-            // A page whose scripts threw while it loaded has a broken harness (testharness.js's window environment needs
-            // WP2's DOM): reported now rather than after the timeout.
+            // A page whose scripts threw while it loaded has a broken harness: reported now rather than after the timeout.
             if (failed == null && test.Kind == TestKind.Page && !report.Task.IsCompleted && FirstError(console) is { } error)
                 failed = "the page's scripts threw while it loaded: " + error;
             if (failed != null)
                 subtests = [new Subtest(Subtest.HarnessName, "ERROR", failed)];
-            else if (await Task.WhenAny(report.Task, Task.Delay(test.LongTimeout ? Long : Normal)) == report.Task)
+            else if (await Task.WhenAny(report.Task, Task.Delay((test.LongTimeout ? Long : Normal) + Grace)) == report.Task)
                 subtests = Parse(report.Task.Result);
             else
                 subtests = [new Subtest(Subtest.HarnessName, "TIMEOUT", Last(console) + First(console))];
@@ -85,7 +90,6 @@ sealed class Harness(string suite)
         var shell = thread.Invoke(() =>
         {
             var g = new ShellGlobal(url, environment);
-            RegExpStandIn.Install(g.Realm);
             g.Attach(thread);
             return g;
         });
@@ -110,7 +114,6 @@ sealed class Harness(string suite)
         var parser = new HtmlDocumentParser(Path.GetFileName(test.Path));
         var page = new PageScripting(url, parser, environment);
         keep(page);
-        RegExpStandIn.Install(page.Realm);
         InstallReport(page.Realm, report);
         parser.Append(File.ReadAllText(Path.Combine(suite, test.Path)).AsSpan());
         parser.Close();

@@ -1,0 +1,61 @@
+<Project>
+  <!-- The DOM bindings' generation (Browser-Plan §3.7, WP2), imported by BlazorNative.Browser.Web.Dom: WebIdlGen
+       (2-web/common/tools) reads webref's parsed Web IDL and the project's bindings/Bindings.manifest and writes C# into
+       the project's obj/, compiled with it. Generated again when the manifest, the generator or the pin changes.
+
+       webref (w3c/webref, its curated branch: every spec's IDL parsed by webidl2.js, and HTML's element table) is MIT, its
+       IDL the specs' (Browser-Plan §3.7's licences): fetched at the pinned commit into build/deps/webref as a shallow,
+       sparse, blob-filtered checkout of WebrefPaths, never shipped; the stamp holds the commit and paths, so a new pin
+       fetches again and a no-op build checks one file. -->
+  <PropertyGroup>
+    <WebrefCommit>63d743a5b172c489c89ac78b0fb0e923d8349d83</WebrefCommit>
+    <WebrefRepository>https://github.com/w3c/webref.git</WebrefRepository>
+    <WebrefPaths>/package.json /ed/idlparsed/ /ed/elements/</WebrefPaths>
+    <_BrowserRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../'))</_BrowserRoot>
+    <WebrefDir>$(_BrowserRoot)build/deps/webref/</WebrefDir>
+    <_WebrefStamp>$(_BrowserRoot)build/deps/webref.complete</_WebrefStamp>
+    <_WebIdlGen>$(_BrowserRoot)2-web/common/tools/WebIdlGen/WebIdlGen.csproj</_WebIdlGen>
+    <_WebIdlGenDll>$(_BrowserRoot)build/host/WebIdlGen/$(Configuration)/net11.0/WebIdlGen.dll</_WebIdlGenDll>
+    <_BindingsManifest>$(MSBuildProjectDirectory)/bindings/Bindings.manifest</_BindingsManifest>
+    <_BindingsOut>$(BaseIntermediateOutputPath)bindings/</_BindingsOut>
+    <_BindingsDotnet>$([MSBuild]::ValueOrDefault('$(DOTNET_HOST_PATH)', 'dotnet'))</_BindingsDotnet>
+  </PropertyGroup>
+
+  <Target Name="FetchWebref">
+    <PropertyGroup>
+      <_WebrefWanted>$(WebrefCommit) $(WebrefPaths)</_WebrefWanted>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(_WebrefStamp)" Condition="Exists('$(_WebrefStamp)')">
+      <Output TaskParameter="Lines" PropertyName="_WebrefCurrent" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <_WebrefFetch Condition="'$(_WebrefCurrent)' != '$(_WebrefWanted)'">true</_WebrefFetch>
+    </PropertyGroup>
+    <RemoveDir Condition="'$(_WebrefFetch)' == 'true'" Directories="$(WebrefDir)" />
+    <MakeDir Condition="'$(_WebrefFetch)' == 'true'" Directories="$(WebrefDir)" />
+    <Exec Condition="'$(_WebrefFetch)' == 'true'" WorkingDirectory="$(WebrefDir)"
+          Command="git init -q &amp;&amp; git remote add origin $(WebrefRepository) &amp;&amp; git fetch -q --depth 1 --filter=blob:none origin $(WebrefCommit) &amp;&amp; git sparse-checkout set --no-cone $(WebrefPaths) &amp;&amp; git checkout -q FETCH_HEAD" />
+    <Exec Condition="'$(_WebrefFetch)' == 'true'" Command="git -C $(WebrefDir) rev-parse HEAD" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_WebrefHead" />
+    </Exec>
+    <Error Condition="'$(_WebrefFetch)' == 'true' and '$(_WebrefHead)' != '$(WebrefCommit)'" Text="webref checked out $(_WebrefHead), expected $(WebrefCommit)" />
+    <WriteLinesToFile Condition="'$(_WebrefFetch)' == 'true'" File="$(_WebrefStamp)" Lines="$(_WebrefWanted)" Overwrite="true" />
+  </Target>
+
+  <Target Name="BuildWebIdlGen">
+    <MSBuild Projects="$(_WebIdlGen)" Targets="Restore" Properties="Configuration=$(Configuration);_BindingsRestore=true" />
+    <MSBuild Projects="$(_WebIdlGen)" Targets="Build" Properties="Configuration=$(Configuration)" />
+  </Target>
+
+  <Target Name="GenerateBindingsCore" DependsOnTargets="FetchWebref;BuildWebIdlGen"
+          Inputs="$(_BindingsManifest);$(_WebrefStamp);$(_WebIdlGenDll)" Outputs="$(_BindingsOut)Bindings.g.cs">
+    <Exec Command="&quot;$(_BindingsDotnet)&quot; &quot;$(_WebIdlGenDll)&quot; &quot;$(WebrefDir)ed&quot; &quot;$(_BindingsManifest)&quot; &quot;$(_BindingsOut)&quot; &quot;$(_BindingsOut)coverage.md&quot;"
+          StandardOutputImportance="low" />
+  </Target>
+
+  <Target Name="GenerateBindings" BeforeTargets="CoreCompile" DependsOnTargets="GenerateBindingsCore">
+    <ItemGroup>
+      <Compile Include="$(_BindingsOut)*.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

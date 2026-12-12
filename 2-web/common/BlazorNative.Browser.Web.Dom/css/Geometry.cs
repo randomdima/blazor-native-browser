@@ -1,0 +1,180 @@
+using BlazorNative.Browser.JavaScript;
+using BlazorNative.Dom;
+using BlazorNative.Layout;
+
+namespace BlazorNative.Browser.Web.Dom;
+
+/// <summary>
+/// CSSOM View's geometry (§6–§7) over the page's view (Browser-Requirements WR28): its layout brought up to date by the
+/// engine on each read, in CSS px. A page not shown (none yet, or a test's) has no layout, and every box is empty.
+/// </summary>
+public static class Geometry
+{
+    private static BlazorNative.DocumentView View(DomRealm dom, Element e) => dom.Host?.View is { } view && view.Document == e.Document ? view : null;
+
+    private static float Scale(BlazorNative.DocumentView view) => view.DeviceScale;
+
+    public static (float X, float Y, float Width, float Height)? BoundingBox(DomRealm dom, Element e)
+        => View(dom, e) is { } view && view.TryGetBoundingClientRect(e, out var bounds) ? bounds : null;
+
+    public static DomRectNative BoundingClientRect(DomRealm dom, Element e)
+    {
+        var rect = BoundingBox(dom, e) ?? default;
+        return Host.Make(dom, new DomRectNative { X = rect.X, Y = rect.Y, Width = rect.Width, Height = rect.Height }, InterfaceIds.DOMRect);
+    }
+
+    public static DomRectListNative ClientRects(DomRealm dom, Element e)
+    {
+        var list = new DomRectListNative();
+        if (BoundingBox(dom, e) is { } rect)
+            list.Rects.Add(Host.Make(dom, new DomRectNative { X = rect.X, Y = rect.Y, Width = rect.Width, Height = rect.Height }, InterfaceIds.DOMRect));
+        return Host.Make(dom, list, InterfaceIds.DOMRectList);
+    }
+
+    /// <summary>The border box in layout units, and the view, for the offset and client measurements.</summary>
+    private static (LayoutBox Box, BlazorNative.DocumentView View) BoxOf(DomRealm dom, Element e)
+    {
+        if (View(dom, e) is not { } view || !e.IsConnected)
+            return default;
+        view.EnsureLayout();
+        return (view.Layout.BoxFor(e), view);
+    }
+
+    private static int Css(int units, BlazorNative.DocumentView view) => (int)Math.Round(units / (float)LayoutUnits.PerPixel / Scale(view));
+
+    public static (int Top, int Left, int Width, int Height) Offset(DomRealm dom, Element e)
+    {
+        if (BoundingBox(dom, e) is not { } rect)
+            return default;
+        Element parent = OffsetParent(dom, e);
+        (float px, float py) = parent != null && BoundingBox(dom, parent) is { } p ? (p.X, p.Y) : (0, 0);
+        return ((int)Math.Round(rect.Y - py), (int)Math.Round(rect.X - px), (int)Math.Round(rect.Width), (int)Math.Round(rect.Height));
+    }
+
+    /// <summary>offsetParent (§7.1), simplified: the nearest positioned ancestor, else the body; null when not rendered.</summary>
+    public static Element OffsetParent(DomRealm dom, Element e)
+    {
+        if (BoundingBox(dom, e) == null || e.Tag == KnownAtoms.Body)
+            return null;
+        for (Element a = e.Parent as Element; a != null; a = a.Parent as Element)
+        {
+            if (a.Tag == KnownAtoms.Body || a.Style is { } style && style.Position.Keyword != BlazorNative.Css.CssKeywords.Static)
+                return a;
+        }
+        return null;
+    }
+
+    public static (int Top, int Left, int Width, int Height) ClientBox(DomRealm dom, Element e)
+    {
+        (LayoutBox box, BlazorNative.DocumentView view) = BoxOf(dom, e);
+        if (box == null)
+            return default;
+        if (box == view.Layout.Root)
+            return (0, 0, Css(view.Layout.ViewportWidth, view), Css(view.Layout.ViewportHeight, view));
+        return (Css(box.BorderTop, view), Css(box.BorderLeft, view), Css(box.Width - box.BorderLeft - box.BorderRight, view), Css(box.Height - box.BorderTop - box.BorderBottom, view));
+    }
+
+    public static (int Width, int Height) ScrollSize(DomRealm dom, Element e)
+    {
+        (LayoutBox box, BlazorNative.DocumentView view) = BoxOf(dom, e);
+        if (box == null)
+            return default;
+        (int rx, int ry) = view.Scroll.Range(e);
+        (int _, int _, int w, int h) = ClientBox(dom, e);
+        return (w + (int)Math.Round(rx / Scale(view)), h + (int)Math.Round(ry / Scale(view)));
+    }
+
+    public static (double X, double Y) ScrollOffset(DomRealm dom, Element e)
+    {
+        if (View(dom, e) is not { } view)
+            return default;
+        (int x, int y) = view.Scroll.Offset(e);
+        return (x / Scale(view), y / Scale(view));
+    }
+
+    public static void ScrollTo(DomRealm dom, Element e, double? x, double? y)
+    {
+        if (View(dom, e) is not { } view)
+            return;
+        (double cx, double cy) = ScrollOffset(dom, e);
+        float scale = Scale(view);
+        view.Scroll.ScrollTo(e, (int)Math.Round((Finite(x) ?? cx) * scale), (int)Math.Round((Finite(y) ?? cy) * scale));
+    }
+
+    private static double? Finite(double? d) => d is double v && double.IsFinite(v) ? v : d is null ? null : 0;
+
+    /// <summary>scrollIntoView, simplified: the viewport scrolled so the box's top is at the top.</summary>
+    public static void ScrollIntoView(DomRealm dom, Element e)
+    {
+        if (View(dom, e) is not { } view || BoundingBox(dom, e) is not { } rect || e.Document.DocumentElement is not { } root)
+            return;
+        (double x, double y) = ScrollOffset(dom, root);
+        ScrollTo(dom, root, x, y + rect.Y);
+    }
+
+    /// <summary>The viewport's scroll position (the root's), CSS px.</summary>
+    public static (double X, double Y) ScrollOf(DomRealm dom)
+        => dom.Host?.Document?.DocumentElement is { } root ? ScrollOffset(dom, root) : default;
+
+    public static (double X, double Y) TargetOrigin(DomRealm dom, JsObject target)
+        => target is PlatformObject { Native: Element e } && BoundingBox(dom, e) is { } r ? (r.X, r.Y) : default;
+}
+
+/// <summary>A <c>DOMRect</c> or <c>DOMRectReadOnly</c> (Geometry §4).</summary>
+public sealed class DomRectNative : DomNative
+{
+    public double X, Y, Width, Height;
+}
+
+public static class DOMRectReadOnlyImpl
+{
+    public static DomRectNative Construct(DomRealm dom, double x, double y, double width, double height) => new DomRectNative { X = x, Y = y, Width = width, Height = height };
+    public static double get_x(DomRealm dom, DomRectNative self) => self.X;
+    public static double get_y(DomRealm dom, DomRectNative self) => self.Y;
+    public static double get_width(DomRealm dom, DomRectNative self) => self.Width;
+    public static double get_height(DomRealm dom, DomRectNative self) => self.Height;
+    public static double get_top(DomRealm dom, DomRectNative self) => Math.Min(self.Y, self.Y + self.Height);
+    public static double get_right(DomRealm dom, DomRectNative self) => Math.Max(self.X, self.X + self.Width);
+    public static double get_bottom(DomRealm dom, DomRectNative self) => Math.Max(self.Y, self.Y + self.Height);
+    public static double get_left(DomRealm dom, DomRectNative self) => Math.Min(self.X, self.X + self.Width);
+
+    public static JsObject toJSON(DomRealm dom, DomRectNative self)
+    {
+        JsObject o = dom.Realm.NewObject();
+        foreach ((string name, double value) in (ReadOnlySpan<(string, double)>)[("x", self.X), ("y", self.Y), ("width", self.Width), ("height", self.Height), ("top", get_top(dom, self)), ("right", get_right(dom, self)), ("bottom", get_bottom(dom, self)), ("left", get_left(dom, self))])
+            o.CreateDataProperty(name, value);
+        return o;
+    }
+}
+
+public static class DOMRectImpl
+{
+    public static DomRectNative Construct(DomRealm dom, double x, double y, double width, double height) => new DomRectNative { X = x, Y = y, Width = width, Height = height };
+    public static double get_x(DomRealm dom, DomRectNative self) => self.X;
+    public static void set_x(DomRealm dom, DomRectNative self, double value) => self.X = value;
+    public static double get_y(DomRealm dom, DomRectNative self) => self.Y;
+    public static void set_y(DomRealm dom, DomRectNative self, double value) => self.Y = value;
+    public static double get_width(DomRealm dom, DomRectNative self) => self.Width;
+    public static void set_width(DomRealm dom, DomRectNative self, double value) => self.Width = value;
+    public static double get_height(DomRealm dom, DomRectNative self) => self.Height;
+    public static void set_height(DomRealm dom, DomRectNative self, double value) => self.Height = value;
+}
+
+public sealed class DomRectListNative : LegacyNative
+{
+    public readonly List<DomRectNative> Rects = new List<DomRectNative>();
+    public override bool HasIndexedProperties => true;
+    public override int Length => Rects.Count;
+
+    public override bool TryGetIndexed(uint index, out JsValue value)
+    {
+        value = index < Rects.Count ? new JsValue(Rects[(int)index].Wrapper) : default;
+        return index < Rects.Count;
+    }
+}
+
+public static class DOMRectListImpl
+{
+    public static uint get_length(DomRealm dom, DomRectListNative self) => (uint)self.Rects.Count;
+    public static DomRectNative item(DomRealm dom, DomRectListNative self, uint index) => index < self.Rects.Count ? self.Rects[(int)index] : null;
+}

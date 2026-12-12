@@ -27,7 +27,7 @@ The project-wide docs sit at the root (Browser-Plan §4.5); a doc about one laye
 - **The build** is `BlazorNative.Browser.proj` (targets in `common/build/`; README.md, Building): `dotnet build BlazorNative.Browser.proj -t:TARGET`. Name the file: `BlazorNative.Browser.slnx` beside it makes a bare `dotnet build` fail with MSB1011. Package versions only in `Directory.Packages.props`, each checked against the licence rule first.
 - **Gates.** Before a commit:
   - always `dotnet build BlazorNative.Browser.proj -t:Test`: the build, the tree check (the docs' links, host code apart, the folder, layer and project rules), `BlazorNative.Browser.Tests`;
-  - the web platform's scripting (`2-web/scripting`) or the WPT runner changed: `-t:Wpt` too. It fails when a subtest that passed in a subset's stored baseline (`common/tests/Wpt/baselines/`) does not; a run that only gains is recorded with `-p:WptAccept=true` in the same commit;
+  - the web platform's scripting or DOM bindings (`2-web/scripting`, `2-web/common`) or the WPT runner changed: `-t:Wpt` too. It fails when a subtest that passed in a subset's stored baseline (`common/tests/Wpt/baselines/`) does not; a run that only gains is recorded with `-p:WptAccept=true` in the same commit;
   - the compiler, the runtime or the test262 runner changed: `-t:Test262` too. It fails when a directory's or feature's pass rate drops below the stored baseline (`common/tests/test262-baselines/`); a run that only improves is recorded with `-p:Test262Accept=true` in the same commit;
   - a change meant to make the engine faster: `-t:Bench`, its numbers against Node in the commit body (Engineering-Notes, "Benchmarks": the machine is shared, so compare within one session).
 

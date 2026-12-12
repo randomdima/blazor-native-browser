@@ -5,8 +5,8 @@ using BlazorNative.Browser.JavaScript.Compiler;
 namespace BlazorNative.Browser.Web.Scripting;
 
 /// <summary>
-/// A global with the window's WP1 bindings and an event loop but no document: what the web-platform-tests' <c>.any.js</c>
-/// tests run in while the DOM is WP2's (testharness.js then takes its shell environment), and a start for workers (WP5).
+/// A global with the window's bindings and an event loop but no document: what the web-platform-tests' <c>.any.js</c>
+/// tests run in (testharness.js then takes its shell environment), and a start for workers (WP5).
 /// </summary>
 public sealed class ShellGlobal : IDisposable
 {
@@ -15,7 +15,7 @@ public sealed class ShellGlobal : IDisposable
         Loop = new EventLoop(environment.Time);
         Realm = new Realm();
         ScriptCompiler.Install(Realm);
-        _ = new WindowGlobal(Realm, Loop, url, document: null, environment.Console, environment.UserAgent);
+        _ = new WindowGlobal(Realm, Loop, url, page: null, environment.Console, environment.UserAgent);
     }
 
     public Realm Realm { get; private set; }

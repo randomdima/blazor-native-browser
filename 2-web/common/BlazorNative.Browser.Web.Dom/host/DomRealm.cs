@@ -1,0 +1,206 @@
+using System.Runtime.CompilerServices;
+using BlazorNative.Browser.JavaScript;
+using BlazorNative.Dom;
+
+namespace BlazorNative.Browser.Web.Dom;
+
+/// <summary>What the bindings need from the page that holds them (the browser's scripting, or a test's).</summary>
+public interface IDomHost
+{
+    /// <summary>The page's own document; the bindings' other documents (DOMParser's, createHTMLDocument's) have no page.</summary>
+    Document Document { get; }
+
+    Uri Url { get; }
+
+    /// <summary><c>loading</c>, <c>interactive</c> or <c>complete</c>.</summary>
+    string ReadyState { get; }
+
+    /// <summary><c>document.write</c> at the parser's insertion point: false when there is none.</summary>
+    bool Write(string text);
+
+    /// <summary>The <c>script</c> element running, or null.</summary>
+    Element CurrentScript { get; }
+
+    /// <summary>The page's view once it is shown, which layout and geometry come from; null before, and for a page never shown.</summary>
+    BlazorNative.DocumentView View { get; }
+
+    /// <summary>Moves the focus through the page's interaction; false when the page has none (not shown).</summary>
+    bool Focus(Element element);
+
+    void Blur(Element element);
+
+    /// <summary>The focused element of the page's interaction, or null.</summary>
+    Element Focused { get; }
+
+    /// <summary>"Report the exception" (HTML §8.1.6.3): a listener's or handler's exception, after which dispatch goes on.</summary>
+    void ReportException(Exception e);
+
+    /// <summary>The window's <c>location</c> object.</summary>
+    JsValue Location { get; }
+}
+
+/// <summary>Per document: what the DOM keeps beside the engine's document (DOM §4.5).</summary>
+public sealed class DocumentState
+{
+    public Uri Url = new Uri("about:blank");
+    public string ContentType = "text/html";
+
+    /// <summary>A document of the page; the others (DOMParser's, createHTMLDocument's) have no browsing context.</summary>
+    public bool HasBrowsingContext;
+
+    /// <summary>An HTML document (DOM §4.5's type): names are matched and made lower case; <c>new Document()</c> makes an XML one.</summary>
+    public bool IsHtml = true;
+}
+
+/// <summary>
+/// The bindings in one realm (Browser-Plan §3.7): the interfaces' prototypes and interface objects, the window's event
+/// target, each document's state, and the page's hooks. Made by the page's scripting with its realm.
+/// </summary>
+public sealed class DomRealm
+{
+    private readonly ConditionalWeakTable<Document, DocumentState> _documents = new ConditionalWeakTable<Document, DocumentState>();
+    private readonly int[] _knownTags = new int[KnownAtoms.Count];
+    private readonly ConditionalWeakTable<AtomTable, Dictionary<int, int>> _tags = new ConditionalWeakTable<AtomTable, Dictionary<int, int>>();
+
+    private DomRealm(Realm realm, IDomHost host)
+    {
+        Realm = realm;
+        Host = host;
+        Global = realm.GlobalObject;
+        Array.Fill(_knownTags, -1);
+    }
+
+    public Realm Realm { get; }
+    public JsObject Global { get; }
+    public IDomHost Host { get; }
+    public InterfaceInfo[] Interfaces { get; } = new InterfaceInfo[InterfaceIds.Count];
+
+    /// <summary>The window's listeners and handlers.</summary>
+    public EventTargetData WindowEvents { get; } = new EventTargetData();
+
+    /// <summary><c>window.name</c>.</summary>
+    public string WindowName = "";
+
+    /// <summary><c>window.event</c>: the event being dispatched, or undefined.</summary>
+    public JsValue CurrentEvent = JsValue.Undefined;
+
+    /// <summary>The element focused by script when the page has no interaction (not shown, a test's page).</summary>
+    internal Element ScriptFocus;
+
+    /// <summary>Elements whose click() is running (HTML's click in progress flag).</summary>
+    internal readonly HashSet<Element> ClickInProgress = new HashSet<Element>();
+
+    /// <summary>Checkboxes made indeterminate by script (§4.10.5.4); held weakly.</summary>
+    internal readonly WeakSet<Element> Indeterminate = new WeakSet<Element>();
+
+    /// <summary>Wrappers made, for the measurements (Browser-Plan WP2's results).</summary>
+    public long WrappersMade;
+
+    /// <summary>The page's document's wrapper.</summary>
+    public PlatformObject Document { get; private set; }
+
+    /// <summary>Installs every interface on <paramref name="realm"/>'s global object, the window's prototype chain with them.</summary>
+    public static DomRealm Install(Realm realm, IDomHost host)
+    {
+        var dom = new DomRealm(realm, host);
+        Bindings.InstallAll(dom);
+        DOMExceptionImpl.Install(dom);
+        WindowImpl.Install(dom);
+        CSSStylePropertiesImpl.Install(dom);
+        if (host?.Document is { } document)
+        {
+            dom.StateOf(document).HasBrowsingContext = true;
+            dom.StateOf(document).Url = host.Url;
+            dom.Document = (PlatformObject)BlazorNative.Browser.Web.Dom.Host.Wrap(dom, document).O;
+            DocumentImpl.InstallLocation(dom);
+        }
+        return dom;
+    }
+
+    /// <summary>The document new nodes of the window's constructors (<c>new Text()</c>) belong to: the page's, else one of the realm's own.</summary>
+    public Document CurrentDocument => Host?.Document ?? (_own ??= new Document(new AtomTable()));
+
+    private Document _own;
+
+    /// <summary>The atom table the realm's other documents share with the page's, so nodes move between them without their names interned again.</summary>
+    public AtomTable Atoms => CurrentDocument.Atoms;
+
+    /// <summary>
+    /// The page is gone: its nodes let go of their wrappers, which hold the realm, so a document something still holds
+    /// (the browser's history, a test) does not keep the page's realm alive.
+    /// </summary>
+    public static void Detach(Document document)
+    {
+        document.HostData = null;
+        for (Node n = document.FirstChild; n != null; n = Tree.Next(n, document))
+            n.HostData = null;
+    }
+
+    public DocumentState StateOf(Document document) => _documents.GetValue(document, static _ => new DocumentState());
+
+    /// <summary>The document's base URL (HTML §2.4.1): its first <c>base</c> with an <c>href</c>, else its URL.</summary>
+    public Uri BaseUrl(Document document)
+    {
+        Uri url = StateOf(document).Url;
+        for (Element e = SelectorQuery.Next(document, document); e != null; e = SelectorQuery.Next(e, document))
+        {
+            if (e.Tag == KnownAtoms.Base && e.Namespace == ElementNamespace.Html && e.GetAttribute(KnownAtoms.Href) is { } href)
+                return Uri.TryCreate(url, href.Trim(), out Uri based) ? based : url;
+        }
+        return url;
+    }
+
+    public void ReportException(Exception e)
+    {
+        if (Host != null)
+            Host.ReportException(e);
+    }
+
+    /// <summary>The interface a node's wrapper implements: by its kind, and for an HTML element by its tag (webref's element table).</summary>
+    public InterfaceInfo InterfaceOf(Node node) => Interfaces[node switch
+    {
+        Element e => ElementInterface(e),
+        TextNode => InterfaceIds.Text,
+        Comment => InterfaceIds.Comment,
+        BlazorNative.Dom.Document => InterfaceIds.Document,
+        DocumentFragment => InterfaceIds.DocumentFragment,
+        DocumentType => InterfaceIds.DocumentType,
+        _ => InterfaceIds.Node,
+    }];
+
+    private int ElementInterface(Element e)
+    {
+        if (e.Namespace != ElementNamespace.Html)
+            return InterfaceIds.Element;
+        int tag = e.Tag;
+        if (tag < _knownTags.Length)
+        {
+            int known = _knownTags[tag];
+            if (known < 0)
+                _knownTags[tag] = known = ByName(e.Document.Atoms.Name(tag));
+            return known;
+        }
+        Dictionary<int, int> table = _tags.GetValue(e.Document.Atoms, static _ => new Dictionary<int, int>());
+        if (!table.TryGetValue(tag, out int id))
+            table[tag] = id = ByName(e.Document.Atoms.Name(tag));
+        return id;
+    }
+
+    private static int ByName(string name)
+    {
+        if (Bindings.HtmlElements.TryGetValue(name, out int id))
+            return id;
+        // A valid custom element name is an HTMLElement (HTML §4.13.2); anything else unknown.
+        return name.Contains('-') && name[0] is >= 'a' and <= 'z' ? InterfaceIds.HTMLElement : InterfaceIds.HTMLUnknownElement;
+    }
+}
+
+/// <summary>A set that does not keep its members alive.</summary>
+public sealed class WeakSet<T> where T : class
+{
+    private readonly ConditionalWeakTable<T, object> _table = new ConditionalWeakTable<T, object>();
+
+    public bool Contains(T item) => _table.TryGetValue(item, out _);
+    public void Add(T item) => _table.AddOrUpdate(item, null);
+    public void Remove(T item) => _table.Remove(item);
+}

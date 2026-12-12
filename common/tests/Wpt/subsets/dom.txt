@@ -1,0 +1,6 @@
+# WP2's DOM tests (Browser-Plan WP2): nodes, their collections and token lists, and traversal. A directory per line,
+# every test under it that runs in a window (common/tests/Wpt/WptTest.cs).
+dom/nodes/
+dom/collections/
+dom/lists/
+dom/traversal/
