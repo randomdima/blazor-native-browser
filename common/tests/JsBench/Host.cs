@@ -35,6 +35,7 @@ static class Host
         {
             script = ScriptCompiler.Compile(realm, source, new CompileOptions { Lazy = lazy, SourceName = Path.GetFileName(file) });
             script.Run();
+            (realm.Jobs as MicrotaskQueue)?.RunJobs();
         }
         catch (JsException e)
         {

@@ -16,6 +16,12 @@ sealed partial class FunctionEmitter
 
     void EmitDiscard(Expression e)
     {
+        if (NeedsSpill(e))
+        {
+            Emit(e);
+            il.Emit(OpCodes.Pop);
+            return;
+        }
         switch (e)
         {
             case AssignmentExpression ae:
@@ -59,8 +65,29 @@ sealed partial class FunctionEmitter
 
     Kind Emit(Expression e)
     {
+        if (spilled is not null && spilled.TryGetValue(e, out var spilledValue))
+        {
+            il.Emit(OpCodes.Ldloc, spilledValue);
+            return Kind.Value;
+        }
+        if (!spilling.Contains(e) && NeedsSpill(e) && TryEmitSpilled(e) is { } spilledKind)
+            return spilledKind;
         switch (e)
         {
+            case YieldExpression { Delegate: true } ys:
+                EmitYieldStar(ys.Argument);
+                return Kind.Value;
+            case YieldExpression y:
+                if (y.Argument is null)
+                    Undefined();
+                else
+                    EmitValue(y.Argument);
+                EmitYield();
+                return Kind.Value;
+            case AwaitExpression aw:
+                EmitValue(aw.Argument);
+                EmitAwait();
+                return Kind.Value;
             case NumericLiteral n:
                 il.Emit(OpCodes.Ldc_R8, n.Value);
                 return Kind.Number;
@@ -148,8 +175,8 @@ sealed partial class FunctionEmitter
                     EmitDiscard(se.Expressions[i]);
                 return Emit(se.Expressions[^1]);
             }
-            case ChainExpression:
-                throw new NotSupportedException("optional chaining (JS3)");
+            case ChainExpression chain:
+                return EmitChain(chain);
             case ParenthesizedExpression pe:
                 return Emit(pe.Expression);
         }
@@ -254,14 +281,25 @@ sealed partial class FunctionEmitter
 
     void EmitArray(ArrayExpression ae)
     {
+        if (ae.Elements.Any(el => el is SpreadElement))
+        {
+            var list = Temp(typeof(List<JsValue>));
+            Call(nameof(Op.NewValueList));
+            il.Emit(OpCodes.Stloc, list);
+            foreach (var element in ae.Elements)
+                EmitListElement(list, element, holes: true);
+            il.Emit(OpCodes.Ldloc, list);
+            LoadRealm();
+            Call(nameof(Op.ArrayFromList));
+            Free(list);
+            return;
+        }
         LoadRealm();
         il.Emit(OpCodes.Ldc_I4, ae.Elements.Count);
         il.Emit(OpCodes.Newarr, R.V);
         for (int i = 0; i < ae.Elements.Count; i++)
         {
             var element = ae.Elements[i];
-            if (element is SpreadElement)
-                throw new NotSupportedException("spread (JS3)");
             il.Emit(OpCodes.Dup);
             il.Emit(OpCodes.Ldc_I4, i);
             if (element is null)
@@ -271,6 +309,47 @@ sealed partial class FunctionEmitter
             il.Emit(OpCodes.Stelem, R.V);
         }
         Call(nameof(Op.NewArray));
+    }
+
+    /// <summary>Adds an element, a hole or a spread's values to a list of values held in <paramref name="list"/>.</summary>
+    void EmitListElement(LocalBuilder list, Node element, bool holes)
+    {
+        il.Emit(OpCodes.Ldloc, list);
+        if (element is null)
+        {
+            Call(nameof(Op.AddHole));
+            return;
+        }
+        if (element is SpreadElement spread)
+        {
+            EmitValue(spread.Argument);
+            LoadRealm();
+            Call(nameof(Op.AddSpread));
+            return;
+        }
+        EmitValue((Expression)element);
+        Call(nameof(Op.AddValue));
+    }
+
+    static bool HasSpread(in NodeList<Expression> args)
+    {
+        foreach (var a in args)
+            if (a is SpreadElement)
+                return true;
+        return false;
+    }
+
+    /// <summary>An argument list with spreads, as a <see cref="JsValue"/> array.</summary>
+    void EmitSpreadArguments(in NodeList<Expression> args)
+    {
+        var list = Temp(typeof(List<JsValue>));
+        Call(nameof(Op.NewValueList));
+        il.Emit(OpCodes.Stloc, list);
+        foreach (var a in args)
+            EmitListElement(list, a, holes: false);
+        il.Emit(OpCodes.Ldloc, list);
+        Call(nameof(Op.ValueArray));
+        Free(list);
     }
 
     /// <summary>A property key known at compile time, or null when it is computed.</summary>
@@ -308,6 +387,13 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Stloc, obj);
         foreach (var node in oe.Properties)
         {
+            if (node is SpreadElement spread)
+            {
+                il.Emit(OpCodes.Ldloc, obj);
+                EmitValue(spread.Argument);
+                Call(nameof(Op.SpreadInto));
+                continue;
+            }
             var p = (Property)node;
             string name = StaticKey(p.Key, p.Computed);
             if (p.Kind == PropertyKind.Init && !p.Method)
@@ -420,6 +506,34 @@ sealed partial class FunctionEmitter
         Call(nameof(Op.MakeMethod));
     }
 
+    // ---- optional chains
+
+    /// <summary>Where an optional link whose base is nullish jumps, with that base on the stack.</summary>
+    Label chainNull;
+
+    Kind EmitChain(ChainExpression chain)
+    {
+        var savedNull = chainNull;
+        chainNull = il.DefineLabel();
+        var end = il.DefineLabel();
+        EmitValue(chain.Expression);
+        il.Emit(OpCodes.Br, end);
+        il.MarkLabel(chainNull);
+        il.Emit(OpCodes.Pop);
+        Undefined();
+        il.MarkLabel(end);
+        chainNull = savedNull;
+        return Kind.Value;
+    }
+
+    /// <summary>An optional link (<c>?.</c>): the chain is undefined if the value on the stack is null or undefined.</summary>
+    void EmitChainCheck()
+    {
+        il.Emit(OpCodes.Dup);
+        Call(nameof(Op.IsNullish));
+        il.Emit(OpCodes.Brtrue, chainNull);
+    }
+
     // ---- members
 
     /// <summary>The value of a private name binding as a <see cref="PrivateName"/>.</summary>
@@ -447,6 +561,23 @@ sealed partial class FunctionEmitter
             return;
         }
         EmitValue(me.Object);
+        if (me.Optional)
+            EmitChainCheck();
+        if (me.Computed && NeedsSpill(me.Property))
+        {
+            // a?.[await k]: the key is evaluated only past the check, with the stack empty.
+            var target = Temp(typeof(JsValue));
+            var key = Temp(typeof(JsValue));
+            il.Emit(OpCodes.Stloc, target);
+            EmitValue(me.Property);
+            il.Emit(OpCodes.Stloc, key);
+            il.Emit(OpCodes.Ldloc, target);
+            il.Emit(OpCodes.Ldloc, key);
+            Call(nameof(Op.GetElement));
+            Free(target);
+            Free(key);
+            return;
+        }
         EmitMemberGetOnStack(me);
     }
 
@@ -489,9 +620,33 @@ sealed partial class FunctionEmitter
                 return;
             }
             EmitValue(me.Object);
+            if (me.Optional)
+                EmitChainCheck();
             il.Emit(OpCodes.Dup);
             il.Emit(OpCodes.Stloc, thisValue);
             EmitMemberGetOnStack(me);
+            return;
+        }
+        if (callee is ChainExpression { Expression: MemberExpression { Object: not Super } chained })
+        {
+            // (a?.b)(): the chain's member keeps its object as this.
+            var savedNull = chainNull;
+            chainNull = il.DefineLabel();
+            var end = il.DefineLabel();
+            Undefined();
+            il.Emit(OpCodes.Stloc, thisValue);
+            EmitValue(chained.Object);
+            if (chained.Optional)
+                EmitChainCheck();
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Stloc, thisValue);
+            EmitMemberGetOnStack(chained);
+            il.Emit(OpCodes.Br, end);
+            il.MarkLabel(chainNull);
+            il.Emit(OpCodes.Pop);
+            Undefined();
+            il.MarkLabel(end);
+            chainNull = savedNull;
             return;
         }
         EmitValue(callee);
@@ -501,14 +656,10 @@ sealed partial class FunctionEmitter
 
     void EmitArguments(in NodeList<Expression> args)
     {
-        if (args.Count <= 3)
+        if (args.Count <= 3 && !HasSpread(args))
         {
             foreach (var a in args)
-            {
-                if (a is SpreadElement)
-                    throw new NotSupportedException("spread (JS3)");
                 EmitValue(a);
-            }
             return;
         }
         EmitArgumentArray(args);
@@ -516,12 +667,15 @@ sealed partial class FunctionEmitter
 
     void EmitArgumentArray(in NodeList<Expression> args)
     {
+        if (HasSpread(args))
+        {
+            EmitSpreadArguments(args);
+            return;
+        }
         il.Emit(OpCodes.Ldc_I4, args.Count);
         il.Emit(OpCodes.Newarr, R.V);
         for (int i = 0; i < args.Count; i++)
         {
-            if (args[i] is SpreadElement)
-                throw new NotSupportedException("spread (JS3)");
             il.Emit(OpCodes.Dup);
             il.Emit(OpCodes.Ldc_I4, i);
             EmitValue(args[i]);
@@ -529,20 +683,20 @@ sealed partial class FunctionEmitter
         }
     }
 
+    static string CallOp(in NodeList<Expression> args) => HasSpread(args) ? nameof(Op.CallN) : CallOp(args.Count);
+
     static string CallOp(int count) => count switch { 0 => nameof(Op.Call0), 1 => nameof(Op.Call1), 2 => nameof(Op.Call2), 3 => nameof(Op.Call3), _ => nameof(Op.CallN) };
 
     void EmitCall(CallExpression ce)
     {
-        if (ce.Optional)
-            throw new NotSupportedException("optional call (JS3)");
         if (ce.Callee is Super)
         {
             EmitSuperCall(ce);
             return;
         }
-        if (TryEmitDirectCall(ce))
+        if (!ce.Optional && TryEmitDirectCall(ce))
             return;
-        if (ce.Callee is Identifier { UserData: null, Name: "eval" } evalName)
+        if (ce.Callee is Identifier { UserData: null, Name: "eval" } evalName && !ce.Optional)
         {
             EmitIdentifier(evalName);
             EmitArgumentArray(ce.Arguments);
@@ -553,7 +707,7 @@ sealed partial class FunctionEmitter
         }
         var args = ce.Arguments;
         // o.m(pure args): the method read and the call in one runtime helper.
-        if (ce.Callee is MemberExpression { Object: not Super, Computed: false, Property: Identifier pname, Optional: false } m && args.Count <= 3 && AllPure(args))
+        if (!ce.Optional && ce.Callee is MemberExpression { Object: not Super, Computed: false, Property: Identifier pname, Optional: false } m && args.Count <= 3 && AllPure(args))
         {
             EmitValue(m.Object);
             EmitConstant(new PropertySite(pname.Name, strict));
@@ -562,10 +716,12 @@ sealed partial class FunctionEmitter
             return;
         }
         EmitCallee(ce.Callee, out var thisValue);
+        if (ce.Optional)
+            EmitChainCheck();
         il.Emit(OpCodes.Ldloc, thisValue);
         Free(thisValue);
         EmitArguments(args);
-        Call(CallOp(args.Count));
+        Call(CallOp(args));
     }
 
     static bool AllPure(in NodeList<Expression> args)
@@ -580,7 +736,7 @@ sealed partial class FunctionEmitter
     /// and taking its arguments as IL arguments.</summary>
     bool PrepareDirectTarget(FunctionInfo target, CallExpression ce)
     {
-        if (target.Kind != FunctionKind.Normal || ce.Arguments.Any(a => a is SpreadElement))
+        if (target.Kind != FunctionKind.Normal || target.IsSuspending || ce.Arguments.Any(a => a is SpreadElement))
             return false;
         if (target.Method is null)
         {
@@ -863,7 +1019,7 @@ sealed partial class FunctionEmitter
     {
         EmitValue(ne.Callee);
         int n = ne.Arguments.Count;
-        if (n <= 3)
+        if (n <= 3 && !HasSpread(ne.Arguments))
         {
             EmitArguments(ne.Arguments);
             Call(n switch { 0 => nameof(Op.New0), 1 => nameof(Op.New1), 2 => nameof(Op.New2), _ => nameof(Op.New3) });
@@ -940,6 +1096,36 @@ sealed partial class FunctionEmitter
     {
         switch (target)
         {
+            case ChainExpression chain:
+            {
+                var savedNull = chainNull;
+                chainNull = il.DefineLabel();
+                var end = il.DefineLabel();
+                var k = EmitDelete(chain.Expression);
+                Convert(k, Kind.Bool);
+                il.Emit(OpCodes.Br, end);
+                il.MarkLabel(chainNull);
+                il.Emit(OpCodes.Pop);
+                il.Emit(OpCodes.Ldc_I4_1);
+                il.MarkLabel(end);
+                chainNull = savedNull;
+                return Kind.Bool;
+            }
+            case MemberExpression { Optional: true } om:
+            {
+                EmitValue(om.Object);
+                EmitChainCheck();
+                if (StaticKey(om.Property, om.Computed) is { } oname)
+                    il.Emit(OpCodes.Ldstr, oname);
+                else
+                {
+                    EmitValue(om.Property);
+                    Call(nameof(Op.ToPropertyKey));
+                }
+                il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+                Call(nameof(Op.DeleteMember));
+                return Kind.Bool;
+            }
             case MemberExpression { Object: Super }:
                 il.Emit(OpCodes.Ldstr, "Unsupported reference to 'super'");
                 Call(nameof(Op.ThrowSuperDelete));

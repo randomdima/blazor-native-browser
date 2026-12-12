@@ -102,14 +102,30 @@ public static partial class Op
 
     // ---- functions
 
-    static Shape FunctionShape(Realm realm) => Shape.Root(realm.FunctionPrototype, 0);
+    /// <summary>The shape of a new function of <paramref name="code"/>'s kind: its [[Prototype]] is %Function.prototype%
+    /// or the generator or async kind's.</summary>
+    static Shape FunctionShape(Realm realm, FunctionCode code) => Shape.Root(
+        !code.IsGenerator && !code.IsAsync ? realm.FunctionPrototype
+            : code.IsGenerator ? code.IsAsync ? realm.AsyncGeneratorFunctionPrototype : realm.GeneratorFunctionPrototype
+            : realm.AsyncFunctionPrototype, 0);
+
+    /// <summary>A generator's own <c>prototype</c>: the prototype of the generator objects it makes, with no <c>constructor</c>.</summary>
+    static void AddGeneratorPrototype(ScriptFunction f, Realm realm)
+    {
+        if (!f.Code.IsGenerator)
+            return;
+        var proto = new JsObject(Shape.Root(f.Code.IsAsync ? realm.AsyncGeneratorPrototype : realm.GeneratorPrototype, 0));
+        f.AddProperty("prototype", new JsValue(proto), PropertyFlags.Writable);
+    }
 
     /// <summary>A <c>function</c> closure: <c>length</c>, <c>name</c> and its own <c>prototype</c> object.</summary>
     public static JsValue MakeFunction(FunctionCode code, JsValue[] env, Realm realm, JsValue name)
     {
-        var f = new ScriptFunction(FunctionShape(realm), realm, code, env);
+        var f = new ScriptFunction(FunctionShape(realm, code), realm, code, env);
         f.InitLengthAndName(code.Length, name);
-        if (code.Kind == FunctionKind.Normal)
+        if (code.IsGenerator)
+            AddGeneratorPrototype(f, realm);
+        else if (code.Kind == FunctionKind.Normal && !code.IsAsync)
         {
             var proto = new Preset2(realm.EmptyFunctionPrototypeShape);
             proto.AddProperty("constructor", new JsValue(f), PropertyFlags.Hidden);
@@ -122,7 +138,7 @@ public static partial class Op
     public static JsValue MakeArrow(FunctionCode code, JsValue[] env, ScriptFunction current, JsValue name)
     {
         var realm = current.Realm;
-        var f = new ScriptFunction(FunctionShape(realm), realm, code, env);
+        var f = new ScriptFunction(FunctionShape(realm, code), realm, code, env);
         var outer = current.Code.Kind == FunctionKind.Arrow ? current.Outer : current;
         f.Outer = outer;
         f.HomeObject = outer?.HomeObject;
@@ -133,16 +149,17 @@ public static partial class Op
     /// <summary>A method, getter or setter of a literal or class: <paramref name="home"/> is where <c>super</c> starts.</summary>
     public static JsValue MakeMethod(FunctionCode code, JsValue[] env, Realm realm, JsObject home, object key)
     {
-        var f = new ScriptFunction(FunctionShape(realm), realm, code, env) { HomeObject = home };
+        var f = new ScriptFunction(FunctionShape(realm, code), realm, code, env) { HomeObject = home };
         string prefix = code.Kind switch { FunctionKind.Getter => "get", FunctionKind.Setter => "set", _ => null };
         f.InitLengthAndName(code.Length, JsFunction.NameFor(key, prefix));
+        AddGeneratorPrototype(f, realm);
         return new JsValue(f);
     }
 
     /// <summary>A class's field initializer or static block runner, sharing the class's elements for the field keys.</summary>
     public static JsValue MakeInitializer(FunctionCode code, JsValue[] env, Realm realm, JsObject home, ClassElements elements)
     {
-        var f = new ScriptFunction(FunctionShape(realm), realm, code, env) { HomeObject = home, Elements = elements };
+        var f = new ScriptFunction(FunctionShape(realm, code), realm, code, env) { HomeObject = home, Elements = elements };
         return new JsValue(f);
     }
 

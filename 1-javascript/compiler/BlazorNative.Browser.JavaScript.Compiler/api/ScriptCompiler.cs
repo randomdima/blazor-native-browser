@@ -150,9 +150,9 @@ public static class ScriptCompiler
                 return JsValue.Undefined;
             return a[0].O is string code ? realm.EvalEvaluator(realm, code, false) : a[0];
         });
-        realm.DynamicFunction = (r, parameters, body) =>
+        realm.DynamicFunction = (r, kind, parameters, body) =>
         {
-            string text = "(function anonymous(" + string.Join(",", parameters) + "\n) {\n" + body + "\n})";
+            string text = "(" + kind + " anonymous(" + string.Join(",", parameters) + "\n) {\n" + body + "\n})";
             var result = Compile(r, text, new CompileOptions { Lazy = false, InterruptChecks = options?.InterruptChecks ?? false }).Run();
             return (JsFunction)result.O;
         };

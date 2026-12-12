@@ -224,6 +224,8 @@ sealed partial class FunctionEmitter
 
     Kind EmitAssignment(AssignmentExpression ae, bool want)
     {
+        if (ae.Left is ObjectPattern or ArrayPattern)
+            return EmitPatternAssignment(ae, want);
         var target = (Expression)ae.Left;
         if (ae.Operator == Operator.Assignment)
         {

@@ -21,11 +21,13 @@ sealed partial class FunctionEmitter
     Label returnLabel;
     Scope scope;
 
-    public FunctionEmitter(CompilationUnit unit, FunctionInfo info)
+    /// <param name="bodyMode">Emit a suspending function's body method instead of the method its calls reach.</param>
+    public FunctionEmitter(CompilationUnit unit, FunctionInfo info, bool bodyMode = false)
     {
         this.unit = unit;
         this.info = info;
-        il = info.Method.GetILGenerator();
+        this.bodyMode = bodyMode;
+        il = (bodyMode ? info.BodyMethod : info.Method).GetILGenerator();
         strict = info.Strict;
     }
 
@@ -75,7 +77,7 @@ sealed partial class FunctionEmitter
 
     readonly Dictionary<Type, Stack<LocalBuilder>> temps = [];
 
-    LocalBuilder Temp(Type t) => temps.TryGetValue(t, out var s) && s.Count > 0 ? s.Pop() : il.DeclareLocal(t);
+    LocalBuilder Temp(Type t) => temps.TryGetValue(t, out var s) && s.Count > 0 ? s.Pop() : DeclareLocal(t);
 
     void Free(LocalBuilder local)
     {
@@ -94,15 +96,15 @@ sealed partial class FunctionEmitter
 
     public void Emit()
     {
-        constantsLocal = il.DeclareLocal(typeof(object[]));
-        realmLocal = il.DeclareLocal(typeof(Realm));
-        returnLocal = il.DeclareLocal(typeof(JsValue));
-        storeTemp = il.DeclareLocal(typeof(JsValue));
-        storeTempNumber = il.DeclareLocal(typeof(double));
+        constantsLocal = DeclareLocal(typeof(object[]));
+        realmLocal = DeclareLocal(typeof(Realm));
+        returnLocal = DeclareLocal(typeof(JsValue));
+        storeTemp = DeclareLocal(typeof(JsValue));
+        storeTempNumber = DeclareLocal(typeof(double));
         returnLabel = il.DefineLabel();
-        if (unit.Options.InferNumbers)
+        if (unit.Options.InferNumbers && !bodyMode)
             NumericInference.Run(info);
-        if (info.Code.IsConstructorKind)
+        if (info.Code.IsConstructorKind && !bodyMode)
             info.Code.ThisProperties = ThisProperties.Count(info);
 
         if (unit.Options.InterruptChecks)
@@ -114,10 +116,16 @@ sealed partial class FunctionEmitter
         Call(nameof(Op.CheckStack));
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldfld, R.CodeOfFunction);
-        il.Emit(OpCodes.Ldfld, R.Constants);
+        il.Emit(OpCodes.Ldfld, bodyMode ? R.BodyConstants : R.Constants);
         il.Emit(OpCodes.Stloc, constantsLocal);
         Undefined();
         il.Emit(OpCodes.Stloc, returnLocal);
+        if (bodyMode)
+        {
+            EmitBody();
+            info.Code.BodyConstants = constants.ToArray();
+            return;
+        }
         if (info.IsClassConstructor)
         {
             var ok = il.DefineLabel();
@@ -127,10 +135,16 @@ sealed partial class FunctionEmitter
             Call(nameof(Op.ThrowClassCall));
             il.MarkLabel(ok);
         }
-        EnterFunctionScope();
+        if (info.IsAsync && !info.IsGenerator)
+            EnterAsyncFunctionScope();
+        else
+            EnterFunctionScope();
 
         switch (info.Node)
         {
+            case not null when info.IsSuspending:
+                EmitStart();
+                break;
             case Script script:
                 EmitScriptBody(script);
                 break;
@@ -188,7 +202,7 @@ sealed partial class FunctionEmitter
                 il.Emit(OpCodes.Ldfld, typeof(Realm).GetField(nameof(Realm.GlobalObject)));
                 il.Emit(OpCodes.Newobj, R.ObjectValue);
             }
-            else if (!strict && info.Kind == FunctionKind.Normal)
+            else if (!strict && info.Kind is FunctionKind.Normal or FunctionKind.Method or FunctionKind.Getter or FunctionKind.Setter)
             {
                 il.Emit(OpCodes.Ldarg_1);
                 il.Emit(OpCodes.Ldarg_0);
@@ -211,6 +225,14 @@ sealed partial class FunctionEmitter
             LoadRealm();
             Call(nameof(Op.CreateArguments));
             StoreBinding(args, Kind.Value);
+        }
+        if (info.HasParameterExpressions && info.Node is IFunction complex)
+        {
+            EmitComplexParameters(complex);
+            InitializeScopeBindings(fs);
+            if (info.Kind != FunctionKind.Script)
+                HoistFunctions(fs);
+            return;
         }
         for (int i = 0; i < info.Parameters.Count; i++)
         {
@@ -248,6 +270,30 @@ sealed partial class FunctionEmitter
             HoistFunctions(fs);
     }
 
+    /// <summary>An async function's parameters: an error binding them rejects its promise instead of throwing
+    /// (EvaluateAsyncFunctionBody), so they are bound inside a try.</summary>
+    void EnterAsyncFunctionScope()
+    {
+        var bound = il.DefineLabel();
+        var failed = il.DefineLabel();
+        var error = DeclareLocal(typeof(Exception));
+        BeginTry();
+        EnterFunctionScope();
+        il.Emit(OpCodes.Leave, bound);
+        EndTryBody(null);
+        il.BeginCatchBlock(typeof(Exception));
+        il.Emit(OpCodes.Stloc, error);
+        il.Emit(OpCodes.Leave, failed);
+        il.EndExceptionBlock();
+        il.MarkLabel(failed);
+        il.Emit(OpCodes.Ldloc, error);
+        LoadRealm();
+        Call(nameof(Op.RejectedPromise));
+        il.Emit(OpCodes.Stloc, returnLocal);
+        il.Emit(OpCodes.Br, returnLabel);
+        il.MarkLabel(bound);
+    }
+
     bool ParameterHasDefault(int i) => info.Node is IFunction f && i < f.Params.Count && f.Params[i] is AssignmentPattern;
 
     /// <summary><c>function f(a = x)</c>: an undefined argument takes the default, evaluated in order.</summary>
@@ -283,7 +329,7 @@ sealed partial class FunctionEmitter
         emitParent();
         il.Emit(OpCodes.Newobj, R.ObjectValue);
         il.Emit(OpCodes.Stelem, R.V);
-        s.EnvironmentLocal = il.DeclareLocal(typeof(JsValue[]));
+        s.EnvironmentLocal = DeclareLocal(typeof(JsValue[]));
         il.Emit(OpCodes.Stloc, s.EnvironmentLocal);
     }
 
@@ -372,7 +418,7 @@ sealed partial class FunctionEmitter
     }
 
     /// <summary>The binding's storage: its environment slot, IL argument or local.</summary>
-    LocalBuilder LocalOf(Binding b) => b.Local ??= il.DeclareLocal(b.IsNumber ? typeof(double) : typeof(JsValue));
+    LocalBuilder LocalOf(Binding b) => b.Local ??= DeclareLocal(b.IsNumber ? typeof(double) : typeof(JsValue));
 
     /// <summary>Loads the environment array holding <paramref name="b"/>: this function's scope local, or a walk up
     /// from the closure's environment.</summary>
@@ -519,6 +565,12 @@ sealed partial class FunctionEmitter
         public LocalBuilder Iterator;
     }
 
+    /// <summary>A <c>for await</c> loop's body: leaving it awaits the iterator's <c>return()</c>.</summary>
+    sealed class AsyncIteratorRegion : Region
+    {
+        public LocalBuilder Iterator;
+    }
+
     sealed class LabelSet
     {
         public readonly List<string> Names = [];
@@ -545,6 +597,9 @@ sealed partial class FunctionEmitter
                 case IteratorRegion it:
                     il.Emit(OpCodes.Ldloc, it.Iterator);
                     Call(nameof(Op.ForOfClose));
+                    break;
+                case AsyncIteratorRegion ait:
+                    EmitAsyncIteratorClose(ait.Iterator);
                     break;
                 case FinallyRegion fin:
                     int k = fin.Exits.IndexOf(target);
@@ -690,6 +745,8 @@ sealed partial class FunctionEmitter
                 if (rs.Argument is not null)
                 {
                     EmitValue(rs.Argument);
+                    if (info.IsAsync && info.IsGenerator)
+                        EmitAwait();
                     il.Emit(OpCodes.Stloc, returnLocal);
                 }
                 else
@@ -814,7 +871,15 @@ sealed partial class FunctionEmitter
     {
         foreach (var d in vd.Declarations)
         {
-            var id = (Identifier)d.Id;
+            if (d.Id is not Identifier id)
+            {
+                var value = Temp(typeof(JsValue));
+                EmitValue(d.Init);
+                il.Emit(OpCodes.Stloc, value);
+                EmitPattern(d.Id, value, vd.Kind == VariableDeclarationKind.Var ? PatternMode.Var : PatternMode.Lexical);
+                Free(value);
+                continue;
+            }
             var b = id.UserData as Binding;
             if (d.Init is null)
             {
@@ -939,6 +1004,12 @@ sealed partial class FunctionEmitter
     {
         switch (left)
         {
+            case VariableDeclaration { Declarations: [{ Id: not Identifier } pd] } pvd:
+                EmitPattern(pd.Id, value, pvd.Kind == VariableDeclarationKind.Var ? PatternMode.Var : PatternMode.Lexical);
+                break;
+            case ObjectPattern or ArrayPattern:
+                EmitPattern(left, value, PatternMode.Assign);
+                break;
             case VariableDeclaration vd:
             {
                 var id = (Identifier)vd.Declarations[0].Id;
@@ -971,16 +1042,21 @@ sealed partial class FunctionEmitter
 
     void EmitForOf(ForOfStatement fo)
     {
+        if (fo.Await)
+        {
+            EmitForAwait(fo);
+            return;
+        }
         var loopScope = fo.UserData as Scope;
         var set = PushLabels(true);
-        var iterator = il.DeclareLocal(typeof(Op.ForOfIterator));
+        var iterator = DeclareLocal(typeof(Op.ForOfIterator));
         EnterScope(loopScope);
         EmitValue(fo.Right);
         LoadRealm();
         Call(nameof(Op.ForOfStart));
         il.Emit(OpCodes.Stloc, iterator);
         ExitScope(loopScope);
-        var value = il.DeclareLocal(typeof(JsValue));
+        var value = DeclareLocal(typeof(JsValue));
         // The continue target sits inside the iterator's region (no close) but outside the body's try.
         il.MarkLabel(set.Continue.Label);
         InterruptCheck();
@@ -991,14 +1067,13 @@ sealed partial class FunctionEmitter
         var region = new IteratorRegion { Iterator = iterator, TryDepth = tryDepth };
         regions.Add(region);
         set.Continue.ContextDepth = regions.Count;
-        il.BeginExceptionBlock();
-        tryDepth++;
+        var protectedBody = BeginTry();
         EnterScope(loopScope);
         EmitLoopTarget(fo.Left, value);
         EmitStatement(fo.Body);
         ExitScope(loopScope);
         il.Emit(OpCodes.Leave, set.Continue.Label);
-        tryDepth--;
+        EndTryBody(protectedBody);
         regions.Remove(region);
         il.BeginCatchBlock(typeof(Exception));
         il.Emit(OpCodes.Pop);
@@ -1007,6 +1082,102 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Rethrow);
         il.EndExceptionBlock();
         PopLabels(set);
+    }
+
+    /// <summary><c>for await (… of …)</c> (ECMA-262 §14.7.5.7): each step awaits <c>next()</c>'s result; leaving early
+    /// awaits <c>return()</c>'s, and a throw from the body awaits it too but keeps the error.</summary>
+    void EmitForAwait(ForOfStatement fo)
+    {
+        var loopScope = fo.UserData as Scope;
+        var set = PushLabels(true);
+        var iterator = DeclareLocal(typeof(IteratorBuiltins.Record));
+        EnterScope(loopScope);
+        EmitValue(fo.Right);
+        LoadRealm();
+        Call(nameof(Op.GetAsyncIterator));
+        il.Emit(OpCodes.Stloc, iterator);
+        ExitScope(loopScope);
+        var value = DeclareLocal(typeof(JsValue));
+        var error = DeclareLocal(typeof(Exception));
+        var thrown = il.DefineLabel();
+        il.MarkLabel(set.Continue.Label);
+        InterruptCheck();
+        il.Emit(OpCodes.Ldloc, iterator);
+        Call(nameof(Op.AsyncIteratorNext));
+        EmitAwait();
+        il.Emit(OpCodes.Stloc, value);
+        il.Emit(OpCodes.Ldloc, iterator);
+        il.Emit(OpCodes.Ldloc, value);
+        Call(nameof(Op.AsyncIteratorDone));
+        il.Emit(OpCodes.Brtrue, set.Break.Label);
+        il.Emit(OpCodes.Ldloc, value);
+        Call(nameof(Op.IteratorResultValue));
+        il.Emit(OpCodes.Stloc, value);
+        var region = new AsyncIteratorRegion { Iterator = iterator, TryDepth = tryDepth };
+        regions.Add(region);
+        set.Continue.ContextDepth = regions.Count;
+        var protectedBody = BeginTry();
+        EnterScope(loopScope);
+        EmitLoopTarget(fo.Left, value);
+        EmitStatement(fo.Body);
+        ExitScope(loopScope);
+        il.Emit(OpCodes.Leave, set.Continue.Label);
+        EndTryBody(protectedBody);
+        regions.Remove(region);
+        il.BeginCatchBlock(typeof(Exception));
+        il.Emit(OpCodes.Stloc, error);
+        il.Emit(OpCodes.Leave, thrown);
+        il.EndExceptionBlock();
+        il.MarkLabel(thrown);
+        // AsyncIteratorClose with a throw completion: return()'s own failures, sync or awaited, give way to the error.
+        var rethrow = il.DefineLabel();
+        il.Emit(OpCodes.Ldloc, error);
+        LoadRealm();
+        Call(nameof(Op.CatchValue));
+        il.Emit(OpCodes.Pop);
+        il.Emit(OpCodes.Ldloc, iterator);
+        Call(nameof(Op.AsyncIteratorReturnAfterThrow));
+        il.Emit(OpCodes.Stloc, value);
+        il.Emit(OpCodes.Ldloc, value);
+        il.Emit(OpCodes.Ldfld, R.O);
+        il.Emit(OpCodes.Ldsfld, typeof(Tag).GetField(nameof(Tag.Hole)));
+        il.Emit(OpCodes.Beq, rethrow);
+        var swallow = BeginTry();
+        il.Emit(OpCodes.Ldloc, value);
+        EmitAwait();
+        il.Emit(OpCodes.Pop);
+        il.Emit(OpCodes.Leave, rethrow);
+        EndTryBody(swallow);
+        il.BeginCatchBlock(typeof(Exception));
+        LoadRealm();
+        Call(nameof(Op.CatchValue));
+        il.Emit(OpCodes.Pop);
+        il.Emit(OpCodes.Leave, rethrow);
+        il.EndExceptionBlock();
+        il.MarkLabel(rethrow);
+        il.Emit(OpCodes.Ldloc, error);
+        Call(nameof(Op.Rethrow));
+        PopLabels(set);
+    }
+
+    /// <summary>Closes a <c>for await</c> iterator left by <c>break</c>, <c>continue</c> or <c>return</c>: awaits
+    /// <c>return()</c>'s result, which must be an object.</summary>
+    void EmitAsyncIteratorClose(LocalBuilder iterator)
+    {
+        var none = il.DefineLabel();
+        var done = il.DefineLabel();
+        il.Emit(OpCodes.Ldloc, iterator);
+        Call(nameof(Op.AsyncIteratorReturn));
+        il.Emit(OpCodes.Dup);
+        il.Emit(OpCodes.Ldfld, R.O);
+        il.Emit(OpCodes.Ldsfld, typeof(Tag).GetField(nameof(Tag.Hole)));
+        il.Emit(OpCodes.Beq, none);
+        EmitAwait();
+        Call(nameof(Op.AsyncIteratorReturnResult));
+        il.Emit(OpCodes.Br, done);
+        il.MarkLabel(none);
+        il.Emit(OpCodes.Pop);
+        il.MarkLabel(done);
     }
 
     void EmitTry(TryStatement ts)
@@ -1018,21 +1189,20 @@ sealed partial class FunctionEmitter
         {
             // finally lowered by hand: the protected part's exits go through the finally code, then on to where they
             // were going (a return, break or continue in the finally code overrides them, as in JavaScript).
-            var region = new FinallyRegion { Finally = il.DefineLabel(), Exit = il.DeclareLocal(typeof(int)), TryDepth = tryDepth };
-            var exception = il.DeclareLocal(typeof(Exception));
+            var region = new FinallyRegion { Finally = il.DefineLabel(), Exit = DeclareLocal(typeof(int)), TryDepth = tryDepth };
+            var exception = DeclareLocal(typeof(Exception));
             il.Emit(OpCodes.Ldc_I4_0);
             il.Emit(OpCodes.Stloc, region.Exit);
             il.Emit(OpCodes.Ldnull);
             il.Emit(OpCodes.Stloc, exception);
             regions.Add(region);
-            il.BeginExceptionBlock();
-            tryDepth++;
+            var protectedPart = BeginTry();
             if (ts.Handler is not null)
                 EmitTryCatch(ts);
             else
                 EmitStatement(ts.Block);
             il.Emit(OpCodes.Leave, region.Finally);
-            tryDepth--;
+            EndTryBody(protectedPart);
             regions.Remove(region);
             il.BeginCatchBlock(typeof(Exception));
             il.Emit(OpCodes.Stloc, exception);
@@ -1077,34 +1247,61 @@ sealed partial class FunctionEmitter
     void EmitTryCatch(TryStatement ts)
     {
         var end = il.DefineLabel();
-        int depth = tryDepth;
-        il.BeginExceptionBlock();
-        tryDepth++;
+        var block = BeginTry();
         EmitStatement(ts.Block);
         il.Emit(OpCodes.Leave, end);
+        EndTryBody(block);
         il.BeginCatchBlock(typeof(Exception));
         LoadRealm();
         Call(nameof(Op.CatchValue));
         var cc = ts.Handler;
+        if (bodyMode)
+        {
+            // A handler cannot be resumed into: the catch block runs after it, as code a suspension may sit in.
+            var caught = DeclareLocal(typeof(JsValue));
+            var handler = il.DefineLabel();
+            il.Emit(OpCodes.Stloc, caught);
+            il.Emit(OpCodes.Leave, handler);
+            il.EndExceptionBlock();
+            il.MarkLabel(handler);
+            il.Emit(OpCodes.Ldloc, caught);
+            EmitCatchBody(cc);
+            il.MarkLabel(end);
+            return;
+        }
+        tryDepth++;
+        EmitCatchBody(cc);
+        il.Emit(OpCodes.Leave, end);
+        tryDepth--;
+        il.EndExceptionBlock();
+        il.MarkLabel(end);
+    }
+
+    /// <summary>The catch clause with the thrown value on the stack: its parameter bound, then its block.</summary>
+    void EmitCatchBody(CatchClause cc)
+    {
         var cs = cc.UserData as Scope;
         EnterScope(cs);
         if (cc.Param is Identifier pid)
             StoreBinding((Binding)pid.UserData, Kind.Value);
+        else if (cc.Param is not null)
+        {
+            var thrown = Temp(typeof(JsValue));
+            il.Emit(OpCodes.Stloc, thrown);
+            EmitPattern(cc.Param, thrown, PatternMode.Binding);
+            Free(thrown);
+        }
         else
             il.Emit(OpCodes.Pop);
         EmitStatement(cc.Body);
         ExitScope(cs);
-        il.Emit(OpCodes.Leave, end);
-        tryDepth = depth;
-        il.EndExceptionBlock();
-        il.MarkLabel(end);
     }
 
     void EmitSwitch(SwitchStatement sw)
     {
         var set = PushLabels(false);
         set.Names.Add("<switch>");
-        var discriminant = il.DeclareLocal(typeof(JsValue));
+        var discriminant = DeclareLocal(typeof(JsValue));
         EmitValue(sw.Discriminant);
         il.Emit(OpCodes.Stloc, discriminant);
         var switchScope = sw.UserData as Scope;
@@ -1120,8 +1317,20 @@ sealed partial class FunctionEmitter
                 defaultIndex = i;
                 continue;
             }
-            il.Emit(OpCodes.Ldloc, discriminant);
-            EmitValue(c.Test);
+            if (NeedsSpill(c.Test))
+            {
+                var test = Temp(typeof(JsValue));
+                EmitValue(c.Test);
+                il.Emit(OpCodes.Stloc, test);
+                il.Emit(OpCodes.Ldloc, discriminant);
+                il.Emit(OpCodes.Ldloc, test);
+                Free(test);
+            }
+            else
+            {
+                il.Emit(OpCodes.Ldloc, discriminant);
+                EmitValue(c.Test);
+            }
             Call(nameof(Op.StrictEquals));
             il.Emit(OpCodes.Brtrue, bodies[i]);
         }

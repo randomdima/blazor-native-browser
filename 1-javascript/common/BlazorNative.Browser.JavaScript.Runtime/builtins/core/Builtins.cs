@@ -17,6 +17,7 @@ static class Builtins
         SymbolBuiltins.Install(r);
         IteratorBuiltins.Install(r);
         AsyncIteratorBuiltins.Install(r);
+        GeneratorBuiltins.Install(r);
         ArrayBuiltins.Install(r);
         StringBuiltins.Install(r);
         NumberBuiltins.Install(r);

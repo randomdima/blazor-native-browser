@@ -45,6 +45,8 @@ public sealed class FunctionCode
     public string Name;
     public FunctionKind Kind;
     public bool Strict;
+    /// <summary>A generator, an async function or both: its calls bind the parameters and start <see cref="Body"/>.</summary>
+    public bool IsGenerator, IsAsync;
     /// <summary>The <c>length</c> property: parameters before the first with a default.</summary>
     public int Length;
     /// <summary>How many arguments the compiled method takes as IL arguments, or <see cref="ArraySignature"/>.</summary>
@@ -56,6 +58,9 @@ public sealed class FunctionCode
     public object Pending;
     /// <summary>The objects the compiled method refers to: inline caches, strings, nested functions' code.</summary>
     public object[] Constants;
+    /// <summary>A suspending function's body method (a <see cref="CodeBody"/>) and its constants; made with <see cref="Delegate"/>.</summary>
+    public Delegate Body;
+    public object[] BodyConstants;
     /// <summary>The source text, for <c>Function.prototype.toString</c>.</summary>
     public string Source;
     public int SourceStart, SourceEnd;
@@ -63,7 +68,7 @@ public sealed class FunctionCode
     /// <summary>The properties a constructor's body assigns on <c>this</c> (and a class's fields): its instances' preset size.</summary>
     public int ThisProperties;
 
-    public bool IsConstructorKind => Kind is FunctionKind.Normal or FunctionKind.BaseConstructor or FunctionKind.DerivedConstructor;
+    public bool IsConstructorKind => Kind is FunctionKind.Normal or FunctionKind.BaseConstructor or FunctionKind.DerivedConstructor && !IsGenerator && !IsAsync;
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     public Delegate Compile()
@@ -77,6 +82,12 @@ public sealed class FunctionCode
             }
             return Delegate;
         }
+    }
+
+    public Delegate CompileBody()
+    {
+        Compile();
+        return Body;
     }
 
     public string SourceText => Source is null ? $"function {Name}() {{ [native code] }}" : Source.Substring(SourceStart, SourceEnd - SourceStart);

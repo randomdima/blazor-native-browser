@@ -85,6 +85,7 @@ static class PreParser
         int parameterDepth = 0;
         string prev = null, prevIdentifier = null;
         bool prevIsName = false, prevIsUpdate = false, ambiguous = false;
+        int prevStart = 0, prevEnd = 0;
         while (true)
         {
             Token t;
@@ -164,7 +165,9 @@ static class PreParser
             if (state == Header.None && t.Kind == TokenKind.Keyword && (string)t.Value == "function" && prev is not ("." or "?."))
             {
                 ambiguous = prevIsName ? prev is "static" or "get" or "set" or "async" : prev is "{" or "," or "}" or ";";
-                candidate = new LazyFunction { Start = t.Start };
+                // `async function` starts at `async` (no line break between them), so the re-parse sees an async function.
+                bool isAsync = prev == "async" && prevIsName && source.AsSpan(prevEnd, t.Start - prevEnd).IndexOfAny('\n', '\r') < 0;
+                candidate = new LazyFunction { Start = isAsync ? prevStart : t.Start };
                 state = Header.AfterFunction;
                 goto Next;
             }
@@ -183,6 +186,8 @@ static class PreParser
         Next:
             prev = punct ?? t.Value as string;
             prevIsName = isName;
+            prevStart = t.Start;
+            prevEnd = t.End;
         }
         return open.Count == 0 && braces.Count == 0 ? top : [];
     }

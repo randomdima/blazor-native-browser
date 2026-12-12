@@ -58,6 +58,9 @@ sealed class Binding
     public List<int> References;
 
     public bool IsLexical => Kind is BindingKind.Let or BindingKind.Const or BindingKind.Class or BindingKind.ClassInner;
+    /// <summary>Has a temporal dead zone: a lexical binding, or a parameter of a list with parameter expressions (an
+    /// earlier default may read a later parameter before it is bound).</summary>
+    public bool HasTdz => IsLexical || Kind == BindingKind.Parameter && DeclarationEnd > 0;
     public bool IsConst => Kind is BindingKind.Const or BindingKind.ClassInner;
 
     public override string ToString() => $"{Name}:{Kind}{(Captured ? " captured" : "")}{(IsNumber ? " number" : "")}";
@@ -119,6 +122,15 @@ sealed class FunctionInfo
     public readonly List<Binding> Parameters = [];
     public Binding This, NewTarget, Arguments;
     public bool UsesArguments;
+    public bool IsGenerator, IsAsync;
+    /// <summary>A generator or async function: its body runs in a method of its own that suspends (Browser-Plan §4.1).</summary>
+    public bool IsSuspending => IsGenerator || IsAsync;
+    /// <summary>The last parameter is a rest element.</summary>
+    public bool HasRest;
+    /// <summary>Defaults, patterns or a rest element in the parameter list.</summary>
+    public bool HasParameterExpressions;
+    /// <summary>A suspending function's body method (<see cref="Method"/> binds the parameters and starts it).</summary>
+    public DynamicMethod BodyMethod;
     /// <summary>A class constructor with no source: <c>constructor(...args) { super(...args) }</c> or empty.</summary>
     public bool IsDefaultConstructor;
     /// <summary>For a class constructor or initializer: the class.</summary>
@@ -136,7 +148,7 @@ sealed class FunctionInfo
     public readonly List<Scope> AllScopes = [];
 
     public bool IsArrow => Kind == FunctionKind.Arrow;
-    public bool UsesArgumentArray => UsesArguments || Parameters.Count > FunctionCode.MaxRegisterParameters || IsDefaultConstructor && Kind == FunctionKind.DerivedConstructor;
+    public bool UsesArgumentArray => UsesArguments || HasRest || Parameters.Count > FunctionCode.MaxRegisterParameters || IsDefaultConstructor && Kind == FunctionKind.DerivedConstructor;
     public bool IsClassConstructor => Kind is FunctionKind.BaseConstructor or FunctionKind.DerivedConstructor;
 
     /// <summary>The nearest non-arrow function: the owner of <c>this</c>, <c>new.target</c> and <c>arguments</c>.</summary>

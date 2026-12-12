@@ -8,7 +8,7 @@ namespace BlazorNative.Browser.JavaScript.Compiler;
 /// temporal-dead-zone checks. One analysis covers a function and the functions nested in it that were parsed with it;
 /// a lazily parsed function is analysed at its first call, against its enclosing scopes as they were compiled.
 /// </summary>
-sealed class Analyzer
+sealed partial class Analyzer
 {
     readonly CompilationUnit unit;
     readonly Skeleton skeleton;
@@ -62,7 +62,8 @@ sealed class Analyzer
         {
             case VariableDeclaration { Kind: VariableDeclarationKind.Var } vd:
                 foreach (var d in vd.Declarations)
-                    DeclareVar(target, (Identifier)d.Id, d.End);
+                    foreach (var id in BoundNames(d.Id))
+                        DeclareVar(target, id, d.End);
                 break;
             case BlockStatement b:
                 foreach (var s in b.Body)
@@ -132,8 +133,8 @@ sealed class Analyzer
         {
             case VariableDeclaration { Kind: VariableDeclarationKind.Let or VariableDeclarationKind.Const } vd:
                 foreach (var d in vd.Declarations)
+                foreach (var id in BoundNames(d.Id))
                 {
-                    var id = (Identifier)d.Id;
                     if (target.Kind == ScopeKind.Script)
                     {
                         var g = unit.Globals(function);
@@ -208,7 +209,7 @@ sealed class Analyzer
         if (b.Scope.Function != function)
         {
             b.Captured = true;
-            if (b.IsLexical && !b.NeedsTdz)
+            if (b.HasTdz && !b.NeedsTdz)
             {
                 var f = function;
                 while (f.Parent is not null && f.Parent != b.Scope.Function)
@@ -217,7 +218,7 @@ sealed class Analyzer
                     b.NeedsTdz = true;
             }
         }
-        else if (b.IsLexical && (position < b.DeclarationEnd || b.Scope.Kind == ScopeKind.Switch))
+        else if (b.HasTdz && (position < b.DeclarationEnd || b.Scope.Kind == ScopeKind.Switch))
             b.NeedsTdz = true;
     }
 
@@ -318,9 +319,12 @@ sealed class Analyzer
             case VariableDeclaration vd:
                 foreach (var d in vd.Declarations)
                 {
-                    if (d.Id is not Identifier id)
-                        throw new NotSupportedException("destructuring declarations (JS3)");
                     Visit(d.Init);
+                    if (d.Id is not Identifier id)
+                    {
+                        VisitPattern(d.Id, declaration: true);
+                        continue;
+                    }
                     if (d.Init is not null || vd.Kind != VariableDeclarationKind.Var)
                         Write(id, d, declaration: true);
                     else
@@ -360,7 +364,7 @@ sealed class Analyzer
                 else if (ae.Left is MemberExpression)
                     Visit(ae.Left);
                 else
-                    throw new NotSupportedException("destructuring assignment (JS3)");
+                    VisitPattern(ae.Left, declaration: false);
                 Visit(ae.Right);
                 return;
             case UpdateExpression ue:
@@ -378,7 +382,10 @@ sealed class Analyzer
                 foreach (var p in oe.Properties)
                 {
                     if (p is not Property prop)
-                        throw new NotSupportedException("object spread (JS3)");
+                    {
+                        Visit(p);
+                        continue;
+                    }
                     if (prop.Computed)
                         Visit(prop.Key);
                     if (prop.Value is FunctionExpression method && (prop.Method || prop.Kind is PropertyKind.Get or PropertyKind.Set))
@@ -420,8 +427,6 @@ sealed class Analyzer
                 ForInOf(fi, fi.Left, fi.Right, fi.Body);
                 return;
             case ForOfStatement fo:
-                if (fo.Await)
-                    throw new NotSupportedException("for await (JS3)");
                 ForInOf(fo, fo.Left, fo.Right, fo.Body);
                 return;
             case SwitchStatement sw:
@@ -451,7 +456,11 @@ sealed class Analyzer
                     (b.Writes ??= []).Add(cc);
                 }
                 else if (cc.Param is not null)
-                    throw new NotSupportedException("destructuring catch parameter (JS3)");
+                {
+                    foreach (var id in BoundNames(cc.Param))
+                        s.Declare(id.Name, BindingKind.CatchParameter, cc.Start);
+                    VisitPattern(cc.Param, declaration: true);
+                }
                 Visit(cc.Body);
                 scope = saved;
                 return;
@@ -472,10 +481,6 @@ sealed class Analyzer
                 return;
             case WithStatement:
                 throw new NotSupportedException("with (JS7)");
-            case YieldExpression or AwaitExpression:
-                throw new NotSupportedException("generators and async functions (JS3)");
-            case SpreadElement:
-                throw new NotSupportedException("spread (JS3)");
             case ImportExpression:
                 throw new NotSupportedException("import() (JS4)");
         }
@@ -498,18 +503,19 @@ sealed class Analyzer
         if (left is VariableDeclaration decl)
         {
             var d = decl.Declarations[0];
-            if (d.Id is not Identifier id)
-                throw new NotSupportedException("destructuring in for-in/of (JS3)");
             if (d.Init is not null)
                 throw new NotSupportedException("for-in initializer (Annex B, JS7)");
-            Write(id, loop, declaration: true);
+            if (d.Id is Identifier id)
+                Write(id, loop, declaration: true);
+            else
+                VisitPattern(d.Id, declaration: true);
         }
         else if (left is Identifier lid)
             Write(lid, loop);
         else if (left is MemberExpression)
             Visit(left);
         else
-            throw new NotSupportedException("destructuring in for-in/of (JS3)");
+            VisitPattern(left, declaration: false);
         Visit(body);
         scope = saved;
     }
@@ -552,9 +558,9 @@ sealed class Analyzer
     FunctionInfo Function(Node node, string name, FunctionKind kind)
     {
         var f = (IFunction)node;
-        if (f.Generator || f.Async)
-            throw new NotSupportedException("generators and async functions (JS3)");
         var info = NewFunction(node, name, kind);
+        info.IsGenerator = f.Generator;
+        info.IsAsync = f.Async;
         if (f.Body is FunctionBody body && body.Strict)
             info.Strict = true;
         info.Lazy = skeleton?.LazyOf(f);
@@ -587,28 +593,7 @@ sealed class Analyzer
             fe.Id.UserData = b;
             info.Scope.Parent = self;
         }
-        int length = 0;
-        bool sawDefault = false;
-        foreach (var p in f.Params)
-        {
-            Identifier pid;
-            if (p is Identifier plain)
-                pid = plain;
-            else if (p is AssignmentPattern { Left: Identifier dl } ap)
-            {
-                pid = dl;
-                sawDefault = true;
-                Visit(ap.Right);
-            }
-            else
-                throw new NotSupportedException("destructuring or rest parameters (JS3)");
-            if (!sawDefault)
-                length++;
-            var b = info.Scope.Declare(pid.Name, BindingKind.Parameter, 0);
-            pid.UserData = b;
-            info.Parameters.Add(b);
-        }
-        info.Code.Length = length;
+        DeclareParameters(info, f);
         if (f.Body is FunctionBody body)
         {
             foreach (var s in body.Body)
@@ -636,6 +621,13 @@ sealed class Analyzer
     /// with it is analysed, since a function analysed later may still mark bindings captured.</summary>
     public static void LayOut(FunctionInfo info)
     {
+        // A suspending function binds its parameters in one method and runs its body in another: the function scope's
+        // bindings (and a function expression's own name) live in environments both reach.
+        if (info.IsSuspending)
+            foreach (var s in info.AllScopes)
+                if (s == info.Scope || s.Node is Identifier)
+                    foreach (var b in s.Bindings)
+                        b.Captured = true;
         foreach (var s in info.AllScopes)
         {
             foreach (var b in s.Bindings)

@@ -75,7 +75,12 @@ static class FunctionBuiltins
         return true;
     }
 
-    static JsObject CreateDynamic(Realm r, ReadOnlySpan<JsValue> args, JsObject newTarget)
+    static JsObject CreateDynamic(Realm r, ReadOnlySpan<JsValue> args, JsObject newTarget) =>
+        CreateDynamic(r, args, newTarget, "function", r.FunctionConstructor, static realm => realm.FunctionPrototype);
+
+    /// <summary>CreateDynamicFunction (§20.2.1.1.1) for <paramref name="kind"/>: <c>function</c>, <c>function*</c>,
+    /// <c>async function</c> or <c>async function*</c>, with <paramref name="fallback"/> its constructor's prototype.</summary>
+    internal static JsObject CreateDynamic(Realm r, ReadOnlySpan<JsValue> args, JsObject newTarget, string kind, JsFunction constructor, Func<Realm, JsObject> fallback)
     {
         var parameters = new string[Math.Max(0, args.Length - 1)];
         for (int i = 0; i < parameters.Length; i++)
@@ -83,9 +88,9 @@ static class FunctionBuiltins
         string body = args.Length > 0 ? Conversions.ToString(args[^1]) : "";
         if (r.DynamicFunction is null)
             throw JsException.Error(ErrorKind.EvalError, "Code generation from strings is not available");
-        var f = r.DynamicFunction(r, parameters, body);
-        if (newTarget is not null && newTarget != r.FunctionConstructor)
-            f.SetPrototypeOf(PrototypeFrom(newTarget, r, static realm => realm.FunctionPrototype));
+        var f = r.DynamicFunction(r, kind, parameters, body);
+        if (newTarget is not null && newTarget != constructor)
+            f.SetPrototypeOf(PrototypeFrom(newTarget, r, fallback));
         return f;
     }
 }

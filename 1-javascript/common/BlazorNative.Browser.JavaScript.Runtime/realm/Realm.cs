@@ -40,6 +40,9 @@ public sealed partial class Realm
     /// <summary>%ArrayIteratorPrototype%.next as installed: a <c>for-of</c> over an array walks it directly while it is.</summary>
     public JsFunction ArrayIteratorNext;
     public JsObject PromisePrototype, AsyncIteratorPrototype, AsyncFromSyncIteratorPrototype;
+    /// <summary>%GeneratorFunction.prototype% and its <c>prototype</c> (%GeneratorPrototype%); the async and async
+    /// generator kinds likewise.</summary>
+    public JsObject GeneratorFunctionPrototype, GeneratorPrototype, AsyncFunctionPrototype, AsyncGeneratorFunctionPrototype, AsyncGeneratorPrototype;
     public JsFunction PromiseConstructor;
     /// <summary>Where this realm's promise jobs go; realms of one agent share one.</summary>
     public IJobQueue Jobs = new MicrotaskQueue();
@@ -59,8 +62,9 @@ public sealed partial class Realm
     public Func<Realm, string, bool, JsValue> EvalEvaluator;
     /// <summary>%eval%: a call to it by the name <c>eval</c> is a direct eval.</summary>
     public JsFunction EvalFunction;
-    /// <summary>Compiles <c>new Function(params, body)</c>; set by the compiler's host.</summary>
-    public Func<Realm, string[], string, JsFunction> DynamicFunction;
+    /// <summary>Compiles <c>new Function(params, body)</c> and its generator and async kinds (the keyword prefix:
+    /// <c>function</c>, <c>function*</c>, <c>async function</c>, <c>async function*</c>); set by the compiler's host.</summary>
+    public Func<Realm, string, string[], string, JsFunction> DynamicFunction;
 
     /// <summary>The lowest stack address compiled code may reach without the runtime's stack check (Op.CheckStack).</summary>
     public nuint StackLimit;

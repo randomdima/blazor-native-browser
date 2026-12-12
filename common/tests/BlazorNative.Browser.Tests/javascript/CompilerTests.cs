@@ -3,7 +3,8 @@ using BlazorNative.Browser.JavaScript.Compiler;
 
 namespace BlazorNative.Browser.Tests.JavaScript;
 
-/// <summary>Scripts compiled and run, eagerly and with the lazy pre-parse, each must give the same result.</summary>
+/// <summary>Scripts compiled and run, eagerly and with the lazy pre-parse, each must give the same result; async code
+/// in the order V8 runs it.</summary>
 public class CompilerTests
 {
     static string Run(string source, bool lazy)
@@ -28,6 +29,12 @@ public class CompilerTests
     [InlineData("'use strict'; var e; try { undefinedName; } catch (x) { e = x; } e instanceof ReferenceError", "true")]
     [InlineData("function outer() { var n = 0; function inc() { n++; } inc(); inc(); return n; } outer()", "2")]
     [InlineData("(1.5).toFixed(2) + ',' + (255).toString(16) + ',' + 1e21 + ',' + 0.000001", "1.50,ff,1e+21,0.000001")]
+    [InlineData("var [a, , b = 5, ...r] = [1, 2, undefined, 4, 6]; var { x, y: { z }, ...o } = { x: 1, y: { z: 2 }, w: 3 }; [a, b, r, x, z, o.w].join()", "1,5,4,6,1,2,3")]
+    [InlineData("function f(a, { b } = { b: 2 }, ...c) { return a + b + c.length; } f(1, undefined, 7, 8) + Math.max(...[3, 9])", "14")]
+    [InlineData("var o = { m() { return this.v; }, v: 4 }; [o?.m(), o.n?.(), null?.x, (o?.m)()].join()", "4,,,4")]
+    [InlineData("function* g(n) { try { for (var i = 0; i < n; i++) yield i * 2; } finally { g.done = 1; } } [...g(3)].join() + g.done", "0,2,41")]
+    [InlineData("function* g() { var x = yield 1; try { yield x; } finally { return 9; } } var it = g(); it.next(); it.next(5).value + it.return(0).value", "14")]
+    [InlineData("function* inner() { yield 1; return 2; } function* outer() { var r = yield* inner(); yield r; } [...outer()].join()", "1,2")]
     public void Runs(string source, string expected)
     {
         Assert.Equal(expected, Run(source, lazy: false));
@@ -67,5 +74,23 @@ public class CompilerTests
     {
         var result = Run("function f(n) { return f(n + 1); } var r; try { f(0); } catch (e) { r = e instanceof RangeError; } r", lazy: false);
         Assert.Equal("true", result);
+    }
+
+    [Fact]
+    public void AsyncFunctionsAndGeneratorsRunFromTheJobQueue()
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        ScriptCompiler.Evaluate(realm, """
+            var log = [];
+            async function f(v) { var w = await v; log.push('f' + w); return w * 2; }
+            async function* g() { yield 1; yield await Promise.resolve(2); }
+            f(21).then(v => log.push('then' + v));
+            (async () => { for await (const v of g()) log.push('g' + v); try { await Promise.reject(3); } catch (e) { log.push('c' + e); } })();
+            log.push('sync');
+            """);
+        Assert.Equal("sync", Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, "log.join()")));
+        ((MicrotaskQueue)realm.Jobs).RunJobs();
+        Assert.Equal("sync,f21,then42,g1,g2,c3", Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, "log.join()")));
     }
 }

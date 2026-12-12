@@ -44,9 +44,9 @@ sealed partial class FunctionEmitter
             il.Emit(OpCodes.Stloc, ctorParent);
         }
 
-        var f = il.DeclareLocal(typeof(JsValue));
-        var proto = il.DeclareLocal(typeof(JsObject));
-        var fObject = il.DeclareLocal(typeof(JsObject));
+        var f = DeclareLocal(typeof(JsValue));
+        var proto = DeclareLocal(typeof(JsObject));
+        var fObject = DeclareLocal(typeof(JsObject));
         EmitConstant(ci.Constructor.Code);
         EmitParentEnvironment();
         LoadRealm();
@@ -74,7 +74,7 @@ sealed partial class FunctionEmitter
         int instanceKeyCount = ci.InstanceInitializer?.Elements.Count(e => e.KeyIndex >= 0) ?? 0;
         if (instanceKeyCount > 0)
         {
-            instanceKeys = il.DeclareLocal(typeof(object[]));
+            instanceKeys = DeclareLocal(typeof(object[]));
             il.Emit(OpCodes.Ldc_I4, instanceKeyCount);
             il.Emit(OpCodes.Newarr, typeof(object));
             il.Emit(OpCodes.Stloc, instanceKeys);
@@ -125,7 +125,7 @@ sealed partial class FunctionEmitter
                     LocalBuilder keys;
                     if (pd.Static)
                     {
-                        keys = staticKeys[owner] = il.DeclareLocal(typeof(object[]));
+                        keys = staticKeys[owner] = DeclareLocal(typeof(object[]));
                         il.Emit(OpCodes.Ldc_I4_1);
                         il.Emit(OpCodes.Newarr, typeof(object));
                         il.Emit(OpCodes.Stloc, keys);

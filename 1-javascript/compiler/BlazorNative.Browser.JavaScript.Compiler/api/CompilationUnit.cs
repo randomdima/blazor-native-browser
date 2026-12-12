@@ -65,6 +65,8 @@ sealed class CompilationUnit
             Name = info.Name,
             Kind = info.Kind,
             Strict = info.Strict,
+            IsGenerator = info.IsGenerator,
+            IsAsync = info.IsAsync,
             Compiler = Compile,
             Pending = info,
             Source = Source,
@@ -148,12 +150,19 @@ sealed class CompilationUnit
         int signature = info.UsesArgumentArray ? FunctionCode.ArraySignature : info.Parameters.Count;
         info.Code.Signature = signature;
         info.Method = new DynamicMethod("js:" + (info.Name.Length == 0 ? "anonymous" : info.Name), typeof(JsValue), R.ParameterTypes(signature), typeof(CompilationUnit).Module, skipVisibility: true);
+        if (info.IsSuspending)
+            info.BodyMethod = new DynamicMethod(info.Method.Name + "*", typeof(JsValue), R.BodyParameterTypes, typeof(CompilationUnit).Module, skipVisibility: true);
         depth++;
         try
         {
             var emitter = new FunctionEmitter(this, info);
             emitter.Emit();
             Statistics.IlBytes += info.Method.GetILGenerator().ILOffset;
+            if (info.IsSuspending)
+            {
+                new FunctionEmitter(this, info, bodyMode: true).Emit();
+                Statistics.IlBytes += info.BodyMethod.GetILGenerator().ILOffset;
+            }
         }
         finally
         {
@@ -220,6 +229,8 @@ sealed class CompilationUnit
             return;
         foreach (var f in unfinished)
         {
+            if (f.BodyMethod is not null)
+                f.Code.Body = f.BodyMethod.CreateDelegate(typeof(CodeBody));
             f.Code.Delegate = f.Method.CreateDelegate(R.DelegateType(f.Code.Signature));
             f.Code.Pending = null;
         }
