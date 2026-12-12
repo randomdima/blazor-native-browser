@@ -1,12 +1,12 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	language	6743	7212
+dir	language	6758	7212
 dir	language/arguments-object	78	91
 dir	language/asi	102	102
 dir	language/block-scope	94	94
 dir	language/comments	18	20
 dir	language/computed-property-names	38	43
-dir	language/expressions	3333	3484
+dir	language/expressions	3339	3484
 dir	language/function-code	107	108
 dir	language/future-reserved-words	48	48
 dir	language/global-code	36	36
@@ -20,19 +20,19 @@ dir	language/reserved-words	26	26
 dir	language/rest-parameters	1	11
 dir	language/source-text	1	1
 dir	language/statementList	60	80
-dir	language/statements	2096	2301
+dir	language/statements	2105	2301
 dir	language/types	100	100
 dir	language/white-space	35	65
-feature	(none)	4454	4738
+feature	(none)	4459	4738
 feature	arrow-function	52	52
-feature	class	1892	2032
-feature	class-fields-private	749	783
-feature	class-fields-public	1233	1330
-feature	class-methods-private	409	427
+feature	class	1902	2032
+feature	class-fields-private	750	783
+feature	class-fields-public	1234	1330
+feature	class-methods-private	413	427
 feature	class-static-block	56	64
-feature	class-static-fields-private	194	197
+feature	class-static-fields-private	196	197
 feature	class-static-fields-public	245	259
-feature	class-static-methods-private	169	218
+feature	class-static-methods-private	171	218
 feature	computed-property-names	250	277
 feature	let	20	29
 feature	new.target	35	47
@@ -125,7 +125,6 @@ fail	language/expressions/class/elements/derived-cls-direct-eval-contains-superp
 fail	language/expressions/class/elements/derived-cls-direct-eval-contains-superproperty-2.js	strict
 fail	language/expressions/class/elements/direct-eval-err-contains-arguments.js	strict
 fail	language/expressions/class/elements/direct-eval-err-contains-newtarget.js	strict
-fail	language/expressions/class/elements/fields-multiple-definitions-static-private-methods-proxy.js	strict
 fail	language/expressions/class/elements/multiple-definitions-rs-static-generator-method-privatename-identifier-alt.js	strict
 fail	language/expressions/class/elements/multiple-definitions-rs-static-generator-method-privatename-identifier.js	strict
 fail	language/expressions/class/elements/multiple-stacked-definitions-rs-static-generator-method-privatename-identifier-alt.js	strict
@@ -148,10 +147,7 @@ fail	language/expressions/class/elements/private-derived-cls-direct-eval-contain
 fail	language/expressions/class/elements/private-derived-cls-direct-eval-contains-superproperty-2.js	strict
 fail	language/expressions/class/elements/private-direct-eval-err-contains-arguments.js	strict
 fail	language/expressions/class/elements/private-direct-eval-err-contains-newtarget.js	strict
-fail	language/expressions/class/elements/private-fields-proxy-default-handler-throws.js	strict
 fail	language/expressions/class/elements/private-generator-method-name.js	strict
-fail	language/expressions/class/elements/private-getter-is-not-a-own-property.js	strict
-fail	language/expressions/class/elements/private-setter-is-not-a-own-property.js	strict
 fail	language/expressions/class/elements/private-static-async-generator-method-name.js	strict
 fail	language/expressions/class/elements/private-static-async-method-name.js	strict
 fail	language/expressions/class/elements/private-static-generator-method-name.js	strict
@@ -160,8 +156,6 @@ fail	language/expressions/class/elements/regular-definitions-rs-static-generator
 fail	language/expressions/class/elements/same-line-method-rs-static-generator-method-privatename-identifier-alt.js	strict
 fail	language/expressions/class/elements/same-line-method-rs-static-generator-method-privatename-identifier.js	strict
 fail	language/expressions/class/elements/static-field-init-with-this.js	strict
-fail	language/expressions/class/elements/static-private-fields-proxy-default-handler-throws.js	strict
-fail	language/expressions/class/elements/static-private-methods-proxy-default-handler-throws.js	strict
 fail	language/expressions/class/elements/wrapped-in-sc-rs-static-generator-method-privatename-identifier-alt.js	strict
 fail	language/expressions/class/elements/wrapped-in-sc-rs-static-generator-method-privatename-identifier.js	strict
 fail	language/expressions/class/heritage-async-arrow-function.js	strict
@@ -330,12 +324,10 @@ fail	language/statements/class/elements/private-direct-eval-err-contains-newtarg
 fail	language/statements/class/elements/private-field-visible-to-direct-eval-on-initializer.js	strict
 fail	language/statements/class/elements/private-field-visible-to-direct-eval.js	strict
 fail	language/statements/class/elements/private-generator-method-name.js	strict
-fail	language/statements/class/elements/private-getter-is-not-a-own-property.js	strict
 fail	language/statements/class/elements/private-getter-visible-to-direct-eval-on-initializer.js	strict
 fail	language/statements/class/elements/private-getter-visible-to-direct-eval.js	strict
 fail	language/statements/class/elements/private-method-visible-to-direct-eval-on-initializer.js	strict
 fail	language/statements/class/elements/private-method-visible-to-direct-eval.js	strict
-fail	language/statements/class/elements/private-setter-is-not-a-own-property.js	strict
 fail	language/statements/class/elements/private-setter-visible-to-direct-eval-on-initializer.js	strict
 fail	language/statements/class/elements/private-setter-visible-to-direct-eval.js	strict
 fail	language/statements/class/elements/private-static-async-generator-method-name.js	strict
@@ -352,13 +344,11 @@ fail	language/statements/class/elements/privatefieldset-typeerror-10.js	strict
 fail	language/statements/class/elements/privatefieldset-typeerror-11.js	strict
 fail	language/statements/class/elements/privatefieldset-typeerror-8.js	strict
 fail	language/statements/class/elements/privatefieldset-typeerror-9.js	strict
-fail	language/statements/class/elements/public-class-field-initialization-is-visible-to-proxy.js	strict
 fail	language/statements/class/elements/regular-definitions-rs-static-generator-method-privatename-identifier-alt.js	strict
 fail	language/statements/class/elements/regular-definitions-rs-static-generator-method-privatename-identifier.js	strict
 fail	language/statements/class/elements/same-line-method-rs-static-generator-method-privatename-identifier-alt.js	strict
 fail	language/statements/class/elements/same-line-method-rs-static-generator-method-privatename-identifier.js	strict
 fail	language/statements/class/elements/static-field-init-with-this.js	strict
-fail	language/statements/class/elements/static-private-fields-proxy-default-handler-throws.js	strict
 fail	language/statements/class/elements/syntax/valid/grammar-field-named-set-followed-by-generator-asi.js	strict
 fail	language/statements/class/elements/wrapped-in-sc-rs-static-generator-method-privatename-identifier-alt.js	strict
 fail	language/statements/class/elements/wrapped-in-sc-rs-static-generator-method-privatename-identifier.js	strict
@@ -374,16 +364,11 @@ fail	language/statements/class/subclass/builtin-objects/GeneratorFunction/instan
 fail	language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-prototype.js	strict
 fail	language/statements/class/subclass/builtin-objects/GeneratorFunction/regular-subclassing.js	strict
 fail	language/statements/class/subclass/builtin-objects/GeneratorFunction/super-must-be-called.js	strict
-fail	language/statements/class/subclass/builtin-objects/Map/regular-subclassing.js	strict
-fail	language/statements/class/subclass/builtin-objects/Map/super-must-be-called.js	strict
 fail	language/statements/class/subclass/builtin-objects/Promise/regular-subclassing.js	strict
 fail	language/statements/class/subclass/builtin-objects/Promise/super-must-be-called.js	strict
-fail	language/statements/class/subclass/builtin-objects/Proxy/no-prototype-throws.js	strict
 fail	language/statements/class/subclass/builtin-objects/RegExp/lastIndex.js	strict
 fail	language/statements/class/subclass/builtin-objects/RegExp/regular-subclassing.js	strict
 fail	language/statements/class/subclass/builtin-objects/RegExp/super-must-be-called.js	strict
-fail	language/statements/class/subclass/builtin-objects/Set/regular-subclassing.js	strict
-fail	language/statements/class/subclass/builtin-objects/Set/super-must-be-called.js	strict
 fail	language/statements/class/subclass/builtins.js	strict
 fail	language/statements/class/syntax/class-declaration-computed-method-generator-definition.js	strict
 fail	language/statements/do-while/S12.6.1_A3.js	strict
