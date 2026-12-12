@@ -16,6 +16,7 @@ sealed partial class FunctionEmitter
     readonly ILGenerator il;
     readonly List<object> constants = [];
     readonly bool strict;
+    Statement completionReset;
     LocalBuilder constantsLocal, realmLocal, returnLocal, storeTemp, storeTempNumber;
     Label returnLabel;
     Scope scope;
@@ -628,16 +629,19 @@ sealed partial class FunctionEmitter
         EmitStringArray(g.Consts);
         Call(nameof(Op.DeclareGlobals));
         HoistFunctions(info.Scope);
-        foreach (var s in script.Body)
-        {
-            if (s is ExpressionStatement es and not Directive)
-            {
-                EmitValue(es.Expression);
-                il.Emit(OpCodes.Stloc, returnLocal);
-            }
-            else
-                EmitStatement(s);
-        }
+        EmitStatements(script.Body);
+    }
+
+    /// <summary>A script's (and eval code's) statements keep its completion value in <c>returnLocal</c>: an expression
+    /// statement sets it, and a statement that UpdateEmpty gives undefined resets it first (ECMA-262 §14).</summary>
+    bool TracksCompletion => info.Kind == FunctionKind.Script;
+
+    void ResetCompletion()
+    {
+        if (!TracksCompletion)
+            return;
+        Undefined();
+        il.Emit(OpCodes.Stloc, returnLocal);
     }
 
     void EmitStringArray(List<string> items)
@@ -663,10 +667,21 @@ sealed partial class FunctionEmitter
     {
         switch (s)
         {
-            case Directive or EmptyStatement or DebuggerStatement or FunctionDeclaration:
+            case EmptyStatement or DebuggerStatement or FunctionDeclaration:
+                return;
+            case ExpressionStatement es when TracksCompletion:
+                EmitValue(es.Expression);
+                il.Emit(OpCodes.Stloc, returnLocal);
+                return;
+            case Directive:
                 return;
             case ExpressionStatement es:
                 EmitDiscard(es.Expression);
+                return;
+            case IfStatement or WhileStatement or DoWhileStatement or ForStatement or ForInStatement or ForOfStatement or SwitchStatement or TryStatement when TracksCompletion && completionReset != s:
+                ResetCompletion();
+                completionReset = s;
+                EmitStatement(s);
                 return;
             case VariableDeclaration vd:
                 EmitVariableDeclaration(vd);
@@ -1024,7 +1039,21 @@ sealed partial class FunctionEmitter
             il.Emit(OpCodes.Leave, region.Finally);
             il.EndExceptionBlock();
             il.MarkLabel(region.Finally);
+            // A finally block's normal completion does not replace the try's (ECMA-262 §14.15.3).
+            LocalBuilder completion = null;
+            if (TracksCompletion)
+            {
+                completion = Temp(typeof(JsValue));
+                il.Emit(OpCodes.Ldloc, returnLocal);
+                il.Emit(OpCodes.Stloc, completion);
+            }
             EmitStatement(ts.Finalizer);
+            if (completion is not null)
+            {
+                il.Emit(OpCodes.Ldloc, completion);
+                il.Emit(OpCodes.Stloc, returnLocal);
+                Free(completion);
+            }
             var noThrow = il.DefineLabel();
             il.Emit(OpCodes.Ldloc, exception);
             il.Emit(OpCodes.Brfalse, noThrow);

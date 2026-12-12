@@ -15,7 +15,7 @@ public sealed class CompileOptions
     /// <summary>Keep locals that only ever hold numbers as <c>double</c> IL locals.</summary>
     public bool InferNumbers { get; init; } = true;
     public string SourceName { get; init; } = "script";
-    /// <summary>Strict eval code: its top-level declarations are its own, not the global object's.</summary>
+    /// <summary>Strict eval code: parsed as strict code, its top-level declarations its own, not the global object's.</summary>
     public bool StrictEval { get; init; }
 }
 
@@ -138,7 +138,7 @@ public static class ScriptCompiler
     public static void Install(Realm realm, CompileOptions options = null)
     {
         realm.ScriptEvaluator = (r, text) => Evaluate(r, text, options);
-        realm.EvalEvaluator = (r, text, strict) => Evaluate(r, strict ? "\"use strict\";" + text : text, new CompileOptions
+        realm.EvalEvaluator = (r, text, strict) => Evaluate(r, text, new CompileOptions
         {
             Lazy = false,
             InterruptChecks = options?.InterruptChecks ?? false,

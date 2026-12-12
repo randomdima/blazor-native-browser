@@ -94,7 +94,7 @@ sealed class CompilationUnit
         Script script;
         try
         {
-            script = parser.ParseScript(skeleton.Text, Options.SourceName);
+            script = parser.ParseScript(skeleton.Text, Options.SourceName, Options.StrictEval);
         }
         catch (ParseErrorException e)
         {

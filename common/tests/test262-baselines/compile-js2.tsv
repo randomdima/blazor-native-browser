@@ -1,6 +1,6 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	built-ins	20879	22353
+dir	built-ins	20891	22353
 dir	built-ins/Array	5699	6129
 dir	built-ins/Boolean	101	101
 dir	built-ins/Date	1196	1220
@@ -15,11 +15,11 @@ dir	built-ins/Object	6570	6802
 dir	built-ins/Proxy	580	607
 dir	built-ins/Reflect	304	306
 dir	built-ins/Set	536	764
-dir	built-ins/String	2122	2443
+dir	built-ins/String	2134	2443
 dir	built-ins/Symbol	188	192
 dir	built-ins/WeakMap	281	281
 dir	built-ins/WeakSet	170	170
-feature	(none)	16406	16921
+feature	(none)	16418	16921
 feature	AggregateError	2	2
 feature	Array.fromAsync	0	186
 feature	Array.prototype.at	24	24
@@ -1283,8 +1283,6 @@ fail	built-ins/String/prototype/isWellFormed/to-string-primitive.js	sloppy
 fail	built-ins/String/prototype/isWellFormed/to-string-primitive.js	strict
 fail	built-ins/String/prototype/match/S15.5.4.10_A1_T14.js	sloppy
 fail	built-ins/String/prototype/match/S15.5.4.10_A1_T14.js	strict
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T3.js	sloppy
-fail	built-ins/String/prototype/match/S15.5.4.10_A1_T3.js	strict
 fail	built-ins/String/prototype/match/S15.5.4.10_A1_T4.js	sloppy
 fail	built-ins/String/prototype/match/S15.5.4.10_A1_T4.js	strict
 fail	built-ins/String/prototype/match/S15.5.4.10_A1_T6.js	sloppy
@@ -1545,8 +1543,6 @@ fail	built-ins/String/prototype/split/call-split-2-instance-is-string-one-two-th
 fail	built-ins/String/prototype/split/call-split-2-instance-is-string-one-two-three-four-five.js	strict
 fail	built-ins/String/prototype/split/call-split-new-reg-exp.js	sloppy
 fail	built-ins/String/prototype/split/call-split-new-reg-exp.js	strict
-fail	built-ins/String/prototype/split/checking-by-using-eval.js	sloppy
-fail	built-ins/String/prototype/split/checking-by-using-eval.js	strict
 fail	built-ins/String/prototype/split/cstm-split-on-bigint-primitive.js	sloppy
 fail	built-ins/String/prototype/split/cstm-split-on-bigint-primitive.js	strict
 fail	built-ins/String/prototype/split/separator-regexp-comma-instance-is-string-one-1-two-2-four-4.js	sloppy
@@ -1563,22 +1559,14 @@ fail	built-ins/String/prototype/startsWith/searchstring-is-regexp-throws.js	slop
 fail	built-ins/String/prototype/startsWith/searchstring-is-regexp-throws.js	strict
 fail	built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T14.js	sloppy
 fail	built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T14.js	strict
-fail	built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T3.js	sloppy
-fail	built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T3.js	strict
 fail	built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T14.js	sloppy
 fail	built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T14.js	strict
-fail	built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T3.js	sloppy
-fail	built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T3.js	strict
 fail	built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T14.js	sloppy
 fail	built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T14.js	strict
-fail	built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T3.js	sloppy
-fail	built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T3.js	strict
 fail	built-ins/String/prototype/toString/non-generic-realm.js	sloppy
 fail	built-ins/String/prototype/toString/non-generic-realm.js	strict
 fail	built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T14.js	sloppy
 fail	built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T14.js	strict
-fail	built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T3.js	sloppy
-fail	built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T3.js	strict
 fail	built-ins/String/prototype/toWellFormed/to-string-primitive.js	sloppy
 fail	built-ins/String/prototype/toWellFormed/to-string-primitive.js	strict
 fail	built-ins/String/prototype/trim/15.5.4.20-2-49.js	sloppy
