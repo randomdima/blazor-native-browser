@@ -37,7 +37,7 @@ if (suite is null || !Engines.ByName.TryGetValue(engineName, out var createEngin
 
 string tests = Path.Combine(suite, "test");
 var subset = subsetPath is null ? null : Subset.Read(subsetPath);
-string[] paths = (subset?.Paths ?? Directory.EnumerateFiles(tests, "*.js", SearchOption.AllDirectories)
+string[] paths = (subset?.Expand(tests) ?? Directory.EnumerateFiles(tests, "*.js", SearchOption.AllDirectories)
     .Select(f => Path.GetRelativePath(tests, f).Replace('\\', '/')))
     .Where(f => !f.EndsWith("_FIXTURE.js", StringComparison.Ordinal))
     .Where(f => prefixes.Count == 0 || prefixes.Any(p => f == p || f.StartsWith(p + "/", StringComparison.Ordinal)))

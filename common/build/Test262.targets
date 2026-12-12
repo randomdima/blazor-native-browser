@@ -6,12 +6,13 @@
        commit, so a new pin fetches again and a no-op run checks one file. The commit is the one SP0 measured Node's baseline
        on, so the two compare.
 
-       Properties: Test262Engine (compile, the default, or parse; the runner's engine option), Test262Subset (js1, the default:
-       a list in common/tests/test262-subsets; empty for the whole suite), Test262Filter (path prefixes under test/,
+       Properties: Test262Engine (compile, the default, or parse; the runner's engine option), Test262Subset (the gate
+       subsets by default, Test262GateSubsets: lists in common/tests/test262-subsets, each run and compared in turn; one
+       name, or several separated by semicolons; none for the whole suite), Test262Filter (path prefixes under test/,
        space-separated, e.g. "language/expressions built-ins/Array"), Test262Accept (true: record this run as the
        baseline instead of comparing with it).
 
-       The run is compared with its baseline, common/tests/test262-baselines/ENGINE-SUBSET.tsv (ENGINE-all.tsv for the
+       Each run is compared with its baseline, common/tests/test262-baselines/ENGINE-SUBSET.tsv (ENGINE-all.tsv for the
        whole suite), and fails when a directory's or feature's pass rate drops (Tech-Debt C1 closed at JS1). A run
        narrowed by Test262Filter is not compared. -->
   <PropertyGroup>
@@ -19,13 +20,13 @@
     <Test262Repository>https://github.com/tc39/test262.git</Test262Repository>
     <Test262Dir>$(BuildDir)deps/test262/</Test262Dir>
     <Test262Engine Condition="'$(Test262Engine)' == ''">compile</Test262Engine>
-    <Test262Subset Condition="'$(Test262Subset)' == '' and '$(Test262Subset)' != 'none'">js1</Test262Subset>
-    <Test262Subset Condition="'$(Test262Subset)' == 'none'"></Test262Subset>
-    <_Test262Run>$(Test262Engine)-all</_Test262Run>
-    <_Test262Run Condition="'$(Test262Subset)' != ''">$(Test262Engine)-$(Test262Subset)</_Test262Run>
-    <_Test262SubsetArgument Condition="'$(Test262Subset)' != ''">--subset &quot;$(MSBuildThisFileDirectory)../tests/test262-subsets/$(Test262Subset).txt&quot;</_Test262SubsetArgument>
-    <_Test262BaselineArgument Condition="'$(Test262Filter)' == ''">--baseline &quot;$(MSBuildThisFileDirectory)../tests/test262-baselines/$(_Test262Run).tsv&quot;</_Test262BaselineArgument>
-    <_Test262BaselineArgument Condition="'$(Test262Filter)' == '' and '$(Test262Accept)' == 'true'">$(_Test262BaselineArgument) --accept</_Test262BaselineArgument>
+    <!-- Every stage's gate subset (Browser-Plan §7), run by default. -->
+    <Test262GateSubsets>js1;js2</Test262GateSubsets>
+    <Test262Subset Condition="'$(Test262Subset)' == ''">$(Test262GateSubsets)</Test262Subset>
+    <_Test262Subsets>$(MSBuildThisFileDirectory)../tests/test262-subsets/</_Test262Subsets>
+    <_Test262Baselines>$(MSBuildThisFileDirectory)../tests/test262-baselines/</_Test262Baselines>
+    <_Test262Compare Condition="'$(Test262Filter)' == ''">true</_Test262Compare>
+    <_Test262Accept Condition="'$(Test262Accept)' == 'true'"> --accept</_Test262Accept>
   </PropertyGroup>
 
   <Target Name="FetchTest262">
@@ -52,9 +53,21 @@
   </Target>
 
   <!-- Reports per directory and per feature in build/test262/<engine>[-<subset>].md, a summary on stdout; fails on a
-       drop against the baseline. -->
+       drop against a baseline. The project is built once, then each subset runs; a failing one does not stop the rest. -->
   <Target Name="Test262" DependsOnTargets="FetchTest262">
-    <Exec Command="&quot;$(Dotnet)&quot; run --project common/tests/Test262 -c $(Configuration) -- --suite &quot;$(Test262Dir)&quot; --commit $(Test262Commit) --engine $(Test262Engine) --out &quot;$(BuildDir)test262&quot; $(_Test262SubsetArgument) $(_Test262BaselineArgument) $(Test262Filter)"
-          StandardOutputImportance="high" />
+    <ItemGroup>
+      <_Test262Run Include="$(Test262Subset)" Condition="'$(Test262Subset)' != 'none'" />
+      <_Test262Run Include="all" Condition="'$(Test262Subset)' == 'none'" />
+      <_Test262Run>
+        <Name>$(Test262Engine)-%(Identity)</Name>
+        <Arguments Condition="'%(Identity)' != 'all'">--subset &quot;$(_Test262Subsets)%(Identity).txt&quot;</Arguments>
+      </_Test262Run>
+      <_Test262Run Condition="'$(_Test262Compare)' == 'true'">
+        <Arguments>%(Arguments) --baseline &quot;$(_Test262Baselines)%(Name).tsv&quot;$(_Test262Accept)</Arguments>
+      </_Test262Run>
+    </ItemGroup>
+    <Exec Command="&quot;$(Dotnet)&quot; build common/tests/Test262 -c $(Configuration) -v:q -nologo" />
+    <Exec Command="&quot;$(Dotnet)&quot; &quot;$(BuildDir)host/Test262/$(Configuration)/net11.0/Test262.dll&quot; --suite &quot;$(Test262Dir)&quot; --commit $(Test262Commit) --engine $(Test262Engine) --out &quot;$(BuildDir)test262&quot; %(_Test262Run.Arguments) $(Test262Filter)"
+          StandardOutputImportance="high" ContinueOnError="ErrorAndContinue" />
   </Target>
 </Project>

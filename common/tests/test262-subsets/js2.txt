@@ -1,0 +1,21 @@
+# The JS2 gate subset (Browser-Plan JS2): every test of the built-ins JS2 brings, in each scenario test262 asks for
+# (sloppy and strict). Tests here that need a later stage's feature (RegExp, typed arrays, BigInt, generators, Promise)
+# fail until it lands; the baseline records them per directory and per feature.
+built-ins/Object/
+built-ins/Function/
+built-ins/Array/
+built-ins/String/
+built-ins/Number/
+built-ins/Boolean/
+built-ins/Math/
+built-ins/JSON/
+built-ins/Error/
+built-ins/NativeErrors/
+built-ins/Symbol/
+built-ins/Map/
+built-ins/Set/
+built-ins/WeakMap/
+built-ins/WeakSet/
+built-ins/Date/
+built-ins/Proxy/
+built-ins/Reflect/

@@ -15,7 +15,8 @@ From JS1: strict-mode ES5 with `let`/`const`, arrows, template literals and clas
 | `common/…Runtime/objects/` | shapes, preset layouts, ordinary and exotic objects (arrays, wrappers) |
 | `common/…Runtime/functions/` | function objects: built-in, bound, compiled (`ScriptFunction`, `FunctionCode`) |
 | `common/…Runtime/operations/` | what compiled code calls (`Op`: inline caches, operators, calls, classes, globals) |
-| `common/…Runtime/realm/`, `builtins/` | the realm and its intrinsics, the ECMAScript built-ins JS1 needs |
+| `common/…Runtime/realm/` | the realm and its intrinsics |
+| `common/…Runtime/builtins/` | the ECMAScript built-ins by area: `core/` (Object, Function, Symbol, Error, Reflect, Proxy, the globals), `indexed/` (Array), `text/` (String, JSON), `numbers/` (Number, Math, Date), `collections/` (Map, Set, WeakMap, WeakSet), `control/` (iterators; from JS3 generators, Promise, async) |
 | `compiler/…Compiler/api/` | `ScriptCompiler` (compile, evaluate, install on a realm), a script's compilation unit |
 | `compiler/…Compiler/parsing/` | the lazy pre-parse over Acornima's tokenizer, skeletons |
 | `compiler/…Compiler/analysis/` | scopes and bindings, captures, TDZ, the numeric-local inference |

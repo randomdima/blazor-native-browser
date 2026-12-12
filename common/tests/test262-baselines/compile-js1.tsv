@@ -1,12 +1,12 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	language	6741	7212
+dir	language	6743	7212
 dir	language/arguments-object	78	91
 dir	language/asi	102	102
 dir	language/block-scope	94	94
 dir	language/comments	18	20
 dir	language/computed-property-names	38	43
-dir	language/expressions	3332	3484
+dir	language/expressions	3333	3484
 dir	language/function-code	107	108
 dir	language/future-reserved-words	48	48
 dir	language/global-code	36	36
@@ -20,10 +20,10 @@ dir	language/reserved-words	26	26
 dir	language/rest-parameters	1	11
 dir	language/source-text	1	1
 dir	language/statementList	60	80
-dir	language/statements	2095	2301
+dir	language/statements	2096	2301
 dir	language/types	100	100
 dir	language/white-space	35	65
-feature	(none)	4452	4738
+feature	(none)	4454	4738
 feature	arrow-function	52	52
 feature	class	1892	2032
 feature	class-fields-private	749	783
@@ -185,7 +185,6 @@ fail	language/expressions/object/cpn-obj-lit-computed-property-name-from-generat
 fail	language/expressions/object/cpn-obj-lit-computed-property-name-from-yield-expression.js	strict
 fail	language/expressions/object/method-definition/static-init-await-binding-generator.js	strict
 fail	language/expressions/object/method-definition/static-init-await-reference-generator.js	strict
-fail	language/expressions/property-accessors/S11.2.1_A4_T9.js	strict
 fail	language/expressions/super/call-spread-err-mult-err-unresolvable.js	strict
 fail	language/expressions/super/call-spread-err-sngl-err-unresolvable.js	strict
 fail	language/expressions/super/call-spread-mult-empty.js	strict
@@ -370,7 +369,6 @@ fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/regular-subc
 fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/super-must-be-called.js	strict
 fail	language/statements/class/subclass/builtin-objects/DataView/regular-subclassing.js	strict
 fail	language/statements/class/subclass/builtin-objects/DataView/super-must-be-called.js	strict
-fail	language/statements/class/subclass/builtin-objects/Date/regular-subclassing.js	strict
 fail	language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-length.js	strict
 fail	language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-name.js	strict
 fail	language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-prototype.js	strict
