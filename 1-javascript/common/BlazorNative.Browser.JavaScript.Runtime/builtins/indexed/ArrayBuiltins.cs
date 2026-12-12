@@ -605,7 +605,7 @@ static partial class ArrayBuiltins
         if (!original.IsArray)
             return ArrayCreate(r, length);
         var c = original.Get("constructor");
-        if (c.O is JsFunction cf && cf.IsConstructor && cf.Realm != r && cf == cf.Realm.ArrayConstructor)
+        if (c.O is JsObject { IsConstructor: true } cf && FunctionRealm(cf, r) is var realm && realm != r && cf == realm.ArrayConstructor)
             c = JsValue.Undefined;
         if (c.O is JsObject co)
         {

@@ -24,7 +24,7 @@ static class DateBuiltins
                     1 => TimeClip(TimeFrom(a[0])),
                     _ => TimeClip(Utc(FromFields(a))),
                 };
-                var p = nt.Get("prototype").O as JsObject ?? ((nt as JsFunction)?.Realm ?? r).DatePrototype;
+                var p = PrototypeFrom(nt, r, static realm => realm.DatePrototype);
                 return new DateObject(Shape.Root(p, 0), tv);
             });
         r.Method(ctor, "now", 0, (_, _) => Now());
