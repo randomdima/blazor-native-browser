@@ -41,6 +41,13 @@ internal sealed class WindowGlobal
         double originMs = (DateTimeOffset.UtcNow - DateTimeOffset.UnixEpoch).TotalMilliseconds - Stopwatch.GetElapsedTime(_origin).TotalMilliseconds;
         realm.Method(performance, "now", 0, (_, _) => Stopwatch.GetElapsedTime(_origin).TotalMilliseconds);
         performance.FastSet("timeOrigin", originMs);
+        InstallUserTiming(performance);
+        // Navigation Timing's legacy `performance.timing`, which pages still read: every point at the time origin.
+        JsObject timing = realm.NewObject();
+        foreach (string point in (string[])["navigationStart", "fetchStart", "requestStart", "responseStart", "responseEnd", "domLoading", "domInteractive", "domContentLoadedEventStart", "domContentLoadedEventEnd", "domComplete", "loadEventStart", "loadEventEnd"])
+            timing.CreateDataProperty(point, Math.Floor(originMs));
+        performance.FastSet("timing", timing);
+        window.FastSet("crypto", Crypto());
         window.FastSet("performance", performance);
         realm.Method(window, "reportError", 1, (_, a) =>
         {
@@ -78,6 +85,86 @@ internal sealed class WindowGlobal
         if (target == null)
             return;
         EventTargetImpl.Dispatch(Dom, target, EventImpl.Make(Dom, new EventNative(), InterfaceIds.Event, type, bubbles));
+    }
+
+    // ---- Web Crypto's random numbers (§10.1): getRandomValues and randomUUID; no SubtleCrypto (Tech-Debt W25)
+
+    private JsObject Crypto()
+    {
+        JsObject crypto = _realm.NewObject();
+        _realm.Method(crypto, "getRandomValues", 1, (_, a) =>
+        {
+            JsValue array = Realm.Arg(a, 0);
+            if (array.O is not TypedArrayObject typed || typed.Kind is TypedArrayKind.Float16 or TypedArrayKind.Float32 or TypedArrayKind.Float64)
+                throw JsException.TypeError("Failed to execute 'getRandomValues' on 'Crypto': parameter 1 is not an integer typed array.");
+            if (typed.ByteLength > 65536)
+                throw DomError.Make(Dom, "QuotaExceededError", $"Failed to execute 'getRandomValues' on 'Crypto': The ArrayBufferView's byte length ({typed.ByteLength}) exceeds 65536.");
+            System.Security.Cryptography.RandomNumberGenerator.Fill(typed.Bytes);
+            return array;
+        });
+        _realm.Method(crypto, "randomUUID", 0, (_, _) => Guid.NewGuid().ToString("D"));
+        return crypto;
+    }
+
+    // ---- User Timing: marks and measures kept as plain entries, enough for pages that time themselves (BR1's targets)
+
+    private void InstallUserTiming(JsObject performance)
+    {
+        var entries = new List<JsObject>();
+        JsObject Entry(string name, string type, double start, double duration)
+        {
+            JsObject entry = _realm.NewObject();
+            entry.CreateDataProperty("name", name);
+            entry.CreateDataProperty("entryType", type);
+            entry.CreateDataProperty("startTime", start);
+            entry.CreateDataProperty("duration", duration);
+            entry.CreateDataProperty("detail", JsValue.Null);
+            entries.Add(entry);
+            return entry;
+        }
+        double Time(JsValue mark, double fallback)
+        {
+            if (mark.IsUndefined)
+                return fallback;
+            if (mark.O is string name)
+                return entries.LastOrDefault(e => e.Get("name").O as string == name) is { } found ? Conversions.ToNumber(found.Get("startTime")) : throw JsException.SyntaxError($"The mark '{name}' does not exist.");
+            return Conversions.ToNumber(mark);
+        }
+        JsValue List(Func<JsObject, bool> keep)
+        {
+            JsArray list = _realm.NewArray();
+            foreach (JsObject e in entries.Where(keep))
+                list.Push(new JsValue(e));
+            return new JsValue(list);
+        }
+        double Now() => Stopwatch.GetElapsedTime(_origin).TotalMilliseconds;
+        _realm.Method(performance, "mark", 1, (_, a) => new JsValue(Entry(Conversions.ToString(Realm.Arg(a, 0)), "mark", Realm.Arg(a, 1).O is JsObject o && o.Get("startTime") is { IsUndefined: false } t ? Conversions.ToNumber(t) : Now(), 0)));
+        _realm.Method(performance, "measure", 1, (_, a) =>
+        {
+            JsValue startOrOptions = Realm.Arg(a, 1);
+            double start = startOrOptions.O is JsObject options ? Time(options.Get("start"), 0) : Time(startOrOptions, 0);
+            double end = startOrOptions.O is JsObject options2 ? Time(options2.Get("end"), Now()) : Time(Realm.Arg(a, 2), Now());
+            return new JsValue(Entry(Conversions.ToString(Realm.Arg(a, 0)), "measure", start, end - start));
+        });
+        _realm.Method(performance, "getEntries", 0, (_, _) => List(_ => true));
+        _realm.Method(performance, "getEntriesByType", 1, (_, a) =>
+        {
+            string type = Conversions.ToString(Realm.Arg(a, 0));
+            return List(e => e.Get("entryType").O as string == type);
+        });
+        _realm.Method(performance, "getEntriesByName", 1, (_, a) =>
+        {
+            string name = Conversions.ToString(Realm.Arg(a, 0));
+            return List(e => e.Get("name").O as string == name);
+        });
+        NativeCall clear(string type) => (_, a) =>
+        {
+            string name = Realm.Arg(a, 0).IsUndefined ? null : Conversions.ToString(Realm.Arg(a, 0));
+            entries.RemoveAll(e => e.Get("entryType").O as string == type && (name == null || e.Get("name").O as string == name));
+            return JsValue.Undefined;
+        };
+        _realm.Method(performance, "clearMarks", 0, clear("mark"));
+        _realm.Method(performance, "clearMeasures", 0, clear("measure"));
     }
 
     // ---- timers (HTML §8.6)
@@ -241,7 +328,11 @@ internal sealed class WindowGlobal
     {
         JsObject navigator = _realm.NewObject();
         navigator.CreateDataProperty("userAgent", userAgent);
-        navigator.CreateDataProperty("language", System.Globalization.CultureInfo.CurrentUICulture.Name is { Length: > 0 } n ? n : "en-US");
+        string language = System.Globalization.CultureInfo.CurrentUICulture.Name is { Length: > 0 } n ? n : "en-US";
+        navigator.CreateDataProperty("language", language);
+        JsArray languages = _realm.NewArray();
+        languages.Push(new JsValue(language));
+        navigator.CreateDataProperty("languages", languages);
         navigator.CreateDataProperty("onLine", true);
         navigator.CreateDataProperty("cookieEnabled", true);
         return navigator;

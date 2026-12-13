@@ -30,6 +30,9 @@ public sealed class ScriptEnvironment
 
     /// <summary>The page the navigation came from (<c>document.referrer</c>); null for none.</summary>
     public Uri Referrer { get; init; }
+
+    /// <summary>Whose <c>localStorage</c> the page uses beside its origin (a profile); null for the browser's one.</summary>
+    public object StoragePartition { get; init; }
 }
 
 /// <summary>One script run: its name (URL or <c>inline</c>), what compiling and running it took.</summary>

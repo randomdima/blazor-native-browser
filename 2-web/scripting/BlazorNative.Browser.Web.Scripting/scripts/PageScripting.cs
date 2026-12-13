@@ -39,13 +39,15 @@ public sealed class PageScripting : IDomHost, IDisposable
     private BlazorNative.DocumentView _view;
     private Func<BlazorNative.Interaction> _interaction;
     private int _asyncPending;
-    private bool _parsed, _loadQueued, _modulesReported, _unloaded;
+    private bool _parsed, _loadQueued, _unloaded;
+    private readonly ModuleScripts _modules;
     private readonly Uri _url;
     private readonly PendingNavigable _navigable;
     private string _readyState = "loading";
 
     /// <summary>An external script on its way, or arrived.</summary>
-    private sealed record PendingScript(Element Element, Uri Url, Task<string> Source);
+    /// <param name="Module">A module script: its graph run by <see cref="ModuleScripts"/>, <paramref name="Inline"/> its text when it has no <c>src</c>.</param>
+    private sealed record PendingScript(Element Element, Uri Url, Task<string> Source, bool Module = false, string Inline = null);
 
     public PageScripting(Uri url, HtmlDocumentParser parser, ScriptEnvironment environment)
     {
@@ -60,6 +62,8 @@ public sealed class PageScripting : IDomHost, IDisposable
         Realm = new Realm();
         ScriptCompiler.Install(Realm);
         _window = new WindowGlobal(Realm, Loop, url, this, environment.Console, environment.UserAgent);
+        _modules = new ModuleScripts(Realm, Loop, environment, BaseUrl, _fetches.Token);
+        Realm.ModuleLoader = _modules;
         parser.Scripting = true;
         parser.ScriptReached = ScriptReached;
     }
@@ -143,7 +147,10 @@ public sealed class PageScripting : IDomHost, IDisposable
         foreach (PendingScript script in _deferred)
         {
             await SpinUntilAsync(script.Source, cancellation);
-            Execute(script.Element, script.Url.AbsoluteUri, Source(script));
+            if (script.Module)
+                await SpinUntilAsync(RunModuleAsync(script), cancellation);
+            else
+                Execute(script.Element, script.Url.AbsoluteUri, Source(script));
         }
         _deferred.Clear();
         Loop.Queue(() => _window.Fire("DOMContentLoaded", atDocument: true, bubbles: true));
@@ -229,13 +236,13 @@ public sealed class PageScripting : IDomHost, IDisposable
         {
             case ScriptKind.None:
                 return true;
-            case ScriptKind.Module or ScriptKind.ImportMap:
-                if (!_modulesReported)
-                {
-                    _modulesReported = true;
-                    _environment.Console(ConsoleLevel.Info, "module scripts and import maps are skipped until modules (JS4)");
-                }
+            case ScriptKind.ImportMap:
+                // An external import map is not allowed (HTML §4.12.1.1 step 31.2); an inline one applies to what loads after it.
+                if (src == null)
+                    _modules.AddImportMap(text, BaseUrl(), message => _environment.Console(ConsoleLevel.Warn, message));
                 return true;
+            case ScriptKind.Module:
+                return PrepareModule(script, src, text);
         }
         if (src == null)
         {
@@ -267,6 +274,54 @@ public sealed class PageScripting : IDomHost, IDisposable
         }
         _blocking = pending;
         return false;
+    }
+
+    /// <summary>
+    /// A module script (HTML §4.12.1.1 for <c>type="module"</c>): deferred to the end of parsing in document order, or with
+    /// <c>async</c> run as soon as its graph is in; never parser-blocking. An external one's fetch starts now.
+    /// </summary>
+    private bool PrepareModule(Element script, string src, string text)
+    {
+        Uri url = null;
+        if (src != null && (src.Length == 0 || !Uri.TryCreate(BaseUrl(), src.Trim(' ', '\t', '\n', '\f', '\r'), out url)))
+        {
+            _environment.Console(ConsoleLevel.Warn, $"a script's src '{src}' is not a URL");
+            return true;
+        }
+        if (url != null)
+            _modules.Prefetch(url);
+        var pending = new PendingScript(script, url ?? Url, Task.FromResult(text), Module: true, Inline: url == null ? text : null);
+        if (ScriptElements.Has(script, "async"))
+        {
+            _asyncPending++;
+            _ = RunModuleAsync(pending).ContinueWith(_ => Loop.Queue(() =>
+            {
+                _asyncPending--;
+                QueueLoadIfDone();
+            }), TaskScheduler.Default);
+            return true;
+        }
+        _deferred.Add(pending);
+        return true;
+    }
+
+    /// <summary>Runs a module script's graph with the realm current; the task settles when its evaluation does.</summary>
+    private Task RunModuleAsync(PendingScript script)
+    {
+        if (Loop.IsDisposed || script.Element.Document != Document)
+            return Task.CompletedTask;
+        Realm previous = Realm.CurrentOrNull;
+        Realm.Current = Realm;
+        try
+        {
+            Task done = Task.CompletedTask;
+            Loop.RunScript(() => done = _modules.RunAsync(script.Inline == null ? script.Url : null, script.Inline, _window.ReportException));
+            return done;
+        }
+        finally
+        {
+            Realm.Current = previous;
+        }
     }
 
     /// <summary>The document's base URL: its first <c>base</c> with an <c>href</c> in the head, else its URL.</summary>
@@ -376,6 +431,8 @@ public sealed class PageScripting : IDomHost, IDisposable
     Uri IDomHost.Referrer => _environment.Referrer;
 
     IFetcher IDomHost.Fetcher => _environment.Fetcher;
+
+    object IDomHost.StoragePartition => _environment.StoragePartition;
 
     void IDomHost.Warn(string message) => _environment.Console(ConsoleLevel.Warn, message);
 

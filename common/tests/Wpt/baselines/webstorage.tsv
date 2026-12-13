@@ -56,12 +56,12 @@ webstorage/event_session_newvalue.html	(harness)	TIMEOUT
 webstorage/event_session_newvalue.html	newvalue property test of session event - Session event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
 webstorage/event_session_oldvalue.html	(harness)	TIMEOUT
 webstorage/event_session_oldvalue.html	oldvalue property test of session event - Session event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
-webstorage/event_session_removeitem.html	(harness)	OK
-webstorage/event_session_removeitem.html	key property test of session event	FAIL
-webstorage/event_session_storagearea.html	(harness)	OK
-webstorage/event_session_storagearea.html	storageArea property test of session event - session event is fired due to an invocation of the setItem() method.	FAIL
-webstorage/event_session_url.html	(harness)	OK
-webstorage/event_session_url.html	url property test of session event - Session event is fired due to an invocation of the setItem() method.	FAIL
+webstorage/event_session_removeitem.html	(harness)	TIMEOUT
+webstorage/event_session_removeitem.html	key property test of session event	TIMEOUT
+webstorage/event_session_storagearea.html	(harness)	TIMEOUT
+webstorage/event_session_storagearea.html	storageArea property test of session event - session event is fired due to an invocation of the setItem() method.	TIMEOUT
+webstorage/event_session_url.html	(harness)	TIMEOUT
+webstorage/event_session_url.html	url property test of session event - Session event is fired due to an invocation of the setItem() method.	TIMEOUT
 webstorage/event_session_window_open_scope.html	(harness)	OK
 webstorage/event_session_window_open_scope.html	sessionStorage events from a new window opened via window.open() should not fire in the opener	FAIL
 webstorage/event_setattribute.html	(harness)	OK
@@ -116,10 +116,10 @@ webstorage/set.window.js	Setting property for key x on sessionStorage with data 
 webstorage/set.window.js	Setting property for key x on sessionStorage with data property on prototype and existing item	PASS
 webstorage/set.window.js	Setting property for key x on sessionStorage with accessor property on prototype	PASS
 webstorage/storage_builtins.window.js	(harness)	OK
-webstorage/storage_builtins.window.js	Builtins in localStorage	FAIL
+webstorage/storage_builtins.window.js	Builtins in localStorage	PASS
 webstorage/storage_builtins.window.js	Builtins in sessionStorage	PASS
 webstorage/storage_clear.window.js	(harness)	OK
-webstorage/storage_clear.window.js	Clear in localStorage	FAIL
+webstorage/storage_clear.window.js	Clear in localStorage	PASS
 webstorage/storage_clear.window.js	Clear in sessionStorage	PASS
 webstorage/storage_enumerate.window.js	(harness)	OK
 webstorage/storage_enumerate.window.js	localStorage: enumerate a Storage object and get only the keys as a result and the built-in properties of the Storage object should be ignored	PASS
@@ -134,11 +134,11 @@ webstorage/storage_functions_not_overwritten.window.js	sessionStorage should be 
 webstorage/storage_getitem.window.js	(harness)	OK
 webstorage/storage_getitem.window.js	Get value by getIten(key) and named access in localStorage.	PASS
 webstorage/storage_getitem.window.js	All items should be added to localStorage.	PASS
-webstorage/storage_getitem.window.js	Named access to localStorage should be correct	FAIL
-webstorage/storage_getitem.window.js	localStorage.getItem should be correct	FAIL
+webstorage/storage_getitem.window.js	Named access to localStorage should be correct	PASS
+webstorage/storage_getitem.window.js	localStorage.getItem should be correct	PASS
 webstorage/storage_getitem.window.js	Get value by getIten(key) and named access in sessionStorage.	PASS
 webstorage/storage_getitem.window.js	All items should be added to sessionStorage.	PASS
-webstorage/storage_getitem.window.js	Named access to sessionStorage should be correct	FAIL
+webstorage/storage_getitem.window.js	Named access to sessionStorage should be correct	PASS
 webstorage/storage_getitem.window.js	sessionStorage.getItem should be correct	PASS
 webstorage/storage_in.window.js	(harness)	OK
 webstorage/storage_in.window.js	The in operator in localStorage: property access	PASS
@@ -157,13 +157,13 @@ webstorage/storage_indexing.window.js	Getting existing number-valued properties 
 webstorage/storage_key.window.js	(harness)	OK
 webstorage/storage_key.window.js	localStorage.key	PASS
 webstorage/storage_key.window.js	localStorage.key(0) should return the right thing.	PASS
-webstorage/storage_key.window.js	localStorage.key(4294967296) should return the right thing.	FAIL
-webstorage/storage_key.window.js	localStorage.key(1) should return the right thing.	FAIL
-webstorage/storage_key.window.js	localStorage.key(4294967297) should return the right thing.	FAIL
-webstorage/storage_key.window.js	localStorage.key(2) should return the right thing.	FAIL
-webstorage/storage_key.window.js	localStorage.key(4294967298) should return the right thing.	FAIL
-webstorage/storage_key.window.js	localStorage.key(3) should return the right thing.	FAIL
-webstorage/storage_key.window.js	localStorage.key(4294967299) should return the right thing.	FAIL
+webstorage/storage_key.window.js	localStorage.key(4294967296) should return the right thing.	PASS
+webstorage/storage_key.window.js	localStorage.key(1) should return the right thing.	PASS
+webstorage/storage_key.window.js	localStorage.key(4294967297) should return the right thing.	PASS
+webstorage/storage_key.window.js	localStorage.key(2) should return the right thing.	PASS
+webstorage/storage_key.window.js	localStorage.key(4294967298) should return the right thing.	PASS
+webstorage/storage_key.window.js	localStorage.key(3) should return the right thing.	PASS
+webstorage/storage_key.window.js	localStorage.key(4294967299) should return the right thing.	PASS
 webstorage/storage_key.window.js	localStorage.key() should return null for out-of-range arguments.	PASS
 webstorage/storage_key.window.js	localStorage.key with value changes	PASS
 webstorage/storage_key.window.js	sessionStorage.key	PASS
@@ -181,7 +181,7 @@ webstorage/storage_key_empty_string.window.js	(harness)	OK
 webstorage/storage_key_empty_string.window.js	localStorage.key with empty string	PASS
 webstorage/storage_key_empty_string.window.js	sessionStorage.key with empty string	PASS
 webstorage/storage_length.window.js	(harness)	OK
-webstorage/storage_length.window.js	localStorage.length (method access)	FAIL
+webstorage/storage_length.window.js	localStorage.length (method access)	PASS
 webstorage/storage_length.window.js	localStorage.length (proprty access)	PASS
 webstorage/storage_length.window.js	sessionStorage.length (method access)	PASS
 webstorage/storage_length.window.js	sessionStorage.length (proprty access)	PASS
@@ -211,7 +211,7 @@ webstorage/storage_session_window_open.window.js	A new window to make sure there
 webstorage/storage_session_window_reopen.window.js	(harness)	OK
 webstorage/storage_session_window_reopen.window.js	ensure that re-opening a named window doesn't copy sessionStorage	FAIL
 webstorage/storage_set_value_enumerate.window.js	(harness)	OK
-webstorage/storage_set_value_enumerate.window.js	enumerate a localStorage object with the key and get the values	FAIL
+webstorage/storage_set_value_enumerate.window.js	enumerate a localStorage object with the key and get the values	PASS
 webstorage/storage_set_value_enumerate.window.js	enumerate a sessionStorage object with the key and get the values	PASS
 webstorage/storage_setitem.window.js	(harness)	OK
 webstorage/storage_setitem.window.js	localStorage.setItem()	PASS
@@ -342,7 +342,7 @@ webstorage/storage_setitem.window.js	localStorage[] = ")"	PASS
 webstorage/storage_setitem.window.js	localStorage["*"]	PASS
 webstorage/storage_setitem.window.js	localStorage[] = "*"	PASS
 webstorage/storage_setitem.window.js	localStorage["+"]	PASS
-webstorage/storage_setitem.window.js	localStorage[] = "+"	FAIL
+webstorage/storage_setitem.window.js	localStorage[] = "+"	PASS
 webstorage/storage_setitem.window.js	localStorage[","]	PASS
 webstorage/storage_setitem.window.js	localStorage[] = ","	PASS
 webstorage/storage_setitem.window.js	localStorage["-"]	PASS

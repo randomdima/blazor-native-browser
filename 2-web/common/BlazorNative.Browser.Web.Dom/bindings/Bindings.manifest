@@ -66,6 +66,7 @@ interface HTMLLinkElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLStyleElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLScriptElement native=BlazorNative.Dom.Element members=reflect,src,text
 interface HTMLDivElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLDialogElement native=BlazorNative.Dom.Element members=reflect,returnValue,show,showModal,close,requestClose
 interface HTMLSpanElement native=BlazorNative.Dom.Element
 interface HTMLParagraphElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLHeadingElement native=BlazorNative.Dom.Element members=reflect

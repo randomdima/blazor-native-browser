@@ -55,6 +55,8 @@ public sealed class ShellGlobal : IDisposable
 
         public IFetcher Fetcher => environment.Fetcher;
 
+        public object StoragePartition => environment.StoragePartition;
+
         public readonly WorkerAgents Workers = new WorkerAgents(environment);
 
         public IWorkerAgent StartWorker(WorkerStart start) => loop.IsDisposed ? null : Workers.Start(start);

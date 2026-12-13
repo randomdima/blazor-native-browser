@@ -39,6 +39,9 @@ internal static class ScriptElements
             : block.Equals("module", StringComparison.OrdinalIgnoreCase) ? ScriptKind.Module
             : block.Equals("importmap", StringComparison.OrdinalIgnoreCase) ? ScriptKind.ImportMap
             : ScriptKind.None;
+        // Step 23: a classic script with nomodule is a fallback for browsers without modules, which this one is not.
+        if (kind == ScriptKind.Classic && Has(script, "nomodule"))
+            return ScriptKind.None;
         if (kind == ScriptKind.Classic && Attribute(script, "for") is { } forValue && Attribute(script, "event") is { } eventValue)
         {
             string target = forValue.Trim(' ', '\t', '\n', '\f', '\r');

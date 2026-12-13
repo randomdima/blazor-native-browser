@@ -48,6 +48,8 @@ sealed class Harness(string suite)
         {
             FetchScript = (request, _) => Task.FromResult(Read(request.Url)),
             Fetcher = new SuiteFetcher(suite),
+            // Tests run four at a time on one origin: each its own localStorage, as each runs in a fresh profile in the suite's runners.
+            StoragePartition = new object(),
             Console = (level, text) =>
             {
                 lock (console)

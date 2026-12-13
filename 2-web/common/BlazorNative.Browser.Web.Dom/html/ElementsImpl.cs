@@ -112,3 +112,42 @@ public static class HTMLBaseElementImpl
 
     public static void set_href(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, KnownAtoms.Href, value);
 }
+
+/// <summary>
+/// The dialog element (HTML §4.11.4) as far as BR1's target sites need it: <c>open</c> shown and hidden by the user agent
+/// sheet, <c>close</c> fired as a task. No top layer, modality or focus steps: a modal dialog shows in place (Tech-Debt W25).
+/// </summary>
+public static class HTMLDialogElementImpl
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Element, string> ReturnValues = new System.Runtime.CompilerServices.ConditionalWeakTable<Element, string>();
+
+    public static string get_returnValue(DomRealm dom, Element self) => ReturnValues.TryGetValue(self, out string value) ? value : "";
+    public static void set_returnValue(DomRealm dom, Element self, string value) => ReturnValues.AddOrUpdate(self, value);
+
+    public static void show(DomRealm dom, Element self)
+    {
+        if (self.GetAttribute("open") == null)
+            Mutations.SetAttribute(self, "open", "");
+    }
+
+    public static void showModal(DomRealm dom, Element self)
+    {
+        if (self.GetAttribute("open") != null)
+            return;
+        if (!self.IsConnected)
+            throw DomError.InvalidState(dom, "Failed to execute 'showModal' on 'HTMLDialogElement': The element is not in a Document.");
+        Mutations.SetAttribute(self, "open", "");
+    }
+
+    public static void close(DomRealm dom, Element self, string returnValue)
+    {
+        if (self.GetAttribute("open") == null)
+            return;
+        Mutations.RemoveAttribute(self, "open");
+        if (returnValue != null)
+            set_returnValue(dom, self, returnValue);
+        dom.Host?.QueueTask(() => EventTargetImpl.Dispatch(dom, Host.WrapperOf(dom, self), EventImpl.Make(dom, new EventNative(), InterfaceIds.Event, "close")));
+    }
+
+    public static void requestClose(DomRealm dom, Element self, string returnValue) => close(dom, self, returnValue);
+}

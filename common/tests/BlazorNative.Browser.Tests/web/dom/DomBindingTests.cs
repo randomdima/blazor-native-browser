@@ -144,4 +144,24 @@ public sealed class DomBindingTests
             log.join('|')
             """)));
     }
+    /// <summary>What BR1's target sites read at startup: dialog, Web Crypto's random numbers, User Timing, <c>navigator.languages</c>, <c>performance.timing</c>.</summary>
+    [Fact]
+    public async Task WhatTheTargetSitesReadAtStartup()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><dialog id=d></dialog></body>");
+        page.Evaluate("""
+            window.log = [];
+            var d = document.getElementById('d');
+            d.addEventListener('close', () => log.push('closed ' + d.returnValue));
+            d.showModal(); log.push(d instanceof HTMLDialogElement, d.open);
+            d.close('done'); log.push(d.open);
+            var bytes = crypto.getRandomValues(new Uint8Array(16)); log.push(bytes.length, /^[0-9a-f-]{36}$/.test(crypto.randomUUID()));
+            try { crypto.getRandomValues(new Float32Array(1)); } catch (e) { log.push(e.name); }
+            performance.mark('a'); var m = performance.measure('m', 'a'); log.push(m.entryType, performance.getEntriesByName('a').length);
+            log.push(navigator.languages.length > 0, performance.timing.navigationStart > 0);
+            setTimeout(() => {}, 0);
+            """);
+        await page.WaitForAsync("log.length >= 11");
+        Assert.Equal("true,true,false,16,true,TypeError,measure,1,true,true,closed done", page.Text("log.join()"));
+    }
 }

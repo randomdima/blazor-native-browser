@@ -57,6 +57,9 @@ public interface IDomHost
 
     /// <summary>The URL of the document the page was navigated from (<c>document.referrer</c>); null for none.</summary>
     Uri Referrer => null;
+
+    /// <summary>Whose <c>localStorage</c> the page uses beside its origin (a profile, a test's isolation); null for the browser's one.</summary>
+    object StoragePartition => null;
 }
 
 /// <summary>Per document: what the DOM keeps beside the engine's document (DOM §4.5).</summary>

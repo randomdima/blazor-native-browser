@@ -23,7 +23,7 @@ public sealed class StorageArea
 /// <summary>The browser's storage areas: <c>localStorage</c> by origin, <c>sessionStorage</c> by top-level traversable and origin.</summary>
 public static class StorageAreas
 {
-    private static readonly Dictionary<string, StorageArea> Local = new Dictionary<string, StorageArea>(StringComparer.Ordinal);
+    private static readonly Dictionary<(object Partition, string Origin), StorageArea> Local = new Dictionary<(object, string), StorageArea>();
     private static readonly ConditionalWeakTable<object, Dictionary<string, StorageArea>> Session = new ConditionalWeakTable<object, Dictionary<string, StorageArea>>();
     private static readonly List<WeakReference<DomRealm>> Windows = new List<WeakReference<DomRealm>>();
 
@@ -43,10 +43,10 @@ public static class StorageAreas
             return [.. Windows.Select(w => w.TryGetTarget(out DomRealm d) ? d : null).Where(d => d != null)];
     }
 
-    internal static StorageArea LocalOf(string origin)
+    internal static StorageArea LocalOf(object partition, string origin)
     {
         lock (Local)
-            return Local.TryGetValue(origin, out StorageArea area) ? area : Local[origin] = new StorageArea();
+            return Local.TryGetValue((partition, origin), out StorageArea area) ? area : Local[(partition, origin)] = new StorageArea();
     }
 
     internal static StorageArea SessionOf(object traversable, string origin)
@@ -184,7 +184,7 @@ public static class StorageImpl
     }
 
     private static StorageArea AreaOf(DomRealm dom, bool local)
-        => OriginOf(dom) is not { } origin ? null : local ? StorageAreas.LocalOf(origin) : StorageAreas.SessionOf(dom.Host?.Navigable ?? (object)dom, origin);
+        => OriginOf(dom) is not { } origin ? null : local ? StorageAreas.LocalOf(dom.Host?.StoragePartition, origin) : StorageAreas.SessionOf(dom.Host?.Navigable ?? (object)dom, origin);
 
     /// <summary>The origin a realm's storage is keyed by; null for an opaque one, whose storage is refused (§12.2.3).</summary>
     internal static string OriginOf(DomRealm dom)
