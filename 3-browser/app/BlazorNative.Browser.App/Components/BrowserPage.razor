@@ -1,7 +1,8 @@
 @implements IDisposable
 @inject IPageLoader Loader
-@inject IContentArea Content
+@inject IContentAreas Areas
 @inject BrowserSettings Options
+@inject BrowsingData Data
 @inject IBrowserLog Log
 
 <html lang="en">
@@ -11,8 +12,22 @@
     <link rel="icon" type="image/svg+xml" href="browser.svg" />
     <HeadOutlet />
 </head>
-<body>
+<body @onkeydown="Shortcut">
     <PageTitle>@(string.IsNullOrEmpty(browser.Title) ? "Browser" : $"{browser.Title} · Browser")</PageTitle>
+    @* The tab strip shows once a second tab is open, so one tab keeps the toolbar at the window's top. *@
+    @if (tabs.All.Count > 1)
+    {
+    <nav class="tabs">
+        @foreach (Tab tab in tabs.All)
+        {
+            <div @key="tab.Id" class="@(tab == tabs.Active ? "tab active" : "tab")" title="@(tab.Browser.Title ?? Address.Display(tab.Browser.Url))" @onclick="() => tabs.Activate(tab)">
+                <span class="tab-title">@(string.IsNullOrEmpty(tab.Browser.Title) ? Address.Display(tab.Browser.Url) : tab.Browser.Title)</span>
+                <button class="tab-close" title="Close tab" @onclick="() => tabs.Close(tab)" @onclick:stopPropagation="true">×</button>
+            </div>
+        }
+        <button class="tab-new" title="New tab" @onclick="NewTab">+</button>
+    </nav>
+    }
     <nav class="toolbar">
         <button class="tool back" title="Back" disabled="@(!browser.CanGoBack)" @onclick="Back"><img src="browser-back.svg" alt="Back" /></button>
         <button class="tool forward" title="Forward" disabled="@(!browser.CanGoForward)" @onclick="Forward"><img src="browser-forward.svg" alt="Forward" /></button>
@@ -25,7 +40,8 @@
     <main class="content">
         @if (browser.FrameSource != null)
         {
-            <iframe class="page" src="@browser.FrameSource"></iframe>
+            @* Only the active tab's frame: the others' documents stay alive (their loops run), shown again when activated. *@
+            <iframe @key="tabs.Active.Id" class="page" src="@browser.FrameSource"></iframe>
         }
         @if (browser.State == PageState.Failed && browser.Error is { } error)
         {
@@ -34,23 +50,55 @@
         @if (menuOpen)
         {
             <div class="scrim" @onclick="CloseMenu"></div>
-            <SettingsMenu Home="browser.Home" OnHome="Home" OnAbout="About" />
+            <SettingsMenu Home="browser.Home" OnHome="Home" OnAbout="About" OnNewTab="MenuNewTab" OnPage="OpenPage" />
         }
     </main>
 </body>
 </html>
 
 @code {
-    private Browser browser;
+    private Tabs tabs;
     private string address = "";
     private bool menuOpen;
 
+    private Browser browser => tabs.Active.Browser;
+
     protected override void OnInitialized()
     {
-        browser = new Browser(Loader, Content, Options.Home) { Dispatch = InvokeAsync };
-        browser.Changed += OnChanged;
-        browser.Navigated += Log.Navigated;
-        _ = browser.NavigateAsync(Options.Start ?? Options.Home);
+        tabs = new Tabs(Loader, Areas, Data, Options.Home) { Dispatch = InvokeAsync };
+        tabs.Changed += OnChanged;
+        tabs.Navigated += Log.Navigated;
+        tabs.Open(Options.Start ?? Options.Home);
+        if (Options.TabCycles > 0)
+            _ = CycleTabsAsync(Options.TabCycles);
+    }
+
+    /// <summary>BR2's gate: ten tabs opened at the home page, each shown, then closed, <paramref name="cycles"/> times.</summary>
+    private async Task CycleTabsAsync(int cycles)
+    {
+        await Task.Delay(1000);
+        await InvokeAsync(() => Log.TabClosed(tabs.All.Count));
+        for (int c = 0; c < cycles; c++)
+        {
+            var opened = new List<Tab>();
+            await InvokeAsync(() =>
+            {
+                for (int i = 0; i < 10; i++)
+                    opened.Add(tabs.Open());
+            });
+            for (int wait = 0; wait < 100 && opened.Any(t => t.Browser.State == PageState.Loading); wait++)
+                await Task.Delay(100);
+            await Task.Delay(500);
+            await InvokeAsync(() =>
+            {
+                foreach (Tab tab in opened)
+                    tabs.Close(tab);
+            });
+            opened.Clear();
+            await Task.Delay(300);
+            await InvokeAsync(() => Log.TabClosed(tabs.All.Count));
+        }
+        Console.WriteLine($"browser: {cycles} tab cycles done");
     }
 
     private void OnChanged() => InvokeAsync(() =>
@@ -63,6 +111,25 @@
     {
         if (e.Key == "Enter")
             await browser.NavigateAsync(address);
+    }
+
+    /// <summary>Control+T opens a tab, Control+W closes the active one.</summary>
+    private void Shortcut(KeyboardEventArgs e)
+    {
+        if (!e.CtrlKey)
+            return;
+        if (e.Key is "t" or "T")
+            NewTab();
+        else if (e.Key is "w" or "W")
+            tabs.Close(tabs.Active);
+    }
+
+    private void NewTab() => tabs.Open();
+
+    private void MenuNewTab()
+    {
+        menuOpen = false;
+        NewTab();
     }
 
     private Task Back() => browser.BackAsync();
@@ -81,15 +148,17 @@
         return browser.HomeAsync();
     }
 
-    private Task About()
+    private Task About() => OpenPage("about:browser");
+
+    private Task OpenPage(string page)
     {
         menuOpen = false;
-        return browser.NavigateAsync(new Uri("about:browser"));
+        return browser.NavigateAsync(new Uri(page));
     }
 
     public void Dispose()
     {
-        browser.Changed -= OnChanged;
-        browser.Navigated -= Log.Navigated;
+        tabs.Changed -= OnChanged;
+        tabs.Navigated -= Log.Navigated;
     }
 }

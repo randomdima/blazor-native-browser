@@ -153,6 +153,56 @@ public sealed class BrowserTests : IDisposable
         Assert.True(condition());
     }
 
+    /// <summary>BR2: tabs open with areas of their own, the last closed leaves a new one; navigations feed the history page.</summary>
+    [Fact]
+    public async Task TabsOpenCloseAndFeedTheHistoryPage()
+    {
+        var areas = new FakeContentAreas(_network);
+        var data = new BrowsingData(new BrowserSettings { Downloads = Path.Combine(Path.GetTempPath(), "bn-downloads-" + Guid.NewGuid().ToString("N")) });
+        var tabs = new Tabs(new NetworkPageLoader(_network, data), areas, data, _server["a.html"]);
+        Tab first = tabs.Open();
+        Tab second = tabs.Open(_server["b.html"]);
+        await Eventually(() => first.Browser.State == PageState.Shown && second.Browser.State == PageState.Shown);
+        Assert.Equal(second, tabs.Active);
+        Assert.Equal(2, areas.Open);
+        tabs.Activate(first);
+        tabs.Close(first);
+        Assert.Equal(second, tabs.Active);
+        Assert.Equal(1, areas.Open);
+        tabs.Close(second);
+        Assert.Single(tabs.All);
+        Assert.Equal(1, areas.Open);
+        await Eventually(() => tabs.Active.Browser.State == PageState.Shown);
+
+        // A file the browser does not show is downloaded and the downloads page shown; the history page lists what was shown.
+        await tabs.Active.Browser.NavigateAsync(_server["data.zip"]);
+        Assert.Equal(new Uri("about:downloads"), tabs.Active.Browser.Url);
+        Assert.Equal("PK", File.ReadAllText(Path.Combine(data.Settings.Downloads, "data.zip")));
+        Assert.Contains("data.zip, 2 bytes", data.Page("downloads", ""));
+        string history = data.Page("history", "");
+        Assert.Equal(3, history.Split("<li>").Length - 1);                  // A and B in the first tabs, A in the one left, newest first
+        Assert.True(history.IndexOf(">B<", StringComparison.Ordinal) > history.IndexOf(">A<", StringComparison.Ordinal), history);
+        bool cleared = false;
+        data.Cleared += () => cleared = true;
+        Assert.Contains("Browsing data cleared", data.Page("settings", "?clear"));
+        Assert.True(cleared);
+        Assert.Contains("No page visited yet", data.Page("history", ""));
+        Directory.Delete(data.Settings.Downloads, recursive: true);
+    }
+
+    private sealed class FakeContentAreas(WebNetwork network) : IContentAreas
+    {
+        public int Open { get; private set; }
+
+        IContentArea IContentAreas.Open()
+        {
+            Open++;
+            return new FakeContentArea(network);
+        }
+
+        public void Close(IContentArea area) => Open--;
+    }
+
     /// <summary>Prepares through the native content area's parser and prefetch, and shows nothing.</summary>
     private sealed class FakeContentArea(WebNetwork network) : IContentArea
     {

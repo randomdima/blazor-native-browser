@@ -10,7 +10,7 @@ namespace BlazorNative.Browser.App.Model;
 /// <see cref="OpenAsync"/> hands an HTML body over as it arrives, for the content area to parse incrementally with Blazor
 /// Native's HTML parser (Browser-Requirements WR2); <see cref="LoadAsync"/> reads it whole.
 /// </remarks>
-public sealed class NetworkPageLoader(WebNetwork network) : IPageLoader
+public sealed class NetworkPageLoader(WebNetwork network, BrowsingData data = null) : IPageLoader
 {
     public WebNetwork Network => network;
 
@@ -57,10 +57,12 @@ public sealed class NetworkPageLoader(WebNetwork network) : IPageLoader
         }
     }
 
-    /// <summary>A built-in page (<c>about:blank</c>, <c>about:home</c>, <c>about:browser</c>), from the assembly's resources.</summary>
-    private static PageResponse BuiltIn(Uri url)
+    /// <summary>A built-in page: made from the browsing data (<c>about:history</c>, <c>about:downloads</c>, <c>about:settings</c>), else from the assembly's resources (<c>about:blank</c>, <c>about:home</c>, <c>about:browser</c>).</summary>
+    private PageResponse BuiltIn(Uri url)
     {
         string name = url.AbsolutePath;
+        if (data?.Page(name, url.Query) is { } made)
+            return new PageResponse(url, 200, "text/html", "utf-8", System.Text.Encoding.UTF8.GetBytes(made));
         using Stream stream = typeof(NetworkPageLoader).Assembly.GetManifestResourceStream($"BuiltIn/{name}.html")
             ?? throw new PageLoadException($"There is no page {url}.");
         using var memory = new MemoryStream();

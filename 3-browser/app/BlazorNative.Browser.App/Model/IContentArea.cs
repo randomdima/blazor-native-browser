@@ -59,6 +59,14 @@ public interface IContentArea
     (double X, double Y) ScrollPosition { get => default; set { } }
 }
 
+/// <summary>The tabs' content areas (Browser-Plan BR2): one opened per tab, closed with it, its documents then let go.</summary>
+public interface IContentAreas
+{
+    IContentArea Open();
+
+    void Close(IContentArea area);
+}
+
 /// <summary>A document ready to show, or the parser's reasons for refusing it (<see cref="Refused"/>).</summary>
 /// <param name="Title">The document's <c>title</c>, trimmed; null for none.</param>
 /// <param name="Diagnostics">The parser's errors, located; the error page lists them.</param>

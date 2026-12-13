@@ -6,7 +6,7 @@ using BlazorNative.Components;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-// browser [--Browser:Url=URL] [--Browser:Home=URL] [--Browser:Scripts=false] [--Seconds=N]: the browser's native startup
+// browser [--Browser:Url=URL] [--Browser:Home=URL] [--Browser:Downloads=DIR] [--Browser:Scripts=false] [--Seconds=N]: the browser's native startup
 // (Browser-Plan BR0). It opens URL, else the home page (about:home); --Seconds ends it after N seconds (headless runs).
 BlazorNativeHostBuilder builder = BlazorNativeHostBuilder.CreateDefault(args);
 BrowserStartup.Configure(builder);
@@ -20,26 +20,60 @@ public static class BrowserStartup
     {
         builder.RootComponents.AddDocument<BrowserPage>();
         IConfiguration configuration = builder.Configuration;
-        builder.Services.AddSingleton(new BrowserSettings
+        var settings = new BrowserSettings
         {
             Home = Address.Parse(configuration["Browser:Home"]) ?? new Uri("about:home"),
             Start = Address.Parse(configuration["Browser:Url"]),
-        });
+        };
+        settings = new BrowserSettings
+        {
+            Home = settings.Home,
+            Start = settings.Start,
+            Downloads = configuration["Browser:Downloads"] is { Length: > 0 } downloads ? downloads : settings.Downloads,
+            TabCycles = configuration.GetValue("Browser:TabCycles", 0),
+        };
+        builder.Services.AddSingleton(settings);
         builder.Services.AddSingleton(_ => new WebNetwork());
+        builder.Services.AddSingleton(services =>
+        {
+            var data = new BrowsingData(settings);
+            WebNetwork network = services.GetRequiredService<WebNetwork>();
+            data.Cleared += () =>
+            {
+                network.Cookies.Clear();
+                network.Cache.Clear();
+                BlazorNative.Browser.Web.Dom.StorageAreas.ClearLocal();
+            };
+            return data;
+        });
         builder.Services.AddSingleton<IPageLoader, NetworkPageLoader>();
         // --Browser:Scripts=false runs no script, as a browser with JavaScript off.
         if (configuration.GetValue("Browser:Scripts", true))
             builder.Services.AddSingleton<IPageScripts, PageScripts>();
         else
             builder.Services.AddSingleton<IPageScripts, NoPageScripts>();
-        builder.Services.AddSingleton<IContentArea, NativeContentArea>();
-        builder.Services.AddSingleton<IBrowserLog, ConsoleBrowserLog>();
+        builder.Services.AddSingleton<IContentAreas, NativeContentAreas>();
+        bool measureTabs = configuration.GetValue("Browser:MeasureTabs", false);
+        builder.Services.AddSingleton<IBrowserLog>(services => new ConsoleBrowserLog(measureTabs ? services.GetRequiredService<IPageScripts>() as PageScripts : null));
     }
 }
 
 /// <summary>Navigations on stdout, one line each: what a headless run and os.net's log show.</summary>
-public sealed class ConsoleBrowserLog : IBrowserLog
+/// <param name="measured">With <c>--Browser:MeasureTabs=true</c>: the scripts whose live realms each tab's close reports, with the managed heap after a full collection (Browser-Plan BR2's gate).</param>
+public sealed class ConsoleBrowserLog(PageScripts measured = null) : IBrowserLog
 {
+    public void TabClosed(int open)
+    {
+        if (measured == null)
+            return;
+        for (int i = 0; i < 3; i++)
+        {
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+            GC.WaitForPendingFinalizers();
+        }
+        Console.WriteLine($"browser: tab closed, {open} open: {measured.LiveRealms} realms alive, managed heap {GC.GetTotalMemory(forceFullCollection: true) / 1024} KiB");
+    }
+
     public void Navigated(Browser browser)
     {
         string line = browser.State == PageState.Shown

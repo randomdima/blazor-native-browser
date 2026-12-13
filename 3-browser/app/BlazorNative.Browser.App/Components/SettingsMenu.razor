@@ -1,13 +1,22 @@
-@* The settings menu: placeholders until BR2's settings, history and downloads pages. *@
+@* The settings menu: home, a new tab, the built-in pages (Browser-Plan BR2) and About. *@
 <div class="menu" role="menu">
     <button class="item" role="menuitem" @onclick="OnHome">
         <span class="label">Home page</span>
         <span class="detail">@Home</span>
     </button>
+    <button class="item" role="menuitem" @onclick="OnNewTab">
+        <span class="label">New tab</span>
+        <span class="detail">Control+T</span>
+    </button>
     <div class="separator"></div>
-    <button class="item" role="menuitem" disabled="disabled">
+    <button class="item" role="menuitem" @onclick='() => OnPage.InvokeAsync("about:history")'>
+        <span class="label">History</span>
+    </button>
+    <button class="item" role="menuitem" @onclick='() => OnPage.InvokeAsync("about:downloads")'>
+        <span class="label">Downloads</span>
+    </button>
+    <button class="item" role="menuitem" @onclick='() => OnPage.InvokeAsync("about:settings")'>
         <span class="label">Settings</span>
-        <span class="detail">To come</span>
     </button>
     <button class="item" role="menuitem" @onclick="OnAbout">
         <span class="label">About</span>
@@ -18,6 +27,10 @@
     [Parameter] public Uri Home { get; set; }
 
     [Parameter] public EventCallback OnHome { get; set; }
+
+    [Parameter] public EventCallback OnNewTab { get; set; }
+
+    [Parameter] public EventCallback<string> OnPage { get; set; }
 
     [Parameter] public EventCallback OnAbout { get; set; }
 }

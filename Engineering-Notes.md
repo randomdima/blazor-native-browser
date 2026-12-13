@@ -25,6 +25,7 @@ Findings, gotchas, tools and environment facts that are not decisions (those are
 - **Headless input has no Ctrl+A:** `BLAZOR_NATIVE_HEADLESS_INPUT`'s `key` takes the engine's named keys only (`UiKey`), not letters, so a test replaces a field's text with `click X,Y; key End; key Shift+Home; type TEXT; key Enter`. The toolbar's address is at about (600, 22) CSS px, Back at (24, 22), the settings icon at (1254, 22) in the 1280-px default.
 - **Inline `svg` is parsed, not drawn** (Blazor Native's Design.md §3.4): the toolbar's icons are SVG files in `wwwroot` shown as `img`, their strokes in explicit colours (`currentColor` is black in an image).
 - **The app tests need a Vulkan device:** `AppTests` runs `browser.dll` headless (exit code 3 without one fails the test), with a local `HttpListener` server, and keeps each run's last frame and log in `build/test-results/browser/` to be looked at.
+- **Measuring tabs:** `--Browser:TabCycles=N --Browser:MeasureTabs=true` opens ten tabs at the home page and closes them N times, then logs the realms alive and the managed heap after full collections (`browser: tab closed, 1 open: …`); BR2's gate reads those lines. The app tests pass `--Browser:Downloads` under `build/test-results/browser/downloads`, so a file a test navigates to never lands in the user's Downloads folder.
 
 ## On os.net
 

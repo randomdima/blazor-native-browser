@@ -358,13 +358,42 @@ public sealed class AppTests : IDisposable
     [Fact]
     public void TheErrorPageIsDrawn()
     {
-        _server.Add("data.zip", "application/zip", "PK");
-        (string output, DecodedImage frame) = Run("error", _server["data.zip"], input: null, seconds: 3);
+        _server.Add("broken.html", "text/html", "", status: 500);
+        (string output, DecodedImage frame) = Run("error", _server["broken.html"], input: null, seconds: 3);
         Assert.Contains("browser: failed", output);
         Assert.Equal(0xF6F8FAu, Pixel(frame, 640, 700));                    // the error page's background
     }
 
-    private static (string Output, DecodedImage Frame) Run(string name, Uri url, string input, int seconds)
+    /// <summary>
+    /// Browser-Plan BR2's gate: ten tabs opened at a page with script (a large heap of its own, a timer, animation frames,
+    /// an observer, storage) and closed, five times; after each round the closed tabs' realms are gone and the managed heap
+    /// is where it was after the first.
+    /// </summary>
+    [Fact]
+    public void TenTabsOpenAndCloseWithoutGrowth()
+    {
+        _server.Add("heavy.html", "text/html", """
+            <!DOCTYPE html><title>Heavy</title><p id="p">heavy page</p>
+            <script>
+            var junk = []; for (let i = 0; i < 50000; i++) junk.push({ i, s: 'x' + i });
+            setInterval(() => { document.getElementById('p').textContent = 'tick ' + Date.now(); }, 50);
+            requestAnimationFrame(function again() { requestAnimationFrame(again); });
+            localStorage.setItem('k', 'v');
+            new MutationObserver(() => {}).observe(document.body, { childList: true, subtree: true, characterData: true });
+            </script>
+            """);
+        Uri heavy = _server["heavy.html"];
+        (string output, _) = Run("tabs", heavy, input: null, seconds: 40, $"--Browser:Home={heavy}", "--Browser:TabCycles=5", "--Browser:MeasureTabs=true");
+        Assert.Contains("browser: 5 tab cycles done", output);
+        var rounds = output.Split('\n').Where(line => line.StartsWith("browser: tab closed, 1 open: ", StringComparison.Ordinal))
+            .Select(line => System.Text.RegularExpressions.Regex.Match(line, @"(\d+) realms alive, managed heap (\d+) KiB"))
+            .Select(m => (Realms: int.Parse(m.Groups[1].Value), HeapKiB: long.Parse(m.Groups[2].Value))).ToList();
+        Assert.Equal(6, rounds.Count);                                      // before the first round, then after each
+        Assert.All(rounds, r => Assert.Equal(1, r.Realms));
+        Assert.InRange(rounds[^1].HeapKiB - rounds[1].HeapKiB, -2048, 1024);
+    }
+
+    private static (string Output, DecodedImage Frame) Run(string name, Uri url, string input, int seconds, params string[] arguments)
     {
         string results = Path.Combine(Repository, "build", "test-results", "browser");
         Directory.CreateDirectory(results);
@@ -374,6 +403,9 @@ public sealed class AppTests : IDisposable
         start.ArgumentList.Add(Path.Combine(AppDirectory, "browser.dll"));
         start.ArgumentList.Add($"--Browser:Url={url}");
         start.ArgumentList.Add($"--Seconds={seconds}");
+        start.ArgumentList.Add($"--Browser:Downloads={Path.Combine(results, "downloads")}");
+        foreach (string argument in arguments)
+            start.ArgumentList.Add(argument);
         start.Environment["BLAZOR_NATIVE_PLATFORM"] = "Headless";
         start.Environment["BLAZOR_NATIVE_HEADLESS_PNG"] = png;
         start.Environment["BLAZOR_NATIVE_RATIO"] = "1";

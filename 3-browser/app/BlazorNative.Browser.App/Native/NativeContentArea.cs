@@ -24,7 +24,9 @@ namespace BlazorNative.Browser.App.Native;
 /// the mirror's guest side reads synchronously (Blazor Native's Tech-Debt S131).
 /// </summary>
 /// <remarks>
-/// A shown document's <c>src</c> is <c>browser-page:N</c>, a new N each time, so the frame resolves it anew. Any other
+/// One per tab (Browser-Plan BR2), made and closed by <see cref="NativeContentAreas"/>, which holds the window's resolver
+/// and hands each frame's sources to the tab that named them. A shown document's <c>src</c> is <c>browser-page:N</c>, a
+/// new N each time across the tabs, so the frame resolves it anew. Any other
 /// source the resolver is asked for is a link followed in the shown document (the engine's frame navigation, which hands
 /// the resolver the link's absolute URL): the frame keeps its document and the browser is told; a link to a fragment of
 /// the same document scrolls there, as the engine does on load.
@@ -33,6 +35,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
 {
     public const string SourcePrefix = "browser-page:";
 
+    private readonly NativeContentAreas _hub;
     private readonly UiWindow _window;
     private readonly WebNetwork _network;
     private readonly IPageScripts _scripts;
@@ -42,35 +45,19 @@ public sealed class NativeContentArea : IContentArea, IDisposable
 
     /// <summary>The document <see cref="Show"/> gave last: the one the browser's session history speaks of, shown or about to be.</summary>
     private Entry _latest;
-    private DocumentFrames _frames;
-    private FrameResolver _before;
     private Element _frameElement;
-    private int _next;
-    private readonly TaskCompletionSource _ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
     /// <summary>A document shown or to be shown, with the port its resources come through; as a view, what its frame's mirror is given.</summary>
-    private sealed class Entry(PageDocument page, PageResources resources)
+    private sealed class Entry(PageDocument page, PageResources resources, string source)
     {
+        public string Source { get; } = source;
         public PageDocument Page { get; } = page;
         public PageResources Resources { get; } = resources;
         public MirrorFrameDocument Frame { get; set; }
     }
 
-    public NativeContentArea(UiWindow window, WebNetwork network, IPageScripts scripts)
-    {
-        (_window, _network, _scripts) = (window, network, scripts);
-        _mirror = window.Mirror;
-        if (_mirror != null)
-        {
-            _mirror.FrameResolver = ResolveAsView;
-            _ready.SetResult();
-        }
-        // A page rendered as a whole document is made after its first render, which makes this.
-        else if (window.Page != null)
-            Attach();
-        else
-            window.RequestAnimationFrame(_ => Attach());
-    }
+    internal NativeContentArea(NativeContentAreas hub, UiWindow window, WebNetwork network, IPageScripts scripts)
+        => (_hub, _window, _network, _scripts, _mirror) = (hub, window, network, scripts, window.Mirror);
 
     public event Action<Uri> LinkFollowed;
 
@@ -80,7 +67,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
         set => _scripts.Navigable = value;
     }
 
-    private PageScripting LatestScripting => _latest != null && _scripts is PageScripts scripts ? scripts.Of(_latest.Page.Document) : null;
+    private PageScripting LatestScripting => _latest != null ? PageScripts.Of(_scripts, _latest.Page.Document) : null;
 
     public void Restore(Uri url, object state, bool fire) => LatestScripting?.Restore(url, state, fire);
 
@@ -110,17 +97,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
 
     private static (double, double) Css(DocumentView view, (int X, int Y) offset) => (offset.X / view.DeviceScale, offset.Y / view.DeviceScale);
 
-    public Task Ready => _ready.Task;
-
-    private void Attach()
-    {
-        if (_frames != null || _window.Page == null)
-            return;
-        _frames = _window.Page.Interaction.View.Frames;
-        _before = _frames.Resolver;
-        _frames.Resolver = Resolve;
-        _ready.TrySetResult();
-    }
+    public Task Ready => _hub.Ready;
 
     public Task<PreparedPage> PrepareAsync(Uri url, string markup, CancellationToken cancellation)
         => Prepare(url, c => PageParser.ParseAsync(url, markup, NameOf(url), _scripts, c), cancellation);
@@ -137,7 +114,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     /// </summary>
     private async Task<PreparedPage> PrepareView(Uri url, Func<CancellationToken, Task<Document>> parse, CancellationToken cancellation)
     {
-        await _ready.Task.WaitAsync(cancellation);
+        await _hub.Ready.WaitAsync(cancellation);
         BlazorNative.Text.TextPort text = _window.Page.Text;
         var resources = new PageResources(_network, url);
         var diagnostics = new Diagnostics();
@@ -219,9 +196,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
 
     public string Show(PreparedPage page)
     {
-        if (_mirror == null)
-            Attach();
-        if (_mirror == null && _frames == null)
+        if (_mirror == null && _hub.Frames == null)
             throw new PageLoadException("The browser's window has no page yet.");
         var prepared = (Prepared)page.Content;
         var diagnostics = new Diagnostics();
@@ -237,30 +212,32 @@ public sealed class NativeContentArea : IContentArea, IDisposable
             DocumentView view = prepared.View ?? throw new PageLoadException($"{location}: the page was prepared for a view, not a window.");
             shown = new PageDocument(page.Url, view.Document, ScriptsOf(view.Document), view)
             {
-                Interaction = () => _frameElement is { } frame ? _frames?.InteractionOf(frame) : null,
+                Interaction = () => _frameElement is { } frame ? _hub.Frames?.InteractionOf(frame) : null,
             };
         }
         _scripts.DocumentLoaded(shown);
-        string source = SourcePrefix + ++_next;
+        string source = _hub.Name(this);
         foreach (Entry stale in _pending.Values)
             Unload(stale);
         _pending.Clear();
-        _pending[source] = _latest = new Entry(shown, prepared.Resources);
+        _pending[source] = _latest = new Entry(shown, prepared.Resources, source);
         return source;
     }
 
-    private DocumentView Resolve(Element frame, string source)
+    /// <summary>The frame's document for <paramref name="source"/>, which this tab named or a link in its document followed; null for none.</summary>
+    internal DocumentView Resolve(Element frame, string source)
     {
-        if (Pick(source) is { } entry)
-        {
-            _frameElement = frame;
-            return entry.Page.View;
-        }
-        return _shown == null && !source.StartsWith(SourcePrefix, StringComparison.Ordinal) ? _before?.Invoke(frame, source) : null;
+        if (Pick(source) is not { } entry)
+            return null;
+        _frameElement = frame;
+        return entry.Page.View;
     }
 
+    /// <summary>Whether this tab has shown a document (a frame with no source of its own falls back to the window's resolver).</summary>
+    internal bool HasShown => _shown != null;
+
     /// <summary>As a view: the document the frame shows, which the view's mirror mirrors into the host's page.</summary>
-    private MirrorFrameDocument ResolveAsView(Element frame, string source)
+    internal MirrorFrameDocument ResolveAsView(Element frame, string source)
         => Pick(source) is { } entry ? entry.Frame ??= new MirrorFrameDocument(entry.Page.Document, entry.Page.Url.AbsoluteUri, entry.Resources) : null;
 
     /// <summary>
@@ -361,12 +338,14 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     /// <summary>A document no longer shown: its scripts told, its loads still on their way ended.</summary>
     private void Unload(Entry entry)
     {
+        _hub.Forget(entry.Source);
         _scripts.DocumentUnloaded(entry.Page);
         entry.Resources.Cancel();
         if (entry.Page.View?.Sheets?.Resources is FetchedResources fetched)
             fetched.Cancel();
     }
 
+    /// <summary>The tab is closed: its documents unloaded (their realms, loops and workers let go), its sources forgotten.</summary>
     public void Dispose()
     {
         if (_shown != null)
@@ -374,9 +353,122 @@ public sealed class NativeContentArea : IContentArea, IDisposable
         foreach (Entry pending in _pending.Values)
             Unload(pending);
         _pending.Clear();
-        _shown = null;
-        if (_frames != null)
-            _frames.Resolver = _before;
+        (_shown, _latest, _frameElement) = (null, null, null);
+    }
+}
+
+/// <summary>
+/// The tabs' content areas (Browser-Plan BR2): one window resolver (or, as a view, one mirror resolver) for every tab's
+/// frame, each source given to the tab that named it, each link followed in a frame to the tab that frame shows.
+/// </summary>
+public sealed class NativeContentAreas : IContentAreas, IDisposable
+{
+    private readonly UiWindow _window;
+    private readonly WebNetwork _network;
+    private readonly IPageScripts _scripts;
+    private readonly MirrorGuest _mirror;
+    private readonly Dictionary<string, NativeContentArea> _named = new Dictionary<string, NativeContentArea>(StringComparer.Ordinal);
+    private readonly Dictionary<Element, NativeContentArea> _frames = new Dictionary<Element, NativeContentArea>();
+    private readonly List<NativeContentArea> _open = new List<NativeContentArea>();
+    private readonly TaskCompletionSource _ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    private FrameResolver _before;
+    private int _next;
+
+    public NativeContentAreas(UiWindow window, WebNetwork network, IPageScripts scripts)
+    {
+        (_window, _network, _scripts, _mirror) = (window, network, scripts, window.Mirror);
+        if (_mirror != null)
+        {
+            _mirror.FrameResolver = ResolveAsView;
+            _ready.SetResult();
+        }
+        // A page rendered as a whole document is made after its first render, which makes this.
+        else if (window.Page != null)
+            Attach();
+        else
+            window.RequestAnimationFrame(_ => Attach());
+    }
+
+    internal Task Ready => _ready.Task;
+
+    /// <summary>The window page's frames; null before its first render and as a view.</summary>
+    internal DocumentFrames Frames { get; private set; }
+
+    /// <summary>How many tabs' areas are open, for the tests.</summary>
+    public int OpenCount => _open.Count;
+
+    private void Attach()
+    {
+        if (Frames != null || _window.Page == null)
+            return;
+        Frames = _window.Page.Interaction.View.Frames;
+        _before = Frames.Resolver;
+        Frames.Resolver = Resolve;
+        _ready.TrySetResult();
+    }
+
+    public IContentArea Open()
+    {
+        if (_mirror == null)
+            Attach();
+        var area = new NativeContentArea(this, _window, _network, _scripts.ForTab());
+        _open.Add(area);
+        return area;
+    }
+
+    public void Close(IContentArea area)
+    {
+        var native = (NativeContentArea)area;
+        if (!_open.Remove(native))
+            return;
+        native.Dispose();
+        foreach (Element frame in _frames.Where(f => f.Value == native).Select(f => f.Key).ToList())
+        {
+            _frames.Remove(frame);
+            // The engine keeps a frame's view after its element left the page (it forgets only on Close): a closed tab's
+            // frames, the one shown and those of earlier activations, would hold its documents and realms.
+            Frames?.Close(frame);
+        }
+    }
+
+    /// <summary>A new source for <paramref name="area"/>'s next document.</summary>
+    internal string Name(NativeContentArea area)
+    {
+        string source = NativeContentArea.SourcePrefix + ++_next;
+        _named[source] = area;
+        return source;
+    }
+
+    internal void Forget(string source) => _named.Remove(source);
+
+    /// <summary>
+    /// The tab that named <paramref name="source"/> claims the frame (again when its tab is shown anew, in a new frame
+    /// element); any other source is a link followed in the frame's tab.
+    /// </summary>
+    private NativeContentArea Owner(Element frame, string source)
+    {
+        if (_named.TryGetValue(source, out NativeContentArea named))
+            return _frames[frame] = named;
+        return _frames.GetValueOrDefault(frame);
+    }
+
+    private DocumentView Resolve(Element frame, string source)
+    {
+        NativeContentArea owner = Owner(frame, source);
+        if (owner?.Resolve(frame, source) is { } view)
+            return view;
+        return owner is not { HasShown: true } && !source.StartsWith(NativeContentArea.SourcePrefix, StringComparison.Ordinal) ? _before?.Invoke(frame, source) : null;
+    }
+
+    private MirrorFrameDocument ResolveAsView(Element frame, string source) => Owner(frame, source)?.ResolveAsView(frame, source);
+
+    public void Dispose()
+    {
+        foreach (NativeContentArea area in _open)
+            area.Dispose();
+        _open.Clear();
+        if (Frames != null)
+            Frames.Resolver = _before;
         if (_mirror != null && _mirror.FrameResolver == ResolveAsView)
             _mirror.FrameResolver = null;
     }

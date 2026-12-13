@@ -50,6 +50,9 @@ public sealed class Browser : INavigable
 
     public Uri Home { get; set; }
 
+    /// <summary>Where a file the browser does not show is saved, and the history page's data; null to report such a file as an error.</summary>
+    public BrowsingData Data { get; init; }
+
     public BrowserHistory History { get; } = new BrowserHistory();
 
     /// <summary>The page shown or being loaded.</summary>
@@ -105,6 +108,18 @@ public sealed class Browser : INavigable
     public Task ReloadAsync() => History.Current is { Request: { } request } ? GoAsync(request with { Load = PageLoad.Reload }, Move.Reload) : Url is { } url ? NavigateAsync(url) : Task.CompletedTask;
 
     public Task BackAsync() => TraverseAsync(-1);
+
+    /// <summary>The tab is closed: a load on its way ends and its result is dropped.</summary>
+    public void Close()
+    {
+        _generation++;
+        _loading?.Cancel();
+        _shown = null;
+        // What still holds the tab (a render's stale handler) must not hold its documents through the history.
+        foreach (SessionEntry entry in History.Entries)
+            entry.Document = null;
+        FrameSource = null;
+    }
 
     public Task ForwardAsync() => TraverseAsync(1);
 
@@ -196,7 +211,15 @@ public sealed class Browser : INavigable
                     Fail(new PageError($"HTTP {response.Status}", $"{response.Url} answered {response.Status} with no page.", []), request with { Url = response.Url }, move, delta);
                     return;
                 }
-                if (MediaTypes.MarkupOf(response) is not { } markup)
+                string markup = MediaTypes.MarkupOf(response);
+                if (markup == null && response.IsSuccess && Data != null)
+                {
+                    // A file the browser does not show is downloaded, and the downloads page shown (a browser's download shelf).
+                    Data.Download(response);
+                    await GoAsync(new PageRequest(new Uri("about:downloads")), Move.Push);
+                    return;
+                }
+                if (markup == null)
                 {
                     Fail(new PageError("Cannot show this file", $"The browser shows HTML, plain text and PNG or SVG images; {response.Url} is {response.MediaType}.", []), request with { Url = response.Url }, move, delta);
                     return;

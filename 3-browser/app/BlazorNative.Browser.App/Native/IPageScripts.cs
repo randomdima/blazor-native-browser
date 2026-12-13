@@ -34,6 +34,9 @@ public interface IPageScripts
     /// <summary>The navigable the pages' scripts navigate and keep history entries through (the browser's session history).</summary>
     INavigable Navigable { get => null; set { } }
 
+    /// <summary>The scripts of one tab: its own <see cref="Navigable"/> (its session history), the rest shared.</summary>
+    IPageScripts ForTab() => this;
+
     /// <summary>A document about to be shown, with its scripts in document order. On the UI thread.</summary>
     void DocumentLoaded(PageDocument page);
 

@@ -42,12 +42,52 @@ public sealed class PageScripts : IPageScripts
 
     public INavigable Navigable { get; set; }
 
-    public PageScripting Begin(Uri url, HtmlDocumentParser parser)
+    public PageScripting Begin(Uri url, HtmlDocumentParser parser) => Begin(url, parser, Navigable);
+
+    private PageScripting Begin(Uri url, HtmlDocumentParser parser, INavigable navigable)
     {
-        var scripting = new PageScripting(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console, Navigable = Navigable, Fetcher = _fetcher });
+        var scripting = new PageScripting(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console, Navigable = navigable, Fetcher = _fetcher });
         _pages.AddOrUpdate(parser.Document, scripting);
+        lock (_realms)
+        {
+            _realms.RemoveAll(r => !r.TryGetTarget(out _));
+            _realms.Add(new WeakReference<BlazorNative.Browser.JavaScript.Realm>(scripting.Realm));
+        }
         return scripting;
     }
+
+    private readonly List<WeakReference<BlazorNative.Browser.JavaScript.Realm>> _realms = new List<WeakReference<BlazorNative.Browser.JavaScript.Realm>>();
+
+    /// <summary>The realms of the documents begun that are still alive (BR2's gate: closed tabs' realms must go).</summary>
+    public int LiveRealms
+    {
+        get
+        {
+            lock (_realms)
+                return _realms.Count(r => r.TryGetTarget(out _));
+        }
+    }
+
+    public IPageScripts ForTab() => new TabScripts(this);
+
+    /// <summary>One tab's view of the scripts: its navigable, the rest the shared <see cref="PageScripts"/>'.</summary>
+    private sealed class TabScripts(PageScripts shared) : IPageScripts
+    {
+        public bool RunsScripts => true;
+        public INavigable Navigable { get; set; }
+        public PageScripting Begin(Uri url, HtmlDocumentParser parser) => shared.Begin(url, parser, Navigable);
+        public void DocumentLoaded(PageDocument page) => shared.DocumentLoaded(page);
+        public void DocumentUnloaded(PageDocument page) => shared.DocumentUnloaded(page);
+        internal PageScripting Of(Document document) => shared.Of(document);
+    }
+
+    /// <summary>The scripts of <paramref name="document"/> through a tab's view or the shared one.</summary>
+    internal static PageScripting Of(IPageScripts scripts, Document document) => scripts switch
+    {
+        PageScripts shared => shared.Of(document),
+        TabScripts tab => tab.Of(document),
+        _ => null,
+    };
 
     public void DocumentLoaded(PageDocument page)
     {
