@@ -17,6 +17,18 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
 
     public bool IsValueType(IdlType t) => !t.Union && t.Generic == "" && (t.Name == "boolean" || IsNumeric(t.Name));
 
+    /// <summary>The runtime's type for a buffer type (JS8's ArrayBuffer, views and typed arrays), or null for any other name.</summary>
+    public static string BufferClr(string name) => name switch
+    {
+        "ArrayBuffer" or "SharedArrayBuffer" => "ArrayBufferObject",
+        "DataView" => "DataViewObject",
+        "ArrayBufferView" => "ArrayBufferView",
+        "BufferSource" or "AllowSharedBufferSource" => "JsObject",
+        "Int8Array" or "Uint8Array" or "Uint8ClampedArray" or "Int16Array" or "Uint16Array" or "Int32Array" or "Uint32Array" or "Float16Array"
+            or "Float32Array" or "Float64Array" or "BigInt64Array" or "BigUint64Array" => "TypedArrayObject",
+        _ => null,
+    };
+
     public static bool IsEventHandler(IdlType t) => t.Name is "EventHandler" or "OnErrorEventHandler" or "OnBeforeUnloadEventHandler";
 
     /// <summary>
@@ -70,7 +82,7 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             return $"{t.Generic}<>";
         if (t.Generic is "sequence" or "FrozenArray")
             return Unsupported(t.Sub[0]);
-        if (t.Name is "any" or "object" or "undefined" or "boolean" or "DOMString" or "USVString" or "ByteString" or "CSSOMString" || IsNumeric(t.Name))
+        if (t.Name is "any" or "object" or "undefined" or "boolean" or "DOMString" or "USVString" or "ByteString" or "CSSOMString" || IsNumeric(t.Name) || BufferClr(t.Name) != null)
             return null;
         if (t.Name == "WindowProxy")
             return bound.ContainsKey("Window") ? null : "interface Window not bound";
@@ -79,8 +91,6 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             "interface" => bound.ContainsKey(t.Name) ? null : $"interface {t.Name} not bound",
             "dictionary" => DictionaryUnsupported(t.Name),
             "enum" or "callback interface" or "callback" => null,
-            null when t.Name is "ArrayBuffer" or "SharedArrayBuffer" or "DataView" or "Int8Array" or "Uint8Array" or "Uint8ClampedArray" or "Int16Array" or "Uint16Array"
-                or "Int32Array" or "Uint32Array" or "Float16Array" or "Float32Array" or "Float64Array" or "BigInt64Array" or "BigUint64Array" => $"interface {t.Name} not bound",
             null => $"unknown type {t.Name}",
             string k => $"{k} {t.Name}",
         };
@@ -121,6 +131,8 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             return ClrType(t.Sub[0]) + "[]";
         if (t.Generic == "record")
             return $"KeyValuePair<string, {ClrType(t.Sub[1])}>[]";
+        if (BufferClr(t.Name) is { } buffer)
+            return buffer;
         return t.Name switch
         {
             "DOMString" or "USVString" or "ByteString" or "CSSOMString" => "string",
@@ -182,6 +194,8 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             return $"Idl.ToSequence(dom, {v}, static (dom, x) => {Convert(t.Sub[0], "x", where)}, \"{where}\")";
         if (t.Generic == "record")
             return $"Idl.ToRecord(dom, {v}, static (dom, x) => {Convert(t.Sub[0], "x", where)}, static (dom, x) => {Convert(t.Sub[1], "x", where)}, \"{where}\")";
+        if (BufferClr(t.Name) is { } bufferType)
+            return $"Idl.ToBuffer<{bufferType}>({v}, \"{t.Name}\", \"{where}\")";
         bool enforce = t.Has("EnforceRange"), clamp = t.Has("Clamp");
         string range = enforce ? ", IntegerMode.EnforceRange" : clamp ? ", IntegerMode.Clamp" : "";
         return t.Name switch
@@ -229,6 +243,8 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             return $"Idl.FromSequence(dom, {e}, static (dom, x) => {ToJs(t.Sub[0], "x")})";
         if (t.Generic == "record")
             return $"Idl.FromRecord(dom, {e}, static (dom, x) => {ToJs(t.Sub[1], "x")})";
+        if (BufferClr(t.Name) != null)
+            return $"Idl.FromObject({e})";
         if (IsEventHandler(t))
             return e;
         return t.Name switch
@@ -243,7 +259,7 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             {
                 "interface" => bound.TryGetValue(t.Name, out Bound b) ? (b.IsTarget || b.IsGlobal ? $"Idl.FromObject({e})" : $"Host.Wrap(dom, {e})") : e,
                 "enum" => $"new JsValue((object){e})",
-                "dictionary" => $"{e}.ToJs(dom)",
+                "dictionary" => $"(({DictType(t.Name)}){e}).ToJs(dom)",
                 "callback" or "callback interface" => $"Idl.FromObject({e})",
                 _ => e,
             },
@@ -408,6 +424,11 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
                 sb.AppendLine(b.IsTarget || b.IsGlobal
                     ? $"        if (Host.IsTarget(dom, v))\n            return {Pick(i, "(JsObject)v.O")};"
                     : $"        if (Host.Is(v, {b.Id}, {b.Depth}))\n            return {Pick(i, $"Host.NativeOf<{b.Native}>(v)")};");
+        }
+        for (int i = 0; i < members.Count; i++)
+        {
+            if (BufferClr(members[i].Name) is { } bufferType)
+                sb.AppendLine($"        if (Idl.IsBuffer(v, \"{members[i].Name}\"))\n            return {Pick(i, $"({bufferType})v.O")};");
         }
         int callback = Find(m => m.Name != null && model.KindOf(m.Name) == "callback");
         if (callback >= 0)

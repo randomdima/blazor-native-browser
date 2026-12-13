@@ -63,14 +63,32 @@ fetch/api/abort/general.any.js	Fetch aborted & connection closed when aborted af
 fetch/api/abort/general.any.js	Stream errors once aborted. Underlying connection closed.	FAIL
 fetch/api/abort/general.any.js	Stream errors once aborted with abort reason. Underlying connection closed.	FAIL
 fetch/api/abort/general.any.js	Stream errors once aborted, after reading. Underlying connection closed.	FAIL
-fetch/api/abort/general.any.js	Stream will not error if body is empty. It's closed with an empty queue before it errors.	FAIL
+fetch/api/abort/general.any.js	Stream will not error if body is empty. It's closed with an empty queue before it errors.	PASS
 fetch/api/abort/general.any.js	Readable stream synchronously cancels with AbortError if aborted before reading	FAIL
 fetch/api/abort/general.any.js	Signal state is cloned	PASS
 fetch/api/abort/general.any.js	Clone aborts with original controller	FAIL
 fetch/api/abort/keepalive.html	(harness)	OK
 fetch/api/abort/keepalive.html	aborting a keepalive fetch should work	FAIL
 fetch/api/abort/keepalive.html	aborting a detached keepalive fetch should not do anything	FAIL
-fetch/api/abort/request.any.js	(harness)	ERROR
+fetch/api/abort/request.any.js	(harness)	OK
+fetch/api/abort/request.any.js	Calling arrayBuffer() on an aborted request	PASS
+fetch/api/abort/request.any.js	Aborting a request after calling arrayBuffer()	PASS
+fetch/api/abort/request.any.js	Calling arrayBuffer() on an aborted consumed empty request	PASS
+fetch/api/abort/request.any.js	Calling arrayBuffer() on an aborted consumed nonempty request	PASS
+fetch/api/abort/request.any.js	Calling blob() on an aborted request	PASS
+fetch/api/abort/request.any.js	Aborting a request after calling blob()	PASS
+fetch/api/abort/request.any.js	Calling blob() on an aborted consumed empty request	PASS
+fetch/api/abort/request.any.js	Calling blob() on an aborted consumed nonempty request	PASS
+fetch/api/abort/request.any.js	Calling formData() on an aborted request	PASS
+fetch/api/abort/request.any.js	Aborting a request after calling formData()	PASS
+fetch/api/abort/request.any.js	Calling formData() on an aborted consumed nonempty request	PASS
+fetch/api/abort/request.any.js	Calling json() on an aborted request	PASS
+fetch/api/abort/request.any.js	Aborting a request after calling json()	PASS
+fetch/api/abort/request.any.js	Calling json() on an aborted consumed nonempty request	PASS
+fetch/api/abort/request.any.js	Calling text() on an aborted request	PASS
+fetch/api/abort/request.any.js	Aborting a request after calling text()	PASS
+fetch/api/abort/request.any.js	Calling text() on an aborted consumed empty request	PASS
+fetch/api/abort/request.any.js	Calling text() on an aborted consumed nonempty request	PASS
 fetch/api/abort/serviceworker-intercepted.https.html	(harness)	ERROR
 fetch/api/basic/accept-header.any.js	(harness)	OK
 fetch/api/basic/accept-header.any.js	Request through fetch should have 'accept' header with value '*/*'	FAIL
@@ -108,12 +126,12 @@ fetch/api/basic/error-after-response.any.js	Response reader closed promise shoul
 fetch/api/basic/fetch-in-popup-from-iframe.html	(harness)	OK
 fetch/api/basic/fetch-in-popup-from-iframe.html	Fetch from initial empty document in popup opened from iframe	FAIL
 fetch/api/basic/gc.any.js	(harness)	OK
-fetch/api/basic/gc.any.js	GC/CC should not abruptly close the stream while being consumed by Response	FAIL
-fetch/api/basic/gc.any.js	GC/CC should not discard a Response's FormData body Blob before it is read	FAIL
-fetch/api/basic/gc.any.js	GC/CC should not discard a Request's FormData body Blob before it is read	FAIL
-fetch/api/basic/gc.any.js	GC/CC should not discard a cloned FormData body's Blob before it is read	FAIL
-fetch/api/basic/gc.any.js	GC/CC should not discard a moved FormData body's Blob before it is read	FAIL
-fetch/api/basic/gc.any.js	GC/CC should not discard a FormData body's Blob before its stream is read	FAIL
+fetch/api/basic/gc.any.js	GC/CC should not abruptly close the stream while being consumed by Response	PASS
+fetch/api/basic/gc.any.js	GC/CC should not discard a Response's FormData body Blob before it is read	PASS
+fetch/api/basic/gc.any.js	GC/CC should not discard a Request's FormData body Blob before it is read	PASS
+fetch/api/basic/gc.any.js	GC/CC should not discard a cloned FormData body's Blob before it is read	PASS
+fetch/api/basic/gc.any.js	GC/CC should not discard a moved FormData body's Blob before it is read	PASS
+fetch/api/basic/gc.any.js	GC/CC should not discard a FormData body's Blob before its stream is read	PASS
 fetch/api/basic/header-value-combining.any.js	(harness)	OK
 fetch/api/basic/header-value-combining.any.js	response.headers.get('content-length') expects 0	FAIL
 fetch/api/basic/header-value-combining.any.js	response.headers.get('content-length') expects 0, 0	FAIL
@@ -281,7 +299,7 @@ fetch/api/basic/request-headers-case.any.js	Multiple headers with the same name,
 fetch/api/basic/request-headers-case.any.js	Multiple headers with the same name, different case (THIS-IS-A-TEST first)	FAIL
 fetch/api/basic/request-headers-nonascii.any.js	(harness)	OK
 fetch/api/basic/request-headers-nonascii.any.js	Non-ascii bytes in request headers	FAIL
-fetch/api/basic/request-headers.any.js	(harness)	ERROR
+fetch/api/basic/request-headers.any.js	(harness)	OK
 fetch/api/basic/request-headers.any.js	Fetch with GET	FAIL
 fetch/api/basic/request-headers.any.js	Fetch with HEAD	FAIL
 fetch/api/basic/request-headers.any.js	Fetch with PUT without body	FAIL
@@ -290,6 +308,23 @@ fetch/api/basic/request-headers.any.js	Fetch with POST without body	FAIL
 fetch/api/basic/request-headers.any.js	Fetch with POST with text body	FAIL
 fetch/api/basic/request-headers.any.js	Fetch with POST with FormData body	FAIL
 fetch/api/basic/request-headers.any.js	Fetch with POST with URLSearchParams body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with Blob body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with ArrayBuffer body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with Uint8Array body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with Int8Array body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with Float16Array body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with Float32Array body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with Float64Array body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with DataView body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with Blob body with mime type	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with Chicken	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with Chicken with body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with GET and mode "cors" does not need an Origin header	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST and mode "same-origin" needs an Origin header	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST and mode "no-cors" needs an Origin header	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with PUT and mode "same-origin" needs an Origin header	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with TacO and mode "same-origin" needs an Origin header	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with TacO and mode "cors" needs an Origin header	FAIL
 fetch/api/basic/request-referrer-redirected-worker.html	(harness)	ERROR
 fetch/api/basic/request-referrer.any.js	(harness)	OK
 fetch/api/basic/request-referrer.any.js	about:client referrer	FAIL
@@ -309,12 +344,12 @@ fetch/api/basic/request-upload.any.js	Fetch with POST with Float32Array body	FAI
 fetch/api/basic/request-upload.any.js	Fetch with POST with Float64Array body	FAIL
 fetch/api/basic/request-upload.any.js	Fetch with POST with DataView body	FAIL
 fetch/api/basic/request-upload.any.js	Fetch with POST with Blob body with mime type	FAIL
-fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing String	FAIL
-fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing null	FAIL
-fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing number	FAIL
-fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing ArrayBuffer	FAIL
-fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing Blob	FAIL
-fetch/api/basic/request-upload.any.js	Streaming upload shouldn't work on Http/1.1.	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing String	PASS
+fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing null	PASS
+fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing number	PASS
+fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing ArrayBuffer	PASS
+fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing Blob	PASS
+fetch/api/basic/request-upload.any.js	Streaming upload shouldn't work on Http/1.1.	PASS
 fetch/api/basic/request-upload.h2.any.js	(harness)	ERROR
 fetch/api/basic/request-upload.h2.any.js	Fetch with POST with empty ReadableStream	FAIL
 fetch/api/basic/request-upload.h2.any.js	Fetch with POST with ReadableStream	FAIL
@@ -323,10 +358,10 @@ fetch/api/basic/request-upload.h2.any.js	Feature detect for POST with ReadableSt
 fetch/api/basic/request-upload.h2.any.js	Feature detect for POST with ReadableStream, using request object	FAIL
 fetch/api/basic/request-upload.h2.any.js	Synchronous feature detect	FAIL
 fetch/api/basic/request-upload.h2.any.js	Synchronous feature detect fails if feature unsupported	FAIL
-fetch/api/basic/request-upload.h2.any.js	Streaming upload with body containing a String	FAIL
-fetch/api/basic/request-upload.h2.any.js	Streaming upload with body containing null	FAIL
-fetch/api/basic/request-upload.h2.any.js	Streaming upload with body containing a number	FAIL
-fetch/api/basic/request-upload.h2.any.js	Streaming upload should fail on a 401 response	FAIL
+fetch/api/basic/request-upload.h2.any.js	Streaming upload with body containing a String	PASS
+fetch/api/basic/request-upload.h2.any.js	Streaming upload with body containing null	PASS
+fetch/api/basic/request-upload.h2.any.js	Streaming upload with body containing a number	PASS
+fetch/api/basic/request-upload.h2.any.js	Streaming upload should fail on a 401 response	PASS
 fetch/api/basic/request-upload.h2.any.js	ReadbleStream should be closed on signal.abort	FAIL
 fetch/api/basic/response-null-body.any.js	(harness)	OK
 fetch/api/basic/response-null-body.any.js	Response.body is null for responses with status=204 (method=GET)	FAIL
@@ -355,12 +390,12 @@ fetch/api/basic/scheme-about.any.js	Fetching about:unicorn with method GET is KO
 fetch/api/basic/scheme-about.any.js	Fetching about:blank with range header does not affect behavior	PASS
 fetch/api/basic/scheme-blob.sub.any.js	(harness)	ERROR
 fetch/api/basic/scheme-data.any.js	(harness)	OK
-fetch/api/basic/scheme-data.any.js	Fetching data:,response%27s%20body is OK	FAIL
-fetch/api/basic/scheme-data.any.js	Fetching data:,response%27s%20body is OK (same-origin)	FAIL
-fetch/api/basic/scheme-data.any.js	Fetching data:,response%27s%20body is OK (cors)	FAIL
-fetch/api/basic/scheme-data.any.js	Fetching data:text/plain;base64,cmVzcG9uc2UncyBib[...] is OK	FAIL
-fetch/api/basic/scheme-data.any.js	Fetching data:image/png;base64,cmVzcG9uc2UncyBib2[...] is OK	FAIL
-fetch/api/basic/scheme-data.any.js	Fetching [POST] data:,response%27s%20body is OK	FAIL
+fetch/api/basic/scheme-data.any.js	Fetching data:,response%27s%20body is OK	PASS
+fetch/api/basic/scheme-data.any.js	Fetching data:,response%27s%20body is OK (same-origin)	PASS
+fetch/api/basic/scheme-data.any.js	Fetching data:,response%27s%20body is OK (cors)	PASS
+fetch/api/basic/scheme-data.any.js	Fetching data:text/plain;base64,cmVzcG9uc2UncyBib[...] is OK	PASS
+fetch/api/basic/scheme-data.any.js	Fetching data:image/png;base64,cmVzcG9uc2UncyBib2[...] is OK	PASS
+fetch/api/basic/scheme-data.any.js	Fetching [POST] data:,response%27s%20body is OK	PASS
 fetch/api/basic/scheme-data.any.js	Fetching [HEAD] data:,response%27s%20body is OK	FAIL
 fetch/api/basic/scheme-data.any.js	Fetching [GET] data:notAdataUrl.com is KO	PASS
 fetch/api/basic/scheme-others.sub.any.js	(harness)	OK
@@ -452,46 +487,46 @@ fetch/api/basic/stream-safe-creation.any.js	Object.prototype.size accessor retur
 fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeEmptyRequest'	PASS
 fetch/api/basic/stream-safe-creation.any.js	Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'	PASS
 fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start function which errors the stream should not affect stream creation by 'consumeEmptyRequest'	PASS
-fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.start accessor should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
-fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
-fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.type accessor should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
-fetch/api/basic/stream-safe-creation.any.js	Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
-fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.size accessor should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
-fetch/api/basic/stream-safe-creation.any.js	Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
-fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
-fetch/api/basic/stream-safe-creation.any.js	Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
-fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start function which errors the stream should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.start accessor should not affect stream creation by 'consumeNonEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.type accessor should not affect stream creation by 'consumeNonEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.size accessor should not affect stream creation by 'consumeNonEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeNonEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start function which errors the stream should not affect stream creation by 'consumeNonEmptyRequest'	PASS
 fetch/api/basic/text-utf8.any.js	(harness)	OK
-fetch/api/basic/text-utf8.any.js	UTF-8 with BOM with Request.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 with BOM with Request.text()	PASS
 fetch/api/basic/text-utf8.any.js	UTF-8 with BOM with Response.text()	FAIL
 fetch/api/basic/text-utf8.any.js	UTF-8 with BOM with fetched data (UTF-8 charset)	FAIL
 fetch/api/basic/text-utf8.any.js	UTF-8 with BOM with fetched data (UTF-16 charset)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-8 with BOM (Response object)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-8 with BOM (Request object)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-8 without BOM with Request.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 with BOM (Response object)	PASS
+fetch/api/basic/text-utf8.any.js	UTF-8 with BOM (Request object)	PASS
+fetch/api/basic/text-utf8.any.js	UTF-8 without BOM with Request.text()	PASS
 fetch/api/basic/text-utf8.any.js	UTF-8 without BOM with Response.text()	FAIL
 fetch/api/basic/text-utf8.any.js	UTF-8 without BOM with fetched data (UTF-8 charset)	FAIL
 fetch/api/basic/text-utf8.any.js	UTF-8 without BOM with fetched data (UTF-16 charset)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-8 without BOM (Response object)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-8 without BOM (Request object)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 with Request.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 without BOM (Response object)	PASS
+fetch/api/basic/text-utf8.any.js	UTF-8 without BOM (Request object)	PASS
+fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 with Request.text()	PASS
 fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 with Response.text()	FAIL
 fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 with fetched data (UTF-8 charset)	FAIL
 fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 with fetched data (UTF-16 charset)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 (Response object)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 (Request object)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 with Request.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 (Response object)	PASS
+fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 (Request object)	PASS
+fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 with Request.text()	PASS
 fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 with Response.text()	FAIL
 fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 with fetched data (UTF-8 charset)	FAIL
 fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 with fetched data (UTF-16 charset)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 (Response object)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 (Request object)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 with Request.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 (Response object)	PASS
+fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 (Request object)	PASS
+fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 with Request.text()	PASS
 fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 with Response.text()	FAIL
 fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 with fetched data (UTF-8 charset)	FAIL
 fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 with fetched data (UTF-16 charset)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 (Response object)	FAIL
-fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 (Request object)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 (Response object)	PASS
+fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 (Request object)	PASS
 fetch/api/basic/url-parsing.sub.html	(harness)	OK
 fetch/api/basic/url-parsing.sub.html	Request uses the UTF-8 URL parser	PASS
 fetch/api/basic/url-parsing.sub.html	Request's referrer uses the UTF-8 URL parser	PASS
@@ -762,17 +797,69 @@ fetch/api/request/request-clone.sub.html	Check cloning a request copies the head
 fetch/api/request/request-constructor-init-body-override.any.js	(harness)	OK
 fetch/api/request/request-constructor-init-body-override.any.js	Check that the body of a new request can be overridden when created from an existing Request object	PASS
 fetch/api/request/request-constructor-init-body-override.any.js	Check that the body of a new request can be duplicated from an existing Request object	FAIL
-fetch/api/request/request-consume-empty.any.js	(harness)	ERROR
+fetch/api/request/request-consume-empty.any.js	(harness)	OK
 fetch/api/request/request-consume-empty.any.js	Consume request's body as text	PASS
-fetch/api/request/request-consume-empty.any.js	Consume request's body as blob	FAIL
-fetch/api/request/request-consume-empty.any.js	Consume request's body as arrayBuffer	FAIL
+fetch/api/request/request-consume-empty.any.js	Consume request's body as blob	PASS
+fetch/api/request/request-consume-empty.any.js	Consume request's body as arrayBuffer	PASS
 fetch/api/request/request-consume-empty.any.js	Consume request's body as json (error case)	PASS
-fetch/api/request/request-consume-empty.any.js	Consume request's body as formData with correct multipart type (error case)	FAIL
+fetch/api/request/request-consume-empty.any.js	Consume request's body as formData with correct multipart type (error case)	PASS
 fetch/api/request/request-consume-empty.any.js	Consume request's body as formData with correct urlencoded type	PASS
 fetch/api/request/request-consume-empty.any.js	Consume request's body as formData without correct type (error case)	PASS
-fetch/api/request/request-consume.any.js	(harness)	ERROR
+fetch/api/request/request-consume-empty.any.js	Consume empty blob request body as arrayBuffer	PASS
+fetch/api/request/request-consume-empty.any.js	Consume empty text request body as arrayBuffer	PASS
+fetch/api/request/request-consume-empty.any.js	Consume empty blob request body as text	PASS
+fetch/api/request/request-consume-empty.any.js	Consume empty text request body as text	PASS
+fetch/api/request/request-consume-empty.any.js	Consume empty URLSearchParams request body as text	PASS
+fetch/api/request/request-consume-empty.any.js	Consume empty FormData request body as text	FAIL
+fetch/api/request/request-consume-empty.any.js	Consume empty ArrayBuffer request body as text	PASS
+fetch/api/request/request-consume.any.js	(harness)	OK
+fetch/api/request/request-consume.any.js	Consume String request's body as text	PASS
+fetch/api/request/request-consume.any.js	Consume String request's body as blob	PASS
+fetch/api/request/request-consume.any.js	Consume String request's body as arrayBuffer	PASS
+fetch/api/request/request-consume.any.js	Consume String request's body as bytes	PASS
+fetch/api/request/request-consume.any.js	Consume String request's body as JSON	PASS
+fetch/api/request/request-consume.any.js	Consume ArrayBuffer request's body as text	PASS
+fetch/api/request/request-consume.any.js	Consume ArrayBuffer request's body as blob	PASS
+fetch/api/request/request-consume.any.js	Consume ArrayBuffer request's body as arrayBuffer	PASS
+fetch/api/request/request-consume.any.js	Consume ArrayBuffer request's body as bytes	PASS
+fetch/api/request/request-consume.any.js	Consume ArrayBuffer request's body as JSON	PASS
+fetch/api/request/request-consume.any.js	Consume Uint8Array request's body as text	PASS
+fetch/api/request/request-consume.any.js	Consume Uint8Array request's body as blob	PASS
+fetch/api/request/request-consume.any.js	Consume Uint8Array request's body as arrayBuffer	PASS
+fetch/api/request/request-consume.any.js	Consume Uint8Array request's body as bytes	PASS
+fetch/api/request/request-consume.any.js	Consume Uint8Array request's body as JSON	PASS
+fetch/api/request/request-consume.any.js	Consume Int8Array request's body as text	PASS
+fetch/api/request/request-consume.any.js	Consume Int8Array request's body as blob	PASS
+fetch/api/request/request-consume.any.js	Consume Int8Array request's body as arrayBuffer	PASS
+fetch/api/request/request-consume.any.js	Consume Int8Array request's body as bytes	PASS
+fetch/api/request/request-consume.any.js	Consume Int8Array request's body as JSON	PASS
+fetch/api/request/request-consume.any.js	Consume Float32Array request's body as text	PASS
+fetch/api/request/request-consume.any.js	Consume Float32Array request's body as blob	PASS
+fetch/api/request/request-consume.any.js	Consume Float32Array request's body as arrayBuffer	PASS
+fetch/api/request/request-consume.any.js	Consume Float32Array request's body as bytes	PASS
+fetch/api/request/request-consume.any.js	Consume Float32Array request's body as JSON	PASS
+fetch/api/request/request-consume.any.js	Consume DataView request's body as text	PASS
+fetch/api/request/request-consume.any.js	Consume DataView request's body as blob	PASS
+fetch/api/request/request-consume.any.js	Consume DataView request's body as arrayBuffer	PASS
+fetch/api/request/request-consume.any.js	Consume DataView request's body as bytes	PASS
+fetch/api/request/request-consume.any.js	Consume DataView request's body as JSON	PASS
+fetch/api/request/request-consume.any.js	Consume FormData request's body as FormData	PASS
+fetch/api/request/request-consume.any.js	Consume blob response's body as blob	PASS
+fetch/api/request/request-consume.any.js	Consume blob response's body as text	PASS
+fetch/api/request/request-consume.any.js	Consume blob response's body as json	PASS
+fetch/api/request/request-consume.any.js	Consume blob response's body as arrayBuffer	PASS
+fetch/api/request/request-consume.any.js	Consume blob response's body as bytes	PASS
+fetch/api/request/request-consume.any.js	Consume blob response's body as blob (empty blob as input)	FAIL
+fetch/api/request/request-consume.any.js	Consume JSON from text: '"null"'	PASS
+fetch/api/request/request-consume.any.js	Consume JSON from text: '"1"'	PASS
+fetch/api/request/request-consume.any.js	Consume JSON from text: '"true"'	PASS
+fetch/api/request/request-consume.any.js	Consume JSON from text: '"\"string\""'	PASS
+fetch/api/request/request-consume.any.js	Trying to consume bad JSON text as JSON: 'undefined'	PASS
+fetch/api/request/request-consume.any.js	Trying to consume bad JSON text as JSON: '{'	PASS
+fetch/api/request/request-consume.any.js	Trying to consume bad JSON text as JSON: 'a'	PASS
+fetch/api/request/request-consume.any.js	Trying to consume bad JSON text as JSON: '['	PASS
 fetch/api/request/request-disturbed.any.js	(harness)	OK
-fetch/api/request/request-disturbed.any.js	Request's body: initial state	FAIL
+fetch/api/request/request-disturbed.any.js	Request's body: initial state	PASS
 fetch/api/request/request-error.any.js	(harness)	OK
 fetch/api/request/request-error.any.js	RequestInit's window is not null	FAIL
 fetch/api/request/request-headers.any.js	(harness)	OK
@@ -856,7 +943,7 @@ fetch/api/request/url-encoding.html	(harness)	OK
 fetch/api/request/url-encoding.html	URL encoding and Request	PASS
 fetch/api/request/url-encoding.html	URL encoding and fetch()	PASS
 fetch/api/response/json.any.js	(harness)	OK
-fetch/api/response/json.any.js	Ensure the correct JSON parser is used	FAIL
+fetch/api/response/json.any.js	Ensure the correct JSON parser is used	PASS
 fetch/api/response/json.any.js	Ensure UTF-16 results in an error	PASS
 fetch/api/response/multi-globals/url-parsing.html	(harness)	OK
 fetch/api/response/multi-globals/url-parsing.html	should parse the redirect Location URL relative to the current settings object	FAIL
@@ -864,37 +951,109 @@ fetch/api/response/response-arraybuffer-realm.window.js	(harness)	TIMEOUT
 fetch/api/response/response-arraybuffer-realm.window.js	realm of the ArrayBuffer from Response arrayBuffer()	TIMEOUT
 fetch/api/response/response-blob-realm.any.js	(harness)	TIMEOUT
 fetch/api/response/response-body-read-task-handling.html	(harness)	OK
-fetch/api/response/response-body-read-task-handling.html	reading from a body stream should occur in a microtask scope	FAIL
+fetch/api/response/response-body-read-task-handling.html	reading from a body stream should occur in a microtask scope	PASS
 fetch/api/response/response-body-read-task-handling.html	piping from a body stream to a JS-written WritableStream should occur in a microtask scope	FAIL
 fetch/api/response/response-body-stashed-chunk.html	(harness)	OK
 fetch/api/response/response-body-stashed-chunk.html	Response body: chunks stashed while the source is not pulling are delivered on the next pull	FAIL
 fetch/api/response/response-cancel-stream.any.js	(harness)	OK
 fetch/api/response/response-cancel-stream.any.js	Cancelling a starting blob Response stream	FAIL
 fetch/api/response/response-cancel-stream.any.js	Cancelling a loading blob Response stream	FAIL
-fetch/api/response/response-cancel-stream.any.js	Cancelling a closed blob Response stream	FAIL
-fetch/api/response/response-cancel-stream.any.js	Cancelling a starting Response stream	FAIL
-fetch/api/response/response-cancel-stream.any.js	Cancelling a loading Response stream	FAIL
-fetch/api/response/response-cancel-stream.any.js	Cancelling a closed Response stream	FAIL
-fetch/api/response/response-cancel-stream.any.js	Accessing .body after canceling it	FAIL
+fetch/api/response/response-cancel-stream.any.js	Cancelling a closed blob Response stream	PASS
+fetch/api/response/response-cancel-stream.any.js	Cancelling a starting Response stream	PASS
+fetch/api/response/response-cancel-stream.any.js	Cancelling a loading Response stream	PASS
+fetch/api/response/response-cancel-stream.any.js	Cancelling a closed Response stream	PASS
+fetch/api/response/response-cancel-stream.any.js	Accessing .body after canceling it	PASS
 fetch/api/response/response-clone-iframe.window.js	(harness)	TIMEOUT
 fetch/api/response/response-clone-iframe.window.js	clone within removed iframe should not crash	TIMEOUT
 fetch/api/response/response-clone.any.js	(harness)	OK
 fetch/api/response/response-clone.any.js	Check Response's clone with default values, without body	PASS
-fetch/api/response/response-consume-empty.any.js	(harness)	ERROR
+fetch/api/response/response-consume-empty.any.js	(harness)	OK
 fetch/api/response/response-consume-empty.any.js	Consume response's body as text	PASS
-fetch/api/response/response-consume-empty.any.js	Consume response's body as blob	FAIL
-fetch/api/response/response-consume-empty.any.js	Consume response's body as arrayBuffer	FAIL
+fetch/api/response/response-consume-empty.any.js	Consume response's body as blob	PASS
+fetch/api/response/response-consume-empty.any.js	Consume response's body as arrayBuffer	PASS
 fetch/api/response/response-consume-empty.any.js	Consume response's body as json (error case)	PASS
-fetch/api/response/response-consume-empty.any.js	Consume response's body as formData with correct multipart type (error case)	FAIL
+fetch/api/response/response-consume-empty.any.js	Consume response's body as formData with correct multipart type (error case)	PASS
 fetch/api/response/response-consume-empty.any.js	Consume response's body as formData with correct urlencoded type	PASS
 fetch/api/response/response-consume-empty.any.js	Consume response's body as formData without correct type (error case)	PASS
-fetch/api/response/response-consume-stream.any.js	(harness)	ERROR
-fetch/api/response/response-consume-stream.any.js	Read empty text response's body as readableStream	FAIL
-fetch/api/response/response-consume-stream.any.js	Read empty blob response's body as readableStream	FAIL
-fetch/api/response/response-consume.html	(harness)	ERROR
-fetch/api/response/response-error-from-stream.any.js	(harness)	ERROR
-fetch/api/response/response-error-from-stream.any.js	ReadableStreamDefaultReader Promise receives ReadableStream start() Error	FAIL
-fetch/api/response/response-error-from-stream.any.js	ReadableStreamDefaultReader Promise receives ReadableStream pull() Error	FAIL
+fetch/api/response/response-consume-empty.any.js	Consume empty blob response body as arrayBuffer	PASS
+fetch/api/response/response-consume-empty.any.js	Consume empty text response body as arrayBuffer	PASS
+fetch/api/response/response-consume-empty.any.js	Consume empty blob response body as text	PASS
+fetch/api/response/response-consume-empty.any.js	Consume empty text response body as text	PASS
+fetch/api/response/response-consume-empty.any.js	Consume empty URLSearchParams response body as text	PASS
+fetch/api/response/response-consume-empty.any.js	Consume empty FormData response body as text	FAIL
+fetch/api/response/response-consume-empty.any.js	Consume empty ArrayBuffer response body as text	FAIL
+fetch/api/response/response-consume-stream.any.js	(harness)	OK
+fetch/api/response/response-consume-stream.any.js	Read empty text response's body as readableStream	PASS
+fetch/api/response/response-consume-stream.any.js	Read empty blob response's body as readableStream	PASS
+fetch/api/response/response-consume-stream.any.js	Read blob response's body as readableStream with mode=undefined	PASS
+fetch/api/response/response-consume-stream.any.js	Read text response's body as readableStream with mode=undefined	PASS
+fetch/api/response/response-consume-stream.any.js	Read URLSearchParams response's body as readableStream with mode=undefined	PASS
+fetch/api/response/response-consume-stream.any.js	Read array buffer response's body as readableStream with mode=undefined	FAIL
+fetch/api/response/response-consume-stream.any.js	Read form data response's body as readableStream with mode=undefined	PASS
+fetch/api/response/response-consume-stream.any.js	Read blob response's body as readableStream with mode=byob	FAIL
+fetch/api/response/response-consume-stream.any.js	Read text response's body as readableStream with mode=byob	FAIL
+fetch/api/response/response-consume-stream.any.js	Read URLSearchParams response's body as readableStream with mode=byob	FAIL
+fetch/api/response/response-consume-stream.any.js	Read array buffer response's body as readableStream with mode=byob	FAIL
+fetch/api/response/response-consume-stream.any.js	Read form data response's body as readableStream with mode=byob	FAIL
+fetch/api/response/response-consume-stream.any.js	Getting an error Response stream	PASS
+fetch/api/response/response-consume-stream.any.js	Getting a redirect Response stream	PASS
+fetch/api/response/response-consume-stream.any.js	Reading with offset from Response stream	FAIL
+fetch/api/response/response-consume.html	(harness)	OK
+fetch/api/response/response-consume.html	Consume response's body: from text to text	PASS
+fetch/api/response/response-consume.html	Consume response's body: from text to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from text to arrayBuffer	PASS
+fetch/api/response/response-consume.html	Consume response's body: from text to json	PASS
+fetch/api/response/response-consume.html	Consume response's body: from text with correct multipart type to formData	PASS
+fetch/api/response/response-consume.html	Consume response's body: from text with correct multipart type to formData with BOM	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from text without correct multipart type to formData (error case)	PASS
+fetch/api/response/response-consume.html	Consume response's body: from text with correct urlencoded type to formData	PASS
+fetch/api/response/response-consume.html	Consume response's body: from text without correct urlencoded type to formData (error case)	PASS
+fetch/api/response/response-consume.html	Consume response's body: from blob to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from blob to text	PASS
+fetch/api/response/response-consume.html	Consume response's body: from blob to arrayBuffer	PASS
+fetch/api/response/response-consume.html	Consume response's body: from blob to json	PASS
+fetch/api/response/response-consume.html	Consume response's body: from blob with correct multipart type to formData	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from blob without correct multipart type to formData (error case)	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from blob with correct urlencoded type to formData	PASS
+fetch/api/response/response-consume.html	Consume response's body: from blob without correct urlencoded type to formData (error case)	PASS
+fetch/api/response/response-consume.html	Consume response's body: from FormData to formData	PASS
+fetch/api/response/response-consume.html	Consume response's body: from FormData without correct type to formData (error case)	PASS
+fetch/api/response/response-consume.html	Consume response's body: from FormData to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from FormData to text	PASS
+fetch/api/response/response-consume.html	Consume response's body: from FormData to arrayBuffer	PASS
+fetch/api/response/response-consume.html	Consume response's body: from URLSearchParams to formData	PASS
+fetch/api/response/response-consume.html	Consume response's body: from URLSearchParams without correct type to formData (error case)	PASS
+fetch/api/response/response-consume.html	Consume response's body: from URLSearchParams to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from URLSearchParams to text	PASS
+fetch/api/response/response-consume.html	Consume response's body: from URLSearchParams to arrayBuffer	PASS
+fetch/api/response/response-consume.html	Consume response's body: from stream to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from stream to text	PASS
+fetch/api/response/response-consume.html	Consume response's body: from stream to arrayBuffer	PASS
+fetch/api/response/response-consume.html	Consume response's body: from stream to json	PASS
+fetch/api/response/response-consume.html	Consume response's body: from stream with correct multipart type to formData	PASS
+fetch/api/response/response-consume.html	Consume response's body: from stream without correct multipart type to formData (error case)	PASS
+fetch/api/response/response-consume.html	Consume response's body: from stream with correct urlencoded type to formData	PASS
+fetch/api/response/response-consume.html	Consume response's body: from stream without correct urlencoded type to formData (error case)	PASS
+fetch/api/response/response-consume.html	Consume response's body: from fetch to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from fetch to text	PASS
+fetch/api/response/response-consume.html	Consume response's body: from fetch to arrayBuffer	PASS
+fetch/api/response/response-consume.html	Consume response's body: from fetch without correct type to formData (error case)	PASS
+fetch/api/response/response-consume.html	Consume response's body: from multipart form data blob to formData	FAIL
+fetch/api/response/response-error-from-stream.any.js	(harness)	OK
+fetch/api/response/response-error-from-stream.any.js	ReadableStreamDefaultReader Promise receives ReadableStream start() Error	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStreamDefaultReader Promise receives ReadableStream pull() Error	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream start() Error propagates to Response.arrayBuffer() Promise	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream start() Error propagates to Response.blob() Promise	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream start() Error propagates to Response.bytes() Promise	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream start() Error propagates to Response.formData() Promise	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream start() Error propagates to Response.json() Promise	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream start() Error propagates to Response.text() Promise	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream pull() Error propagates to Response.arrayBuffer() Promise	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream pull() Error propagates to Response.blob() Promise	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream pull() Error propagates to Response.bytes() Promise	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream pull() Error propagates to Response.formData() Promise	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream pull() Error propagates to Response.json() Promise	PASS
+fetch/api/response/response-error-from-stream.any.js	ReadableStream pull() Error propagates to Response.text() Promise	PASS
 fetch/api/response/response-error.any.js	(harness)	OK
 fetch/api/response/response-error.any.js	Throws RangeError when responseInit's status is 0	PASS
 fetch/api/response/response-form-data.html	(harness)	OK
@@ -923,7 +1082,7 @@ fetch/api/response/response-init-002.any.js	Initialize Response with headers val
 fetch/api/response/response-init-contenttype.any.js	(harness)	OK
 fetch/api/response/response-init-contenttype.any.js	Default Content-Type for Response with empty body	PASS
 fetch/api/response/response-static-error.any.js	(harness)	OK
-fetch/api/response/response-static-error.any.js	Check response returned by static method error()	FAIL
+fetch/api/response/response-static-error.any.js	Check response returned by static method error()	PASS
 fetch/api/response/response-static-json.any.js	(harness)	OK
 fetch/api/response/response-static-json.any.js	Check response returned by static json() with init undefined	PASS
 fetch/api/response/response-static-json.any.js	Check response returned by static json() with init {"status":400}	PASS
@@ -938,91 +1097,91 @@ fetch/api/response/response-static-json.any.js	Check static json() encodes JSON 
 fetch/api/response/response-static-json.any.js	Check static json() throws when data is not encodable	PASS
 fetch/api/response/response-static-json.any.js	Check static json() throws when data is circular	PASS
 fetch/api/response/response-static-json.any.js	Check static json() propagates JSON serializer errors	PASS
-fetch/api/response/response-static-json.any.js	Check response returned by static json() with input 𝌆	FAIL
-fetch/api/response/response-static-json.any.js	Check response returned by static json() with input U+df06U+d834	FAIL
-fetch/api/response/response-static-json.any.js	Check response returned by static json() with input U+dead	FAIL
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with input 𝌆	PASS
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with input U+df06U+d834	PASS
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with input U+dead	PASS
 fetch/api/response/response-static-redirect.any.js	(harness)	OK
 fetch/api/response/response-static-redirect.any.js	Check default redirect response	PASS
 fetch/api/response/response-stream-bad-chunk.any.js	(harness)	OK
-fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.arrayBuffer() causes TypeError	FAIL
-fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.blob() causes TypeError	FAIL
-fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.bytes() causes TypeError	FAIL
-fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.formData() causes TypeError	FAIL
-fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.json() causes TypeError	FAIL
-fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.text() causes TypeError	FAIL
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.arrayBuffer() causes TypeError	PASS
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.blob() causes TypeError	PASS
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.bytes() causes TypeError	PASS
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.formData() causes TypeError	PASS
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.json() causes TypeError	PASS
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.text() causes TypeError	PASS
 fetch/api/response/response-stream-disturbed-1.any.js	(harness)	OK
-fetch/api/response/response-stream-disturbed-1.any.js	Getting blob after getting the Response body - not disturbed, not locked (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-1.any.js	Getting text after getting the Response body - not disturbed, not locked (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-1.any.js	Getting json after getting the Response body - not disturbed, not locked (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-1.any.js	Getting arrayBuffer after getting the Response body - not disturbed, not locked (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-1.any.js	Getting blob after getting the Response body - not disturbed, not locked (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-1.any.js	Getting text after getting the Response body - not disturbed, not locked (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-1.any.js	Getting json after getting the Response body - not disturbed, not locked (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-1.any.js	Getting arrayBuffer after getting the Response body - not disturbed, not locked (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-1.any.js	Getting blob after getting the Response body - not disturbed, not locked (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-1.any.js	Getting text after getting the Response body - not disturbed, not locked (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-1.any.js	Getting json after getting the Response body - not disturbed, not locked (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-1.any.js	Getting arrayBuffer after getting the Response body - not disturbed, not locked (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting blob after getting the Response body - not disturbed, not locked (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-1.any.js	Getting text after getting the Response body - not disturbed, not locked (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-1.any.js	Getting json after getting the Response body - not disturbed, not locked (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-1.any.js	Getting arrayBuffer after getting the Response body - not disturbed, not locked (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-1.any.js	Getting blob after getting the Response body - not disturbed, not locked (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-1.any.js	Getting text after getting the Response body - not disturbed, not locked (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-1.any.js	Getting json after getting the Response body - not disturbed, not locked (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-1.any.js	Getting arrayBuffer after getting the Response body - not disturbed, not locked (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-1.any.js	Getting blob after getting the Response body - not disturbed, not locked (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-1.any.js	Getting text after getting the Response body - not disturbed, not locked (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-1.any.js	Getting json after getting the Response body - not disturbed, not locked (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-1.any.js	Getting arrayBuffer after getting the Response body - not disturbed, not locked (body source: string)	PASS
 fetch/api/response/response-stream-disturbed-2.any.js	(harness)	OK
-fetch/api/response/response-stream-disturbed-2.any.js	Getting blob after getting a locked Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-2.any.js	Getting text after getting a locked Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-2.any.js	Getting json after getting a locked Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-2.any.js	Getting arrayBuffer after getting a locked Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-2.any.js	Getting blob after getting a locked Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-2.any.js	Getting text after getting a locked Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-2.any.js	Getting json after getting a locked Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-2.any.js	Getting arrayBuffer after getting a locked Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-2.any.js	Getting blob after getting a locked Response body (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-2.any.js	Getting text after getting a locked Response body (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-2.any.js	Getting json after getting a locked Response body (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-2.any.js	Getting arrayBuffer after getting a locked Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting blob after getting a locked Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-2.any.js	Getting text after getting a locked Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-2.any.js	Getting json after getting a locked Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-2.any.js	Getting arrayBuffer after getting a locked Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-2.any.js	Getting blob after getting a locked Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-2.any.js	Getting text after getting a locked Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-2.any.js	Getting json after getting a locked Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-2.any.js	Getting arrayBuffer after getting a locked Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-2.any.js	Getting blob after getting a locked Response body (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-2.any.js	Getting text after getting a locked Response body (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-2.any.js	Getting json after getting a locked Response body (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-2.any.js	Getting arrayBuffer after getting a locked Response body (body source: string)	PASS
 fetch/api/response/response-stream-disturbed-3.any.js	(harness)	OK
-fetch/api/response/response-stream-disturbed-3.any.js	Getting blob after reading the Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-3.any.js	Getting text after reading the Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-3.any.js	Getting json after reading the Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-3.any.js	Getting arrayBuffer after reading the Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-3.any.js	Getting blob after reading the Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-3.any.js	Getting text after reading the Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-3.any.js	Getting json after reading the Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-3.any.js	Getting arrayBuffer after reading the Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-3.any.js	Getting blob after reading the Response body (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-3.any.js	Getting text after reading the Response body (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-3.any.js	Getting json after reading the Response body (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-3.any.js	Getting arrayBuffer after reading the Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting blob after reading the Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-3.any.js	Getting text after reading the Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-3.any.js	Getting json after reading the Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-3.any.js	Getting arrayBuffer after reading the Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-3.any.js	Getting blob after reading the Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-3.any.js	Getting text after reading the Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-3.any.js	Getting json after reading the Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-3.any.js	Getting arrayBuffer after reading the Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-3.any.js	Getting blob after reading the Response body (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-3.any.js	Getting text after reading the Response body (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-3.any.js	Getting json after reading the Response body (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-3.any.js	Getting arrayBuffer after reading the Response body (body source: string)	PASS
 fetch/api/response/response-stream-disturbed-4.any.js	(harness)	OK
-fetch/api/response/response-stream-disturbed-4.any.js	Getting blob after cancelling the Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-4.any.js	Getting text after cancelling the Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-4.any.js	Getting json after cancelling the Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-4.any.js	Getting arrayBuffer after cancelling the Response body (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-4.any.js	Getting blob after cancelling the Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-4.any.js	Getting text after cancelling the Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-4.any.js	Getting json after cancelling the Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-4.any.js	Getting arrayBuffer after cancelling the Response body (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-4.any.js	Getting blob after cancelling the Response body (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-4.any.js	Getting text after cancelling the Response body (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-4.any.js	Getting json after cancelling the Response body (body source: string)	FAIL
-fetch/api/response/response-stream-disturbed-4.any.js	Getting arrayBuffer after cancelling the Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting blob after cancelling the Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-4.any.js	Getting text after cancelling the Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-4.any.js	Getting json after cancelling the Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-4.any.js	Getting arrayBuffer after cancelling the Response body (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-4.any.js	Getting blob after cancelling the Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-4.any.js	Getting text after cancelling the Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-4.any.js	Getting json after cancelling the Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-4.any.js	Getting arrayBuffer after cancelling the Response body (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-4.any.js	Getting blob after cancelling the Response body (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-4.any.js	Getting text after cancelling the Response body (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-4.any.js	Getting json after cancelling the Response body (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-4.any.js	Getting arrayBuffer after cancelling the Response body (body source: string)	PASS
 fetch/api/response/response-stream-disturbed-5.any.js	(harness)	OK
-fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as blob (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as blob (body source: fetch)	PASS
 fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as text (body source: fetch)	PASS
 fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as json (body source: fetch)	PASS
-fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as arrayBuffer (body source: fetch)	FAIL
-fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as blob (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as text (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as json (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as arrayBuffer (body source: stream)	FAIL
-fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as blob (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as arrayBuffer (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as blob (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as text (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as json (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as arrayBuffer (body source: stream)	PASS
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as blob (body source: string)	PASS
 fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as text (body source: string)	PASS
 fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as json (body source: string)	PASS
-fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as arrayBuffer (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as arrayBuffer (body source: string)	PASS
 fetch/api/response/response-stream-disturbed-6.any.js	(harness)	OK
 fetch/api/response/response-stream-disturbed-6.any.js	A non-closed stream on which read() has been called	FAIL
 fetch/api/response/response-stream-disturbed-by-pipe.any.js	(harness)	OK
 fetch/api/response/response-stream-disturbed-by-pipe.any.js	using pipeTo on Response body should disturb it synchronously	FAIL
 fetch/api/response/response-stream-with-broken-then.any.js	(harness)	OK
-fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject {done: false, value: bye} via Object.prototype.then.	FAIL
-fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject value: undefined via Object.prototype.then.	FAIL
-fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject undefined via Object.prototype.then.	FAIL
-fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject 8.2 via Object.prototype.then.	FAIL
+fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject {done: false, value: bye} via Object.prototype.then.	PASS
+fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject value: undefined via Object.prototype.then.	PASS
+fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject undefined via Object.prototype.then.	PASS
+fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject 8.2 via Object.prototype.then.	PASS
 fetch/api/response/response-stream-with-broken-then.any.js	intercepting arraybuffer to text conversion via Object.prototype.then should not be possible	FAIL
 fetch/api/response/response-stream-with-broken-then.any.js	intercepting arraybuffer to body readable stream conversion via Object.prototype.then should not be possible	FAIL

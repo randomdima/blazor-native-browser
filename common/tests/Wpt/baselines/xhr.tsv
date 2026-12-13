@@ -210,16 +210,16 @@ xhr/cors-upload-listener-timing.any.js	CORS deny, upload listeners late with upl
 xhr/cors-upload-listener-timing.any.js	CORS deny, upload listeners early	FAIL
 xhr/cors-upload.any.js	(harness)	TIMEOUT
 xhr/data-uri.htm	(harness)	OK
-xhr/data-uri.htm	XHR method GET with MIME type text/plain	FAIL
-xhr/data-uri.htm	XHR method GET with MIME type text/plain (base64)	FAIL
-xhr/data-uri.htm	XHR method GET with MIME type text/html	FAIL
-xhr/data-uri.htm	XHR method GET with MIME type text/html;charset=UTF-8	FAIL
-xhr/data-uri.htm	XHR method GET with MIME type image/png	FAIL
-xhr/data-uri.htm	XHR method POST with MIME type text/plain	FAIL
-xhr/data-uri.htm	XHR method PUT with MIME type text/plain	FAIL
-xhr/data-uri.htm	XHR method DELETE with MIME type text/plain	FAIL
+xhr/data-uri.htm	XHR method GET with MIME type text/plain	PASS
+xhr/data-uri.htm	XHR method GET with MIME type text/plain (base64)	PASS
+xhr/data-uri.htm	XHR method GET with MIME type text/html	PASS
+xhr/data-uri.htm	XHR method GET with MIME type text/html;charset=UTF-8	PASS
+xhr/data-uri.htm	XHR method GET with MIME type image/png	PASS
+xhr/data-uri.htm	XHR method POST with MIME type text/plain	PASS
+xhr/data-uri.htm	XHR method PUT with MIME type text/plain	PASS
+xhr/data-uri.htm	XHR method DELETE with MIME type text/plain	PASS
 xhr/data-uri.htm	XHR method HEAD with MIME type text/plain	FAIL
-xhr/data-uri.htm	XHR method UNICORN with MIME type text/plain	FAIL
+xhr/data-uri.htm	XHR method UNICORN with MIME type text/plain	PASS
 xhr/event-abort.any.js	(harness)	OK
 xhr/event-abort.any.js	event-abort	PASS
 xhr/event-error-order.sub.html	(harness)	OK
@@ -252,7 +252,16 @@ xhr/firing-events-http-content-length.html	(harness)	OK
 xhr/firing-events-http-content-length.html	ProgressEvent: firing events for HTTP with Content-Length	FAIL
 xhr/firing-events-http-no-content-length.html	(harness)	OK
 xhr/firing-events-http-no-content-length.html	ProgressEvent: firing events for HTTP with no Content-Length	FAIL
-xhr/formdata.html	(harness)	ERROR
+xhr/formdata.html	(harness)	OK
+xhr/formdata.html	empty formdata	FAIL
+xhr/formdata.html	formdata with string	FAIL
+xhr/formdata.html	formdata with named string	FAIL
+xhr/formdata.html	formdata from form	FAIL
+xhr/formdata.html	formdata with blob	FAIL
+xhr/formdata.html	formdata with named blob	FAIL
+xhr/formdata.html	formdata.append() should throw if value is string and file name is given	PASS
+xhr/formdata.html	Newly created FormData contains entries added to "formData" IDL attribute of FormDataEvent.	FAIL
+xhr/formdata.html	|new FormData()| in formdata event handler should throw	FAIL
 xhr/formdata/append-formelement.html	(harness)	OK
 xhr/formdata/append-formelement.html	testFormDataAppendToForm1	PASS
 xhr/formdata/append-formelement.html	testFormDataAppendToForm2	PASS
@@ -260,8 +269,8 @@ xhr/formdata/append-formelement.html	testFormDataAppendToFormUndefined1	PASS
 xhr/formdata/append-formelement.html	testFormDataAppendToFormUndefined2	PASS
 xhr/formdata/append-formelement.html	testFormDataAppendToFormNull1	PASS
 xhr/formdata/append-formelement.html	testFormDataAppendToFormNull2	PASS
-xhr/formdata/append-formelement.html	testFormDataAppendToFormString	FAIL
-xhr/formdata/append-formelement.html	testFormDataAppendToFormWrongPlatformObject	FAIL
+xhr/formdata/append-formelement.html	testFormDataAppendToFormString	PASS
+xhr/formdata/append-formelement.html	testFormDataAppendToFormWrongPlatformObject	PASS
 xhr/formdata/append.any.js	(harness)	OK
 xhr/formdata/append.any.js	testFormDataAppend1	PASS
 xhr/formdata/constructor-formelement.html	(harness)	OK
@@ -287,7 +296,8 @@ xhr/formdata/delete-formelement.html	testFormDataDeleteFromFormOtherKey	PASS
 xhr/formdata/delete-formelement.html	testFormDataDeleteFromEmptyForm	PASS
 xhr/formdata/delete.any.js	(harness)	OK
 xhr/formdata/delete.any.js	testFormDataDelete	PASS
-xhr/formdata/foreach.any.js	(harness)	ERROR
+xhr/formdata/foreach.any.js	(harness)	OK
+xhr/formdata/foreach.any.js	Iterator should return duplicate keys and non-deleted values	PASS
 xhr/formdata/get-formelement.html	(harness)	OK
 xhr/formdata/get-formelement.html	testFormDataGetFromForm	PASS
 xhr/formdata/get-formelement.html	testFormDataGetFromFormNull	PASS
@@ -306,7 +316,7 @@ xhr/formdata/has.any.js	testFormDataHas	PASS
 xhr/formdata/iteration.any.js	(harness)	OK
 xhr/formdata/iteration.any.js	Iteration skips elements removed while iterating	PASS
 xhr/formdata/set-blob.any.js	(harness)	OK
-xhr/formdata/set-blob.any.js	blob without type	FAIL
+xhr/formdata/set-blob.any.js	blob without type	PASS
 xhr/formdata/set-formelement.html	(harness)	OK
 xhr/formdata/set-formelement.html	testFormDataSetToForm1	PASS
 xhr/formdata/set-formelement.html	testFormDataSetToForm2	PASS
@@ -314,8 +324,8 @@ xhr/formdata/set-formelement.html	testFormDataSetToFormUndefined1	PASS
 xhr/formdata/set-formelement.html	testFormDataSetToFormUndefined2	PASS
 xhr/formdata/set-formelement.html	testFormDataSetToFormNull1	PASS
 xhr/formdata/set-formelement.html	testFormDataSetToFormNull2	PASS
-xhr/formdata/set-formelement.html	testFormDataSetToFormString	FAIL
-xhr/formdata/set-formelement.html	testFormDataSetToFormWrongPlatformObject	FAIL
+xhr/formdata/set-formelement.html	testFormDataSetToFormString	PASS
+xhr/formdata/set-formelement.html	testFormDataSetToFormWrongPlatformObject	PASS
 xhr/formdata/set.any.js	(harness)	OK
 xhr/formdata/set.any.js	testFormDataSet1	PASS
 xhr/formdata/submitter-coordinate-value.html	(harness)	ERROR
@@ -380,9 +390,15 @@ xhr/historical.html	Support for responseType = moz-blob	FAIL
 xhr/historical.html	Support for responseType = moz-chunked-text	FAIL
 xhr/historical.html	Support for responseType = moz-chunked-arraybuffer	FAIL
 xhr/idlharness.any.js	(harness)	ERROR
-xhr/json.any.js	(harness)	TIMEOUT
-xhr/loadstart-and-state.html	(harness)	TIMEOUT
-xhr/loadstart-and-state.html	open() during loadstart	TIMEOUT
+xhr/json.any.js	(harness)	OK
+xhr/json.any.js	Ensure the correct JSON parser is used	PASS
+xhr/json.any.js	Ensure UTF-16 results in an error	FAIL
+xhr/json.any.js	Ensure the response charset (windows-1252) is ignored	FAIL
+xhr/json.any.js	Ensure the overrideMimeType() charset (windows-1252) is ignored	FAIL
+xhr/json.any.js	Ensure the response charset (utf-16le) is ignored	FAIL
+xhr/json.any.js	Ensure the overrideMimeType() charset (utf-16le) is ignored	FAIL
+xhr/loadstart-and-state.html	(harness)	OK
+xhr/loadstart-and-state.html	open() during loadstart	PASS
 xhr/loadstart-and-state.html	abort() during loadstart	PASS
 xhr/open-after-abort.htm	(harness)	OK
 xhr/open-after-abort.htm	XMLHttpRequest: open() after abort()	PASS
@@ -465,10 +481,10 @@ xhr/open-parameters-toString.htm	(harness)	OK
 xhr/open-parameters-toString.htm	XMLHttpRequest: open() attempts to toString its string parameters	PASS
 xhr/open-referer.htm	(harness)	OK
 xhr/open-referer.htm	XMLHttpRequest: open() - value of Referer header	FAIL
-xhr/open-send-during-abort.htm	(harness)	TIMEOUT
-xhr/open-send-during-abort.htm	XMLHttpRequest: open() during abort()	TIMEOUT
+xhr/open-send-during-abort.htm	(harness)	OK
+xhr/open-send-during-abort.htm	XMLHttpRequest: open() during abort()	PASS
 xhr/open-send-during-error.any.js	(harness)	OK
-xhr/open-send-during-error.any.js	open() and send() in an error event listener start a new request	FAIL
+xhr/open-send-during-error.any.js	open() and send() in an error event listener start a new request	PASS
 xhr/open-send-during-error.any.js	open() and send() in an error event listener start a new request, which can fail too	PASS
 xhr/open-send-open.htm	(harness)	OK
 xhr/open-send-open.htm	XMLHttpRequest: open() - send() - open()	PASS
@@ -542,7 +558,6 @@ xhr/overridemimetype-invalid-mime-type.htm	Bogus MIME type does override MIME ty
 xhr/overridemimetype-loading-state.htm	(harness)	OK
 xhr/overridemimetype-loading-state.htm	XMLHttpRequest: overrideMimeType() in LOADING state	PASS
 xhr/overridemimetype-open-state-force-utf-8.htm	(harness)	ERROR
-xhr/overridemimetype-open-state-force-utf-8.htm	XMLHttpRequest: overrideMimeType() in open state, enforcing UTF-8 encoding	TIMEOUT
 xhr/overridemimetype-open-state-force-xml.htm	(harness)	ERROR
 xhr/overridemimetype-unsent-state-force-shiftjis.any.js	(harness)	OK
 xhr/overridemimetype-unsent-state-force-shiftjis.any.js	XMLHttpRequest: overrideMimeType() in unsent state, enforcing Shift-JIS encoding	FAIL
@@ -692,8 +707,8 @@ xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('app
 xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('application/xhtml+xml', should  parse)	FAIL
 xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('image/svg+xml', should  parse)	FAIL
 xhr/responsexml-non-document-types.htm	(harness)	OK
-xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (arraybuffer)	FAIL
-xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (blob)	FAIL
+xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (arraybuffer)	PASS
+xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (blob)	PASS
 xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (json)	PASS
 xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (text)	PASS
 xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (document)	FAIL
@@ -746,7 +761,15 @@ xhr/send-authentication-cors-basic-setrequestheader.htm	XMLHttpRequest: send() -
 xhr/send-authentication-cors-setrequestheader-no-cred.htm	(harness)	OK
 xhr/send-authentication-cors-setrequestheader-no-cred.htm	CORS request with setRequestHeader auth to URL accepting Authorization header	FAIL
 xhr/send-authentication-cors-setrequestheader-no-cred.htm	CORS request with setRequestHeader auth to URL NOT accepting Authorization header	FAIL
-xhr/send-blob-with-no-mime-type.html	(harness)	ERROR
+xhr/send-blob-with-no-mime-type.html	(harness)	OK
+xhr/send-blob-with-no-mime-type.html	Synchronous blob loading with no mime type [POST]	FAIL
+xhr/send-blob-with-no-mime-type.html	Asynchronous blob loading with no mime type [POST]	FAIL
+xhr/send-blob-with-no-mime-type.html	Synchronous blob loading with no mime type [PUT]	FAIL
+xhr/send-blob-with-no-mime-type.html	Asynchronous blob loading with no mime type [PUT]	FAIL
+xhr/send-blob-with-no-mime-type.html	Synchronous blob loading with invalid mime type [POST]	FAIL
+xhr/send-blob-with-no-mime-type.html	Asynchronous blob loading with invalid mime type [POST]	FAIL
+xhr/send-blob-with-no-mime-type.html	Synchronous blob loading with invalid mime type [PUT]	FAIL
+xhr/send-blob-with-no-mime-type.html	Asynchronous blob loading with invalid mime type [PUT]	FAIL
 xhr/send-conditional-cors.htm	(harness)	ERROR
 xhr/send-conditional.htm	(harness)	OK
 xhr/send-conditional.htm	XMLHttpRequest: send() - conditional requests (tag)	FAIL
@@ -860,7 +883,7 @@ xhr/send-non-same-origin.htm	XMLHttpRequest: send() - non same-origin (folder.tx
 xhr/send-non-same-origin.htm	XMLHttpRequest: send() - non same-origin (about:blank)	PASS
 xhr/send-non-same-origin.htm	XMLHttpRequest: send() - non same-origin (blob:bogusidentifier)	PASS
 xhr/send-receive-utf16.htm	(harness)	OK
-xhr/send-receive-utf16.htm	UTF-16 with BOM, no encoding in content-type	FAIL
+xhr/send-receive-utf16.htm	UTF-16 with BOM, no encoding in content-type	PASS
 xhr/send-receive-utf16.htm	UTF-16 without BOM, with charset label in content-type	FAIL
 xhr/send-receive-utf16.htm	UTF-16 without BOM, mislabelled as UTF-8 in content-type	FAIL
 xhr/send-redirect-bogus-sync.sub.htm	(harness)	OK
@@ -883,7 +906,12 @@ xhr/send-redirect-no-location.htm	XMLHttpRequest: send() - Redirects (no Locatio
 xhr/send-redirect-no-location.htm	XMLHttpRequest: send() - Redirects (no Location header) (302)	FAIL
 xhr/send-redirect-no-location.htm	XMLHttpRequest: send() - Redirects (no Location header) (303)	FAIL
 xhr/send-redirect-no-location.htm	XMLHttpRequest: send() - Redirects (no Location header) (307)	FAIL
-xhr/send-redirect-post-upload.htm	(harness)	ERROR
+xhr/send-redirect-post-upload.htm	(harness)	OK
+xhr/send-redirect-post-upload.htm	XMLHttpRequest: The send() method: POSTing to URL that redirects (301)	FAIL
+xhr/send-redirect-post-upload.htm	XMLHttpRequest: The send() method: POSTing to URL that redirects (302)	FAIL
+xhr/send-redirect-post-upload.htm	XMLHttpRequest: The send() method: POSTing to URL that redirects (303)	FAIL
+xhr/send-redirect-post-upload.htm	XMLHttpRequest: The send() method: POSTing to URL that redirects (307 (string))	FAIL
+xhr/send-redirect-post-upload.htm	XMLHttpRequest: The send() method: POSTing to URL that redirects (307 (blob))	FAIL
 xhr/send-redirect-to-cors.htm	(harness)	OK
 xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (301)	FAIL
 xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (301 GET with explicit Content-Type)	FAIL
@@ -1354,10 +1382,10 @@ xhr/sync-xhr-and-window-onload.html	(harness)	OK
 xhr/sync-xhr-and-window-onload.html	sync XHR should not fire window.onload synchronously	PASS
 xhr/sync-xhr-supported-by-permissions-policy.tentative.html	(harness)	OK
 xhr/sync-xhr-supported-by-permissions-policy.tentative.html	document.permissionsPolicy.features should advertise sync-xhr.	FAIL
-xhr/template-element.html	(harness)	TIMEOUT
-xhr/template-element.html	XMLHttpRequest: template element parsing	TIMEOUT
-xhr/template-element.html	XMLHttpRequest: template element parsing 1	TIMEOUT
-xhr/template-element.html	XMLHttpRequest: template element parsing 2	TIMEOUT
+xhr/template-element.html	(harness)	OK
+xhr/template-element.html	XMLHttpRequest: template element parsing	FAIL
+xhr/template-element.html	XMLHttpRequest: template element parsing 1	FAIL
+xhr/template-element.html	XMLHttpRequest: template element parsing 2	FAIL
 xhr/thrown-error-in-events.html	(harness)	ERROR
 xhr/timeout-cors-async.htm	(harness)	OK
 xhr/timeout-cors-async.htm	XMLHttpRequest: timeout event and cross-origin request	FAIL
@@ -1381,7 +1409,7 @@ xhr/xmlhttprequest-network-error.htm	XMLHttpRequest: members during network erro
 xhr/xmlhttprequest-sync-block-defer-scripts.html	(harness)	TIMEOUT
 xhr/xmlhttprequest-sync-block-defer-scripts.html	Check that a sync XHR in a defer script blocks later defer scripts from running	NOTRUN
 xhr/xmlhttprequest-sync-block-scripts.html	(harness)	OK
-xhr/xmlhttprequest-sync-block-scripts.html	Check that while a sync XHR is in flight async script loads don't complete and run script	FAIL
+xhr/xmlhttprequest-sync-block-scripts.html	Check that while a sync XHR is in flight async script loads don't complete and run script	PASS
 xhr/xmlhttprequest-sync-default-permissions-policy.tentative.sub.html	(harness)	ERROR
 xhr/xmlhttprequest-sync-not-hang-scriptloader.html	(harness)	TIMEOUT
 xhr/xmlhttprequest-sync-not-hang-scriptloader.html	Ensure that an async script added during a defer script that then does a   sync XHR still runs	NOTRUN

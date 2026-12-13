@@ -28,10 +28,12 @@ if (suite == null || subset == null || output == null)
 }
 
 string name = Path.GetFileNameWithoutExtension(subset);
-var tests = File.ReadLines(subset)
-    .Select(line => line.Trim())
-    .Where(line => line.Length > 0 && !line.StartsWith('#'))
+// A subset's line names a directory, all of it; a line starting with '!' leaves a path under them out.
+string[] lines = [.. File.ReadLines(subset).Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith('#'))];
+string[] excluded = [.. lines.Where(line => line.StartsWith('!')).Select(line => line[1..])];
+var tests = lines.Where(line => !line.StartsWith('!'))
     .SelectMany(directory => WptTest.Discover(suite, directory.TrimEnd('/')))
+    .Where(test => !excluded.Any(x => test.Path.StartsWith(x, StringComparison.Ordinal)))
     .Where(test => filters.Count == 0 || filters.Any(f => test.Path.StartsWith(f, StringComparison.Ordinal)))
     .ToList();
 var harness = new Harness(suite);

@@ -107,7 +107,8 @@ public static class RequestImpl
         }
         if (init.HasBody && init.Body.Which >= 0)
         {
-            (byte[] body, string type) = BodyImpl.Extract(dom, Union_FormData_or_URLSearchParams_or_USVString_Nullable.ToJs(dom, init.Body));
+            JsValue given = Union_ReadableStream_or_Blob_or_BufferSource_or_FormData_or_URLSearchParams_or_USVString_Nullable.ToJs(dom, init.Body);
+            (byte[] body, string type) = BodyImpl.Extract(dom, given);
             request.Body = body;
             if (type != null && !request.Headers.Has("content-type"))
                 request.Headers.List.Add(new KeyValuePair<string, string>("Content-Type", type));
@@ -173,7 +174,7 @@ public static class ResponseImpl
             HeadersImpl.Fill(response.Headers, init.Headers);
         if (body is (byte[] bytes, string type))
         {
-            if (IsNullBodyStatus(response.Status))
+            if (IsNullBodyStatus(response.Status) && bytes != null)
                 throw JsException.TypeError("Failed to construct 'Response': Response with null body status cannot have body.");
             response.Body = bytes;
             if (type != null && !response.Headers.Has("content-type"))
@@ -182,8 +183,17 @@ public static class ResponseImpl
         return response;
     }
 
-    public static ResponseNative Construct(DomRealm dom, Union_FormData_or_URLSearchParams_or_USVString_Nullable body, Dict_ResponseInit init)
-        => Initialize(dom, new ResponseNative(), init, body.Which < 0 ? null : BodyImpl.Extract(dom, Union_FormData_or_URLSearchParams_or_USVString_Nullable.ToJs(dom, body)));
+    public static ResponseNative Construct(DomRealm dom, Union_ReadableStream_or_Blob_or_BufferSource_or_FormData_or_URLSearchParams_or_USVString_Nullable body, Dict_ResponseInit init)
+    {
+        JsValue given = body.Which < 0 ? JsValue.Null : Union_ReadableStream_or_Blob_or_BufferSource_or_FormData_or_URLSearchParams_or_USVString_Nullable.ToJs(dom, body);
+        if (BodyImpl.ExtractStream(given) is { } stream)
+        {
+            ResponseNative streamed = Initialize(dom, new ResponseNative(), init, (null, null));
+            streamed.Stream = stream;
+            return streamed;
+        }
+        return Initialize(dom, new ResponseNative(), init, given.IsNullish ? null : BodyImpl.Extract(dom, given));
+    }
 
     public static ResponseNative static_error(DomRealm dom)
     {
@@ -226,6 +236,11 @@ public static class ResponseImpl
         if (self.Used)
             throw JsException.TypeError("Failed to execute 'clone' on 'Response': Response body is already used.");
         ResponseNative copy = Host.Make(dom, new ResponseNative { Type = self.Type, Url = self.Url, Redirected = self.Redirected, Status = self.Status, StatusText = self.StatusText, Body = self.Body }, InterfaceIds.Response);
+        if (self.Stream != null && self.Body == null)
+        {
+            ReadableStreamNative[] branches = ReadableStreamImpl.tee(dom, self.Stream);
+            (self.Stream, copy.Stream) = (branches[0], branches[1]);
+        }
         copy.Headers = HeadersImpl.Make(dom, self.Headers.Guard, self.Headers.List);
         return copy;
     }
@@ -244,6 +259,51 @@ public static class ResponseImpl
     }
 }
 
+/// <summary>
+/// The data: URL processor (Fetch §4.2.2, "scheme fetch"), done here for every host: the media type and the body, the
+/// body percent-decoded and, with <c>;base64</c>, forgiving-base64 decoded; null for a URL it refuses.
+/// </summary>
+internal static class DataUrls
+{
+    public static FetchResponse Process(Uri url)
+    {
+        WebUrl parsed = WebUrl.Parse(url.AbsoluteUri);
+        if (parsed == null || parsed.Scheme != "data")
+            return null;
+        string input = parsed.Serialize(excludeFragment: true)["data:".Length..];
+        int comma = input.IndexOf(',');
+        if (comma < 0)
+            return null;
+        string mime = input[..comma].Trim(' ', '\t', '\n', '\f', '\r');
+        byte[] body = PercentEncoding.DecodeString(input[(comma + 1)..]);
+        int semicolon = mime.LastIndexOf(';');
+        if (semicolon >= 0 && mime[(semicolon + 1)..].Trim().Equals("base64", StringComparison.OrdinalIgnoreCase))
+        {
+            string text = new string(System.Text.Encoding.Latin1.GetString(body).Where(c => c is not (' ' or '\t' or '\n' or '\f' or '\r')).ToArray());
+            if (text.Length % 4 == 0)
+                text = text.EndsWith("==", StringComparison.Ordinal) ? text[..^2] : text.EndsWith('=') ? text[..^1] : text;
+            if (text.Length % 4 == 1 || text.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '+' or '/')))
+                return null;
+            text = text.PadRight(text.Length + (4 - text.Length % 4) % 4, '=');
+            body = Convert.FromBase64String(text);
+            mime = mime[..semicolon].TrimEnd(' ');
+        }
+        if (mime.StartsWith(';'))
+            mime = "text/plain" + mime;
+        if (mime.Length == 0)
+            mime = "text/plain;charset=US-ASCII";
+        return new FetchResponse(url, 200, "OK", [new KeyValuePair<string, string>("Content-Type", mime)], body);
+    }
+
+    /// <summary>A request through the page's fetcher, a data: URL answered here.</summary>
+    public static Task<FetchResponse> Fetch(IFetcher fetcher, FetchRequest request, CancellationToken cancellation)
+    {
+        if (request.Url.Scheme == "data")
+            return Process(request.Url) is { } response ? Task.FromResult(response) : Task.FromException<FetchResponse>(new IOException("not a valid data: URL"));
+        return fetcher?.FetchAsync(request, cancellation) ?? Task.FromException<FetchResponse>(new IOException("no fetcher"));
+    }
+}
+
 /// <summary><c>fetch</c> (Fetch §5.6) through the page's <see cref="IFetcher"/>, the response read whole before the promise settles.</summary>
 public static partial class WindowOrWorkerGlobalScopeImpl
 {
@@ -256,7 +316,8 @@ public static partial class WindowOrWorkerGlobalScopeImpl
             capability.Reject(request.Signal.Reason);
             return new JsValue(capability.Promise);
         }
-        if (dom.Host?.Fetcher is not { } fetcher || request.Url.ToUri() is not { } url)
+        IFetcher fetcher = dom.Host?.Fetcher;
+        if (request.Url.ToUri() is not { } url || fetcher == null && request.Url.Scheme != "data")
         {
             capability.Reject(JsException.TypeError("Failed to fetch").GetValue(dom.Realm));
             return new JsValue(capability.Promise);
@@ -276,7 +337,7 @@ public static partial class WindowOrWorkerGlobalScopeImpl
             Method = request.Method, Headers = [.. request.Headers.List], Body = request.Body, Mode = request.Mode, Credentials = request.Credentials,
             Cache = request.Cache, Redirect = request.Redirect, Client = Navigation.UrlOf(dom),
         };
-        Task<FetchResponse> task = fetcher.FetchAsync(outgoing, cancel.Token);
+        Task<FetchResponse> task = DataUrls.Fetch(fetcher, outgoing, cancel.Token);
         task.ContinueWith(t => dom.Host?.QueueTask(() =>
         {
             if (settled)

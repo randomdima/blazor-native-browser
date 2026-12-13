@@ -23,6 +23,9 @@ mixin HTMLOrSVGOrMathMLElement native=BlazorNative.Dom.Element
 mixin HTMLHyperlinkElementUtils native=BlazorNative.Dom.Element
 mixin HyperlinkElementUtils native=BlazorNative.Dom.Element
 mixin Body native=BodyNative
+mixin ReadableStreamGenericReader native=ReaderNative
+mixin TextDecoderCommon native=TextDecoderNative
+mixin TextEncoderCommon native=TextEncoderNative
 
 # ---- the DOM standard
 interface DOMException native=DomExceptionNative members=constructor,name,message,code
@@ -131,10 +134,20 @@ reflect Element.slot slot
 interface URL native=UrlNative
 interface URLSearchParams native=UrlSearchParamsNative
 interface Headers native=HeadersNative
-interface Request native=RequestNative skip=body,arrayBuffer,blob,bytes,textStream,duplex
-interface Response native=ResponseNative skip=body,arrayBuffer,blob,bytes,textStream
+interface Request native=RequestNative skip=textStream,duplex
+interface Response native=ResponseNative skip=textStream
 interface FormData native=FormDataNative
 interface XMLHttpRequestEventTarget native=XhrTargetNative
 interface XMLHttpRequestUpload native=XhrTargetNative
 interface XMLHttpRequest native=XhrNative
 interface ProgressEvent native=ProgressEventNative
+
+# ---- WP4b: binary data after JS8's typed arrays: the Encoding Standard, Blob and File, and readable streams
+interface TextEncoder native=TextEncoderNative
+interface TextDecoder native=TextDecoderNative
+interface Blob native=BlobNative skip=textStream
+interface File native=FileNative
+interface FileReader native=FileReaderNative
+interface ReadableStream native=ReadableStreamNative skip=pipeTo,pipeThrough
+interface ReadableStreamDefaultReader native=ReaderNative
+interface ReadableStreamDefaultController native=StreamControllerNative

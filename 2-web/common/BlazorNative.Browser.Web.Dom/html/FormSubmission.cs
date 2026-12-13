@@ -9,6 +9,9 @@ namespace BlazorNative.Browser.Web.Dom;
 public sealed record FormEntry(string Name, string Value, string FileName = null, string FileType = null)
 {
     public bool IsFile => FileName != null;
+
+    /// <summary>A file entry's File (FormData's own), whose bytes a multipart body carries; null for a string or a file input's empty file.</summary>
+    public FileNative File { get; init; }
 }
 
 /// <summary>
@@ -269,7 +272,11 @@ public static class FormSubmission
         {
             Write($"--{boundary}\r\nContent-Disposition: form-data; name=\"{Escape(Lines(e.Name))}\"");
             if (e.IsFile)
-                Write($"; filename=\"{Escape(e.FileName)}\"\r\nContent-Type: {e.FileType}\r\n\r\n\r\n");
+            {
+                Write($"; filename=\"{Escape(e.FileName)}\"\r\nContent-Type: {(string.IsNullOrEmpty(e.FileType) ? "application/octet-stream" : e.FileType)}\r\n\r\n");
+                body.Write(e.File?.Bytes ?? []);
+                Write("\r\n");
+            }
             else
                 Write($"\r\n\r\n{Lines(e.Value)}\r\n");
         }

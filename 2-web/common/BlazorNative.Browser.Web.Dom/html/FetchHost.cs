@@ -203,35 +203,55 @@ public static class HeadersImpl
 /// <summary>What a Request and a Response share (Fetch §5.3, the Body mixin): the body, read once, and its headers.</summary>
 public abstract class BodyNative : DomNative
 {
-    /// <summary>The body's bytes; null for none.</summary>
+    /// <summary>The body's bytes; null for none (or for a body given as a stream).</summary>
     public byte[] Body;
     public bool Used;
     public HeadersNative Headers;
+
+    /// <summary>The body as a stream: given so (a Response's), or made from <see cref="Body"/> when script asks for <c>body</c>.</summary>
+    public ReadableStreamNative Stream;
 }
 
 public static class BodyImpl
 {
-    public static bool get_bodyUsed(DomRealm dom, BodyNative self) => self.Used;
+    public static bool get_bodyUsed(DomRealm dom, BodyNative self) => self.Used || self.Stream is { Disturbed: true };
 
-    /// <summary>"Consume body" (§5.3): rejected once used, else the bytes taken.</summary>
+    /// <summary>body (§5.3): the body as a ReadableStream of Uint8Array chunks, the same each time; null for none.</summary>
+    public static ReadableStreamNative get_body(DomRealm dom, BodyNative self)
+    {
+        if (self.Stream == null && self.Body != null)
+            self.Stream = ReadableStreamImpl.FromBytes(dom, self.Body);
+        return self.Stream;
+    }
+
+    /// <summary>"Consume body" (§5.3): rejected once used or locked, else the bytes taken (a stream's read to its end).</summary>
     private static JsValue Consume(DomRealm dom, BodyNative self, Func<byte[], JsValue> convert)
     {
         PromiseCapability capability = Promises.NewPromiseCapability(dom.Realm);
-        if (self.Used)
+        if (get_bodyUsed(dom, self) || self.Stream is { Reader: not null })
         {
             capability.Reject(JsException.TypeError("The body has already been read.").GetValue(dom.Realm));
             return new JsValue(capability.Promise);
         }
-        if (self.Body != null)
-            self.Used = true;
-        try
+        void Settle(byte[] bytes)
         {
-            capability.Resolve(convert(self.Body ?? []));
+            try
+            {
+                capability.Resolve(convert(bytes));
+            }
+            catch (JsException e)
+            {
+                capability.Reject(e.GetValue(dom.Realm));
+            }
         }
-        catch (JsException e)
+        // The body is read through its stream (made from the bytes if script never asked for it), which stays locked and
+        // disturbed, so `body.getReader()` throws afterwards as the standard says.
+        if (get_body(dom, self) is { } stream)
         {
-            capability.Reject(e.GetValue(dom.Realm));
+            ReadableStreamImpl.ReadAllBytes(dom, stream, Settle, e => capability.Reject(e));
+            return new JsValue(capability.Promise);
         }
+        Settle([]);
         return new JsValue(capability.Promise);
     }
 
@@ -243,7 +263,15 @@ public static class BodyImpl
         return ((JsFunction)json.Get("parse").O).Call1(new JsValue(json), new JsValue((object)Decode(bytes)));
     });
 
-    /// <summary>formData (§5.3): a urlencoded body's entries; multipart bodies are parsed for their string parts (files wait for Blob, WP4b).</summary>
+    public static JsValue arrayBuffer(DomRealm dom, BodyNative self) => Consume(dom, self, bytes => new JsValue(ArrayBufferObject.Create(dom.Realm, bytes)));
+    public static JsValue bytes(DomRealm dom, BodyNative self) => Consume(dom, self, bytes => new JsValue(Uint8Array(dom, bytes)));
+    public static JsValue blob(DomRealm dom, BodyNative self) => Consume(dom, self, bytes => new JsValue(BlobImpl.Make(dom, bytes, self.Headers?.Get("content-type") ?? "").Wrapper));
+
+    /// <summary>A new Uint8Array over <paramref name="bytes"/>, which the buffer owns from now on.</summary>
+    internal static TypedArrayObject Uint8Array(DomRealm dom, byte[] bytes)
+        => TypedArrayObject.Create(dom.Realm, TypedArrayKind.Uint8, ArrayBufferObject.Create(dom.Realm, bytes), 0);
+
+    /// <summary>formData (§5.3): a urlencoded body's entries, or a multipart body's parts (files as File objects).</summary>
     public static JsValue formData(DomRealm dom, BodyNative self) => Consume(dom, self, bytes =>
     {
         string type = self.Headers?.Get("content-type") ?? "";
@@ -251,7 +279,7 @@ public static class BodyImpl
         if (type.StartsWith(FormSubmission.UrlEncoded, StringComparison.OrdinalIgnoreCase))
             data.Entries.AddRange(UrlEncoded.Parse(Decode(bytes)).Select(p => new FormEntry(p.Key, p.Value)));
         else if (type.StartsWith(FormSubmission.Multipart, StringComparison.OrdinalIgnoreCase) && Boundary(type) is { } boundary)
-            data.Entries.AddRange(FormDataImpl.ParseMultipart(Encoding.UTF8.GetString(bytes), boundary));
+            data.Entries.AddRange(FormDataImpl.ParseMultipart(dom, bytes, boundary));
         else
             throw JsException.TypeError("The body is not form data.");
         return new JsValue(data.Wrapper);
@@ -266,21 +294,35 @@ public static class BodyImpl
     /// <summary>"UTF-8 decode" (Encoding §6): a BOM dropped, invalid bytes as U+FFFD.</summary>
     internal static string Decode(byte[] bytes) => bytes.AsSpan().StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]) ? PercentEncoding.Utf8DecodeWithoutBom(bytes.AsSpan(3)) : PercentEncoding.Utf8DecodeWithoutBom(bytes);
 
-    /// <summary>"Extract" a body (§5.2) from what WP4a can take: a string, URLSearchParams or FormData; its bytes and type.</summary>
+    /// <summary>"Extract" a body (§5.2): its bytes and type; a ReadableStream is <see cref="ExtractStream"/>'s.</summary>
     internal static (byte[] Body, string Type) Extract(DomRealm dom, JsValue init)
     {
         if (init.IsNullish)
             return (null, null);
-        if (init.O is PlatformObject { Native: UrlSearchParamsNative search })
-            return (Encoding.UTF8.GetBytes(UrlEncoded.Serialize(search.List)), FormSubmission.UrlEncoded + ";charset=UTF-8");
-        if (init.O is PlatformObject { Native: FormDataNative form })
+        switch (init.O)
         {
-            (byte[] content, string type) = FormSubmission.Encode(form.Entries, FormSubmission.Multipart);
-            return (content, type);
+            case PlatformObject { Native: UrlSearchParamsNative search }:
+                return (Encoding.UTF8.GetBytes(UrlEncoded.Serialize(search.List)), FormSubmission.UrlEncoded + ";charset=UTF-8");
+            case PlatformObject { Native: FormDataNative form }:
+                return FormSubmission.Encode(form.Entries, FormSubmission.Multipart);
+            case PlatformObject { Native: BlobNative blob }:
+                return (blob.Bytes, blob.Type.Length > 0 ? blob.Type : null);
+            case ArrayBufferObject or ArrayBufferView:
+                return (Idl.CopyOf((JsObject)init.O), null);
+            case PlatformObject { Native: ReadableStreamNative }:
+                throw JsException.TypeError("A stream body here needs the duplex member, which is not supported yet.");
         }
-        if (init.O is PlatformObject p)
-            throw JsException.TypeError($"A {p.Info.Name} body waits for binary bodies (Browser-Plan WP4b).");
         return (Encoding.UTF8.GetBytes(Conversions.ToString(init)), "text/plain;charset=UTF-8");
+    }
+
+    /// <summary>The stream of a body given as a ReadableStream (a Response's), else null; a locked or disturbed one is a TypeError.</summary>
+    internal static ReadableStreamNative ExtractStream(JsValue init)
+    {
+        if (init.O is not PlatformObject { Native: ReadableStreamNative stream })
+            return null;
+        if (stream.Reader != null || stream.Disturbed)
+            throw JsException.TypeError("The body's stream is locked or disturbed.");
+        return stream;
     }
 }
 
@@ -299,57 +341,108 @@ public static class FormDataImpl
         {
             if (submitter != null && (!FormSubmission.IsSubmitButton(submitter) || Forms.Owner(submitter) != form))
                 throw submitter is { } s && !FormSubmission.IsSubmitButton(s) ? JsException.TypeError("The submitter is not a submit button.") : DomError.NotFound(dom, "The submitter is not owned by the form.");
-            data.Entries.AddRange(FormSubmission.Entries(form, submitter ?? form));
+            foreach (FormEntry e in FormSubmission.Entries(form, submitter ?? form))
+                data.Entries.Add(e.IsFile && e.File == null ? e with { File = FileImpl.Make(dom, [], e.FileName, e.FileType) } : e);
         }
         return data;
     }
 
+    /// <summary>"Create an entry" (XHR §5.1): a blob made a File, named by the filename given, its own name, else "blob".</summary>
+    private static FormEntry Entry(DomRealm dom, string name, BlobNative blob, string filename)
+    {
+        FileNative file = blob is FileNative f && filename == null ? f
+            : FileImpl.Make(dom, blob.Bytes, filename ?? (blob is FileNative named ? named.Name : "blob"), blob.Type);
+        return new FormEntry(name, "", file.Name, file.Type) { File = file };
+    }
+
     public static void append(DomRealm dom, FormDataNative self, string name, string value) => self.Entries.Add(new FormEntry(name, value));
+    public static void append(DomRealm dom, FormDataNative self, string name, BlobNative value, string filename) => self.Entries.Add(Entry(dom, name, value, filename));
     public static void delete(DomRealm dom, FormDataNative self, string name) => self.Entries.RemoveAll(e => e.Name == name);
-    public static string get(DomRealm dom, FormDataNative self, string name) => self.Entries.FirstOrDefault(e => e.Name == name)?.Value;
-    public static string[] getAll(DomRealm dom, FormDataNative self, string name) => [.. self.Entries.Where(e => e.Name == name).Select(e => e.Value)];
+
+    private static Union_File_or_USVString Value(FormEntry e)
+        => e.IsFile ? new Union_File_or_USVString { Which = 0, V0 = e.File } : new Union_File_or_USVString { Which = 1, V1 = e.Value };
+
+    public static Union_File_or_USVString_Nullable get(DomRealm dom, FormDataNative self, string name)
+        => self.Entries.FirstOrDefault(e => e.Name == name) is not { } e ? new Union_File_or_USVString_Nullable { Which = -1 }
+            : e.IsFile ? new Union_File_or_USVString_Nullable { Which = 0, V0 = e.File } : new Union_File_or_USVString_Nullable { Which = 1, V1 = e.Value };
+
+    public static Union_File_or_USVString[] getAll(DomRealm dom, FormDataNative self, string name) => [.. self.Entries.Where(e => e.Name == name).Select(Value)];
     public static bool has(DomRealm dom, FormDataNative self, string name) => self.Entries.Any(e => e.Name == name);
 
-    public static void set(DomRealm dom, FormDataNative self, string name, string value)
+    private static void Set(FormDataNative self, FormEntry entry)
     {
-        int first = self.Entries.FindIndex(e => e.Name == name);
+        int first = self.Entries.FindIndex(e => e.Name == entry.Name);
         if (first < 0)
         {
-            self.Entries.Add(new FormEntry(name, value));
+            self.Entries.Add(entry);
             return;
         }
-        self.Entries[first] = new FormEntry(name, value);
+        self.Entries[first] = entry;
         for (int i = self.Entries.Count - 1; i > first; i--)
         {
-            if (self.Entries[i].Name == name)
+            if (self.Entries[i].Name == entry.Name)
                 self.Entries.RemoveAt(i);
         }
     }
 
-    public static IReadOnlyList<KeyValuePair<JsValue, JsValue>> Pairs(DomRealm dom, FormDataNative self)
-        => [.. self.Entries.Select(e => new KeyValuePair<JsValue, JsValue>(new JsValue((object)e.Name), new JsValue((object)e.Value)))];
+    public static void set(DomRealm dom, FormDataNative self, string name, string value) => Set(self, new FormEntry(name, value));
+    public static void set(DomRealm dom, FormDataNative self, string name, BlobNative value, string filename) => Set(self, Entry(dom, name, value, filename));
 
-    /// <summary>A multipart/form-data body's parts (RFC 7578) as entries; a file part keeps its text for now.</summary>
-    internal static List<FormEntry> ParseMultipart(string body, string boundary)
+    public static IReadOnlyList<KeyValuePair<JsValue, JsValue>> Pairs(DomRealm dom, FormDataNative self)
+        => [.. self.Entries.Select(e => new KeyValuePair<JsValue, JsValue>(new JsValue((object)e.Name), e.IsFile ? new JsValue(e.File.Wrapper) : new JsValue((object)e.Value)))];
+
+    /// <summary>A multipart/form-data body's parts (RFC 7578) as entries: a part with a filename becomes a File.</summary>
+    internal static List<FormEntry> ParseMultipart(DomRealm dom, byte[] body, string boundary)
     {
         var entries = new List<FormEntry>();
-        string delimiter = "--" + boundary;
-        foreach (string part in body.Split(delimiter).Skip(1))
+        byte[] delimiter = Encoding.ASCII.GetBytes("--" + boundary);
+        ReadOnlySpan<byte> rest = body;
+        int at = rest.IndexOf(delimiter);
+        if (at < 0)
+            throw JsException.TypeError("The multipart body has no boundary.");
+        rest = rest[(at + delimiter.Length)..];
+        while (true)
         {
-            if (part.StartsWith("--", StringComparison.Ordinal))
+            if (rest.StartsWith("--"u8))
+            {
+                // The closing delimiter: nothing but a line break may follow it.
+                if (!(rest.Length == 2 || rest[2..].StartsWith("\r\n"u8)))
+                    throw JsException.TypeError("The multipart body's closing delimiter is malformed.");
                 break;
-            int split = part.IndexOf("\r\n\r\n", StringComparison.Ordinal);
-            if (split < 0)
-                throw JsException.TypeError("A multipart part has no headers.");
-            string headers = part[..split], content = part[(split + 4)..];
-            if (content.EndsWith("\r\n", StringComparison.Ordinal))
+            }
+            if (rest.StartsWith("\r\n"u8))
+                rest = rest[2..];
+            int split = rest.IndexOf("\r\n\r\n"u8);
+            int next = rest.IndexOf(delimiter);
+            if (split < 0 || next < 0 || split > next)
+                throw JsException.TypeError("A multipart part is malformed.");
+            string headers = Encoding.UTF8.GetString(rest[..split]);
+            ReadOnlySpan<byte> content = rest[(split + 4)..next];
+            if (content.EndsWith("\r\n"u8))
                 content = content[..^2];
-            int name = headers.IndexOf("name=\"", StringComparison.OrdinalIgnoreCase);
-            if (name < 0)
-                throw JsException.TypeError("A multipart part has no name.");
-            int end = headers.IndexOf('"', name + 6);
-            entries.Add(new FormEntry(headers[(name + 6)..end].Replace("%22", "\"").Replace("%0D", "\r").Replace("%0A", "\n"), content));
+            string name = Parameter(headers, "name") ?? throw JsException.TypeError("A multipart part has no name.");
+            string filename = Parameter(headers, "filename");
+            if (filename != null)
+            {
+                string type = headers.Split("\r\n").FirstOrDefault(h => h.StartsWith("content-type:", StringComparison.OrdinalIgnoreCase))?[13..].Trim() ?? "text/plain";
+                FileNative file = FileImpl.Make(dom, content.ToArray(), filename, type);
+                entries.Add(new FormEntry(name, "", file.Name, file.Type) { File = file });
+            }
+            else
+                entries.Add(new FormEntry(name, BodyImpl.Decode(content.ToArray())));
+            rest = rest[(next + delimiter.Length)..];
         }
         return entries;
+    }
+
+    private static string Parameter(string headers, string name)
+    {
+        int at = headers.IndexOf(" " + name + "=\"", StringComparison.OrdinalIgnoreCase);
+        if (at < 0)
+            at = headers.IndexOf(";" + name + "=\"", StringComparison.OrdinalIgnoreCase);
+        if (at < 0)
+            return null;
+        int start = at + name.Length + 3, end = headers.IndexOf('"', start);
+        return end < 0 ? null : headers[start..end].Replace("%22", "\"").Replace("%0D", "\r").Replace("%0A", "\n");
     }
 }

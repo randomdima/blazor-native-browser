@@ -125,6 +125,33 @@ public static class Idl
         return [.. list];
     }
 
+    /// <summary>Whether <paramref name="v"/> is the buffer type <paramref name="name"/> (Web IDL §3.2.29–§3.2.31): a typed array of that kind, an (unshared or shared) ArrayBuffer, a view or a buffer source.</summary>
+    public static bool IsBuffer(JsValue v, string name) => v.O switch
+    {
+        ArrayBufferObject b => name switch
+        {
+            "ArrayBuffer" or "BufferSource" => !b.IsShared,
+            "SharedArrayBuffer" => b.IsShared,
+            "AllowSharedBufferSource" => true,
+            _ => false,
+        },
+        TypedArrayObject t => name is "ArrayBufferView" or "BufferSource" or "AllowSharedBufferSource" || t.Name == name,
+        DataViewObject => name is "DataView" or "ArrayBufferView" or "BufferSource" or "AllowSharedBufferSource",
+        _ => false,
+    };
+
+    /// <summary>A buffer type's value, else a TypeError.</summary>
+    public static T ToBuffer<T>(JsValue v, string name, string where) where T : JsObject
+        => IsBuffer(v, name) ? (T)v.O : throw JsException.TypeError($"{where} is not of type '{name}'.");
+
+    /// <summary>The bytes a buffer source covers now, copied (Web IDL §3.2.31 "get a copy of the buffer source").</summary>
+    public static byte[] CopyOf(JsObject source) => source switch
+    {
+        ArrayBufferObject b => b.Bytes.ToArray(),
+        ArrayBufferView view => view.Bytes.ToArray(),
+        _ => [],
+    };
+
     /// <summary>Whether an object's @@iterator is callable: a union's sequence rather than its record (Web IDL §3.2.24).</summary>
     public static bool IsIterable(JsValue v) => v.O is JsObject o && o.Get(JsSymbol.Iterator).O is JsFunction;
 

@@ -1,0 +1,7 @@
+# WP4b's encoding tests (Browser-Plan WP4): the Encoding Standard's TextEncoder and TextDecoder, labels, the single-byte
+# decoders, BOMs and the streams. A directory per line, every test under it that runs in a window; a line starting with
+# '!' leaves a path out. Left out: the legacy multi-byte directories, about 770,000 subtests (one per code point) that
+# decode documents in those encodings in frames and encode URLs and forms in a document's charset, which the runner's
+# frameless pages cannot do: through TextDecoder their decoders are .NET's code pages (Tech-Debt W19).
+encoding/
+!encoding/legacy-mb-

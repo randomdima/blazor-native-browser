@@ -233,6 +233,14 @@ sealed class Emitter
 
         foreach (Member m in members.Where(m => m.Kind is "iterable" or "maplike" or "setlike" or "async_iterable"))
         {
+            if (m.Kind == "async_iterable")
+            {
+                // An asynchronous iterator (Web IDL §3.7.11): the hand-written AsyncIterator makes the iterator object.
+                install.AppendLine($"        Host.AsyncIterable(dom, proto, \"{b.Name}\", static (dom, self, args) => {Impl(b, null)}.AsyncIterator(dom, ({b.Native})self.Native, args), Id, Depth);");
+                _impl++;
+                _members++;
+                continue;
+            }
             if (m.Kind == "iterable" && m.IterableArity == 2)
             {
                 // A pair iterator (Web IDL §3.7.10): the hand-written Pairs gives the current list, read at each step.

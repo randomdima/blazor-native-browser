@@ -144,6 +144,15 @@ public static class Host
         proto.AddProperty(JsSymbol.Iterator, new JsValue(entries), PropertyFlags.Hidden);
     }
 
+    /// <summary>An asynchronous iterable (Web IDL §3.7.11): <c>values</c> and @@asyncIterator make the hand-written iterator.</summary>
+    public static void AsyncIterable(DomRealm dom, JsObject proto, string name, Func<DomRealm, PlatformObject, ReadOnlySpan<JsValue>, JsObject> make, int id, int depth)
+    {
+        NativeCall call = (t, a) => t.O is PlatformObject p && p.Info.Is(id, depth) ? new JsValue(make(dom, p, a)) : throw JsException.TypeError($"Illegal invocation: the receiver is not a {name}");
+        var values = new NativeFunction(dom.Realm, "values", 0, call);
+        proto.AddProperty("values", new JsValue(values), PropertyFlags.Default);
+        proto.AddProperty(JsSymbol.AsyncIterator, new JsValue(values), PropertyFlags.Hidden);
+    }
+
     /// <summary>A pair iterator's state: its target (null once done), the next index and what it yields (keys, values, entries).</summary>
     private sealed class PairIteratorState(Shape shape) : JsObject(shape)
     {

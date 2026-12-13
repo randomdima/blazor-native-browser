@@ -255,7 +255,8 @@ sealed class IdlModel
     /// <summary>A typedef followed to its type, nullability and extended attributes carried over.</summary>
     public IdlType Resolve(IdlType t)
     {
-        while (t.Name != null && Defs.TryGetValue(t.Name, out Definition d) && d.Kind == "typedef")
+        // The buffer typedefs stay named: the bindings take them as one type each (Types.BufferClr).
+        while (t.Name != null && t.Name is not ("BufferSource" or "AllowSharedBufferSource" or "ArrayBufferView") && Defs.TryGetValue(t.Name, out Definition d) && d.Kind == "typedef")
         {
             IdlType r = d.Type;
             t = r.With(t.Nullable || r.Nullable, [.. t.ExtAttrs, .. r.ExtAttrs]);

@@ -13,7 +13,7 @@ public class XhrTargetNative : DomNative
 /// <summary>
 /// An <c>XMLHttpRequest</c> (XHR §3) through the page's <see cref="IFetcher"/>: asynchronous requests settle as tasks with
 /// their events; a synchronous one blocks the thread until the response is in. Text, JSON and empty response types; the
-/// binary ones and <c>document</c> wait for WP4b.
+/// binary ones (ArrayBuffer, Blob) since WP4b; <c>document</c> is not supported.
 /// </summary>
 public sealed class XhrNative : XhrTargetNative
 {
@@ -142,7 +142,7 @@ public static class XMLHttpRequestImpl
     public static XhrTargetNative get_upload(DomRealm dom, XhrNative self) => self.Upload ??= Host.Make(dom, new XhrTargetNative(), InterfaceIds.XMLHttpRequestUpload);
 
     /// <summary>send (§3.5.6): the body extracted, then the request made through the page's fetcher, synchronously or as tasks.</summary>
-    public static void send(DomRealm dom, XhrNative self, Union_Document_or_FormData_or_URLSearchParams_or_USVString_Nullable body)
+    public static void send(DomRealm dom, XhrNative self, Union_Document_or_Blob_or_BufferSource_or_FormData_or_URLSearchParams_or_USVString_Nullable body)
     {
         if (self.ReadyState != 1 || self.Send)
             throw DomError.InvalidState(dom, "The object's state must be OPENED.");
@@ -150,17 +150,13 @@ public static class XMLHttpRequestImpl
         string type = null;
         if (self.Method is not ("GET" or "HEAD") && body.Which >= 0)
         {
-            (content, type) = body.Which switch
-            {
-                0 => ((byte[], string))(Encoding.UTF8.GetBytes(body.V0.DocumentElement is { } root ? BlazorNative.Html.HtmlSerializer.Serialize(root) : ""), "text/html;charset=UTF-8"),
-                1 => BodyImpl.Extract(dom, new JsValue(body.V1.Wrapper)),
-                2 => BodyImpl.Extract(dom, new JsValue(body.V2.Wrapper)),
-                _ => BodyImpl.Extract(dom, new JsValue((object)body.V3)),
-            };
+            (content, type) = body.Which == 0
+                ? (Encoding.UTF8.GetBytes(body.V0.DocumentElement is { } root ? BlazorNative.Html.HtmlSerializer.Serialize(root) : ""), "text/html;charset=UTF-8")
+                : BodyImpl.Extract(dom, Union_Document_or_Blob_or_BufferSource_or_FormData_or_URLSearchParams_or_USVString_Nullable.ToJs(dom, body));
             int ct = self.RequestHeaders.FindIndex(h => h.Key.Equals("content-type", StringComparison.OrdinalIgnoreCase));
             if (ct < 0 && type != null)
                 self.RequestHeaders.Add(new KeyValuePair<string, string>("Content-Type", type));
-            else if (ct >= 0 && body.Which == 3 && self.RequestHeaders[ct].Value.Contains("charset=", StringComparison.OrdinalIgnoreCase))
+            else if (ct >= 0 && body.Which == 5 && self.RequestHeaders[ct].Value.Contains("charset=", StringComparison.OrdinalIgnoreCase))
                 self.RequestHeaders[ct] = new KeyValuePair<string, string>(self.RequestHeaders[ct].Key, System.Text.RegularExpressions.Regex.Replace(self.RequestHeaders[ct].Value, "charset=[^;]*", "charset=UTF-8", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
         }
         self.UploadComplete = content == null;
@@ -175,7 +171,7 @@ public static class XMLHttpRequestImpl
         int generation = self.Generation;
         self.Cancel = self.Timeout > 0 ? new CancellationTokenSource(TimeSpan.FromMilliseconds(self.Timeout)) : new CancellationTokenSource();
         CancellationToken token = self.Cancel.Token;
-        Task<FetchResponse> task = fetcher == null || url == null ? Task.FromException<FetchResponse>(new IOException("no fetcher")) : fetcher.FetchAsync(request, token);
+        Task<FetchResponse> task = url == null ? Task.FromException<FetchResponse>(new IOException("not a URL")) : DataUrls.Fetch(fetcher, request, token);
         if (!self.Async)
         {
             try
@@ -301,13 +297,25 @@ public static class XMLHttpRequestImpl
             throw DomError.InvalidState(dom, "The response type cannot be set if the object's state is LOADING or DONE.");
         if (!self.Async && self.ReadyState == 1 && Navigation.Page(dom) != null)
             throw DomError.InvalidAccess(dom, "The response type cannot be changed for synchronous requests made from a document.");
-        if (value is "arraybuffer" or "blob" or "document")
+        if (value == "document")
             return;
         self.ResponseType = value;
     }
 
-    /// <summary>The text response (§3.6.9): the body decoded as UTF-8 (the override MIME type's or the response's charset are not read yet).</summary>
-    private static string Text(XhrNative self) => self.Response?.Body is { } body ? BodyImpl.Decode(body) : "";
+    /// <summary>The text response (§3.6.9): the body decoded by the override MIME type's charset, else the response's, else UTF-8; a BOM wins.</summary>
+    private static string Text(XhrNative self)
+    {
+        if (self.Response?.Body is not { } body)
+            return "";
+        string type = self.OverrideMime ?? self.Response.Headers.FirstOrDefault(h => h.Key.Equals("content-type", StringComparison.OrdinalIgnoreCase)).Value ?? "";
+        return TextDecoderImpl.DecodeAll(body, TextEncodings.Find(Charset(type)) ?? TextEncodings.Utf8);
+    }
+
+    private static string Charset(string type)
+    {
+        int at = type.IndexOf("charset=", StringComparison.OrdinalIgnoreCase);
+        return at < 0 ? null : type[(at + 8)..].Split(';')[0].Trim().Trim('"');
+    }
 
     public static JsValue get_response(DomRealm dom, XhrNative self)
     {
@@ -315,6 +323,13 @@ public static class XMLHttpRequestImpl
             return new JsValue((object)(self.ReadyState is 3 or 4 ? Text(self) : ""));
         if (self.ReadyState != 4 || self.Response == null)
             return JsValue.Null;
+        if (!self.JsonParsed && self.ResponseType is "arraybuffer" or "blob")
+        {
+            self.JsonParsed = true;
+            byte[] bytes = self.Response.Body ?? [];
+            string type = self.OverrideMime ?? self.Response.Headers.FirstOrDefault(h => h.Key.Equals("content-type", StringComparison.OrdinalIgnoreCase)).Value ?? "";
+            self.JsonResponse = self.ResponseType == "arraybuffer" ? new JsValue(ArrayBufferObject.Create(dom.Realm, bytes.AsSpan())) : new JsValue(BlobImpl.Make(dom, bytes, type).Wrapper);
+        }
         if (!self.JsonParsed)
         {
             self.JsonParsed = true;
