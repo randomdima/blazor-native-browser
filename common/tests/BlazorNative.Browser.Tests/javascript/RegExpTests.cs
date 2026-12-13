@@ -42,6 +42,13 @@ public class RegExpTests
     [InlineData("/(\\u{10400})\\1/iu.test('\\u{10400}\\u{10428}')", "true")]
     public void CaseInsensitiveBackreferencesAreExact(string source, string expected) => Assert.Equal(expected, Run(source));
 
+    [Theory]
+    // A literal behind a variable prefix: the prefilter skips to it, then the match starts up to the prefix before it.
+    [InlineData("var r = /(^|[^\\\\])\"\\/Q\\(/g; var s = '\"/Q( x\\\\\"/Q( y\"/Q('; var m = []; var a; while (a = r.exec(s)) m.push(a.index + ':' + a[1]); m.join()", "0:,12:y")]
+    [InlineData("/(?<=a)b?cd/.exec('xacd').index + ',' + /x?yz/.test('xyy') + ',' + /(ab|c)d/y.test('zcd')", "2,false,false")]
+    [InlineData("var r = /.{0,2}foo/g; r.lastIndex = 3; r.exec('abfoo abfoo').index + ',' + r.lastIndex", "6,11")]
+    public void LiteralPrefilterKeepsMatches(string source, string expected) => Assert.Equal(expected, Run(source));
+
     [Fact]
     public void ReplacerSeesEveryMatchBeforeItRuns()
     {

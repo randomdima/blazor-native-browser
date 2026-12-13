@@ -40,6 +40,7 @@ public sealed class RegExpProgram
     /// translation is exact for every input.</summary>
     readonly SearchValues<char> caseGuard;
     readonly bool fullUnicode;
+    readonly LiteralPrefilter prefilter;
 
     RegExpProgram(string source, string flags)
     {
@@ -53,6 +54,7 @@ public sealed class RegExpProgram
         fullUnicode = (Flags & (RegExpFlags.Unicode | RegExpFlags.UnicodeSets)) != 0;
         if (pattern.IgnoreCaseBackreference && !pattern.IgnoreCaseVaries)
             caseGuard = CaseGuard.For(fullUnicode);
+        prefilter = LiteralPrefilter.For(pattern, fullUnicode);
     }
 
     /// <summary>The program of <paramref name="source"/> with <paramref name="flags"/>, shared; a
@@ -85,6 +87,8 @@ public sealed class RegExpProgram
             subject = CaseGuard.Canonical(input, fullUnicode);
             exact = true;
         }
+        if (prefilter is not null && !sticky && (start = prefilter.Skip(subject, start)) < 0)
+            return null;
         var regex = Get(sticky, exact).Regex(input.Length - start);
         if (GroupCount == 0)
         {
@@ -114,6 +118,8 @@ public sealed class RegExpProgram
     {
         bool exact = caseGuard is not null && CaseGuard.Trips(input, caseGuard);
         string subject = exact ? CaseGuard.Canonical(input, fullUnicode) : input;
+        if (prefilter is not null && !sticky && (start = prefilter.Skip(subject, start)) < 0)
+            return false;
         return Get(sticky, exact).Regex(input.Length - start).IsMatch(subject.AsSpan(), start);
     }
 

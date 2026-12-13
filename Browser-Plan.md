@@ -425,6 +425,8 @@ test262, the intl402 subset of what is built (`common/tests/test262-subsets/js8-
 
 **Tech-Debt J19, typed arrays' inline element path (2026-12-13).** An element of a Float64Array (fixed-length, on a fixed-length buffer) is read and written inline in compiled code's element access, the way an array's dense element is: a type test, one bounds compare against a length the slow path caches, and the block read at its offset; the other element types take one non-inlined call (`TypedArrayObject.GetElementFast`/`SetElementFast`) that reads the block directly. A first version that inlined the whole kind switch made spectralnorm-f64 slower (the element sites outgrew the JIT's inlining budget), and a non-inlined call alone left its first iteration 95 ms slower while the call waited to tier up. spectralnorm-f64 319 → 211 ms, now at or below spectralnorm over arrays (216–229 in the same run); the other benchmarks within the noise of a machine shared with other agents' builds (each alternated three times with HEAD).
 
+**Tech-Debt J14, a literal prefilter for regular expressions (2026-12-13).** A pattern whose top-level sequence holds a run of single characters within a bounded distance of the match's start (`(^|[^\\])"\/Qngr\(`'s `"\/Qngr(`, at most one character in) gets an ordinal `IndexOf` of that literal before each match (`LiteralPrefilter`): the match starts no earlier than the literal's position less the prefix's width, or there is none. .NET found no literal to search for behind such a prefix and tried every position. regexp-octane 51–57 → 31–42 ms; RegExp's test262 subset unchanged.
+
 ### Web platform
 
 | Stage | What | Gate |
