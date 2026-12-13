@@ -1,14 +1,14 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	built-ins	1700	1710
+dir	built-ins	1710	1710
 dir	built-ins/AsyncFromSyncIteratorPrototype	76	76
 dir	built-ins/AsyncFunction	36	36
 dir	built-ins/AsyncGeneratorFunction	46	46
 dir	built-ins/AsyncGeneratorPrototype	96	96
-dir	built-ins/AsyncIteratorPrototype	6	8
+dir	built-ins/AsyncIteratorPrototype	8	8
 dir	built-ins/GeneratorFunction	46	46
 dir	built-ins/GeneratorPrototype	122	122
-dir	built-ins/Promise	1272	1280
+dir	built-ins/Promise	1280	1280
 dir	language	25035	25038
 dir	language/arguments-object	232	232
 dir	language/block-scope	102	102
@@ -16,7 +16,7 @@ dir	language/destructuring	36	37
 dir	language/expressions	11702	11704
 dir	language/rest-parameters	42	42
 dir	language/statements	12921	12921
-feature	(none)	933	941
+feature	(none)	941	941
 feature	AggregateError	6	6
 feature	BigInt	2	2
 feature	Map	10	10
@@ -29,7 +29,7 @@ feature	Reflect	20	20
 feature	Reflect.construct	54	54
 feature	Set	10	10
 feature	Symbol	180	180
-feature	Symbol.asyncIterator	1070	1072
+feature	Symbol.asyncIterator	1072	1072
 feature	Symbol.iterator	3352	3354
 feature	Symbol.species	22	22
 feature	Symbol.toStringTag	16	16
@@ -38,7 +38,7 @@ feature	TypedArray	36	36
 feature	__proto__	2	2
 feature	arrow-function	317	317
 feature	async-functions	1206	1206
-feature	async-iteration	9780	9782
+feature	async-iteration	9782	9782
 feature	class	5092	5092
 feature	class-fields-private	592	592
 feature	class-fields-public	1384	1384
@@ -69,16 +69,6 @@ feature	promise-with-resolvers	12	12
 feature	resizable-arraybuffer	12	12
 feature	rest-parameters	384	384
 feature	super	2	2
-fail	built-ins/AsyncIteratorPrototype/Symbol.asyncIterator/return-val.js	sloppy
-fail	built-ins/AsyncIteratorPrototype/Symbol.asyncIterator/return-val.js	strict
-fail	built-ins/Promise/all/resolve-throws-iterator-return-is-not-callable.js	sloppy
-fail	built-ins/Promise/all/resolve-throws-iterator-return-is-not-callable.js	strict
-fail	built-ins/Promise/allSettled/resolve-throws-iterator-return-is-not-callable.js	sloppy
-fail	built-ins/Promise/allSettled/resolve-throws-iterator-return-is-not-callable.js	strict
-fail	built-ins/Promise/any/resolve-throws-iterator-return-is-not-callable.js	sloppy
-fail	built-ins/Promise/any/resolve-throws-iterator-return-is-not-callable.js	strict
-fail	built-ins/Promise/race/resolve-throws-iterator-return-is-not-callable.js	sloppy
-fail	built-ins/Promise/race/resolve-throws-iterator-return-is-not-callable.js	strict
 fail	language/destructuring/binding/keyed-destructuring-property-reference-target-evaluation-order-with-bindings.js	sloppy
 fail	language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js	sloppy
 fail	language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js	strict

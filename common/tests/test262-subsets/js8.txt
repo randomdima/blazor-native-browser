@@ -1,6 +1,6 @@
-# The JS8 gate subset (Browser-Plan JS8): binary data first (ArrayBuffer, resizable and transferable; SharedArrayBuffer;
-# the typed arrays, Float16Array and Math.f16round included; DataView; Atomics). The BigInt typed arrays' tests fail
-# until BigInt literals compile, and Atomics' wait/notify tests that need $262.agent fail while the runner has none.
+# The JS8 gate subset (Browser-Plan JS8): binary data (ArrayBuffer, resizable and transferable; SharedArrayBuffer; the
+# typed arrays, Float16Array and Math.f16round included; DataView; Atomics), BigInt, WeakRef and FinalizationRegistry.
+# Atomics' wait/notify tests that need $262.agent fail while the runner has none.
 built-ins/ArrayBuffer/
 built-ins/SharedArrayBuffer/
 built-ins/TypedArray/
@@ -8,3 +8,7 @@ built-ins/TypedArrayConstructors/
 built-ins/DataView/
 built-ins/Atomics/
 built-ins/Math/f16round/
+built-ins/BigInt/
+language/literals/bigint/
+built-ins/WeakRef/
+built-ins/FinalizationRegistry/

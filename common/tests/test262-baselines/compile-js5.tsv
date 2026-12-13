@@ -3,10 +3,10 @@
 dir	annexB	84	88
 dir	annexB/built-ins	68	72
 dir	annexB/language	16	16
-dir	built-ins	4442	4474
-dir	built-ins/RegExp	3744	3764
+dir	built-ins	4474	4474
+dir	built-ins/RegExp	3764	3764
 dir	built-ins/RegExpStringIteratorPrototype	34	34
-dir	built-ins/String	664	676
+dir	built-ins/String	676	676
 dir	language	472	480
 dir	language/literals	472	480
 feature	(none)	1860	1872
@@ -16,14 +16,14 @@ feature	RegExp.escape	40	40
 feature	String.fromCodePoint	24	24
 feature	String.prototype.matchAll	30	30
 feature	String.prototype.replaceAll	80	80
-feature	Symbol	62	82
+feature	Symbol	82	82
 feature	Symbol.iterator	4	4
-feature	Symbol.match	160	162
-feature	Symbol.matchAll	118	120
-feature	Symbol.replace	180	184
-feature	Symbol.search	66	68
+feature	Symbol.match	162	162
+feature	Symbol.matchAll	120	120
+feature	Symbol.replace	184	184
+feature	Symbol.search	68	68
 feature	Symbol.species	64	64
-feature	Symbol.split	106	108
+feature	Symbol.split	108	108
 feature	Symbol.toPrimitive	10	10
 feature	Symbol.toStringTag	2	2
 feature	arrow-function	30	30
@@ -32,51 +32,19 @@ feature	cross-realm	24	24
 feature	exponentiation	2	2
 feature	generators	4	4
 feature	numeric-separator-literal	2	2
-feature	regexp-dotall	32	34
+feature	regexp-dotall	34	34
 feature	regexp-duplicate-named-groups	32	32
 feature	regexp-lookbehind	38	38
-feature	regexp-match-indices	60	62
+feature	regexp-match-indices	62	62
 feature	regexp-modifiers	460	460
 feature	regexp-named-groups	200	200
 feature	regexp-unicode-property-escapes	1362	1362
-feature	regexp-v-flag	380	382
+feature	regexp-v-flag	382	382
 feature	u180e	16	16
 fail	annexB/built-ins/RegExp/RegExp-leading-escape-BMP.js	sloppy
 fail	annexB/built-ins/RegExp/RegExp-leading-escape-BMP.js	strict
 fail	annexB/built-ins/RegExp/RegExp-trailing-escape-BMP.js	sloppy
 fail	annexB/built-ins/RegExp/RegExp-trailing-escape-BMP.js	strict
-fail	built-ins/RegExp/prototype/dotAll/this-val-non-obj.js	sloppy
-fail	built-ins/RegExp/prototype/dotAll/this-val-non-obj.js	strict
-fail	built-ins/RegExp/prototype/flags/this-val-non-obj.js	sloppy
-fail	built-ins/RegExp/prototype/flags/this-val-non-obj.js	strict
-fail	built-ins/RegExp/prototype/global/this-val-non-obj.js	sloppy
-fail	built-ins/RegExp/prototype/global/this-val-non-obj.js	strict
-fail	built-ins/RegExp/prototype/hasIndices/this-val-non-obj.js	sloppy
-fail	built-ins/RegExp/prototype/hasIndices/this-val-non-obj.js	strict
-fail	built-ins/RegExp/prototype/ignoreCase/this-val-non-obj.js	sloppy
-fail	built-ins/RegExp/prototype/ignoreCase/this-val-non-obj.js	strict
-fail	built-ins/RegExp/prototype/multiline/this-val-non-obj.js	sloppy
-fail	built-ins/RegExp/prototype/multiline/this-val-non-obj.js	strict
-fail	built-ins/RegExp/prototype/source/this-val-non-obj.js	sloppy
-fail	built-ins/RegExp/prototype/source/this-val-non-obj.js	strict
-fail	built-ins/RegExp/prototype/sticky/this-val-non-obj.js	sloppy
-fail	built-ins/RegExp/prototype/sticky/this-val-non-obj.js	strict
-fail	built-ins/RegExp/prototype/unicode/this-val-non-obj.js	sloppy
-fail	built-ins/RegExp/prototype/unicode/this-val-non-obj.js	strict
-fail	built-ins/RegExp/prototype/unicodeSets/this-val-non-obj.js	sloppy
-fail	built-ins/RegExp/prototype/unicodeSets/this-val-non-obj.js	strict
-fail	built-ins/String/prototype/match/cstm-matcher-on-bigint-primitive.js	sloppy
-fail	built-ins/String/prototype/match/cstm-matcher-on-bigint-primitive.js	strict
-fail	built-ins/String/prototype/matchAll/cstm-matchall-on-bigint-primitive.js	sloppy
-fail	built-ins/String/prototype/matchAll/cstm-matchall-on-bigint-primitive.js	strict
-fail	built-ins/String/prototype/replace/cstm-replace-on-bigint-primitive.js	sloppy
-fail	built-ins/String/prototype/replace/cstm-replace-on-bigint-primitive.js	strict
-fail	built-ins/String/prototype/replaceAll/cstm-replaceall-on-bigint-primitive.js	sloppy
-fail	built-ins/String/prototype/replaceAll/cstm-replaceall-on-bigint-primitive.js	strict
-fail	built-ins/String/prototype/search/cstm-search-on-bigint-primitive.js	sloppy
-fail	built-ins/String/prototype/search/cstm-search-on-bigint-primitive.js	strict
-fail	built-ins/String/prototype/split/cstm-split-on-bigint-primitive.js	sloppy
-fail	built-ins/String/prototype/split/cstm-split-on-bigint-primitive.js	strict
 fail	language/literals/regexp/S7.8.5_A1.1_T2.js	sloppy
 fail	language/literals/regexp/S7.8.5_A1.1_T2.js	strict
 fail	language/literals/regexp/S7.8.5_A1.4_T2.js	sloppy

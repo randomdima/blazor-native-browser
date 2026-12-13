@@ -1,9 +1,9 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	annexB	1315	1325
-dir	annexB/built-ins	422	430
+dir	annexB	1319	1325
+dir	annexB/built-ins	426	430
 dir	annexB/language	893	895
-dir	language	43272	43732
+dir	language	43618	43732
 dir	language/arguments-object	458	460
 dir	language/asi	204	204
 dir	language/block-scope	287	287
@@ -13,7 +13,7 @@ dir	language/destructuring	36	37
 dir	language/directive-prologue	62	62
 dir	language/eval-code	448	454
 dir	language/export	3	3
-dir	language/expressions	20445	20805
+dir	language/expressions	20745	20805
 dir	language/function-code	281	281
 dir	language/future-reserved-words	85	85
 dir	language/global-code	74	75
@@ -22,20 +22,20 @@ dir	language/identifiers	535	535
 dir	language/import	16	16
 dir	language/keywords	50	50
 dir	language/line-terminators	82	82
-dir	language/literals	993	1041
+dir	language/literals	1033	1041
 dir	language/module-code	597	597
 dir	language/punctuators	22	22
 dir	language/reserved-words	53	53
 dir	language/rest-parameters	42	42
 dir	language/source-text	2	2
 dir	language/statementList	160	160
-dir	language/statements	17798	17835
+dir	language/statements	17804	17835
 dir	language/types	211	211
 dir	language/white-space	134	134
-feature	(none)	11669	11724
+feature	(none)	11673	11724
 feature	AggregateError	4	4
 feature	ArrayBuffer	4	4
-feature	BigInt	90	434
+feature	BigInt	432	434
 feature	DataView	4	4
 feature	Float32Array	4	4
 feature	Float64Array	4	4
@@ -54,7 +54,7 @@ feature	String.prototype.matchAll	2	2
 feature	String.prototype.replaceAll	2	2
 feature	String.prototype.trimEnd	2	2
 feature	String.prototype.trimStart	2	2
-feature	Symbol	303	345
+feature	Symbol	345	345
 feature	Symbol.asyncIterator	1064	1064
 feature	Symbol.hasInstance	8	8
 feature	Symbol.iterator	3106	3108
@@ -63,7 +63,7 @@ feature	Symbol.matchAll	2	2
 feature	Symbol.replace	4	4
 feature	Symbol.search	2	2
 feature	Symbol.split	6	6
-feature	Symbol.toPrimitive	50	132
+feature	Symbol.toPrimitive	130	132
 feature	Symbol.toStringTag	41	41
 feature	Symbol.unscopables	40	40
 feature	TypedArray	96	96
@@ -72,7 +72,7 @@ feature	Uint32Array	4	4
 feature	Uint8Array	4	4
 feature	Uint8ClampedArray	4	4
 feature	WeakMap	8	8
-feature	WeakRef	0	4
+feature	WeakRef	4	4
 feature	WeakSet	8	8
 feature	__proto__	4	4
 feature	arbitrary-module-namespace-names	16	16
@@ -80,8 +80,8 @@ feature	arrow-function	330	330
 feature	async-functions	1202	1202
 feature	async-iteration	9575	9575
 feature	caller	0	2
-feature	class	9420	9445
-feature	class-fields-private	2253	2261
+feature	class	9424	9445
+feature	class-fields-private	2257	2261
 feature	class-fields-private-in	38	38
 feature	class-fields-public	4288	4298
 feature	class-methods-private	3388	3397
@@ -90,28 +90,28 @@ feature	class-static-fields-private	685	686
 feature	class-static-fields-public	585	585
 feature	class-static-methods-private	3002	3005
 feature	coalesce-expression	48	50
-feature	computed-property-names	774	846
+feature	computed-property-names	844	846
 feature	const	29	29
 feature	cross-realm	17	30
 feature	default-parameters	4580	4580
 feature	destructuring-assignment	217	217
 feature	destructuring-binding	13205	13205
-feature	dynamic-import	1170	1176
-feature	exponentiation	132	146
+feature	dynamic-import	1176	1176
+feature	exponentiation	146	146
 feature	export-star-as-namespace-from-module	23	23
 feature	for-in-order	8	8
 feature	for-of	8	8
 feature	generators	7895	7895
 feature	globalThis	131	131
 feature	hashbang	35	35
-feature	import-attributes	141	147
+feature	import-attributes	147	147
 feature	import.meta	28	28
 feature	json-modules	14	14
 feature	json-superset	8	8
 feature	let	135	135
-feature	logical-assignment-operators	192	198
+feature	logical-assignment-operators	198	198
 feature	new.target	113	113
-feature	numeric-separator-literal	188	228
+feature	numeric-separator-literal	228	228
 feature	object-rest	713	713
 feature	object-spread	238	238
 feature	optional-catch-binding	10	10
@@ -134,10 +134,6 @@ fail	annexB/built-ins/RegExp/RegExp-leading-escape-BMP.js	sloppy
 fail	annexB/built-ins/RegExp/RegExp-leading-escape-BMP.js	strict
 fail	annexB/built-ins/RegExp/RegExp-trailing-escape-BMP.js	sloppy
 fail	annexB/built-ins/RegExp/RegExp-trailing-escape-BMP.js	strict
-fail	annexB/built-ins/escape/argument_bigint.js	sloppy
-fail	annexB/built-ins/escape/argument_bigint.js	strict
-fail	annexB/built-ins/unescape/argument_bigint.js	sloppy
-fail	annexB/built-ins/unescape/argument_bigint.js	strict
 fail	annexB/language/eval-code/direct/script-decl-lex-no-collision.js	sloppy
 fail	annexB/language/expressions/assignmenttargettype/callexpression.js	sloppy
 fail	language/arguments-object/10.6-13-a-2.js	sloppy
@@ -153,71 +149,15 @@ fail	language/eval-code/direct/arrow-fn-body-cntns-arguments-lex-bind-arrow-func
 fail	language/eval-code/direct/arrow-fn-body-cntns-arguments-lex-bind-arrow-func-declare-arguments-assign.js	sloppy
 fail	language/eval-code/direct/arrow-fn-body-cntns-arguments-var-bind-arrow-func-declare-arguments-assign-incl-def-param-arrow-arguments.js	sloppy
 fail	language/eval-code/direct/arrow-fn-body-cntns-arguments-var-bind-arrow-func-declare-arguments-assign.js	sloppy
-fail	language/expressions/addition/bigint-and-number.js	sloppy
-fail	language/expressions/addition/bigint-and-number.js	strict
-fail	language/expressions/addition/bigint-arithmetic.js	sloppy
-fail	language/expressions/addition/bigint-arithmetic.js	strict
-fail	language/expressions/addition/bigint-errors.js	sloppy
-fail	language/expressions/addition/bigint-errors.js	strict
-fail	language/expressions/addition/bigint-toprimitive.js	sloppy
-fail	language/expressions/addition/bigint-toprimitive.js	strict
-fail	language/expressions/addition/bigint-wrapped-values.js	sloppy
-fail	language/expressions/addition/bigint-wrapped-values.js	strict
-fail	language/expressions/addition/coerce-bigint-to-string.js	sloppy
-fail	language/expressions/addition/coerce-bigint-to-string.js	strict
-fail	language/expressions/assignment/destructuring/default-expr-throws-iterator-return-is-not-callable.js	sloppy
-fail	language/expressions/assignment/destructuring/default-expr-throws-iterator-return-is-not-callable.js	strict
 fail	language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js	sloppy
 fail	language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js	strict
 fail	language/expressions/assignment/destructuring/keyed-destructuring-property-reference-target-evaluation-order-with-bindings.js	sloppy
 fail	language/expressions/assignment/destructuring/keyed-destructuring-property-reference-target-evaluation-order.js	sloppy
 fail	language/expressions/assignment/destructuring/keyed-destructuring-property-reference-target-evaluation-order.js	strict
-fail	language/expressions/assignment/destructuring/target-assign-throws-iterator-return-is-not-callable.js	sloppy
-fail	language/expressions/assignment/destructuring/target-assign-throws-iterator-return-is-not-callable.js	strict
 fail	language/expressions/assignment/fn-name-lhs-cover.js	sloppy
 fail	language/expressions/assignment/fn-name-lhs-cover.js	strict
 fail	language/expressions/assignment/target-super-computed-reference.js	sloppy
 fail	language/expressions/assignment/target-super-computed-reference.js	strict
-fail	language/expressions/bitwise-and/bigint-and-number.js	sloppy
-fail	language/expressions/bitwise-and/bigint-and-number.js	strict
-fail	language/expressions/bitwise-and/bigint-errors.js	sloppy
-fail	language/expressions/bitwise-and/bigint-errors.js	strict
-fail	language/expressions/bitwise-and/bigint-non-primitive.js	sloppy
-fail	language/expressions/bitwise-and/bigint-non-primitive.js	strict
-fail	language/expressions/bitwise-and/bigint-toprimitive.js	sloppy
-fail	language/expressions/bitwise-and/bigint-toprimitive.js	strict
-fail	language/expressions/bitwise-and/bigint-wrapped-values.js	sloppy
-fail	language/expressions/bitwise-and/bigint-wrapped-values.js	strict
-fail	language/expressions/bitwise-and/bigint.js	sloppy
-fail	language/expressions/bitwise-and/bigint.js	strict
-fail	language/expressions/bitwise-not/bigint-non-primitive.js	sloppy
-fail	language/expressions/bitwise-not/bigint-non-primitive.js	strict
-fail	language/expressions/bitwise-not/bigint.js	sloppy
-fail	language/expressions/bitwise-not/bigint.js	strict
-fail	language/expressions/bitwise-or/bigint-and-number.js	sloppy
-fail	language/expressions/bitwise-or/bigint-and-number.js	strict
-fail	language/expressions/bitwise-or/bigint-errors.js	sloppy
-fail	language/expressions/bitwise-or/bigint-errors.js	strict
-fail	language/expressions/bitwise-or/bigint-non-primitive.js	sloppy
-fail	language/expressions/bitwise-or/bigint-non-primitive.js	strict
-fail	language/expressions/bitwise-or/bigint-toprimitive.js	sloppy
-fail	language/expressions/bitwise-or/bigint-toprimitive.js	strict
-fail	language/expressions/bitwise-or/bigint-wrapped-values.js	sloppy
-fail	language/expressions/bitwise-or/bigint-wrapped-values.js	strict
-fail	language/expressions/bitwise-or/bigint.js	sloppy
-fail	language/expressions/bitwise-or/bigint.js	strict
-fail	language/expressions/bitwise-xor/bigint-and-number.js	sloppy
-fail	language/expressions/bitwise-xor/bigint-and-number.js	strict
-fail	language/expressions/bitwise-xor/bigint-errors.js	sloppy
-fail	language/expressions/bitwise-xor/bigint-errors.js	strict
-fail	language/expressions/bitwise-xor/bigint-non-primitive.js	sloppy
-fail	language/expressions/bitwise-xor/bigint-non-primitive.js	strict
-fail	language/expressions/bitwise-xor/bigint-toprimitive.js	sloppy
-fail	language/expressions/bitwise-xor/bigint-toprimitive.js	strict
-fail	language/expressions/bitwise-xor/bigint-wrapped-values.js	sloppy
-fail	language/expressions/bitwise-xor/bigint-wrapped-values.js	strict
-fail	language/expressions/bitwise-xor/bigint.js	sloppy
-fail	language/expressions/bitwise-xor/bigint.js	strict
 fail	language/expressions/call/tco-call-args.js	strict
 fail	language/expressions/call/tco-member-args.js	strict
 fail	language/expressions/call/tco-non-eval-function-dynamic.js	sloppy
@@ -243,239 +183,13 @@ fail	language/expressions/class/private-static-field-multiple-evaluations-of-cla
 fail	language/expressions/class/private-static-getter-multiple-evaluations-of-class-realm.js	sloppy
 fail	language/expressions/class/private-static-method-brand-check-multiple-evaluations-of-class-realm.js	sloppy
 fail	language/expressions/class/private-static-setter-multiple-evaluations-of-class-realm.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-WeakRef.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-WeakRef.js	strict
 fail	language/expressions/coalesce/tco-pos-null.js	strict
 fail	language/expressions/coalesce/tco-pos-undefined.js	strict
 fail	language/expressions/comma/tco-final.js	strict
 fail	language/expressions/conditional/tco-cond.js	strict
 fail	language/expressions/conditional/tco-pos.js	strict
-fail	language/expressions/division/bigint-and-number.js	sloppy
-fail	language/expressions/division/bigint-and-number.js	strict
-fail	language/expressions/division/bigint-arithmetic.js	sloppy
-fail	language/expressions/division/bigint-arithmetic.js	strict
-fail	language/expressions/division/bigint-complex-infinity.js	sloppy
-fail	language/expressions/division/bigint-complex-infinity.js	strict
-fail	language/expressions/division/bigint-errors.js	sloppy
-fail	language/expressions/division/bigint-errors.js	strict
-fail	language/expressions/division/bigint-toprimitive.js	sloppy
-fail	language/expressions/division/bigint-toprimitive.js	strict
-fail	language/expressions/division/bigint-wrapped-values.js	sloppy
-fail	language/expressions/division/bigint-wrapped-values.js	strict
-fail	language/expressions/does-not-equals/bigint-and-bigint.js	sloppy
-fail	language/expressions/does-not-equals/bigint-and-bigint.js	strict
-fail	language/expressions/does-not-equals/bigint-and-boolean.js	sloppy
-fail	language/expressions/does-not-equals/bigint-and-boolean.js	strict
-fail	language/expressions/does-not-equals/bigint-and-incomparable-primitive.js	sloppy
-fail	language/expressions/does-not-equals/bigint-and-incomparable-primitive.js	strict
-fail	language/expressions/does-not-equals/bigint-and-non-finite.js	sloppy
-fail	language/expressions/does-not-equals/bigint-and-non-finite.js	strict
-fail	language/expressions/does-not-equals/bigint-and-number-extremes.js	sloppy
-fail	language/expressions/does-not-equals/bigint-and-number-extremes.js	strict
-fail	language/expressions/does-not-equals/bigint-and-number.js	sloppy
-fail	language/expressions/does-not-equals/bigint-and-number.js	strict
-fail	language/expressions/does-not-equals/bigint-and-object.js	sloppy
-fail	language/expressions/does-not-equals/bigint-and-object.js	strict
-fail	language/expressions/does-not-equals/bigint-and-string.js	sloppy
-fail	language/expressions/does-not-equals/bigint-and-string.js	strict
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-non-object.js	sloppy
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-non-object.js	strict
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-with-non-object.js	sloppy
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-with-non-object.js	strict
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-with-value-non-string.js	sloppy
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-with-value-non-string.js	strict
-fail	language/expressions/equals/bigint-and-bigint.js	sloppy
-fail	language/expressions/equals/bigint-and-bigint.js	strict
-fail	language/expressions/equals/bigint-and-boolean.js	sloppy
-fail	language/expressions/equals/bigint-and-boolean.js	strict
-fail	language/expressions/equals/bigint-and-incomparable-primitive.js	sloppy
-fail	language/expressions/equals/bigint-and-incomparable-primitive.js	strict
-fail	language/expressions/equals/bigint-and-non-finite.js	sloppy
-fail	language/expressions/equals/bigint-and-non-finite.js	strict
-fail	language/expressions/equals/bigint-and-number-extremes.js	sloppy
-fail	language/expressions/equals/bigint-and-number-extremes.js	strict
-fail	language/expressions/equals/bigint-and-number.js	sloppy
-fail	language/expressions/equals/bigint-and-number.js	strict
-fail	language/expressions/equals/bigint-and-object.js	sloppy
-fail	language/expressions/equals/bigint-and-object.js	strict
-fail	language/expressions/equals/bigint-and-string.js	sloppy
-fail	language/expressions/equals/bigint-and-string.js	strict
-fail	language/expressions/exponentiation/bigint-and-number.js	sloppy
-fail	language/expressions/exponentiation/bigint-and-number.js	strict
-fail	language/expressions/exponentiation/bigint-arithmetic.js	sloppy
-fail	language/expressions/exponentiation/bigint-arithmetic.js	strict
-fail	language/expressions/exponentiation/bigint-errors.js	sloppy
-fail	language/expressions/exponentiation/bigint-errors.js	strict
-fail	language/expressions/exponentiation/bigint-negative-exponent-throws.js	sloppy
-fail	language/expressions/exponentiation/bigint-negative-exponent-throws.js	strict
-fail	language/expressions/exponentiation/bigint-toprimitive.js	sloppy
-fail	language/expressions/exponentiation/bigint-toprimitive.js	strict
-fail	language/expressions/exponentiation/bigint-wrapped-values.js	sloppy
-fail	language/expressions/exponentiation/bigint-wrapped-values.js	strict
-fail	language/expressions/exponentiation/bigint-zero-base-zero-exponent.js	sloppy
-fail	language/expressions/exponentiation/bigint-zero-base-zero-exponent.js	strict
-fail	language/expressions/greater-than-or-equal/bigint-and-bigint.js	sloppy
-fail	language/expressions/greater-than-or-equal/bigint-and-bigint.js	strict
-fail	language/expressions/greater-than-or-equal/bigint-and-incomparable-string.js	sloppy
-fail	language/expressions/greater-than-or-equal/bigint-and-incomparable-string.js	strict
-fail	language/expressions/greater-than-or-equal/bigint-and-non-finite.js	sloppy
-fail	language/expressions/greater-than-or-equal/bigint-and-non-finite.js	strict
-fail	language/expressions/greater-than-or-equal/bigint-and-number-extremes.js	sloppy
-fail	language/expressions/greater-than-or-equal/bigint-and-number-extremes.js	strict
-fail	language/expressions/greater-than-or-equal/bigint-and-number.js	sloppy
-fail	language/expressions/greater-than-or-equal/bigint-and-number.js	strict
-fail	language/expressions/greater-than-or-equal/bigint-and-string.js	sloppy
-fail	language/expressions/greater-than-or-equal/bigint-and-string.js	strict
-fail	language/expressions/greater-than/bigint-and-bigint.js	sloppy
-fail	language/expressions/greater-than/bigint-and-bigint.js	strict
-fail	language/expressions/greater-than/bigint-and-boolean.js	sloppy
-fail	language/expressions/greater-than/bigint-and-boolean.js	strict
-fail	language/expressions/greater-than/bigint-and-incomparable-string.js	sloppy
-fail	language/expressions/greater-than/bigint-and-incomparable-string.js	strict
-fail	language/expressions/greater-than/bigint-and-non-finite.js	sloppy
-fail	language/expressions/greater-than/bigint-and-non-finite.js	strict
-fail	language/expressions/greater-than/bigint-and-number-extremes.js	sloppy
-fail	language/expressions/greater-than/bigint-and-number-extremes.js	strict
-fail	language/expressions/greater-than/bigint-and-number.js	sloppy
-fail	language/expressions/greater-than/bigint-and-number.js	strict
-fail	language/expressions/greater-than/bigint-and-string.js	sloppy
-fail	language/expressions/greater-than/bigint-and-string.js	strict
-fail	language/expressions/greater-than/bigint-and-symbol.js	sloppy
-fail	language/expressions/greater-than/bigint-and-symbol.js	strict
-fail	language/expressions/left-shift/bigint-and-number.js	sloppy
-fail	language/expressions/left-shift/bigint-and-number.js	strict
-fail	language/expressions/left-shift/bigint-errors.js	sloppy
-fail	language/expressions/left-shift/bigint-errors.js	strict
-fail	language/expressions/left-shift/bigint-non-primitive.js	sloppy
-fail	language/expressions/left-shift/bigint-non-primitive.js	strict
-fail	language/expressions/left-shift/bigint-toprimitive.js	sloppy
-fail	language/expressions/left-shift/bigint-toprimitive.js	strict
-fail	language/expressions/left-shift/bigint-wrapped-values.js	sloppy
-fail	language/expressions/left-shift/bigint-wrapped-values.js	strict
-fail	language/expressions/left-shift/bigint.js	sloppy
-fail	language/expressions/left-shift/bigint.js	strict
-fail	language/expressions/less-than-or-equal/bigint-and-bigint.js	sloppy
-fail	language/expressions/less-than-or-equal/bigint-and-bigint.js	strict
-fail	language/expressions/less-than-or-equal/bigint-and-incomparable-string.js	sloppy
-fail	language/expressions/less-than-or-equal/bigint-and-incomparable-string.js	strict
-fail	language/expressions/less-than-or-equal/bigint-and-non-finite.js	sloppy
-fail	language/expressions/less-than-or-equal/bigint-and-non-finite.js	strict
-fail	language/expressions/less-than-or-equal/bigint-and-number-extremes.js	sloppy
-fail	language/expressions/less-than-or-equal/bigint-and-number-extremes.js	strict
-fail	language/expressions/less-than-or-equal/bigint-and-number.js	sloppy
-fail	language/expressions/less-than-or-equal/bigint-and-number.js	strict
-fail	language/expressions/less-than-or-equal/bigint-and-string.js	sloppy
-fail	language/expressions/less-than-or-equal/bigint-and-string.js	strict
-fail	language/expressions/less-than/bigint-and-bigint.js	sloppy
-fail	language/expressions/less-than/bigint-and-bigint.js	strict
-fail	language/expressions/less-than/bigint-and-boolean.js	sloppy
-fail	language/expressions/less-than/bigint-and-boolean.js	strict
-fail	language/expressions/less-than/bigint-and-incomparable-string.js	sloppy
-fail	language/expressions/less-than/bigint-and-incomparable-string.js	strict
-fail	language/expressions/less-than/bigint-and-non-finite.js	sloppy
-fail	language/expressions/less-than/bigint-and-non-finite.js	strict
-fail	language/expressions/less-than/bigint-and-number-extremes.js	sloppy
-fail	language/expressions/less-than/bigint-and-number-extremes.js	strict
-fail	language/expressions/less-than/bigint-and-number.js	sloppy
-fail	language/expressions/less-than/bigint-and-number.js	strict
-fail	language/expressions/less-than/bigint-and-string.js	sloppy
-fail	language/expressions/less-than/bigint-and-string.js	strict
-fail	language/expressions/less-than/bigint-and-symbol.js	sloppy
-fail	language/expressions/less-than/bigint-and-symbol.js	strict
 fail	language/expressions/logical-and/tco-right.js	strict
-fail	language/expressions/logical-assignment/lgcl-and-assignment-operator-bigint.js	sloppy
-fail	language/expressions/logical-assignment/lgcl-and-assignment-operator-bigint.js	strict
-fail	language/expressions/logical-assignment/lgcl-nullish-assignment-operator-bigint.js	sloppy
-fail	language/expressions/logical-assignment/lgcl-nullish-assignment-operator-bigint.js	strict
-fail	language/expressions/logical-assignment/lgcl-or-assignment-operator-bigint.js	sloppy
-fail	language/expressions/logical-assignment/lgcl-or-assignment-operator-bigint.js	strict
-fail	language/expressions/logical-not/bigint.js	sloppy
-fail	language/expressions/logical-not/bigint.js	strict
 fail	language/expressions/logical-or/tco-right.js	strict
-fail	language/expressions/modulus/bigint-and-number.js	sloppy
-fail	language/expressions/modulus/bigint-and-number.js	strict
-fail	language/expressions/modulus/bigint-arithmetic.js	sloppy
-fail	language/expressions/modulus/bigint-arithmetic.js	strict
-fail	language/expressions/modulus/bigint-errors.js	sloppy
-fail	language/expressions/modulus/bigint-errors.js	strict
-fail	language/expressions/modulus/bigint-modulo-zero.js	sloppy
-fail	language/expressions/modulus/bigint-modulo-zero.js	strict
-fail	language/expressions/modulus/bigint-toprimitive.js	sloppy
-fail	language/expressions/modulus/bigint-toprimitive.js	strict
-fail	language/expressions/modulus/bigint-wrapped-values.js	sloppy
-fail	language/expressions/modulus/bigint-wrapped-values.js	strict
-fail	language/expressions/multiplication/bigint-and-number.js	sloppy
-fail	language/expressions/multiplication/bigint-and-number.js	strict
-fail	language/expressions/multiplication/bigint-arithmetic.js	sloppy
-fail	language/expressions/multiplication/bigint-arithmetic.js	strict
-fail	language/expressions/multiplication/bigint-errors.js	sloppy
-fail	language/expressions/multiplication/bigint-errors.js	strict
-fail	language/expressions/multiplication/bigint-toprimitive.js	sloppy
-fail	language/expressions/multiplication/bigint-toprimitive.js	strict
-fail	language/expressions/multiplication/bigint-wrapped-values.js	sloppy
-fail	language/expressions/multiplication/bigint-wrapped-values.js	strict
-fail	language/expressions/postfix-decrement/bigint.js	sloppy
-fail	language/expressions/postfix-decrement/bigint.js	strict
-fail	language/expressions/postfix-increment/bigint.js	sloppy
-fail	language/expressions/postfix-increment/bigint.js	strict
-fail	language/expressions/prefix-decrement/bigint.js	sloppy
-fail	language/expressions/prefix-decrement/bigint.js	strict
-fail	language/expressions/prefix-increment/bigint.js	sloppy
-fail	language/expressions/prefix-increment/bigint.js	strict
-fail	language/expressions/right-shift/bigint-and-number.js	sloppy
-fail	language/expressions/right-shift/bigint-and-number.js	strict
-fail	language/expressions/right-shift/bigint-errors.js	sloppy
-fail	language/expressions/right-shift/bigint-errors.js	strict
-fail	language/expressions/right-shift/bigint-non-primitive.js	sloppy
-fail	language/expressions/right-shift/bigint-non-primitive.js	strict
-fail	language/expressions/right-shift/bigint-toprimitive.js	sloppy
-fail	language/expressions/right-shift/bigint-toprimitive.js	strict
-fail	language/expressions/right-shift/bigint-wrapped-values.js	sloppy
-fail	language/expressions/right-shift/bigint-wrapped-values.js	strict
-fail	language/expressions/right-shift/bigint.js	sloppy
-fail	language/expressions/right-shift/bigint.js	strict
-fail	language/expressions/strict-does-not-equals/bigint-and-bigint.js	sloppy
-fail	language/expressions/strict-does-not-equals/bigint-and-bigint.js	strict
-fail	language/expressions/strict-does-not-equals/bigint-and-boolean.js	sloppy
-fail	language/expressions/strict-does-not-equals/bigint-and-boolean.js	strict
-fail	language/expressions/strict-does-not-equals/bigint-and-incomparable-primitive.js	sloppy
-fail	language/expressions/strict-does-not-equals/bigint-and-incomparable-primitive.js	strict
-fail	language/expressions/strict-does-not-equals/bigint-and-non-finite.js	sloppy
-fail	language/expressions/strict-does-not-equals/bigint-and-non-finite.js	strict
-fail	language/expressions/strict-does-not-equals/bigint-and-number-extremes.js	sloppy
-fail	language/expressions/strict-does-not-equals/bigint-and-number-extremes.js	strict
-fail	language/expressions/strict-does-not-equals/bigint-and-number.js	sloppy
-fail	language/expressions/strict-does-not-equals/bigint-and-number.js	strict
-fail	language/expressions/strict-does-not-equals/bigint-and-object.js	sloppy
-fail	language/expressions/strict-does-not-equals/bigint-and-object.js	strict
-fail	language/expressions/strict-does-not-equals/bigint-and-string.js	sloppy
-fail	language/expressions/strict-does-not-equals/bigint-and-string.js	strict
-fail	language/expressions/strict-equals/bigint-and-bigint.js	sloppy
-fail	language/expressions/strict-equals/bigint-and-bigint.js	strict
-fail	language/expressions/strict-equals/bigint-and-boolean.js	sloppy
-fail	language/expressions/strict-equals/bigint-and-boolean.js	strict
-fail	language/expressions/strict-equals/bigint-and-incomparable-primitive.js	sloppy
-fail	language/expressions/strict-equals/bigint-and-incomparable-primitive.js	strict
-fail	language/expressions/strict-equals/bigint-and-non-finite.js	sloppy
-fail	language/expressions/strict-equals/bigint-and-non-finite.js	strict
-fail	language/expressions/strict-equals/bigint-and-number-extremes.js	sloppy
-fail	language/expressions/strict-equals/bigint-and-number-extremes.js	strict
-fail	language/expressions/strict-equals/bigint-and-number.js	sloppy
-fail	language/expressions/strict-equals/bigint-and-number.js	strict
-fail	language/expressions/strict-equals/bigint-and-object.js	sloppy
-fail	language/expressions/strict-equals/bigint-and-object.js	strict
-fail	language/expressions/strict-equals/bigint-and-string.js	sloppy
-fail	language/expressions/strict-equals/bigint-and-string.js	strict
-fail	language/expressions/subtraction/bigint-and-number.js	sloppy
-fail	language/expressions/subtraction/bigint-and-number.js	strict
-fail	language/expressions/subtraction/bigint-arithmetic.js	sloppy
-fail	language/expressions/subtraction/bigint-arithmetic.js	strict
-fail	language/expressions/subtraction/bigint-errors.js	sloppy
-fail	language/expressions/subtraction/bigint-errors.js	strict
-fail	language/expressions/subtraction/bigint-toprimitive.js	sloppy
-fail	language/expressions/subtraction/bigint-toprimitive.js	strict
-fail	language/expressions/subtraction/bigint-wrapped-values.js	sloppy
-fail	language/expressions/subtraction/bigint-wrapped-values.js	strict
 fail	language/expressions/super/prop-expr-getsuperbase-before-topropertykey-getvalue.js	sloppy
 fail	language/expressions/super/prop-expr-getsuperbase-before-topropertykey-getvalue.js	strict
 fail	language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue-compound-assign.js	sloppy
@@ -493,68 +207,10 @@ fail	language/expressions/super/prop-expr-uninitialized-this-putvalue.js	strict
 fail	language/expressions/tagged-template/tco-call.js	strict
 fail	language/expressions/tagged-template/tco-member.js	strict
 fail	language/expressions/tco-pos.js	strict
-fail	language/expressions/typeof/bigint.js	sloppy
-fail	language/expressions/typeof/bigint.js	strict
-fail	language/expressions/unary-minus/bigint-non-primitive.js	sloppy
-fail	language/expressions/unary-minus/bigint-non-primitive.js	strict
-fail	language/expressions/unary-minus/bigint.js	sloppy
-fail	language/expressions/unary-minus/bigint.js	strict
-fail	language/expressions/unary-plus/bigint-throws.js	sloppy
-fail	language/expressions/unary-plus/bigint-throws.js	strict
-fail	language/expressions/unsigned-right-shift/bigint-and-number.js	sloppy
-fail	language/expressions/unsigned-right-shift/bigint-and-number.js	strict
-fail	language/expressions/unsigned-right-shift/bigint-errors.js	sloppy
-fail	language/expressions/unsigned-right-shift/bigint-errors.js	strict
-fail	language/expressions/unsigned-right-shift/bigint-non-primitive.js	sloppy
-fail	language/expressions/unsigned-right-shift/bigint-non-primitive.js	strict
 fail	language/expressions/unsigned-right-shift/bigint-toprimitive.js	sloppy
 fail	language/expressions/unsigned-right-shift/bigint-toprimitive.js	strict
-fail	language/expressions/unsigned-right-shift/bigint-wrapped-values.js	sloppy
-fail	language/expressions/unsigned-right-shift/bigint-wrapped-values.js	strict
-fail	language/expressions/unsigned-right-shift/bigint.js	sloppy
-fail	language/expressions/unsigned-right-shift/bigint.js	strict
 fail	language/global-code/script-decl-lex-var-declared-via-eval.js	sloppy
 fail	language/identifier-resolution/assign-to-global-undefined.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-bil-bd-nsl-bd.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-bil-bd-nsl-bd.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-bil-bd-nsl-bds.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-bil-bd-nsl-bds.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-bil-bds-nsl-bd.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-bil-bds-nsl-bd.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-bil-bds-nsl-bds.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-bil-bds-nsl-bds.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-dd-nsl-dd-one-of.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-dd-nsl-dd-one-of.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-dds-nsl-dd.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-dds-nsl-dd.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-hil-hd-nsl-hd.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-hil-hd-nsl-hd.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-hil-hd-nsl-hds.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-hil-hd-nsl-hds.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-hil-hds-nsl-hd.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-hil-hds-nsl-hd.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-hil-hds-nsl-hds.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-hil-hds-nsl-hds.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-hil-od-nsl-od-one-of.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-hil-od-nsl-od-one-of.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-nzd-nsl-dd-one-of.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-nzd-nsl-dd-one-of.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-nzd-nsl-dd.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-nzd-nsl-dd.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-nzd-nsl-dds.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-nzd-nsl-dds.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-oil-od-nsl-od-one-of.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-oil-od-nsl-od-one-of.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-oil-od-nsl-od.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-oil-od-nsl-od.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-oil-od-nsl-ods.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-oil-od-nsl-ods.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-oil-ods-nsl-od.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-oil-ods-nsl-od.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-oil-ods-nsl-ods.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-oil-ods-nsl-ods.js	strict
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-sign-minus-dds-nsl-dd.js	sloppy
-fail	language/literals/bigint/numeric-separators/numeric-separator-literal-sign-minus-dds-nsl-dd.js	strict
 fail	language/literals/regexp/S7.8.5_A1.1_T2.js	sloppy
 fail	language/literals/regexp/S7.8.5_A1.1_T2.js	strict
 fail	language/literals/regexp/S7.8.5_A1.4_T2.js	sloppy
@@ -571,12 +227,6 @@ fail	language/statements/class/elements/arrow-body-direct-eval-err-contains-argu
 fail	language/statements/class/elements/arrow-body-direct-eval-err-contains-arguments.js	strict
 fail	language/statements/class/elements/arrow-body-private-direct-eval-err-contains-arguments.js	sloppy
 fail	language/statements/class/elements/arrow-body-private-direct-eval-err-contains-arguments.js	strict
-fail	language/statements/class/elements/privatefieldget-primitive-receiver.js	sloppy
-fail	language/statements/class/elements/privatefieldget-primitive-receiver.js	strict
-fail	language/statements/class/elements/privatefieldput-primitive-receiver.js	sloppy
-fail	language/statements/class/elements/privatefieldput-primitive-receiver.js	strict
-fail	language/statements/class/subclass-builtins/subclass-WeakRef.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-WeakRef.js	strict
 fail	language/statements/do-while/tco-body.js	strict
 fail	language/statements/for/tco-const-body.js	strict
 fail	language/statements/for/tco-let-body.js	strict

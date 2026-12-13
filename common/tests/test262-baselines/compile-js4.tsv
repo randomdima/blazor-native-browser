@@ -2,20 +2,20 @@
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
 dir	built-ins	1	1
 dir	built-ins/Proxy	1	1
-dir	language	1826	1832
+dir	language	1832	1832
 dir	language/comments	1	1
 dir	language/eval-code	4	4
 dir	language/export	3	3
-dir	language/expressions	1196	1202
+dir	language/expressions	1202	1202
 dir	language/import	16	16
 dir	language/module-code	597	597
 dir	language/reserved-words	1	1
 dir	language/statements	8	8
 feature	(none)	256	256
-feature	BigInt	2	8
+feature	BigInt	8	8
 feature	Proxy	7	7
 feature	Reflect	19	19
-feature	Symbol	36	42
+feature	Symbol	42	42
 feature	Symbol.iterator	10	10
 feature	Symbol.toStringTag	41	41
 feature	arbitrary-module-namespace-names	16	16
@@ -29,13 +29,13 @@ feature	class-static-fields-public	5	5
 feature	computed-property-names	9	9
 feature	const	1	1
 feature	destructuring-assignment	4	4
-feature	dynamic-import	1170	1176
+feature	dynamic-import	1176	1176
 feature	exponentiation	2	2
 feature	export-star-as-namespace-from-module	23	23
 feature	generators	29	29
 feature	globalThis	11	11
 feature	hashbang	1	1
-feature	import-attributes	141	147
+feature	import-attributes	147	147
 feature	import.meta	28	28
 feature	json-modules	14	14
 feature	let	10	10
@@ -43,9 +43,3 @@ feature	new.target	3	3
 feature	object-rest	1	1
 feature	promise-with-resolvers	3	3
 feature	top-level-await	262	262
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-non-object.js	sloppy
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-non-object.js	strict
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-with-non-object.js	sloppy
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-with-non-object.js	strict
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-with-value-non-string.js	sloppy
-fail	language/expressions/dynamic-import/import-attributes/2nd-param-with-value-non-string.js	strict

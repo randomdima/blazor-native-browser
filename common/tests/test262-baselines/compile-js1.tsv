@@ -1,12 +1,12 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	language	7182	7212
+dir	language	7190	7212
 dir	language/arguments-object	91	91
 dir	language/asi	102	102
 dir	language/block-scope	94	94
-dir	language/comments	18	20
+dir	language/comments	19	20
 dir	language/computed-property-names	43	43
-dir	language/expressions	3469	3484
+dir	language/expressions	3471	3484
 dir	language/function-code	108	108
 dir	language/future-reserved-words	48	48
 dir	language/global-code	36	36
@@ -20,10 +20,10 @@ dir	language/reserved-words	26	26
 dir	language/rest-parameters	11	11
 dir	language/source-text	1	1
 dir	language/statementList	80	80
-dir	language/statements	2292	2301
+dir	language/statements	2297	2301
 dir	language/types	100	100
 dir	language/white-space	65	65
-feature	(none)	4713	4738
+feature	(none)	4721	4738
 feature	arrow-function	52	52
 feature	class	2028	2032
 feature	class-fields-private	781	783
@@ -39,10 +39,7 @@ feature	new.target	47	47
 feature	super	6	6
 feature	template	1	1
 fail	language/comments/S7.4_A5.js	strict
-fail	language/comments/S7.4_A6.js	strict
-fail	language/expressions/assignment/destructuring/default-expr-throws-iterator-return-is-not-callable.js	strict
 fail	language/expressions/assignment/destructuring/keyed-destructuring-property-reference-target-evaluation-order.js	strict
-fail	language/expressions/assignment/destructuring/target-assign-throws-iterator-return-is-not-callable.js	strict
 fail	language/expressions/assignment/fn-name-lhs-cover.js	strict
 fail	language/expressions/assignment/target-super-computed-reference.js	strict
 fail	language/expressions/class/constructor-this-tdz-during-initializers.js	strict
@@ -62,9 +59,4 @@ fail	language/literals/regexp/S7.8.5_A2.4_T2.js	strict
 fail	language/statements/class/definition/this-access-restriction.js	strict
 fail	language/statements/class/elements/arrow-body-direct-eval-err-contains-arguments.js	strict
 fail	language/statements/class/elements/arrow-body-private-direct-eval-err-contains-arguments.js	strict
-fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/regular-subclassing.js	strict
-fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/super-must-be-called.js	strict
-fail	language/statements/class/subclass/builtin-objects/DataView/regular-subclassing.js	strict
-fail	language/statements/class/subclass/builtin-objects/DataView/super-must-be-called.js	strict
-fail	language/statements/class/subclass/builtins.js	strict
 fail	language/statements/try/completion-values.js	strict

@@ -7,7 +7,8 @@ namespace BlazorNative.Browser.JavaScript;
 /// The Atomics object (ECMA-262 §25.4). Operations on a SharedArrayBuffer hold one process-wide lock, which makes them
 /// atomic towards each other across agents; <c>wait</c> and <c>notify</c> keep their waiter lists under it.
 /// </summary>
-/// <remarks>Not yet: <c>Atomics.waitAsync</c> (ES2024).</remarks>
+/// <remarks><c>waitAsync</c>'s promises are settled by jobs queued through <see cref="Realm.HostEnqueueTask"/>, from
+/// <c>notify</c> or from a timer thread for a timeout.</remarks>
 static class AtomicsBuiltins
 {
     static readonly object Gate = new();
@@ -17,6 +18,18 @@ static class AtomicsBuiltins
         public byte[] Block;
         public int ByteIndex;
         public bool Notified;
+        /// <summary>An async waiter's promise and realm; null for a blocked agent.</summary>
+        public PromiseCapability Capability;
+        public Realm Realm;
+        public Timer Timer;
+
+        /// <summary>Settles an async waiter's promise in its agent; under <see cref="Gate"/>.</summary>
+        public void Settle(string result)
+        {
+            Timer?.Dispose();
+            var capability = Capability;
+            Realm.HostEnqueueTask?.Invoke(Realm, () => capability.Resolve(result));
+        }
     }
 
     static readonly List<Waiter> Waiters = [];
@@ -64,6 +77,7 @@ static class AtomicsBuiltins
         });
         ReadModifyWrite(r, atomics, "sub", static (x, y) => x - y);
         r.Method(atomics, "wait", 4, (_, a) => Wait(Arg(a, 0), Arg(a, 1), Arg(a, 2), Arg(a, 3)));
+        r.Method(atomics, "waitAsync", 4, (_, a) => WaitAsync(r, Arg(a, 0), Arg(a, 1), Arg(a, 2), Arg(a, 3)));
         r.Method(atomics, "notify", 3, (_, a) => Notify(Arg(a, 0), Arg(a, 1), Arg(a, 2)));
         ReadModifyWrite(r, atomics, "xor", static (x, y) => x ^ y);
         atomics.AddProperty(JsSymbol.ToStringTag, "Atomics", PropertyFlags.Configurable);
@@ -166,11 +180,52 @@ static class AtomicsBuiltins
                 {
                     w.Notified = true;
                     woken++;
+                    if (w.Capability is not null)
+                        w.Settle("ok");
                 }
             }
+            Waiters.RemoveAll(w => w.Notified && w.Capability is not null);
             if (woken > 0)
                 Monitor.PulseAll(Gate);
         }
         return woken;
+    }
+
+    /// <summary>DoWait in asynchronous mode (§25.4.3.14): a result object whose <c>value</c> is a string when the wait
+    /// ends at once, else a promise.</summary>
+    static JsValue WaitAsync(Realm r, JsValue typedArray, JsValue index, JsValue value, JsValue timeout)
+    {
+        var (ta, at) = ValidateAccess(typedArray, index, waitable: true, requireShared: true);
+        var v = ta.IsBigInt ? new JsValue(Conversions.ToBigInt(value)) : new JsValue(Conversions.ToInt32(value));
+        double q = Conversions.ToNumber(timeout);
+        double t = double.IsNaN(q) ? double.PositiveInfinity : Math.Max(q, 0);
+        var result = r.NewObject();
+        lock (Gate)
+        {
+            var current = TypedArrayObject.Read(ref ta.Buffer.Data[at], ta.Kind);
+            if (!Operators.SameValue(current, v) || t == 0)
+            {
+                result.CreateDataProperty("async", false);
+                result.CreateDataProperty("value", Operators.SameValue(current, v) ? "timed-out" : "not-equal");
+                return result;
+            }
+            var waiter = new Waiter { Block = ta.Buffer.Data, ByteIndex = at, Capability = Promises.NewPromiseCapability(r), Realm = r };
+            Waiters.Add(waiter);
+            if (!double.IsPositiveInfinity(t))
+                waiter.Timer = new Timer(_ =>
+                {
+                    lock (Gate)
+                    {
+                        if (waiter.Notified)
+                            return;
+                        waiter.Notified = true;
+                        Waiters.Remove(waiter);
+                        waiter.Settle("timed-out");
+                    }
+                }, null, (long)Math.Min(Math.Ceiling(t), uint.MaxValue - 1L), Timeout.Infinite);
+            result.CreateDataProperty("async", true);
+            result.CreateDataProperty("value", waiter.Capability.Promise);
+            return result;
+        }
     }
 }

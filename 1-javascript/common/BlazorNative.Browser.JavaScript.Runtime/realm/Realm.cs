@@ -30,6 +30,7 @@ public sealed partial class Realm
     public JsObject StringPrototype, NumberPrototype, BooleanPrototype, SymbolPrototype, DatePrototype;
     public JsObject IteratorPrototype, ArrayIteratorPrototype, StringIteratorPrototype;
     public JsObject MapPrototype, SetPrototype, WeakMapPrototype, WeakSetPrototype, MapIteratorPrototype, SetIteratorPrototype;
+    public JsObject WeakRefPrototype, FinalizationRegistryPrototype;
     public JsObject ErrorPrototype;
     public readonly JsObject[] ErrorPrototypes = new JsObject[8];
     public readonly JsFunction[] ErrorConstructors = new JsFunction[8];
@@ -56,6 +57,12 @@ public sealed partial class Realm
     public JsFunction PromiseConstructor;
     /// <summary>Where this realm's promise jobs go; realms of one agent share one.</summary>
     public IJobQueue Jobs = new MicrotaskQueue();
+    /// <summary>
+    /// Queues a job to run on this realm's agent thread, from any thread: FinalizationRegistry cleanups (called on the
+    /// finalizer thread) and <c>Atomics.waitAsync</c> timeouts. The default hands it to the realm's
+    /// <see cref="MicrotaskQueue"/>, which runs it at its next turn; a host with an event loop sets one that also wakes it.
+    /// </summary>
+    public Action<Realm, Action> HostEnqueueTask = static (realm, job) => (realm.Jobs as MicrotaskQueue)?.EnqueueFromAnyThread(realm, job);
     /// <summary>HostLoadImportedModule's host side; null: imports fail with a TypeError.</summary>
     public IModuleLoader ModuleLoader;
     /// <summary>The module map: one record per URL and type (§16.2.1.10).</summary>

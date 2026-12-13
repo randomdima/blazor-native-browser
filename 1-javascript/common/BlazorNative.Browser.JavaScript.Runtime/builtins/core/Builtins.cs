@@ -32,6 +32,7 @@ static class Builtins
         JsonBuiltins.Install(r);
         DateBuiltins.Install(r);
         Collections.Install(r);
+        WeakRefBuiltins.Install(r);
         PromiseBuiltins.Install(r);
         GlobalBuiltins.Install(r);
         UriBuiltins.Install(r);

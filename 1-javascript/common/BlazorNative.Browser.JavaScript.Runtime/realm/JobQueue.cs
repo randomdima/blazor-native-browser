@@ -14,17 +14,27 @@ public interface IJobQueue
 public sealed class MicrotaskQueue : IJobQueue
 {
     readonly Queue<(Realm Realm, Action Job)> jobs = new();
+    readonly System.Collections.Concurrent.ConcurrentQueue<(Realm Realm, Action Job)> fromOtherThreads = new();
 
-    public int Count => jobs.Count;
+    public int Count => jobs.Count + fromOtherThreads.Count;
 
     public void Enqueue(Realm realm, Action job) => jobs.Enqueue((realm, job));
+
+    /// <summary>Queues a job from any thread (<see cref="Realm.HostEnqueueTask"/>); it runs after the jobs queued before
+    /// the next turn takes it.</summary>
+    public void EnqueueFromAnyThread(Realm realm, Action job) => fromOtherThreads.Enqueue((realm, job));
 
     /// <summary>Runs the oldest job; false when there was none. An exception from the job propagates and leaves the
     /// rest queued.</summary>
     public bool RunOne()
     {
+        while (fromOtherThreads.TryDequeue(out var other))
+            jobs.Enqueue(other);
         if (!jobs.TryDequeue(out var entry))
+        {
+            WeakRefObject.ClearKeptObjects();
             return false;
+        }
         if (entry.Realm is null)
         {
             entry.Job();
