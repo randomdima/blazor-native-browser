@@ -262,7 +262,7 @@ internal sealed class WindowGlobal
     /// <summary>"Report the exception" (HTML §8.1.6.3): an <c>ErrorEvent</c> at the window (its <c>onerror</c> called with five arguments), then the console unless canceled.</summary>
     private void ReportValue(JsValue error, string filename)
     {
-        string message = error.O is ErrorObject o ? ConsoleBinding.ErrorText(o) : Conversions.ToDisplayString(error);
+        string message = ConsoleBinding.UncaughtText(error);
         // HTML's "in error reporting mode": an exception out of an error listener is not reported as another error event.
         if (_reporting)
         {

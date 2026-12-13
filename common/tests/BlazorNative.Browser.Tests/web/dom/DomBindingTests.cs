@@ -164,4 +164,18 @@ public sealed class DomBindingTests
         await page.WaitForAsync("log.length >= 11");
         Assert.Equal("true,true,false,16,true,TypeError,measure,1,true,true,closed done", page.Text("log.join()"));
     }
+    /// <summary>An uncaught value that is error-like but not an Error (a DOMException, a library's object) is logged by its name and message, not as [object Object].</summary>
+    [Fact]
+    public async Task UncaughtErrorLikeValuesAreLoggedByTheirMessage()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body></body>");
+        page.Evaluate("""
+            setTimeout(() => { throw { name: 'ParseFailure', message: 'bad input' }; }, 0);
+            setTimeout(() => { document.querySelector('::nonsense'); }, 0);
+            setTimeout(() => { window.done = true; }, 10);
+            """);
+        await page.WaitForAsync("window.done === true");
+        Assert.Contains(page.Console, line => line.Contains("Uncaught ParseFailure: bad input (not an Error:", StringComparison.Ordinal));
+        Assert.Contains(page.Console, line => line.Contains("Uncaught SyntaxError: '::nonsense' is not a valid selector.", StringComparison.Ordinal));
+    }
 }

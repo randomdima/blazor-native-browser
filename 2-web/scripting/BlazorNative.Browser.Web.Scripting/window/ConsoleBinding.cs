@@ -222,6 +222,33 @@ internal static class ConsoleBinding
     }
 
     /// <summary>An error as its <c>name</c> and <c>message</c> say.</summary>
+    /// <summary>
+    /// What an uncaught value reads as: an error's name and message, an error-like object's (one with a <c>message</c> or
+    /// <c>name</c>, as libraries throw) the same, with its <c>stack</c> when it has one; anything else as the console shows it.
+    /// </summary>
+    public static string UncaughtText(JsValue error)
+    {
+        try
+        {
+            if (error.O is not JsObject o || o is JsFunction)
+                return Conversions.ToDisplayString(error);
+            bool errorLike = o is ErrorObject || o.HasProperty("message") || o.HasProperty("name") && o.Get("name").O is string;
+            if (!errorLike)
+                return Display(error, 1);
+            string text = ErrorText(o);
+            if (o is not ErrorObject && o.Get("stack").O is string { Length: > 0 } stack && !stack.StartsWith(text, StringComparison.Ordinal))
+                text += " " + stack.Replace('\n', ' ');
+            if (o is ErrorObject || o.Get("name").O is string name && (name.EndsWith("Error", StringComparison.Ordinal) || name == "DOMException"))
+                return text;
+            string fields = Display(error, 1);
+            return text + " (not an Error: " + (fields.Length > 300 ? fields[..300] + "…" : fields) + ")";
+        }
+        catch (Exception)
+        {
+            return Conversions.ToDisplayString(error);
+        }
+    }
+
     public static string ErrorText(JsObject error)
     {
         string name = error.Get("name").O as string ?? "Error";

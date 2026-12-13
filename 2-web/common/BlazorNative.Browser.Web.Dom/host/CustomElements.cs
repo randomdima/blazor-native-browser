@@ -165,8 +165,13 @@ public static class CustomElements
     {
         if (!_any || dom.CustomElements is not { ByName.Count: > 0 })
             return;
+        // The parser's script points ask again and again: nothing to do while the tree and the definitions are as they were.
+        if (root is Document document && dom.UpgradedAt == (document.TreeVersion, dom.CustomElements.ByName.Count))
+            return;
         foreach (Element element in ShadowIncludingElements(root))
             TryUpgrade(dom, element);
+        if (root is Document scanned)
+            dom.UpgradedAt = (scanned.TreeVersion, dom.CustomElements.ByName.Count);
     }
 
     private static IEnumerable<Element> ShadowIncludingElements(Node root)
@@ -213,6 +218,7 @@ public static class CustomElements
             if (made != wrapper)
                 throw JsException.TypeError("The custom element's constructor did not return the element being upgraded.");
             state.State = State.Custom;
+            element.IsDefined = true;
         }
         catch (Exception e)
         {
@@ -259,6 +265,7 @@ public static class CustomElements
                 created.SetAttribute("is", definition.Name);
             States.GetValue(created, static _ => new ElementState()).Definition = definition;
             States.GetValue(created, static _ => new ElementState()).State = State.Custom;
+            created.IsDefined = true;
             var made = (PlatformObject)Host.WrapperOf(dom, created);
             made.SetPrototypeOf(prototype);
             return made;

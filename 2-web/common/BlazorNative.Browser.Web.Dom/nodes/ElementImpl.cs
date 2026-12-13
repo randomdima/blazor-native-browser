@@ -145,8 +145,22 @@ public static partial class ElementImpl
         return attr;
     }
 
+    /// <summary>The selector list of <paramref name="text"/>, parsed once per realm (pages ask for the same selectors again and again).</summary>
     internal static Selector[] Selectors(DomRealm dom, Node scope, string text)
-        => SelectorQuery.Parse(text, (scope as Document ?? scope.Document).Atoms) ?? throw DomError.Syntax(dom, $"'{text}' is not a valid selector.");
+    {
+        AtomTable atoms = (scope as Document ?? scope.Document).Atoms;
+        bool cacheable = atoms == dom.Atoms;
+        if (cacheable && dom.Selectors.TryGetValue(text, out Selector[] cached))
+            return cached;
+        Selector[] parsed = SelectorQuery.Parse(text, atoms) ?? throw DomError.Syntax(dom, $"'{text}' is not a valid selector.");
+        if (cacheable)
+        {
+            if (dom.Selectors.Count >= DomRealm.SelectorCacheSize)
+                dom.Selectors.Clear();
+            dom.Selectors[text] = parsed;
+        }
+        return parsed;
+    }
 
     public static Element closest(DomRealm dom, Element self, string selectors) => SelectorQuery.Closest(self, Selectors(dom, self, selectors));
 

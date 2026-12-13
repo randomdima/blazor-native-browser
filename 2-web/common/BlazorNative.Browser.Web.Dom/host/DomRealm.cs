@@ -144,6 +144,13 @@ public sealed class DomRealm
     /// <summary>The window's <c>customElements</c>, made on first use.</summary>
     internal CustomElementRegistryNative CustomElements;
 
+    /// <summary>The document's tree version and the definitions' count at the last scan for upgrades.</summary>
+    internal (int Tree, int Definitions) UpgradedAt = (-1, -1);
+
+    /// <summary>Selectors script asked for (querySelector, matches, closest), parsed once by their text; at most <see cref="SelectorCacheSize"/>.</summary>
+    internal readonly Dictionary<string, BlazorNative.Css.Selector[]> Selectors = new Dictionary<string, BlazorNative.Css.Selector[]>(StringComparer.Ordinal);
+    internal const int SelectorCacheSize = 256;
+
     /// <summary>The document's <c>fonts</c>, made on first use.</summary>
     internal FontFaceSetNative Fonts;
 

@@ -113,4 +113,17 @@ public sealed class ShadowAndCustomElementTests
             r.join('|')
             """));
     }
+    /// <summary><c>:defined</c> (Blazor Native's WE8): a custom element matches once it is upgraded; GitHub queries it.</summary>
+    [Fact]
+    public async Task DefinedMatchesOnceUpgraded()
+    {
+        using TestPage page = await LoadedAsync("<x-late id=late></x-late><p id=p></p>");
+        Assert.Equal("false|true|1|true", page.Text("""
+            var r = [document.getElementById('late').matches(':defined'), document.getElementById('p').matches(':defined')];
+            r.push(document.querySelectorAll(':not(:defined)').length);
+            customElements.define('x-late', class extends HTMLElement {});
+            r.push(document.getElementById('late').matches(':defined'));
+            r.join('|')
+            """));
+    }
 }
