@@ -324,8 +324,8 @@ sealed class CompilationUnit
         // promoted and the ones it emits optimised, so its calls to them stay direct (air ran 23% slower through cells).
         bool hotRoot = Options.Tier0 && !info.Tier0 && !info.IsSuspending && info.Kind != FunctionKind.Script && HasLoop(info.Node);
         depth++;
-        if (hotRoot)
-            promoting++;
+        if (hotRoot && promoting++ == 0)
+            PromotionBudget = 64;
         try
         {
             var emitter = new FunctionEmitter(this, info);
@@ -333,7 +333,13 @@ sealed class CompilationUnit
             int il = MainIl(info).ILOffset;
             Statistics.IlBytes += il;
             if (info.Tier0)
+            {
                 batchIl += il;
+                // The JIT compiles a method this large at minimal optimisation whatever it is asked (its MinOpts limits),
+                // so a promotion would compile it again for nothing: air's 100–250 KB payload builders cost 290 ms so.
+                if (il > MaxPromotedIl)
+                    info.Code.Promoter = null;
+            }
             if (info.IsSuspending)
             {
                 new FunctionEmitter(this, info, bodyMode: true).Emit();
@@ -365,6 +371,7 @@ sealed class CompilationUnit
     static int batches;
     int batchMethods;
     TypeBuilder batchType;
+    ModuleBuilder batchModule;
     /// <summary>The IL bytes of the batch in progress, for its memory pressure.</summary>
     long batchIl;
     readonly List<FunctionInfo> started = [];
@@ -381,6 +388,13 @@ sealed class CompilationUnit
     /// <summary>A promotion is being emitted: functions it emits are optimised, and the tier-0 functions it calls
     /// directly are promoted with it, so its calls to them are direct calls of optimised code.</summary>
     public bool Promoting => promoting > 0;
+
+    /// <summary>CoreCLR's IL size past which the JIT compiles at minimal optimisation regardless (DEFAULT_MIN_OPTS_CODE_SIZE).</summary>
+    const int MaxPromotedIl = 60000;
+    /// <summary>How many more tier-0 callees the promotion in progress may promote with it: apart from
+    /// <see cref="DirectCallBudget"/>, which counts first compiles, so promoting compiled callees leaves the direct calls
+    /// a first compile would make.</summary>
+    public int PromotionBudget;
     int promoting;
     readonly List<FunctionInfo> promoted = [];
 
@@ -426,7 +440,10 @@ sealed class CompilationUnit
             try
             {
                 if (promoting == 1)
+                {
                     DirectCallBudget = 32;
+                    PromotionBudget = 64;
+                }
                 new FunctionEmitter(this, info, constants: [.. code.Constants]).Emit();
             }
             finally
@@ -452,12 +469,18 @@ sealed class CompilationUnit
         long t = Stopwatch.GetTimestamp();
         batch = Interlocked.Increment(ref batches);
         batchMethods = 0;
-        var name = new AssemblyName("js-" + batch);
-        var assembly = AssemblyBuilder.DefineDynamicAssembly(name, AssemblyBuilderAccess.RunAndCollect);
-        // A DynamicMethod skips visibility checks; a tier-0 method reaches the compiler's and the runtime's internals so.
-        foreach (var friend in IgnoredAccess)
-            assembly.SetCustomAttribute(friend);
-        batchType = assembly.DefineDynamicModule(name.Name).DefineType("Script", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
+        if (batchModule is null)
+        {
+            // One collectible assembly per script, a type per batch: an assembly per batch exhausted the process's memory
+            // mappings (vm.max_map_count) on test262's subsets, each holding its own code and data regions.
+            var name = new AssemblyName("js-" + batch);
+            var assembly = AssemblyBuilder.DefineDynamicAssembly(name, AssemblyBuilderAccess.RunAndCollect);
+            // A DynamicMethod skips visibility checks; a tier-0 method reaches the compiler's and the runtime's internals so.
+            foreach (var friend in IgnoredAccess)
+                assembly.SetCustomAttribute(friend);
+            batchModule = assembly.DefineDynamicModule(name.Name);
+        }
+        batchType = batchModule.DefineType("Batch" + batch, TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
         Statistics.AssemblyMs += ScriptCompiler.Elapsed(t);
         Statistics.Batches++;
         return batchType;

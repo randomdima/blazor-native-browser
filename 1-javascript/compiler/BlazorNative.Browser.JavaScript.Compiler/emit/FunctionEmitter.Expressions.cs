@@ -813,9 +813,9 @@ sealed partial class FunctionEmitter
     {
         if (target.Kind != FunctionKind.Normal || target.IsSuspending || ce.Arguments.Any(a => a is SpreadElement))
             return false;
-        if (target.Tier0 && unit.Promoting && unit.DirectCallBudget > 0)
+        if (target.Tier0 && unit.Promoting && unit.PromotionBudget > 0)
         {
-            unit.DirectCallBudget--;
+            unit.PromotionBudget--;
             unit.Promote(target.Code);
         }
         if (target.Method is null)
