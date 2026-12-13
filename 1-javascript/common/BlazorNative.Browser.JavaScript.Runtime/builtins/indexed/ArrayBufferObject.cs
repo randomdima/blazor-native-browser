@@ -13,39 +13,56 @@ public sealed class ArrayBufferObject : JsObject
 {
     byte[] data;
     int byteLength;
+    /// <summary>A SharedArrayBuffer's block and length, which every agent's buffer object over it shares.</summary>
+    readonly SharedMemory shared;
 
     /// <summary>The most a resizable buffer may grow to; -1 for a fixed-length one.</summary>
     public readonly int MaxByteLength;
-    public readonly bool IsShared;
 
-    internal ArrayBufferObject(Shape shape, byte[] data, int byteLength, int maxByteLength, bool shared) : base(shape)
+    internal ArrayBufferObject(Shape shape, byte[] data, int byteLength, int maxByteLength) : base(shape)
     {
         this.data = data;
         this.byteLength = byteLength;
         MaxByteLength = maxByteLength;
-        IsShared = shared;
     }
+
+    internal ArrayBufferObject(Shape shape, SharedMemory memory) : base(shape)
+    {
+        shared = memory;
+        data = memory.Data;
+        MaxByteLength = memory.MaxLength;
+    }
+
+    /// <summary>A SharedArrayBuffer of <paramref name="realm"/> over <paramref name="memory"/>: another agent's (a
+    /// worker's) view of the same bytes, as postMessage hands a SharedArrayBuffer over.</summary>
+    public static ArrayBufferObject CreateShared(Realm realm, SharedMemory memory) =>
+        new(Shape.Root(realm.SharedArrayBufferPrototype, 0), memory);
+
+    public bool IsShared => shared is not null;
+
+    /// <summary>A SharedArrayBuffer's memory, to hand to another agent; null for an ArrayBuffer.</summary>
+    public SharedMemory SharedMemory => shared;
 
     /// <summary>A new zeroed, fixed-length ArrayBuffer of <paramref name="realm"/>.</summary>
     public static ArrayBufferObject Create(Realm realm, int byteLength) =>
-        new(Shape.Root(realm.ArrayBufferPrototype, 0), new byte[byteLength], byteLength, -1, false);
+        new(Shape.Root(realm.ArrayBufferPrototype, 0), new byte[byteLength], byteLength, -1);
 
     /// <summary>A fixed-length ArrayBuffer over <paramref name="bytes"/>, not copied: the buffer owns the array from now on.</summary>
     public static ArrayBufferObject Create(Realm realm, byte[] bytes) =>
-        new(Shape.Root(realm.ArrayBufferPrototype, 0), bytes, bytes.Length, -1, false);
+        new(Shape.Root(realm.ArrayBufferPrototype, 0), bytes, bytes.Length, -1);
 
     /// <summary>A copy of <paramref name="bytes"/> in a new fixed-length ArrayBuffer.</summary>
     public static ArrayBufferObject Create(Realm realm, ReadOnlySpan<byte> bytes) => Create(realm, bytes.ToArray());
 
     public bool IsDetached => data is null;
     public bool IsResizable => MaxByteLength >= 0;
-    public int ByteLength => byteLength;
+    public int ByteLength => shared is null ? byteLength : shared.Length;
 
     /// <summary>The buffer's bytes, in place; empty once detached.</summary>
-    public Span<byte> Bytes => data is null ? default : data.AsSpan(0, byteLength);
+    public Span<byte> Bytes => data is null ? default : data.AsSpan(0, ByteLength);
 
     /// <summary>The buffer's bytes, in place, for asynchronous host code; empty once detached.</summary>
-    public Memory<byte> Memory => data is null ? default : data.AsMemory(0, byteLength);
+    public Memory<byte> Memory => data is null ? default : data.AsMemory(0, ByteLength);
 
     /// <summary>The block itself: views index it at their byte offset.</summary>
     internal byte[] Data => data;
@@ -79,6 +96,11 @@ public sealed class ArrayBufferObject : JsObject
     /// <summary>HostResizeArrayBuffer / HostGrowSharedArrayBuffer: the caller has checked the bounds.</summary>
     internal void Resize(int newByteLength)
     {
+        if (shared is not null)
+        {
+            shared.Grow(newByteLength);
+            return;
+        }
         if (newByteLength > data.Length)
         {
             var grown = new byte[Math.Min(MaxByteLength, Math.Max(newByteLength, data.Length * 2))];
@@ -103,6 +125,42 @@ public sealed class ArrayBufferObject : JsObject
         {
             throw JsException.RangeError("Array buffer allocation failed");
         }
+    }
+}
+
+/// <summary>
+/// A SharedArrayBuffer's memory (ECMA-262 §25.2): a block every agent's SharedArrayBuffer over it reads and writes, and
+/// its length. A growable one is allocated at its maximum, so growing never moves the bytes another agent is using.
+/// </summary>
+public sealed class SharedMemory
+{
+    internal readonly byte[] Data;
+    volatile int length;
+
+    /// <summary>The most a growable memory may grow to; -1 for a fixed-length one.</summary>
+    public readonly int MaxLength;
+
+    /// <summary>A new zeroed memory of <paramref name="length"/> bytes, growable up to <paramref name="maxLength"/>
+    /// (-1: fixed).</summary>
+    public SharedMemory(int length, int maxLength = -1)
+    {
+        Data = new byte[maxLength >= 0 ? maxLength : length];
+        this.length = length;
+        MaxLength = maxLength;
+    }
+
+    public int Length => length;
+
+    /// <summary>The bytes, in place, shared with every agent: access them as JavaScript does, through Atomics' lock
+    /// where ordering matters.</summary>
+    public Span<byte> Bytes => Data.AsSpan(0, length);
+
+    /// <summary>HostGrowSharedArrayBuffer: lengths only grow.</summary>
+    internal void Grow(int newLength)
+    {
+        lock (Data)
+            if (newLength > length)
+                length = newLength;
     }
 }
 

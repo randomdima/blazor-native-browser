@@ -2,16 +2,61 @@ using System.Runtime.CompilerServices;
 
 namespace BlazorNative.Browser.JavaScript;
 
-/// <summary>A Map instance: its [[MapData]].</summary>
-sealed class MapObject(Shape shape) : JsObject(shape)
+/// <summary>A Map instance: its [[MapData]]. Host code (structured clone) reads and fills it through
+/// <see cref="Entries"/>, <see cref="Create"/> and <see cref="Set"/>.</summary>
+public sealed class MapObject : JsObject
 {
-    public readonly OrderedTable Data = new(hasValues: true);
+    internal readonly OrderedTable Data = new(hasValues: true);
+
+    internal MapObject(Shape shape) : base(shape) { }
+
+    /// <summary>A new, empty Map of <paramref name="realm"/>.</summary>
+    public static MapObject Create(Realm realm) => new(Shape.Root(realm.MapPrototype, 0));
+
+    public int Count => Data.Count;
+
+    /// <summary>The entries in insertion order, as Map.prototype.entries gives them; entries added while enumerating
+    /// are seen, deleted ones skipped.</summary>
+    public IEnumerable<(JsValue Key, JsValue Value)> Entries
+    {
+        get
+        {
+            var cursor = Data.Start();
+            while (Data.Next(ref cursor, out var key, out var value))
+                yield return (key, value);
+        }
+    }
+
+    /// <summary>Map.prototype.set without a call: adds or replaces the entry.</summary>
+    public void Set(JsValue key, JsValue value) => Data.Set(key, value);
 }
 
-/// <summary>A Set instance: its [[SetData]].</summary>
-sealed class SetObject(Shape shape) : JsObject(shape)
+/// <summary>A Set instance: its [[SetData]]. Host code reads and fills it through <see cref="Values"/>,
+/// <see cref="Create"/> and <see cref="Add"/>.</summary>
+public sealed class SetObject : JsObject
 {
-    public OrderedTable Data = new(hasValues: false);
+    internal OrderedTable Data = new(hasValues: false);
+
+    internal SetObject(Shape shape) : base(shape) { }
+
+    /// <summary>A new, empty Set of <paramref name="realm"/>.</summary>
+    public static SetObject Create(Realm realm) => new(Shape.Root(realm.SetPrototype, 0));
+
+    public int Count => Data.Count;
+
+    /// <summary>The values in insertion order, as Set.prototype.values gives them.</summary>
+    public IEnumerable<JsValue> Values
+    {
+        get
+        {
+            var cursor = Data.Start();
+            while (Data.Next(ref cursor, out var key, out _))
+                yield return key;
+        }
+    }
+
+    /// <summary>Set.prototype.add without a call.</summary>
+    public void Add(JsValue value) => Data.Add(value);
 }
 
 /// <summary>A WeakMap instance: its [[WeakMapData]], keyed by objects and unregistered symbols by identity.</summary>

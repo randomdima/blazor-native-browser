@@ -113,6 +113,7 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldfld, R.FunctionRealm);
         il.Emit(OpCodes.Stloc, realmLocal);
+        EmitRealmInterruptCheck();
         LoadRealm();
         Call(nameof(Op.CheckStack));
         il.Emit(OpCodes.Ldarg_0);
@@ -721,6 +722,20 @@ sealed partial class FunctionEmitter
     {
         if (unit.Options.InterruptChecks)
             il.Emit(OpCodes.Call, R.Interrupted);
+        EmitRealmInterruptCheck();
+    }
+
+    /// <summary>The interrupt check (<see cref="Realm.RequestInterrupt"/>): one volatile read of
+    /// <see cref="Op.InterruptsPending"/>, the call only when a realm has a request.</summary>
+    void EmitRealmInterruptCheck()
+    {
+        var clear = il.DefineLabel();
+        il.Emit(OpCodes.Volatile);
+        il.Emit(OpCodes.Ldsfld, R.InterruptsPending);
+        il.Emit(OpCodes.Brfalse, clear);
+        LoadRealm();
+        Call(nameof(Op.Interrupted));
+        il.MarkLabel(clear);
     }
 
     // ---- statements

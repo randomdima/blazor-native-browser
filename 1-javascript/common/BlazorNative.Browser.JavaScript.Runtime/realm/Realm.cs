@@ -92,6 +92,28 @@ public sealed partial class Realm
     /// <c>function</c>, <c>function*</c>, <c>async function</c>, <c>async function*</c>); set by the compiler's host.</summary>
     public Func<Realm, string, string[], string, JsFunction> DynamicFunction;
 
+    /// <summary>Nonzero once <see cref="RequestInterrupt"/> was called; compiled code reads it when
+    /// <see cref="Op.InterruptsPending"/> says some realm has a request.</summary>
+    public int InterruptRequested;
+
+    /// <summary>Stops this realm's running script from any thread (<c>Worker.terminate()</c>, a hung page script): it
+    /// throws <see cref="ScriptTerminatedException"/> at its next function entry or loop back edge, which no JavaScript
+    /// <c>catch</c> stops, until <see cref="ClearInterrupt"/>. Native built-ins in a long loop of their own finish it
+    /// first.</summary>
+    /// <remarks>Until it is cleared every realm's checks take their slow call, so a host clears a terminated agent's
+    /// request once its script has stopped.</remarks>
+    public void RequestInterrupt()
+    {
+        if (Interlocked.Exchange(ref InterruptRequested, 1) == 0)
+            Interlocked.Increment(ref Op.InterruptsPending);
+    }
+
+    public void ClearInterrupt()
+    {
+        if (Interlocked.Exchange(ref InterruptRequested, 0) == 1)
+            Interlocked.Decrement(ref Op.InterruptsPending);
+    }
+
     /// <summary>The lowest stack address compiled code may reach without the runtime's stack check (Op.CheckStack).</summary>
     public nuint StackLimit;
 

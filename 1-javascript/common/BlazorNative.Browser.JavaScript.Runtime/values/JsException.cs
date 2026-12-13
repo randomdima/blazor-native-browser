@@ -1,5 +1,9 @@
 namespace BlazorNative.Browser.JavaScript;
 
+/// <summary>A script stopped by <see cref="Realm.RequestInterrupt"/>: not a JavaScript exception, so compiled
+/// <c>catch</c> clauses rethrow it; <c>finally</c> blocks run, and stop again at their first check.</summary>
+public sealed class ScriptTerminatedException() : Exception("script terminated");
+
 public enum ErrorKind { Error, TypeError, RangeError, ReferenceError, SyntaxError, EvalError, URIError, AggregateError }
 
 /// <summary>

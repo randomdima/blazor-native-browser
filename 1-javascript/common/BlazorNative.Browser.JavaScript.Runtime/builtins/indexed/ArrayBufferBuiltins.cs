@@ -85,10 +85,23 @@ static class ArrayBufferBuiltins
         var proto = shared
             ? PrototypeFrom(newTarget, r, static realm => realm.SharedArrayBufferPrototype)
             : PrototypeFrom(newTarget, r, static realm => realm.ArrayBufferPrototype);
+        if (shared)
+        {
+            if ((maxByteLength >= 0 ? maxByteLength : byteLength) > Array.MaxLength)
+                throw JsException.RangeError("Array buffer allocation failed");
+            try
+            {
+                return new ArrayBufferObject(Shape.Root(proto, 0), new SharedMemory((int)byteLength, maxByteLength >= 0 ? (int)maxByteLength : -1));
+            }
+            catch (OutOfMemoryException)
+            {
+                throw JsException.RangeError("Array buffer allocation failed");
+            }
+        }
         var block = ArrayBufferObject.NewBlock(byteLength);
         if (maxByteLength > Array.MaxLength)
             throw JsException.RangeError("Array buffer allocation failed");
-        return new ArrayBufferObject(Shape.Root(proto, 0), block, (int)byteLength, maxByteLength >= 0 ? (int)maxByteLength : -1, shared);
+        return new ArrayBufferObject(Shape.Root(proto, 0), block, (int)byteLength, maxByteLength >= 0 ? (int)maxByteLength : -1);
     }
 
     /// <summary>ArrayBuffer.prototype.slice and SharedArrayBuffer.prototype.slice (§25.1.6.7, §25.2.5.6).</summary>
@@ -130,6 +143,6 @@ static class ArrayBufferBuiltins
         if (length > Array.MaxLength)
             throw JsException.RangeError("Array buffer allocation failed");
         var block = o.TakeForTransfer((int)length);
-        return new ArrayBufferObject(Shape.Root(r.ArrayBufferPrototype, 0), block, (int)length, max, false);
+        return new ArrayBufferObject(Shape.Root(r.ArrayBufferPrototype, 0), block, (int)length, max);
     }
 }

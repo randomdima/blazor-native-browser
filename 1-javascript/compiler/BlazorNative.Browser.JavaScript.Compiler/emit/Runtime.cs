@@ -25,6 +25,7 @@ static class R
     public static readonly FieldInfo FunctionHome = typeof(ScriptFunction).GetField(nameof(ScriptFunction.HomeObject));
     public static readonly FieldInfo FunctionOuter = typeof(ScriptFunction).GetField(nameof(ScriptFunction.Outer));
     public static readonly FieldInfo FunctionRealm = typeof(JsFunction).GetField(nameof(JsFunction.Realm));
+    public static readonly FieldInfo InterruptsPending = typeof(BlazorNative.Browser.JavaScript.Op).GetField(nameof(BlazorNative.Browser.JavaScript.Op.InterruptsPending));
     public static readonly FieldInfo Constants = typeof(FunctionCode).GetField(nameof(FunctionCode.Constants));
     public static readonly FieldInfo BodyConstants = typeof(FunctionCode).GetField(nameof(FunctionCode.BodyConstants));
 
