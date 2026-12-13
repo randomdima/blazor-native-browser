@@ -46,6 +46,7 @@ public class CompilerTests
     [InlineData("function f(n) { var r = 1n; for (var i = 1n; i <= n; i++) r *= i; return r; } String(f(25n)) + typeof f(1n)", "15511210043330985984000000bigint")]
     [InlineData("var a = 2n ** 64n, b = a - 1n; [b, -a, ~b, a >> 63n, b & 0xffn, typeof (a % 3n), 1 - 2].join()", "18446744073709551615,-18446744073709551616,-18446744073709551616,2,255,bigint,-1")]
     [InlineData("var e; try { 1n + 1; } catch (x) { e = x.constructor.name; } e + (1n < 2) + (2n == 2) + (2n === 2)", "TypeErrortruetruefalse")]
+    [InlineData("[(1234.5).toLocaleString('en-US'), new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(1.005), new Intl.PluralRules('en', { type: 'ordinal' }).select(23), new Date(0).toLocaleDateString('en-US', { timeZone: 'UTC' })].join(' ')", "1,234.5 1 few 1/1/1970")]
     public void Runs(string source, string expected)
     {
         Assert.Equal(expected, Run(source, lazy: false));

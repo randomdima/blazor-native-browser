@@ -44,7 +44,11 @@ static class BigIntBuiltins
                 throw JsException.RangeError("toString() radix must be between 2 and 36");
             return b.ToString((int)radix);
         });
-        r.Method(proto, "toLocaleString", 0, (t, _) => This(t, "BigInt.prototype.toLocaleString").ToString());
+        r.Method(proto, "toLocaleString", 0, (t, a) =>
+        {
+            var x = This(t, "BigInt.prototype.toLocaleString");
+            return Intl.Join(IntlNumberFormat.Create(r, Arg(a, 0), Arg(a, 1), null).FormatToParts(new JsValue(x)));
+        });
         r.Method(proto, "valueOf", 0, (t, _) => new JsValue(This(t, "BigInt.prototype.valueOf")));
         proto.AddProperty(JsSymbol.ToStringTag, "BigInt", PropertyFlags.Configurable);
     }

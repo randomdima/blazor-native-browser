@@ -152,7 +152,7 @@ static class DateMath
     /// A UTC <see cref="DateTime"/> for <paramref name="t"/>, years beyond DateTime's range moved by whole 400-year
     /// cycles into it: the zone rules for them are implementation-defined (§21.4.1.20), and this keeps calendar and weekday.
     /// </summary>
-    static DateTime ToDateTime(double t)
+    internal static DateTime ToDateTime(double t)
     {
         t = Math.Floor(Math.Clamp(t, -MaxTime - 2 * MsPerDay, MaxTime + 2 * MsPerDay));
         if (t < MinDateTimeMs)

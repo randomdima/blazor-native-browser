@@ -45,7 +45,11 @@ static class NumberBuiltins
                 throw JsException.RangeError("toString() radix must be between 2 and 36");
             return radix == 10 ? Conversions.NumberToString(x) : ToRadixString(x, (int)radix);
         });
-        r.Method(proto, "toLocaleString", 0, (t, _) => Conversions.NumberToString(ThisNumber(t, "toLocaleString")));
+        r.Method(proto, "toLocaleString", 0, (t, a) =>
+        {
+            double x = ThisNumber(t, "toLocaleString");
+            return Intl.Join(IntlNumberFormat.Create(r, Arg(a, 0), Arg(a, 1), null).FormatToParts(x));
+        });
         r.Method(proto, "toFixed", 1, (t, a) =>
         {
             double x = ThisNumber(t, "toFixed");

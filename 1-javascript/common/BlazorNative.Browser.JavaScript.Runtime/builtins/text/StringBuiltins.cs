@@ -155,8 +155,8 @@ static class StringBuiltins
         });
         r.Method(proto, "toUpperCase", 0, (t, _) => StringCase.ToUpper(This(t, "toUpperCase")));
         r.Method(proto, "toLowerCase", 0, (t, _) => StringCase.ToLower(This(t, "toLowerCase")));
-        r.Method(proto, "toLocaleUpperCase", 0, (t, _) => StringCase.ToUpper(This(t, "toLocaleUpperCase")));
-        r.Method(proto, "toLocaleLowerCase", 0, (t, _) => StringCase.ToLower(This(t, "toLocaleLowerCase")));
+        r.Method(proto, "toLocaleUpperCase", 0, (t, a) => LocaleCase(This(t, "toLocaleUpperCase"), Arg(a, 0), upper: true));
+        r.Method(proto, "toLocaleLowerCase", 0, (t, a) => LocaleCase(This(t, "toLocaleLowerCase"), Arg(a, 0), upper: false));
         r.Method(proto, "isWellFormed", 0, (t, _) => LoneSurrogate(This(t, "isWellFormed")) < 0);
         r.Method(proto, "toWellFormed", 0, (t, _) =>
         {
@@ -267,11 +267,10 @@ static class StringBuiltins
         {
             string s = This(t, "localeCompare");
             string other = Conversions.ToString(Arg(a, 0));
-            // Lowercase letters and digits collate as their code units in the invariant culture: no culture compare.
-            if (LowerAlphanumeric(s) && LowerAlphanumeric(other))
+            // No locales or options: lowercase letters and digits collate as their code units, no collator needed.
+            if (a.Length < 2 && LowerAlphanumeric(s) && LowerAlphanumeric(other))
                 return Math.Sign(string.CompareOrdinal(s, other));
-            // Canonically equivalent strings must compare equal (§22.1.3.12).
-            return Math.Sign(string.Compare(Normalized(s), Normalized(other), CultureInfo.InvariantCulture, CompareOptions.None));
+            return IntlCollator.Create(r, Arg(a, 1), Arg(a, 2), null).Compare(s, other);
         });
         r.Method(proto, "normalize", 0, (t, a) =>
         {
@@ -309,7 +308,19 @@ static class StringBuiltins
         }
     }
 
-    static string Normalized(string s) => s.IsNormalized(NormalizationForm.FormC) ? s : s.Normalize(NormalizationForm.FormC);
+    /// <summary>toLocaleUpperCase / toLocaleLowerCase (ECMA-402 §19.1.2): Turkish and Azeri dotted and dotless i through
+    /// their culture's casing, every other language as the root locale.</summary>
+    static string LocaleCase(string s, JsValue locales, bool upper)
+    {
+        var requested = Intl.CanonicalizeLocaleList(locales);
+        string language = requested.Count > 0 ? requested[0].Split('-')[0] : "";
+        if (language is "tr" or "az")
+        {
+            var text = CultureInfo.GetCultureInfo(language).TextInfo;
+            return upper ? text.ToUpper(s) : text.ToLower(s);
+        }
+        return upper ? StringCase.ToUpper(s) : StringCase.ToLower(s);
+    }
 
     /// <summary>The index of the first lone surrogate, or -1 for a well-formed string.</summary>
     static int LoneSurrogate(string s)

@@ -31,6 +31,8 @@ public sealed partial class Realm
     public JsObject IteratorPrototype, ArrayIteratorPrototype, StringIteratorPrototype;
     public JsObject MapPrototype, SetPrototype, WeakMapPrototype, WeakSetPrototype, MapIteratorPrototype, SetIteratorPrototype;
     public JsObject WeakRefPrototype, FinalizationRegistryPrototype;
+    /// <summary>The Intl constructors' prototypes, by constructor name.</summary>
+    public readonly Dictionary<string, JsObject> IntlPrototypes = [];
     public JsObject ErrorPrototype;
     public readonly JsObject[] ErrorPrototypes = new JsObject[8];
     public readonly JsFunction[] ErrorConstructors = new JsFunction[8];

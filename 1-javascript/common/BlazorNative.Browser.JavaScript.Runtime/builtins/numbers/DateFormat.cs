@@ -6,7 +6,7 @@ namespace BlazorNative.Browser.JavaScript;
 
 /// <summary>
 /// The string forms of a time value: toString's (§21.4.4.41.1–.4), toUTCString's (§21.4.4.43), toISOString's
-/// (§21.4.1.32) and simple en-US forms for the toLocale* methods. Each takes a valid (not NaN) time value.
+/// (§21.4.1.32); the toLocale* methods go through Intl.DateTimeFormat. Each takes a valid (not NaN) time value.
 /// </summary>
 static class DateFormat
 {
@@ -69,23 +69,6 @@ static class DateFormat
         Pad(sb, DateFromTime(tv), 2).Append('T');
         AppendTime(sb, tv).Append('.');
         return Pad(sb, MsFromTime(tv), 3).Append('Z').ToString();
-    }
-
-    /// <summary>en-US's "1/2/2022, 3:04:05 PM", the default locale's form.</summary>
-    public static string LocaleString(double tv) => LocaleDateString(tv) + ", " + LocaleTimeString(tv);
-
-    public static string LocaleDateString(double tv)
-    {
-        double t = LocalTime(tv);
-        return string.Create(CultureInfo.InvariantCulture, $"{MonthFromTime(t) + 1}/{DateFromTime(t)}/{YearFromTime(t)}");
-    }
-
-    public static string LocaleTimeString(double tv)
-    {
-        double t = LocalTime(tv);
-        int h = HourFromTime(t);
-        return string.Create(CultureInfo.InvariantCulture,
-            $"{(h % 12 == 0 ? 12 : h % 12)}:{MinFromTime(t):D2}:{SecFromTime(t):D2} {(h < 12 ? "AM" : "PM")}");
     }
 
     static void AppendDate(StringBuilder sb, double t)

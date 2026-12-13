@@ -129,9 +129,9 @@ static class DateBuiltins
         StringMethod(r, proto, "toString", DateFormat.ToDateString);
         StringMethod(r, proto, "toDateString", DateFormat.DateString);
         StringMethod(r, proto, "toTimeString", DateFormat.TimeString);
-        StringMethod(r, proto, "toLocaleString", DateFormat.LocaleString);
-        StringMethod(r, proto, "toLocaleDateString", DateFormat.LocaleDateString);
-        StringMethod(r, proto, "toLocaleTimeString", DateFormat.LocaleTimeString);
+        LocaleMethod(r, proto, "toLocaleString", "any", "all");
+        LocaleMethod(r, proto, "toLocaleDateString", "date", "date");
+        LocaleMethod(r, proto, "toLocaleTimeString", "time", "time");
         var toUtc = StringMethod(r, proto, "toUTCString", DateFormat.UtcString);
         proto.AddProperty("toGMTString", new JsValue(toUtc), PropertyFlags.Hidden);
         r.Method(proto, "toISOString", 0, (t, _) =>
@@ -169,6 +169,16 @@ static class DateBuiltins
         {
             double tv = This(t).Time;
             return double.IsNaN(tv) ? double.NaN : field(tv);
+        });
+
+    /// <summary>The toLocale*String methods (ECMA-402 §20.4): through Intl.DateTimeFormat with ToDateTimeOptions' defaults.</summary>
+    static void LocaleMethod(Realm r, JsObject proto, string name, string required, string defaults) =>
+        r.Method(proto, name, 0, (t, a) =>
+        {
+            double tv = This(t).Time;
+            if (double.IsNaN(tv))
+                return DateFormat.InvalidDate;
+            return Intl.Join(IntlDateTimeFormat.Create(r, Arg(a, 0), Arg(a, 1), null, required, defaults).FormatToParts(tv));
         });
 
     static NativeFunction StringMethod(Realm r, JsObject proto, string name, Func<double, string> format) =>
