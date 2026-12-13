@@ -113,7 +113,6 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldfld, R.FunctionRealm);
         il.Emit(OpCodes.Stloc, realmLocal);
-        EmitRealmInterruptCheck();
         LoadRealm();
         Call(nameof(Op.CheckStack));
         il.Emit(OpCodes.Ldarg_0);

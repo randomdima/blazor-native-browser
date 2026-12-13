@@ -357,9 +357,8 @@ public static partial class Op
         return default;
     }
 
-    /// <summary>How many realms have an interrupt requested: compiled code's check at function entries and loop back
-    /// edges is one read of this static (a fixed address, no register), its call to <see cref="Interrupted"/> only
-    /// when it is not zero.</summary>
+    /// <summary>How many realms have an interrupt requested: compiled code's check at loop back edges is one read of
+    /// this static (a fixed address, no register), its call to <see cref="Interrupted"/> only when it is not zero.</summary>
     public static int InterruptsPending;
 
     /// <summary>The slow side of compiled code's interrupt check: some realm has a request, perhaps this one.</summary>

@@ -97,7 +97,7 @@ public sealed partial class Realm
     public int InterruptRequested;
 
     /// <summary>Stops this realm's running script from any thread (<c>Worker.terminate()</c>, a hung page script): it
-    /// throws <see cref="ScriptTerminatedException"/> at its next function entry or loop back edge, which no JavaScript
+    /// throws <see cref="ScriptTerminatedException"/> at its next loop back edge, which no JavaScript
     /// <c>catch</c> stops, until <see cref="ClearInterrupt"/>. Native built-ins in a long loop of their own finish it
     /// first.</summary>
     /// <remarks>Until it is cleared every realm's checks take their slow call, so a host clears a terminated agent's
