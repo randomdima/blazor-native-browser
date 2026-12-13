@@ -174,7 +174,7 @@ public sealed class AppTests : IDisposable
     /// <summary>
     /// Browser-Plan WP5's gate on a framework SPA: TodoMVC's Vue 3 production build (Speedometer's, in
     /// <c>sites/todomvc-vue</c>) served locally and driven headless: three items typed and added by Enter, the second
-    /// toggled. Vue needed <c>SVGElement</c>; its <c>noscript</c> shows above the app (Browser-Plan §4.2). The frames are kept
+    /// toggled. Vue needed <c>SVGElement</c>, and its <c>noscript</c> stays hidden (Blazor Native's WE6). The frames are kept
     /// to be looked at (build/test-results/browser/todomvc-vue-*.png).
     /// </summary>
     [Fact]
@@ -202,10 +202,10 @@ public sealed class AppTests : IDisposable
                     console.log('todo: ' + (last = state));
             }, 50);
             """);
-        const string add = "wait 2500; click 640,248; type Buy milk; key Enter; wait 300; type Write the bindings; key Enter; wait 300; type Walk the dog; key Enter; wait 800";
+        const string add = "wait 2500; click 640,209; type Buy milk; key Enter; wait 300; type Write the bindings; key Enter; wait 300; type Walk the dog; key Enter; wait 800";
         (string added, _) = Run("todomvc-vue-added", _server["vue/index.html"], add, seconds: 7);
         Assert.Contains("browser: console.log: todo: [ ] Buy milk, [ ] Write the bindings, [ ] Walk the dog | 3 items left", added);
-        (string toggled, _) = Run("todomvc-vue-toggled", _server["vue/index.html"], add + "; click 388,371; wait 800", seconds: 8);
+        (string toggled, _) = Run("todomvc-vue-toggled", _server["vue/index.html"], add + "; click 388,331; wait 800", seconds: 8);
         Assert.Contains("browser: console.log: todo: [ ] Buy milk, [x] Write the bindings, [ ] Walk the dog | 2 items left", toggled);
         Assert.DoesNotContain("Uncaught", toggled);
     }
