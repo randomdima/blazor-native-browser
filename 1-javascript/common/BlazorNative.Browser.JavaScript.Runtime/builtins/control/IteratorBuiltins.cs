@@ -44,7 +44,11 @@ public static class IteratorBuiltins
                 return Result(r, JsValue.Undefined, true);
             // The index is read before the length, whose getter may itself advance this iterator (§23.1.5.2.1).
             uint i = it.Next;
-            double length = Operators.LengthOf(it.Target);
+            double length;
+            if (it.Target is TypedArrayObject ta)
+                length = ta.IsOutOfBounds ? throw JsException.TypeError("Cannot iterate a typed array whose buffer is detached or out of bounds") : ta.Length;
+            else
+                length = Operators.LengthOf(it.Target);
             if (i >= length)
             {
                 it.Target = null;
@@ -106,6 +110,12 @@ public static class IteratorBuiltins
     {
         var method = Operators.GetMethod(v, JsSymbol.Iterator)
             ?? throw JsException.TypeError($"{Conversions.ToDisplayString(v)} is not iterable");
+        return GetIteratorFromMethod(v, method);
+    }
+
+    /// <summary>GetIteratorFromMethod: for callers that looked the method up themselves.</summary>
+    public static Record GetIteratorFromMethod(JsValue v, JsFunction method)
+    {
         var iterator = method.Call0(v);
         if (iterator.O is not JsObject o)
             throw JsException.TypeError("Result of the Symbol.iterator method is not an object");

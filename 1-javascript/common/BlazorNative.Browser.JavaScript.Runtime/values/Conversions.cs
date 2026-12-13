@@ -188,7 +188,42 @@ public static class Conversions
         double d = ToNumber(v);
         if (double.IsNaN(d) || d == 0)
             return 0;
-        return double.IsInfinity(d) ? d : Math.Truncate(d);
+        return double.IsInfinity(d) ? d : Math.Truncate(d) + 0.0;
+    }
+
+    /// <summary>ToIndex (§7.1.22): an integer in [0, 2^53 − 1], else a RangeError.</summary>
+    public static double ToIndex(JsValue v)
+    {
+        double i = ToIntegerOrInfinity(v);
+        if (i < 0 || i > 9007199254740991.0)
+            throw JsException.RangeError("Invalid index: " + ToDisplayString(v));
+        return i;
+    }
+
+    /// <summary>CanonicalNumericIndexString (§7.1.21): the Number a canonical numeric string names (<c>"-0"</c> included);
+    /// false for any other key.</summary>
+    public static bool TryCanonicalNumericIndex(object key, out double index)
+    {
+        if (key is not string s)
+        {
+            index = 0;
+            return false;
+        }
+        if (TryGetArrayIndex(s, out uint i))
+        {
+            index = i;
+            return true;
+        }
+        if (s == "-0")
+        {
+            index = -0.0;
+            return true;
+        }
+        index = double.NaN;
+        if (s.Length == 0 || !(char.IsAsciiDigit(s[0]) || s[0] is '-' or 'I' or 'N'))
+            return false;
+        index = StringToNumber(s);
+        return NumberToString(index) == s;
     }
 
     public static double ToLength(JsValue v)

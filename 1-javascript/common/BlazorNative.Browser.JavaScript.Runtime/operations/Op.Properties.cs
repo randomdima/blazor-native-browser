@@ -287,6 +287,9 @@ public static partial class Op
         // A hole or an index past the end of an array whose prototypes have no elements: undefined.
         if (key.O is null && target.O is JsArray hole && !hole.IsSparse && (uint)key.D == key.D && IndexSafe(hole.Shape.Proto))
             return JsValue.Undefined;
+        // A number key is always a canonical numeric index: a typed array answers it alone (−0 names element 0).
+        if (key.O is null && target.O is TypedArrayObject ta)
+            return ta.GetIndex(key.D + 0.0);
         if (Stats)
             Count("get[] " + (target.O?.GetType().Name ?? "number") + " " + (key.O?.GetType().Name ?? "number"));
         if (target.O is string s && key.O is null)
@@ -321,6 +324,11 @@ public static partial class Op
             Count("set[] " + (target.O?.GetType().Name ?? "number") + " " + (key.O?.GetType().Name ?? "number"));
         if (target.IsNullish)
             throw JsException.TypeError($"Cannot set properties of {Conversions.ToDisplayString(target)} (setting '{Conversions.ToDisplayString(key)}')");
+        if (key.O is null && target.O is TypedArrayObject ta)
+        {
+            ta.SetIndex(key.D + 0.0, value);
+            return;
+        }
         if (key.O is null && target.O is JsArray a && !a.IsSparse && a.IsExtensible())
         {
             double d = key.D;

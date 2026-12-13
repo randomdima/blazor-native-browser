@@ -35,6 +35,7 @@ static class MathBuiltins
         Unary(r, math, "floor", Math.Floor);
         Unary(r, math, "fround", x => (double)(float)x);
         Unary(r, math, "f16round", x => (double)(Half)x);
+        Unary(r, math, "f16round", x => (double)(Half)x);
         Unary(r, math, "log", Math.Log);
         Unary(r, math, "log1p", x => Math.Abs(x) < 1e-5 ? x - x * x / 2 + x * x * x / 3 : Math.Log(1 + x));
         Unary(r, math, "log10", Math.Log10);

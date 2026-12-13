@@ -42,6 +42,13 @@ public sealed partial class Realm
     /// <summary>%ArrayIteratorPrototype%.next as installed: a <c>for-of</c> over an array walks it directly while it is.</summary>
     public JsFunction ArrayIteratorNext;
     public JsObject BigIntPrototype;
+    public JsObject ArrayBufferPrototype, SharedArrayBufferPrototype, DataViewPrototype;
+    public JsFunction ArrayBufferConstructor;
+    /// <summary>%TypedArray% and %TypedArray.prototype%.</summary>
+    public JsObject TypedArrayConstructor, TypedArrayPrototype;
+    /// <summary>Each element type's constructor and prototype, indexed by <see cref="TypedArrayKind"/>.</summary>
+    public readonly JsFunction[] TypedArrayConstructors = new JsFunction[12];
+    public readonly JsObject[] TypedArrayPrototypes = new JsObject[12];
     public JsObject PromisePrototype, AsyncIteratorPrototype, AsyncFromSyncIteratorPrototype;
     /// <summary>%GeneratorFunction.prototype% and its <c>prototype</c> (%GeneratorPrototype%); the async and async
     /// generator kinds likewise.</summary>

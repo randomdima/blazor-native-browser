@@ -654,7 +654,7 @@ static partial class ArrayBuiltins
         return result;
     }
 
-    static void MergeSort(JsValue[] a, JsValue[] tmp, int lo, int hi, Func<JsValue, JsValue, int> compare)
+    internal static void MergeSort(JsValue[] a, JsValue[] tmp, int lo, int hi, Func<JsValue, JsValue, int> compare)
     {
         if (hi - lo < 2)
             return;

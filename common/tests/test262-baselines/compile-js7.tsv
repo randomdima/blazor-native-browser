@@ -1,19 +1,19 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	annexB	1313	1325
-dir	annexB/built-ins	420	430
+dir	annexB	1315	1325
+dir	annexB/built-ins	422	430
 dir	annexB/language	893	895
-dir	language	43150	43732
+dir	language	43272	43732
 dir	language/arguments-object	458	460
 dir	language/asi	204	204
 dir	language/block-scope	287	287
 dir	language/comments	77	81
 dir	language/computed-property-names	96	96
-dir	language/destructuring	34	37
+dir	language/destructuring	36	37
 dir	language/directive-prologue	62	62
 dir	language/eval-code	448	454
 dir	language/export	3	3
-dir	language/expressions	20417	20805
+dir	language/expressions	20445	20805
 dir	language/function-code	281	281
 dir	language/future-reserved-words	85	85
 dir	language/global-code	74	75
@@ -29,27 +29,27 @@ dir	language/reserved-words	53	53
 dir	language/rest-parameters	42	42
 dir	language/source-text	2	2
 dir	language/statementList	160	160
-dir	language/statements	17706	17835
+dir	language/statements	17798	17835
 dir	language/types	211	211
 dir	language/white-space	134	134
-feature	(none)	11659	11724
+feature	(none)	11669	11724
 feature	AggregateError	4	4
-feature	ArrayBuffer	0	4
-feature	BigInt	82	434
-feature	DataView	0	4
-feature	Float32Array	0	4
-feature	Float64Array	0	4
-feature	Int16Array	0	4
-feature	Int32Array	0	4
-feature	Int8Array	0	4
-feature	IsHTMLDDA	68	70
+feature	ArrayBuffer	4	4
+feature	BigInt	90	434
+feature	DataView	4	4
+feature	Float32Array	4	4
+feature	Float64Array	4	4
+feature	Int16Array	4	4
+feature	Int32Array	4	4
+feature	Int8Array	4	4
+feature	IsHTMLDDA	70	70
 feature	Map	14	14
 feature	Promise	4	4
 feature	Proxy	46	52
 feature	Reflect	28	32
 feature	Reflect.construct	46	46
 feature	Set	14	14
-feature	SharedArrayBuffer	0	4
+feature	SharedArrayBuffer	4	4
 feature	String.prototype.matchAll	2	2
 feature	String.prototype.replaceAll	2	2
 feature	String.prototype.trimEnd	2	2
@@ -57,7 +57,7 @@ feature	String.prototype.trimStart	2	2
 feature	Symbol	303	345
 feature	Symbol.asyncIterator	1064	1064
 feature	Symbol.hasInstance	8	8
-feature	Symbol.iterator	3104	3108
+feature	Symbol.iterator	3106	3108
 feature	Symbol.match	4	4
 feature	Symbol.matchAll	2	2
 feature	Symbol.replace	4	4
@@ -66,11 +66,11 @@ feature	Symbol.split	6	6
 feature	Symbol.toPrimitive	50	132
 feature	Symbol.toStringTag	41	41
 feature	Symbol.unscopables	40	40
-feature	TypedArray	0	96
-feature	Uint16Array	0	4
-feature	Uint32Array	0	4
-feature	Uint8Array	0	4
-feature	Uint8ClampedArray	0	4
+feature	TypedArray	96	96
+feature	Uint16Array	4	4
+feature	Uint32Array	4	4
+feature	Uint8Array	4	4
+feature	Uint8ClampedArray	4	4
 feature	WeakMap	8	8
 feature	WeakRef	0	4
 feature	WeakSet	8	8
@@ -122,7 +122,7 @@ feature	regexp-duplicate-named-groups	2	2
 feature	regexp-lookbehind	2	2
 feature	regexp-modifiers	166	166
 feature	regexp-named-groups	116	116
-feature	resizable-arraybuffer	0	14
+feature	resizable-arraybuffer	14	14
 feature	rest-parameters	384	384
 feature	string-trimming	16	16
 feature	super	38	38
@@ -134,8 +134,6 @@ fail	annexB/built-ins/RegExp/RegExp-leading-escape-BMP.js	sloppy
 fail	annexB/built-ins/RegExp/RegExp-leading-escape-BMP.js	strict
 fail	annexB/built-ins/RegExp/RegExp-trailing-escape-BMP.js	sloppy
 fail	annexB/built-ins/RegExp/RegExp-trailing-escape-BMP.js	strict
-fail	annexB/built-ins/TypedArrayConstructors/from/iterator-method-emulates-undefined.js	sloppy
-fail	annexB/built-ins/TypedArrayConstructors/from/iterator-method-emulates-undefined.js	strict
 fail	annexB/built-ins/escape/argument_bigint.js	sloppy
 fail	annexB/built-ins/escape/argument_bigint.js	strict
 fail	annexB/built-ins/unescape/argument_bigint.js	sloppy
@@ -149,8 +147,6 @@ fail	language/comments/S7.4_A5.js	strict
 fail	language/comments/S7.4_A6.js	sloppy
 fail	language/comments/S7.4_A6.js	strict
 fail	language/destructuring/binding/keyed-destructuring-property-reference-target-evaluation-order-with-bindings.js	sloppy
-fail	language/destructuring/binding/typedarray-backed-by-resizable-buffer.js	sloppy
-fail	language/destructuring/binding/typedarray-backed-by-resizable-buffer.js	strict
 fail	language/eval-code/direct/arrow-fn-body-cntns-arguments-func-decl-arrow-func-declare-arguments-assign-incl-def-param-arrow-arguments.js	sloppy
 fail	language/eval-code/direct/arrow-fn-body-cntns-arguments-func-decl-arrow-func-declare-arguments-assign.js	sloppy
 fail	language/eval-code/direct/arrow-fn-body-cntns-arguments-lex-bind-arrow-func-declare-arguments-assign-incl-def-param-arrow-arguments.js	sloppy
@@ -247,34 +243,6 @@ fail	language/expressions/class/private-static-field-multiple-evaluations-of-cla
 fail	language/expressions/class/private-static-getter-multiple-evaluations-of-class-realm.js	sloppy
 fail	language/expressions/class/private-static-method-brand-check-multiple-evaluations-of-class-realm.js	sloppy
 fail	language/expressions/class/private-static-setter-multiple-evaluations-of-class-realm.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-ArrayBuffer.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-ArrayBuffer.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-BigInt64Array.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-BigInt64Array.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-BigUint64Array.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-BigUint64Array.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-DataView.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-DataView.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-Float32Array.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-Float32Array.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-Float64Array.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-Float64Array.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-Int16Array.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-Int16Array.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-Int32Array.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-Int32Array.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-Int8Array.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-Int8Array.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-SharedArrayBuffer.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-SharedArrayBuffer.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-Uint16Array.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-Uint16Array.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-Uint32Array.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-Uint32Array.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-Uint8Array.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-Uint8Array.js	strict
-fail	language/expressions/class/subclass-builtins/subclass-Uint8ClampedArray.js	sloppy
-fail	language/expressions/class/subclass-builtins/subclass-Uint8ClampedArray.js	strict
 fail	language/expressions/class/subclass-builtins/subclass-WeakRef.js	sloppy
 fail	language/expressions/class/subclass-builtins/subclass-WeakRef.js	strict
 fail	language/expressions/coalesce/tco-pos-null.js	strict
@@ -607,99 +575,9 @@ fail	language/statements/class/elements/privatefieldget-primitive-receiver.js	sl
 fail	language/statements/class/elements/privatefieldget-primitive-receiver.js	strict
 fail	language/statements/class/elements/privatefieldput-primitive-receiver.js	sloppy
 fail	language/statements/class/elements/privatefieldput-primitive-receiver.js	strict
-fail	language/statements/class/subclass-builtins/subclass-ArrayBuffer.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-ArrayBuffer.js	strict
-fail	language/statements/class/subclass-builtins/subclass-BigInt64Array.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-BigInt64Array.js	strict
-fail	language/statements/class/subclass-builtins/subclass-BigUint64Array.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-BigUint64Array.js	strict
-fail	language/statements/class/subclass-builtins/subclass-DataView.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-DataView.js	strict
-fail	language/statements/class/subclass-builtins/subclass-Float32Array.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-Float32Array.js	strict
-fail	language/statements/class/subclass-builtins/subclass-Float64Array.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-Float64Array.js	strict
-fail	language/statements/class/subclass-builtins/subclass-Int16Array.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-Int16Array.js	strict
-fail	language/statements/class/subclass-builtins/subclass-Int32Array.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-Int32Array.js	strict
-fail	language/statements/class/subclass-builtins/subclass-Int8Array.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-Int8Array.js	strict
-fail	language/statements/class/subclass-builtins/subclass-SharedArrayBuffer.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-SharedArrayBuffer.js	strict
-fail	language/statements/class/subclass-builtins/subclass-Uint16Array.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-Uint16Array.js	strict
-fail	language/statements/class/subclass-builtins/subclass-Uint32Array.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-Uint32Array.js	strict
-fail	language/statements/class/subclass-builtins/subclass-Uint8Array.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-Uint8Array.js	strict
-fail	language/statements/class/subclass-builtins/subclass-Uint8ClampedArray.js	sloppy
-fail	language/statements/class/subclass-builtins/subclass-Uint8ClampedArray.js	strict
 fail	language/statements/class/subclass-builtins/subclass-WeakRef.js	sloppy
 fail	language/statements/class/subclass-builtins/subclass-WeakRef.js	strict
-fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/regular-subclassing.js	sloppy
-fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/regular-subclassing.js	strict
-fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/super-must-be-called.js	sloppy
-fail	language/statements/class/subclass/builtin-objects/ArrayBuffer/super-must-be-called.js	strict
-fail	language/statements/class/subclass/builtin-objects/DataView/regular-subclassing.js	sloppy
-fail	language/statements/class/subclass/builtin-objects/DataView/regular-subclassing.js	strict
-fail	language/statements/class/subclass/builtin-objects/DataView/super-must-be-called.js	sloppy
-fail	language/statements/class/subclass/builtin-objects/DataView/super-must-be-called.js	strict
-fail	language/statements/class/subclass/builtin-objects/TypedArray/regular-subclassing.js	sloppy
-fail	language/statements/class/subclass/builtin-objects/TypedArray/regular-subclassing.js	strict
-fail	language/statements/class/subclass/builtin-objects/TypedArray/super-must-be-called.js	sloppy
-fail	language/statements/class/subclass/builtin-objects/TypedArray/super-must-be-called.js	strict
-fail	language/statements/class/subclass/builtins.js	sloppy
-fail	language/statements/class/subclass/builtins.js	strict
 fail	language/statements/do-while/tco-body.js	strict
-fail	language/statements/for-in/resizable-buffer.js	sloppy
-fail	language/statements/for-in/resizable-buffer.js	strict
-fail	language/statements/for-of/float32array-mutate.js	sloppy
-fail	language/statements/for-of/float32array-mutate.js	strict
-fail	language/statements/for-of/float32array.js	sloppy
-fail	language/statements/for-of/float32array.js	strict
-fail	language/statements/for-of/float64array-mutate.js	sloppy
-fail	language/statements/for-of/float64array-mutate.js	strict
-fail	language/statements/for-of/float64array.js	sloppy
-fail	language/statements/for-of/float64array.js	strict
-fail	language/statements/for-of/int16array-mutate.js	sloppy
-fail	language/statements/for-of/int16array-mutate.js	strict
-fail	language/statements/for-of/int16array.js	sloppy
-fail	language/statements/for-of/int16array.js	strict
-fail	language/statements/for-of/int32array-mutate.js	sloppy
-fail	language/statements/for-of/int32array-mutate.js	strict
-fail	language/statements/for-of/int32array.js	sloppy
-fail	language/statements/for-of/int32array.js	strict
-fail	language/statements/for-of/int8array-mutate.js	sloppy
-fail	language/statements/for-of/int8array-mutate.js	strict
-fail	language/statements/for-of/int8array.js	sloppy
-fail	language/statements/for-of/int8array.js	strict
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-before-end.js	sloppy
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-before-end.js	strict
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-mid-iteration.js	sloppy
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-mid-iteration.js	strict
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-mid-iteration.js	sloppy
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-mid-iteration.js	strict
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-to-zero-mid-iteration.js	sloppy
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-to-zero-mid-iteration.js	strict
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer.js	sloppy
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer.js	strict
-fail	language/statements/for-of/uint16array-mutate.js	sloppy
-fail	language/statements/for-of/uint16array-mutate.js	strict
-fail	language/statements/for-of/uint16array.js	sloppy
-fail	language/statements/for-of/uint16array.js	strict
-fail	language/statements/for-of/uint32array-mutate.js	sloppy
-fail	language/statements/for-of/uint32array-mutate.js	strict
-fail	language/statements/for-of/uint32array.js	sloppy
-fail	language/statements/for-of/uint32array.js	strict
-fail	language/statements/for-of/uint8array-mutate.js	sloppy
-fail	language/statements/for-of/uint8array-mutate.js	strict
-fail	language/statements/for-of/uint8array.js	sloppy
-fail	language/statements/for-of/uint8array.js	strict
-fail	language/statements/for-of/uint8clampedarray-mutate.js	sloppy
-fail	language/statements/for-of/uint8clampedarray-mutate.js	strict
-fail	language/statements/for-of/uint8clampedarray.js	sloppy
-fail	language/statements/for-of/uint8clampedarray.js	strict
 fail	language/statements/for/tco-const-body.js	strict
 fail	language/statements/for/tco-let-body.js	strict
 fail	language/statements/for/tco-lhs-body.js	strict
@@ -720,7 +598,5 @@ fail	language/statements/try/tco-finally.js	strict
 fail	language/statements/while/tco-body.js	strict
 fail	language/statements/with/get-binding-value-call-with-proxy-env.js	sloppy
 fail	language/statements/with/get-binding-value-idref-with-proxy-env.js	sloppy
-fail	language/statements/with/set-mutable-binding-binding-deleted-with-typed-array-in-proto-chain-strict-mode.js	sloppy
-fail	language/statements/with/set-mutable-binding-binding-deleted-with-typed-array-in-proto-chain.js	sloppy
 fail	language/statements/with/set-mutable-binding-idref-compound-assign-with-proxy-env.js	sloppy
 fail	language/statements/with/set-mutable-binding-idref-with-proxy-env.js	sloppy

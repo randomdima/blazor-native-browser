@@ -9,13 +9,13 @@ dir	built-ins/AsyncIteratorPrototype	6	8
 dir	built-ins/GeneratorFunction	46	46
 dir	built-ins/GeneratorPrototype	122	122
 dir	built-ins/Promise	1272	1280
-dir	language	24987	25038
+dir	language	25035	25038
 dir	language/arguments-object	232	232
 dir	language/block-scope	102	102
-dir	language/destructuring	34	37
+dir	language/destructuring	36	37
 dir	language/expressions	11702	11704
 dir	language/rest-parameters	42	42
-dir	language/statements	12875	12921
+dir	language/statements	12921	12921
 feature	(none)	933	941
 feature	AggregateError	6	6
 feature	BigInt	2	2
@@ -34,7 +34,7 @@ feature	Symbol.iterator	3352	3354
 feature	Symbol.species	22	22
 feature	Symbol.toStringTag	16	16
 feature	Symbol.unscopables	18	18
-feature	TypedArray	0	36
+feature	TypedArray	36	36
 feature	__proto__	2	2
 feature	arrow-function	317	317
 feature	async-functions	1206	1206
@@ -66,7 +66,7 @@ feature	object-spread	238	238
 feature	optional-chaining	112	112
 feature	promise-try	30	30
 feature	promise-with-resolvers	12	12
-feature	resizable-arraybuffer	0	12
+feature	resizable-arraybuffer	12	12
 feature	rest-parameters	384	384
 feature	super	2	2
 fail	built-ins/AsyncIteratorPrototype/Symbol.asyncIterator/return-val.js	sloppy
@@ -80,53 +80,5 @@ fail	built-ins/Promise/any/resolve-throws-iterator-return-is-not-callable.js	str
 fail	built-ins/Promise/race/resolve-throws-iterator-return-is-not-callable.js	sloppy
 fail	built-ins/Promise/race/resolve-throws-iterator-return-is-not-callable.js	strict
 fail	language/destructuring/binding/keyed-destructuring-property-reference-target-evaluation-order-with-bindings.js	sloppy
-fail	language/destructuring/binding/typedarray-backed-by-resizable-buffer.js	sloppy
-fail	language/destructuring/binding/typedarray-backed-by-resizable-buffer.js	strict
 fail	language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js	sloppy
 fail	language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js	strict
-fail	language/statements/for-of/float32array-mutate.js	sloppy
-fail	language/statements/for-of/float32array-mutate.js	strict
-fail	language/statements/for-of/float32array.js	sloppy
-fail	language/statements/for-of/float32array.js	strict
-fail	language/statements/for-of/float64array-mutate.js	sloppy
-fail	language/statements/for-of/float64array-mutate.js	strict
-fail	language/statements/for-of/float64array.js	sloppy
-fail	language/statements/for-of/float64array.js	strict
-fail	language/statements/for-of/int16array-mutate.js	sloppy
-fail	language/statements/for-of/int16array-mutate.js	strict
-fail	language/statements/for-of/int16array.js	sloppy
-fail	language/statements/for-of/int16array.js	strict
-fail	language/statements/for-of/int32array-mutate.js	sloppy
-fail	language/statements/for-of/int32array-mutate.js	strict
-fail	language/statements/for-of/int32array.js	sloppy
-fail	language/statements/for-of/int32array.js	strict
-fail	language/statements/for-of/int8array-mutate.js	sloppy
-fail	language/statements/for-of/int8array-mutate.js	strict
-fail	language/statements/for-of/int8array.js	sloppy
-fail	language/statements/for-of/int8array.js	strict
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-before-end.js	sloppy
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-before-end.js	strict
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-mid-iteration.js	sloppy
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-mid-iteration.js	strict
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-mid-iteration.js	sloppy
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-mid-iteration.js	strict
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-to-zero-mid-iteration.js	sloppy
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-to-zero-mid-iteration.js	strict
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer.js	sloppy
-fail	language/statements/for-of/typedarray-backed-by-resizable-buffer.js	strict
-fail	language/statements/for-of/uint16array-mutate.js	sloppy
-fail	language/statements/for-of/uint16array-mutate.js	strict
-fail	language/statements/for-of/uint16array.js	sloppy
-fail	language/statements/for-of/uint16array.js	strict
-fail	language/statements/for-of/uint32array-mutate.js	sloppy
-fail	language/statements/for-of/uint32array-mutate.js	strict
-fail	language/statements/for-of/uint32array.js	sloppy
-fail	language/statements/for-of/uint32array.js	strict
-fail	language/statements/for-of/uint8array-mutate.js	sloppy
-fail	language/statements/for-of/uint8array-mutate.js	strict
-fail	language/statements/for-of/uint8array.js	sloppy
-fail	language/statements/for-of/uint8array.js	strict
-fail	language/statements/for-of/uint8clampedarray-mutate.js	sloppy
-fail	language/statements/for-of/uint8clampedarray-mutate.js	strict
-fail	language/statements/for-of/uint8clampedarray.js	sloppy
-fail	language/statements/for-of/uint8clampedarray.js	strict

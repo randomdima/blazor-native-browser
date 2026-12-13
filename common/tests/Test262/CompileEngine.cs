@@ -214,7 +214,13 @@ sealed class CompileEngine : IEngine
             GC.Collect();
             return JsValue.Undefined;
         });
-        realm.Method(dollar262, "detachArrayBuffer", 1, (_, _) => throw JsException.TypeError("ArrayBuffer is not supported yet (JS8)"));
+        realm.Method(dollar262, "detachArrayBuffer", 1, (_, a) =>
+        {
+            if (a.Length == 0 || a[0].O is not ArrayBufferObject buffer)
+                throw JsException.TypeError("detachArrayBuffer: not an ArrayBuffer");
+            buffer.Detach();
+            return JsValue.Null;
+        });
         dollar262.FastSet("global", realm.GlobalObject);
         // $262.IsHTMLDDA: an [[IsHTMLDDA]] object, null when called with no argument or "" (test262 INTERPRETING.md).
         var dda = realm.Function("IsHTMLDDA", 0, (_, a) => a.Length == 0 || a[0].O is "" ? JsValue.Null : JsValue.Undefined);

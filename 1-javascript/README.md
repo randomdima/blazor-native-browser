@@ -16,7 +16,7 @@ From JS1: strict-mode ES5 with `let`/`const`, arrows, template literals and clas
 | `common/…Runtime/functions/` | function objects: built-in, bound, compiled (`ScriptFunction`, `FunctionCode`) |
 | `common/…Runtime/operations/` | what compiled code calls (`Op`: inline caches, operators, calls, classes, globals) |
 | `common/…Runtime/realm/` | the realm and its intrinsics, the job queue, modules (records, the host's `IModuleLoader`, namespaces) |
-| `common/…Runtime/builtins/` | the ECMAScript built-ins by area: `core/` (Object, Function, Symbol, Error, Reflect, Proxy, the globals), `indexed/` (Array), `text/` (String, JSON, RegExp), `numbers/` (Number, Math, Date), `collections/` (Map, Set, WeakMap, WeakSet), `control/` (iterators; from JS3 generators, Promise, async) |
+| `common/…Runtime/builtins/` | the ECMAScript built-ins by area: `core/` (Object, Function, Symbol, Error, Reflect, Proxy, the globals), `indexed/` (Array; the typed arrays, their ArrayBuffer and SharedArrayBuffer, DataView, Atomics), `text/` (String, JSON, RegExp), `numbers/` (Number, BigInt, Math, Date), `collections/` (Map, Set, WeakMap, WeakSet), `control/` (iterators; from JS3 generators, Promise, async) |
 | `common/…RegExp/` | `pattern/` (the pattern parser, the validator of every pattern: the tree, its sets final), `emit/` (the tree as a .NET pattern), `matching/` (`RegExpProgram`: the shared, tiered matcher; exact case-insensitive backreferences), `unicode/` (the generated tables, loaded at first use) |
 | `compiler/…Compiler/api/` | `ScriptCompiler` (compile, evaluate, install on a realm), a script's compilation unit |
 | `compiler/…Compiler/parsing/` | the lazy pre-parse over Acornima's tokenizer, skeletons |

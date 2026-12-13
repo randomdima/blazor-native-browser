@@ -437,6 +437,10 @@ public class JsObject
     /// proxy's own [[HasProperty]], [[Get]] or [[Set]] where it meets one, as OrdinaryGet calls the parent's.</summary>
     internal bool IsProxy => Shape == ProxyCore.ProxyShape;
 
+    /// <summary>A proxy or a typed array: a prototype walk hands over to its own [[HasProperty]], [[Get]] or [[Set]],
+    /// since a typed array answers every numeric key itself instead of passing it up the chain.</summary>
+    bool OwnsChainWalk => IsProxy || this is TypedArrayObject;
+
     public virtual bool HasProperty(object key)
     {
         for (JsObject o = this; ;)
@@ -446,7 +450,7 @@ public class JsObject
             o = o.GetPrototypeOf();
             if (o is null)
                 return false;
-            if (o.IsProxy)
+            if (o.OwnsChainWalk)
                 return o.HasProperty(key);
         }
     }
@@ -467,7 +471,7 @@ public class JsObject
             o = o.GetPrototypeOf();
             if (o is null)
                 return JsValue.Undefined;
-            if (o.IsProxy)
+            if (o.OwnsChainWalk)
                 return o.Get(key, receiver);
         }
     }
@@ -479,7 +483,7 @@ public class JsObject
     {
         for (JsObject o = this; o is not null; o = o.GetPrototypeOf())
         {
-            if (o != this && o.IsProxy)
+            if (o != this && o.OwnsChainWalk)
                 return o.Set(key, value, receiver);
             if (o.TryGetOwnSlot(key, out var current, out var flags))
             {

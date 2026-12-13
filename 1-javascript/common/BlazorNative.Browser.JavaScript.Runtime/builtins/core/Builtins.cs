@@ -23,6 +23,10 @@ static class Builtins
         RegExpBuiltins.Install(r);
         NumberBuiltins.Install(r);
         BigIntBuiltins.Install(r);
+        ArrayBufferBuiltins.Install(r);
+        TypedArrayBuiltins.Install(r);
+        DataViewBuiltins.Install(r);
+        AtomicsBuiltins.Install(r);
         MathBuiltins.Install(r);
         ErrorBuiltins.Install(r);
         JsonBuiltins.Install(r);
