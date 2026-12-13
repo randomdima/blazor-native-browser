@@ -1005,7 +1005,7 @@ xhr/send-sync-response-event-order.htm	XMLHttpRequest: The send() method: event 
 xhr/send-sync-timeout.htm	(harness)	OK
 xhr/send-sync-timeout.htm	XMLHttpRequest: timeout during sync send() should not run	PASS
 xhr/send-timeout-events.htm	(harness)	TIMEOUT
-xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	TIMEOUT
+xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	FAIL
 xhr/send-usp.any.js	(harness)	OK
 xhr/send-usp.any.js	Overall fetch with URLSearchParams	PASS
 xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (0)	FAIL
@@ -1401,7 +1401,10 @@ xhr/timeout-multiple-fetches.html	CORS preflights should not reset the timer	FAI
 xhr/timeout-sync.htm	(harness)	OK
 xhr/timeout-sync.htm	setting timeout attribute on sync request	PASS
 xhr/timeout-sync.htm	open() with async false when timeout is set	FAIL
-xhr/xhr-authorization-redirect.any.js	(harness)	ERROR
+xhr/xhr-authorization-redirect.any.js	(harness)	OK
+xhr/xhr-authorization-redirect.any.js	getAuthorizationHeaderValue - no redirection	FAIL
+xhr/xhr-authorization-redirect.any.js	getAuthorizationHeaderValue - same origin redirection	FAIL
+xhr/xhr-authorization-redirect.any.js	getAuthorizationHeaderValue - cross origin redirection	FAIL
 xhr/xhr-timeout-longtask.any.js	(harness)	OK
 xhr/xhr-timeout-longtask.any.js	Long tasks should not trigger load timeout	PASS
 xhr/xmlhttprequest-basic.htm	(harness)	OK

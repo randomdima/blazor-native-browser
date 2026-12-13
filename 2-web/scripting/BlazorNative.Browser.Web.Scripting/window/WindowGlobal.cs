@@ -263,10 +263,11 @@ internal sealed class WindowGlobal
     private void ReportValue(JsValue error, string filename)
     {
         string message = ConsoleBinding.UncaughtText(error);
-        // HTML's "in error reporting mode": an exception out of an error listener is not reported as another error event.
+        // HTML's "in error reporting mode": an exception out of an error listener is not reported as another error event
+        // at this global, but is unhandled, so a worker's still reaches its Worker object.
         if (_reporting)
         {
-            _console(ConsoleLevel.Error, "Uncaught " + message);
+            Unreported(message, filename);
             return;
         }
         bool notCancelled = true;
@@ -285,12 +286,16 @@ internal sealed class WindowGlobal
             _reporting = false;
         }
         if (notCancelled)
-        {
-            if (Unhandled != null)
-                Unhandled(message, filename);
-            else
-                _console(ConsoleLevel.Error, "Uncaught " + message);
-        }
+            Unreported(message, filename);
+    }
+
+    /// <summary>An exception no listener canceled: a worker's to its <c>Worker</c> object (<see cref="Unhandled"/>), a window's to the console.</summary>
+    private void Unreported(string message, string filename)
+    {
+        if (Unhandled != null)
+            Unhandled(message, filename);
+        else
+            _console(ConsoleLevel.Error, "Uncaught " + message);
     }
 
     private void TrackRejection(JsObject promise, PromiseRejectionOperation operation)

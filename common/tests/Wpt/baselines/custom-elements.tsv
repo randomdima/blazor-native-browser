@@ -13,7 +13,7 @@ custom-elements/CustomElementRegistry-getName.html	customElements.getName return
 custom-elements/CustomElementRegistry-getName.html	customElements.getName returns the name of the entry with the given customized built in constructor when there is a matching entry.	PASS
 custom-elements/CustomElementRegistry.html	(harness)	ERROR
 custom-elements/Document-createElement-customized-builtins.html	(harness)	OK
-custom-elements/Document-createElement-customized-builtins.html	document.createElement must create an instance of autonomous custom elements when it has is attribute	FAIL
+custom-elements/Document-createElement-customized-builtins.html	document.createElement must create an instance of autonomous custom elements when it has is attribute	PASS
 custom-elements/Document-createElement-customized-builtins.html	document.createElement()'s second argument is to be ignored when it's a string	PASS
 custom-elements/Document-createElement-customized-builtins.html	document.createElement must report an exception thrown by a custom built-in element constructor	PASS
 custom-elements/Document-createElement-customized-builtins.html	document.createElement with unknown "is" value should create "undefined" state element	FAIL
@@ -778,7 +778,7 @@ custom-elements/perform-microtask-checkpoint-before-construction.html	HTML parse
 custom-elements/perform-microtask-checkpoint-before-construction.html	HTML parser must perform a microtask checkpoint before constructing a custom element during the adoption agency algorithm	NOTRUN
 custom-elements/pseudo-class-defined-customized-builtins.html	(harness)	TIMEOUT
 custom-elements/pseudo-class-defined.html	(harness)	TIMEOUT
-custom-elements/pseudo-class-defined.html	this.matches(:defined) should not match during an upgrade	FAIL
+custom-elements/pseudo-class-defined.html	this.matches(:defined) should not match during an upgrade	PASS
 custom-elements/range-and-constructors.html	(harness)	OK
 custom-elements/range-and-constructors.html	Range.cloneContents should invoke constructor in tree order	FAIL
 custom-elements/range-and-constructors.html	Range.extractContents should invoke constructor in tree order	FAIL

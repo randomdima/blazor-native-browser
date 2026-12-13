@@ -45,7 +45,7 @@ workers/SharedWorker_dataUrl.html	Data URLs shared by same-origin SharedWorkers	
 workers/Worker-constructor-proto.any.js	(harness)	OK
 workers/Worker-constructor-proto.any.js	Tests that setting the proto of a built in constructor is not reset.	FAIL
 workers/Worker-creation-happens-in-parallel.https.html	(harness)	OK
-workers/Worker-creation-happens-in-parallel.https.html	Tests that creation of a "new Worker()" will occur in parallel	FAIL
+workers/Worker-creation-happens-in-parallel.https.html	Tests that creation of a "new Worker()" will occur in parallel	PASS
 workers/Worker-messageport.html	(harness)	OK
 workers/Worker-messageport.html	Test sending messages to workers with no port.	PASS
 workers/Worker-messageport.html	Test sending message to a worker on a port.	PASS
@@ -63,8 +63,8 @@ workers/Worker-multi-port.html	Test postMessage without sequence throws exceptio
 workers/Worker-multi-port.html	Test postMessage on channel with previous failed postMessage calls.	PASS
 workers/Worker-nested-importScripts-error.html	(harness)	OK
 workers/Worker-nested-importScripts-error.html	Tests that errors from the import scripts come from the expected file.	FAIL
-workers/Worker-postMessage-happens-in-parallel.https.html	(harness)	ERROR
-workers/Worker-postMessage-happens-in-parallel.https.html	Tests that calling "worker.postMessage()" will occur truly in parallel to the main JS thread	TIMEOUT
+workers/Worker-postMessage-happens-in-parallel.https.html	(harness)	OK
+workers/Worker-postMessage-happens-in-parallel.https.html	Tests that calling "worker.postMessage()" will occur truly in parallel to the main JS thread	PASS
 workers/Worker-simultaneous-errors.html	(harness)	OK
 workers/Worker-simultaneous-errors.html	Test simultaneous errors on workers.	PASS
 workers/Worker-structure-message.html	(harness)	OK
@@ -398,14 +398,14 @@ workers/interfaces/WorkerGlobalScope/location/setting-members.html	setting membe
 workers/interfaces/WorkerGlobalScope/location/worker-separate-file.html	(harness)	OK
 workers/interfaces/WorkerGlobalScope/location/worker-separate-file.html	location with a worker in separate file	PASS
 workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	(harness)	OK
-workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in worker initialization: classic: listener	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in worker initialization: classic: handler	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(function): classic: listener	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(function): classic: handler	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(string): classic: listener	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(string): classic: handler	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in message handler: classic: listener	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in message handler: classic: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in worker initialization: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in worker initialization: classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(function): classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(function): classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(string): classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(string): classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in message handler: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in message handler: classic: handler	PASS
 workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in worker initialization: module: listener	FAIL
 workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in worker initialization: module: handler	FAIL
 workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(function): module: listener	FAIL
@@ -417,17 +417,17 @@ workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in 
 workers/interfaces/WorkerGlobalScope/onerror/handled.html	(harness)	OK
 workers/interfaces/WorkerGlobalScope/onerror/handled.html	onerror, "handled"	FAIL
 workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	(harness)	OK
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in toplevel: classic: listener	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in toplevel: classic: handler	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-function: classic: listener	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-function: classic: handler	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-string: classic: listener	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-string: classic: handler	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onmessage: classic: listener	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onmessage: classic: handler	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onerror: classic: listener	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onerror: classic: handler	FAIL
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	(harness)	TIMEOUT
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in toplevel: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in toplevel: classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-function: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-function: classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-string: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-string: classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onmessage: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onmessage: classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onerror: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onerror: classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	(harness)	OK
 workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in toplevel: classic: listener	PASS
 workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in toplevel: classic: handler	PASS
 workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in setTimeout-function: classic: listener	PASS
@@ -436,8 +436,8 @@ workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Er
 workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in setTimeout-string: classic: handler	PASS
 workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in onmessage: classic: listener	PASS
 workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in onmessage: classic: handler	PASS
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in onerror: classic: listener	TIMEOUT
-workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in onerror: classic: handler	TIMEOUT
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in onerror: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in onerror: classic: handler	PASS
 workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	(harness)	OK
 workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in toplevel: module: listener	FAIL
 workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in toplevel: module: handler	FAIL
@@ -761,7 +761,7 @@ workers/opaque-origin.html	(harness)	TIMEOUT
 workers/postMessage_DataCloneErr.htm	(harness)	OK
 workers/postMessage_DataCloneErr.htm	 postMessage() with WorkerNavigator 	FAIL
 workers/postMessage_block.https.html	(harness)	OK
-workers/postMessage_block.https.html	postMessage and block	FAIL
+workers/postMessage_block.https.html	postMessage and block	PASS
 workers/postMessage_clone_port.htm	(harness)	OK
 workers/postMessage_clone_port.htm	 postMessage(): clone a port 	PASS
 workers/postMessage_clone_port_error.htm	(harness)	OK
