@@ -247,6 +247,8 @@ internal sealed class WindowGlobal
             case JsException js:
                 ReportValue(js.GetValue(_realm), "");
                 break;
+            case ScriptTerminatedException:
+                break;                                  // a worker terminated: its script stops, nothing to report
             case TimeoutException:
                 _console(ConsoleLevel.Error, "Uncaught: the script was stopped (" + e.Message + ")");
                 break;

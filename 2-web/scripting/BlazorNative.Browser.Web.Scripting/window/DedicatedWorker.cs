@@ -11,8 +11,10 @@ namespace BlazorNative.Browser.Web.Scripting;
 /// page's messages arrive as tasks.
 /// </summary>
 /// <remarks>
-/// A script that never returns keeps its thread: termination stops the loop between tasks, not a task running
-/// (Tech-Debt W21). Module workers (<c>type: "module"</c>) wait for modules in workers (W21).
+/// <c>terminate()</c> interrupts a script running in the worker (the engine's <c>Realm.RequestInterrupt</c>, an
+/// uncatchable <c>ScriptTerminatedException</c>), then stops its loop; the request is cleared once the script has stopped,
+/// as every realm takes a slow check path while one is outstanding. Module workers (<c>type: "module"</c>) wait for
+/// modules in workers (Tech-Debt W21).
 /// </remarks>
 internal sealed class DedicatedWorker : IWorkerAgent, IDomHost
 {
@@ -22,7 +24,7 @@ internal sealed class DedicatedWorker : IWorkerAgent, IDomHost
     private readonly CancellationTokenSource _fetches = new CancellationTokenSource();
     private readonly WorkerAgents _workers;
     private EventLoop _loop;
-    private Realm _realm;
+    private volatile Realm _realm;
     private WindowGlobal _global;
     private volatile bool _closing;
 
@@ -39,6 +41,8 @@ internal sealed class DedicatedWorker : IWorkerAgent, IDomHost
     /// <summary>On the worker's thread: the realm and global made, the script fetched and run, the port enabled.</summary>
     private void Run()
     {
+        if (_closing)
+            return;
         _loop = new EventLoop(_environment.Time);
         _realm = new Realm();
         ScriptCompiler.Install(_realm);
@@ -124,15 +128,18 @@ internal sealed class DedicatedWorker : IWorkerAgent, IDomHost
     public void Terminate()
     {
         _closing = true;
+        _realm?.RequestInterrupt();
         _thread.Post(Stop);
     }
 
+    /// <summary>On the worker's thread, after whatever ran there returned (or was interrupted): the loop stopped, the interrupt request cleared.</summary>
     private void Stop()
     {
         _fetches.Cancel();
         _workers.TerminateAll();
         _loop?.Dispose();
         _thread.Stop();
+        _realm?.ClearInterrupt();
         (_realm, _global) = (null, null);
     }
 

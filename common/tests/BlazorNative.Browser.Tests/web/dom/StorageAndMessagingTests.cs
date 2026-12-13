@@ -139,4 +139,35 @@ public sealed class StorageAndMessagingTests
         string log = page.Text("log.sort().join('|')");
         Assert.Equal("error true|missing error|{\"doubled\":42,\"name\":\"wk\",\"document\":\"undefined\",\"window\":\"undefined\",\"href\":\"/worker.js\"}", log);
     }
+    /// <summary>A SharedArrayBuffer is shared with a worker (its memory, not a copy), and <c>terminate()</c> stops a worker in an endless loop.</summary>
+    [Fact]
+    public async Task AWorkerSharesMemoryAndTerminateStopsItsLoop()
+    {
+        var files = new Dictionary<string, (string, int)>
+        {
+            ["spin.js"] = ("""
+                onmessage = e => {
+                    const counter = new Int32Array(e.data);
+                    postMessage('spinning');
+                    for (;;) Atomics.add(counter, 0, 1);
+                };
+                """, 0),
+        };
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body></body>", files);
+        await page.WaitForAsync("document.readyState === 'complete'");
+        page.Evaluate("""
+            window.shared = new SharedArrayBuffer(4);
+            window.counter = new Int32Array(shared);
+            window.spinner = new Worker('spin.js');
+            window.state = 'started';
+            spinner.onmessage = () => { state = 'spinning'; };
+            spinner.postMessage(shared);
+            """);
+        await page.WaitForAsync("state === 'spinning' && Atomics.load(counter, 0) > 1000");
+        page.Evaluate("spinner.terminate()");
+        await Task.Delay(300);
+        string stopped = page.Text("Atomics.load(counter, 0)");
+        await Task.Delay(300);
+        Assert.Equal(stopped, page.Text("Atomics.load(counter, 0)"));
+    }
 }

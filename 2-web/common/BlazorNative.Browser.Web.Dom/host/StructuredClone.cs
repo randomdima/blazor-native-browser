@@ -7,19 +7,18 @@ namespace BlazorNative.Browser.Web.Dom;
 /// StructuredSerializeWithTransfer and StructuredDeserializeWithTransfer (HTML §2.7.3–§2.7.7) for what a page keeps in
 /// its session history, passes to <c>structuredClone</c> and posts to ports and workers: primitives (BigInt included),
 /// their wrappers, dates, regular expressions, errors, arrays, plain objects, Maps and Sets, ArrayBuffers, typed arrays
-/// and DataViews, Blobs and Files, identity and cycles kept; ArrayBuffers and MessagePorts transferred. The serialized form
+/// and DataViews, Blobs and Files, identity and cycles kept; SharedArrayBuffers shared (their memory, not copied);
+/// ArrayBuffers and MessagePorts transferred. The serialized form
 /// holds no realm's objects, so it outlives the page that made it and crosses to a worker's thread.
 /// </summary>
 /// <remarks>
-/// Not yet: SharedArrayBuffer (the engine makes no shared buffer over an existing block; JS agent request), resizable
-/// buffers (cloned fixed). Functions, symbols and other platform objects throw <c>DataCloneError</c>. Maps and Sets are read
-/// and made through the realm's <c>Map</c> and <c>Set</c> globals: the engine's tables are internal to it.
+/// Not yet: resizable buffers (cloned fixed). Functions, symbols and other platform objects throw <c>DataCloneError</c>.
 /// </remarks>
 public static class StructuredClone
 {
     private sealed class Composite(Composite.Kinds kind)
     {
-        public enum Kinds { Object, Array, Date, Boxed, Error, RegExp, Map, Set, Buffer, View, Blob, Port }
+        public enum Kinds { Object, Array, Date, Boxed, Error, RegExp, Map, Set, Buffer, SharedBuffer, View, Blob, Port }
 
         public readonly Kinds Kind = kind;
         public readonly List<(string Key, object Value)> Properties = new List<(string, object)>();
@@ -31,6 +30,7 @@ public static class StructuredClone
         public Composite Buffer;
         public int Offset, Length;
         public BlobNative Blob;
+        public SharedMemory Shared;
         public TypedArrayKind? ViewKind;
 
         /// <summary>A transferred buffer's block, which its one deserialization takes as its own.</summary>
@@ -113,7 +113,7 @@ public static class StructuredClone
                 return memory[o] = new Composite(Composite.Kinds.RegExp) { Name = program.Source, Message = program.FlagsText };
             case ArrayBufferObject buffer:
                 if (buffer.IsShared)
-                    throw DomError.DataClone(dom, "A SharedArrayBuffer could not be cloned.");
+                    return memory[o] = new Composite(Composite.Kinds.SharedBuffer) { Shared = buffer.SharedMemory };
                 if (buffer.IsDetached)
                     throw DomError.DataClone(dom, "An ArrayBuffer is detached and could not be cloned.");
                 return memory[o] = new Composite(Composite.Kinds.Buffer) { Bytes = buffer.Bytes.ToArray() };
@@ -135,12 +135,12 @@ public static class StructuredClone
                     Message = Own(o, "message") is { } message ? Conversions.ToString(message) : null,
                 };
         }
-        switch (o.GetType().Name)
+        switch (o)
         {
-            case "MapObject":
-                return SerializeEntries(dom, o, new Composite(Composite.Kinds.Map), "Map", memory);
-            case "SetObject":
-                return SerializeEntries(dom, o, new Composite(Composite.Kinds.Set), "Set", memory);
+            case MapObject map:
+                return SerializeEntries(dom, o, new Composite(Composite.Kinds.Map), [.. map.Entries], memory);
+            case SetObject set:
+                return SerializeEntries(dom, o, new Composite(Composite.Kinds.Set), [.. set.Values.Select(v => (v, JsValue.Undefined))], memory);
         }
         var composite = memory[o] = new Composite(o is JsArray ? Composite.Kinds.Array : Composite.Kinds.Object);
         if (o is JsArray)
@@ -154,16 +154,9 @@ public static class StructuredClone
     }
 
     /// <summary>A Map's or Set's entries (§2.7.3 steps 18–19), copied first so serializing them cannot change what is walked.</summary>
-    private static Composite SerializeEntries(DomRealm dom, JsObject o, Composite c, string constructor, Dictionary<JsObject, Composite> memory)
+    private static Composite SerializeEntries(DomRealm dom, JsObject o, Composite c, (JsValue Key, JsValue Value)[] copied, Dictionary<JsObject, Composite> memory)
     {
         memory[o] = c;
-        var forEach = (JsFunction)((JsObject)((JsObject)dom.Realm.GlobalObject.Get(constructor).O).Get("prototype").O).Get("forEach").O;
-        var copied = new List<(JsValue, JsValue)>();
-        forEach.Call(new JsValue(o), [new JsValue(dom.Realm.Function("", 2, (_, a) =>
-        {
-            copied.Add((Realm.Arg(a, 1), Realm.Arg(a, 0)));
-            return JsValue.Undefined;
-        }))]);
         foreach ((JsValue key, JsValue value) in copied)
             c.Entries.Add((Serialize(dom, key, memory), c.Kind == Composite.Kinds.Map ? Serialize(dom, value, memory) : null));
         return c;
@@ -215,6 +208,9 @@ public static class StructuredClone
                 // A cloned block was copied when serialized; each deserialization (a history entry's, again and again) owns a copy of it.
                 o = c.Transferred ? ArrayBufferObject.Create(realm, c.Bytes) : ArrayBufferObject.Create(realm, c.Bytes.AsSpan());
                 break;
+            case Composite.Kinds.SharedBuffer:
+                o = ArrayBufferObject.CreateShared(realm, c.Shared);
+                break;
             case Composite.Kinds.View:
                 var buffer = (ArrayBufferObject)Deserialize(realm, dom, c.Buffer, ports, memory).O;
                 o = c.ViewKind is { } kind
@@ -231,17 +227,17 @@ public static class StructuredClone
                 break;
             case Composite.Kinds.Map:
             case Composite.Kinds.Set:
-                bool map = c.Kind == Composite.Kinds.Map;
-                o = Construct(realm, map ? "Map" : "Set");
+                MapObject madeMap = c.Kind == Composite.Kinds.Map ? MapObject.Create(realm) : null;
+                SetObject madeSet = madeMap == null ? SetObject.Create(realm) : null;
+                o = (JsObject)madeMap ?? madeSet;
                 memory[c] = o;
-                var add = (JsFunction)o.Get(map ? "set" : "add").O;
                 foreach ((object key, object value) in c.Entries)
                 {
                     JsValue k = Deserialize(realm, dom, key, ports, memory);
-                    if (map)
-                        add.Call(new JsValue(o), [k, Deserialize(realm, dom, value, ports, memory)]);
+                    if (madeMap != null)
+                        madeMap.Set(k, Deserialize(realm, dom, value, ports, memory));
                     else
-                        add.Call(new JsValue(o), [k]);
+                        madeSet.Add(k);
                 }
                 return new JsValue(o);
             default:
