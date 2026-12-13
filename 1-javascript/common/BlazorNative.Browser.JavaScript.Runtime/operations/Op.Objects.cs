@@ -119,6 +119,15 @@ public static partial class Op
     }
 
     /// <summary>A <c>function</c> closure: <c>length</c>, <c>name</c> and its own <c>prototype</c> object.</summary>
+    /// <summary>The hoisted function declarations of a scope whose bindings sit in one environment, made in a loop: a
+    /// bundle's module function declares thousands, and one call in its IL instead of each one's keeps the method
+    /// small enough to compile cheaply.</summary>
+    public static void HoistFunctions(FunctionCode[] codes, string[] names, int[] slots, JsValue[] parentEnv, JsValue[] target, Realm realm)
+    {
+        for (int i = 0; i < codes.Length; i++)
+            target[slots[i]] = MakeFunction(codes[i], parentEnv, realm, new JsValue(names[i]));
+    }
+
     public static JsValue MakeFunction(FunctionCode code, JsValue[] env, Realm realm, JsValue name)
     {
         var f = new ScriptFunction(FunctionShape(realm, code), realm, code, env);

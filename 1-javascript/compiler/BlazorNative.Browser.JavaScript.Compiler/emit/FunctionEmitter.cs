@@ -444,8 +444,24 @@ sealed partial class FunctionEmitter
 
     void HoistFunctions(Scope s)
     {
+        // Declarations whose bindings live in the scope's own environment: one helper call for them all.
+        var batch = s.Kind == ScopeKind.Script || s.EnvironmentLocal is null ? null
+            : s.HoistedFunctions.Where(fd => fd.Id.UserData is Binding { Captured: true, Slot: >= 0 } b && b.Scope == s).ToList();
+        if (batch is { Count: >= 4 })
+        {
+            EmitConstant(batch.Select(fd => ((FunctionInfo)fd.UserData).Code).ToArray());
+            EmitConstant(batch.Select(fd => fd.Id.Name).ToArray());
+            EmitConstant(batch.Select(fd => ((Binding)fd.Id.UserData).Slot).ToArray());
+            EmitParentEnvironment();
+            il.Emit(OpCodes.Ldloc, s.EnvironmentLocal);
+            LoadRealm();
+            Call(nameof(Op.HoistFunctions));
+        }
+        var batched = batch is { Count: >= 4 } ? batch.ToHashSet() : null;
         foreach (var fd in s.HoistedFunctions)
         {
+            if (batched is not null && batched.Contains(fd))
+                continue;
             var child = (FunctionInfo)fd.UserData;
             EmitClosure(child, new JsValue(fd.Id.Name));
             if (s.Kind == ScopeKind.Script)
