@@ -45,6 +45,7 @@ The project-wide docs sit at the root (Browser-Plan §4.5); a doc about one laye
 - **Legacy features stay** where real pages use them, on slow paths behind guards; features are not dropped to gain speed.
 - **The JavaScript target is ES2025** (Browser-Plan §2): nothing newer, built-in or syntax; test262 features beyond it are listed in `common/tests/test262-subsets/excluded-features.txt`.
 - **Target .NET 11 and use its latest features; prefer runtime and BCL facilities over our own** (Browser-Plan §1.1): what the runtime or BCL provides replaces our own code where it is as fast or faster; a workaround for an older runtime goes once it is no longer needed.
+- **Quality-of-life and situational items are low priority** (the user, 2026-12-13): a gap that only some pages or users meet, or that only improves comfort, is filed in Tech-Debt and not built now; a stage's work goes to what its gate and the target sites need.
 
 ## Relations to the other projects
 
