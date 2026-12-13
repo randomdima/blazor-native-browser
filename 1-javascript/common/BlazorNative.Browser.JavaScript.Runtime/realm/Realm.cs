@@ -41,6 +41,7 @@ public sealed partial class Realm
     public JsFunction ArrayProtoValues;
     /// <summary>%ArrayIteratorPrototype%.next as installed: a <c>for-of</c> over an array walks it directly while it is.</summary>
     public JsFunction ArrayIteratorNext;
+    public JsObject BigIntPrototype;
     public JsObject PromisePrototype, AsyncIteratorPrototype, AsyncFromSyncIteratorPrototype;
     /// <summary>%GeneratorFunction.prototype% and its <c>prototype</c> (%GeneratorPrototype%); the async and async
     /// generator kinds likewise.</summary>
@@ -132,6 +133,7 @@ public sealed partial class Realm
         null => NumberPrototype,
         string => StringPrototype,
         JsSymbol => SymbolPrototype,
+        JsBigInt => BigIntPrototype,
         _ when v.IsBoolean => BooleanPrototype,
         _ => throw JsException.TypeError($"Cannot convert {Conversions.ToDisplayString(v)} to object"),
     };

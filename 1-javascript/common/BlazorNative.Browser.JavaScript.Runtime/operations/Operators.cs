@@ -33,6 +33,8 @@ public static class Operators
     {
         if (ReferenceEquals(a.O, b.O))
             return a.O is not null;
+        if (a.O is JsBigInt bx)
+            return b.O is JsBigInt by && bx.Value == by.Value;
         return a.O is string x && b.O is string y && string.Equals(x, y);
     }
 
@@ -47,6 +49,17 @@ public static class Operators
                 return x.IsNullish && y.IsNullish || IsHtmlDda(x) || IsHtmlDda(y);
             if (SameType(x, y))
                 return StrictEquals(x, y);
+            if (x.O is JsBigInt || y.O is JsBigInt)
+            {
+                if (x.O is string || y.O is string)
+                {
+                    // BigInt and String: the string as a BigInt, not equal when it is not one.
+                    var parsed = JsBigInt.Parse((x.O as string) ?? (string)y.O);
+                    return parsed is not null && parsed.Value == ((x.O as JsBigInt) ?? (JsBigInt)y.O).Value;
+                }
+                if (x.O is null || y.O is null)
+                    return BigIntEqualsNumber(x.O as JsBigInt ?? (JsBigInt)y.O, x.O is null ? x.D : y.D);
+            }
             if (x.O is null && y.O is string ys)
                 return x.D == Conversions.StringToNumber(ys);
             if (x.O is string xs && y.O is null)
@@ -61,12 +74,12 @@ public static class Operators
                 y = new JsValue(Conversions.ToNumber(y));
                 continue;
             }
-            if ((x.O is null || x.O is string || x.O is JsSymbol) && y.O is JsObject)
+            if ((x.O is null || x.O is string || x.O is JsSymbol || x.O is JsBigInt) && y.O is JsObject)
             {
                 y = Conversions.ToPrimitive(y);
                 continue;
             }
-            if (x.O is JsObject && (y.O is null || y.O is string || y.O is JsSymbol))
+            if (x.O is JsObject && (y.O is null || y.O is string || y.O is JsSymbol || y.O is JsBigInt))
             {
                 x = Conversions.ToPrimitive(x);
                 continue;
@@ -81,6 +94,7 @@ public static class Operators
         null => y.O is null,
         string => y.O is string,
         JsSymbol => y.O is JsSymbol,
+        JsBigInt => y.O is JsBigInt,
         JsObject => y.O is JsObject,
         _ => y.IsBoolean,
     };
@@ -95,6 +109,7 @@ public static class Operators
         string => "string",
         JsSymbol => "symbol",
         JsObject o => o.Shape.HtmlDda ? "undefined" : o.IsCallable ? "function" : "object",
+        JsBigInt => "bigint",
         _ when v.IsUndefined => "undefined",
         _ when v.IsNull => "object",
         _ => "boolean",
@@ -124,6 +139,36 @@ public static class Operators
         return Math.Pow(b, e);
     }
 
+    /// <summary>A BigInt and a Number, equal by mathematical value (no rounding).</summary>
+    static bool BigIntEqualsNumber(JsBigInt b, double d) =>
+        double.IsFinite(d) && Math.Floor(d) == d && b.Value == new System.Numerics.BigInteger(d);
+
+    /// <summary>IsLessThan's BigInt cases: with a string parsed as a BigInt (undefined if it is not one), with a Number
+    /// compared by mathematical value.</summary>
+    static bool? BigIntLessThan(JsValue px, JsValue py)
+    {
+        if (px.O is string sx)
+            return JsBigInt.Parse(sx) is { } bx ? bx.Value < ((JsBigInt)py.O).Value : null;
+        if (py.O is string sy)
+            return JsBigInt.Parse(sy) is { } by ? ((JsBigInt)px.O).Value < by.Value : null;
+        var nx = Conversions.ToNumeric(px);
+        var ny = Conversions.ToNumeric(py);
+        if (nx.O is JsBigInt a && ny.O is JsBigInt b)
+            return a.Value < b.Value;
+        if (nx.O is JsBigInt left)
+            return double.IsNaN(ny.D) ? null : ny.D == double.PositiveInfinity || ny.D != double.NegativeInfinity && CompareBigIntNumber(left.Value, ny.D) < 0;
+        var right = (JsBigInt)ny.O;
+        return double.IsNaN(nx.D) ? null : nx.D == double.NegativeInfinity || nx.D != double.PositiveInfinity && CompareBigIntNumber(right.Value, nx.D) > 0;
+    }
+
+    /// <summary>The sign of b − d for a finite d, exactly.</summary>
+    static int CompareBigIntNumber(System.Numerics.BigInteger b, double d)
+    {
+        var floor = new System.Numerics.BigInteger(Math.Floor(d));
+        int c = b.CompareTo(floor);
+        return c != 0 ? c : Math.Floor(d) == d ? 0 : -1;
+    }
+
     /// <summary>IsLessThan (§7.2.13): true, false, or null for undefined (a NaN was involved).</summary>
     public static bool? LessThan(JsValue x, JsValue y, bool leftFirst)
     {
@@ -140,6 +185,8 @@ public static class Operators
         }
         if (px.O is string sx && py.O is string sy)
             return string.CompareOrdinal(sx, sy) < 0;
+        if (px.O is JsBigInt || py.O is JsBigInt)
+            return BigIntLessThan(px, py);
         double nx = Conversions.ToNumber(px), ny = Conversions.ToNumber(py);
         if (double.IsNaN(nx) || double.IsNaN(ny))
             return null;

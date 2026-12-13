@@ -22,6 +22,7 @@ static class Builtins
         StringBuiltins.Install(r);
         RegExpBuiltins.Install(r);
         NumberBuiltins.Install(r);
+        BigIntBuiltins.Install(r);
         MathBuiltins.Install(r);
         ErrorBuiltins.Install(r);
         JsonBuiltins.Install(r);

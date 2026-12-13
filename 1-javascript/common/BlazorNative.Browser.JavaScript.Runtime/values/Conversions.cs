@@ -21,6 +21,8 @@ public static class Conversions
             return false;
         if (o is string s)
             return s.Length != 0;
+        if (o is JsBigInt b)
+            return !b.Value.IsZero;
         // An [[IsHTMLDDA]] object (Annex B §B.3.6) is the one falsy object; the rest of the references are symbols.
         return o is JsSymbol || !System.Runtime.CompilerServices.Unsafe.As<JsObject>(o).Shape.HtmlDda;
     }
@@ -35,6 +37,7 @@ public static class Conversions
             case null: return v.D;
             case string s: return StringToNumber(s);
             case JsSymbol: throw JsException.TypeError("Cannot convert a Symbol value to a number");
+            case JsBigInt: throw JsException.TypeError("Cannot convert a BigInt value to a number");
             case JsObject: return ToNumber(ToPrimitive(v, PreferredType.Number));
         }
         if (ReferenceEquals(v.O, Tag.True))
@@ -44,8 +47,30 @@ public static class Conversions
         return double.NaN;
     }
 
-    /// <summary>ToNumeric: until BigInt exists, ToNumber.</summary>
-    public static JsValue ToNumeric(JsValue v) => v.O is null ? v : new JsValue(ToNumberSlow(v));
+    /// <summary>ToNumeric (§7.1.3): a Number or a BigInt.</summary>
+    public static JsValue ToNumeric(JsValue v)
+    {
+        if (v.O is null or JsBigInt)
+            return v;
+        var p = ToPrimitive(v, PreferredType.Number);
+        return p.O is JsBigInt ? p : new JsValue(ToNumber(p));
+    }
+
+    /// <summary>ToBigInt (§7.1.13).</summary>
+    public static JsBigInt ToBigInt(JsValue v)
+    {
+        var p = ToPrimitive(v, PreferredType.Number);
+        return p.O switch
+        {
+            JsBigInt b => b,
+            string s => JsBigInt.Parse(s) ?? throw JsException.SyntaxError($"Cannot convert {s} to a BigInt"),
+            null => throw JsException.TypeError($"Cannot convert {NumberToString(p.D)} to a BigInt"),
+            JsSymbol => throw JsException.TypeError("Cannot convert a Symbol value to a BigInt"),
+            _ when ReferenceEquals(p.O, Tag.True) => JsBigInt.One,
+            _ when ReferenceEquals(p.O, Tag.False) => JsBigInt.Zero,
+            _ => throw JsException.TypeError($"Cannot convert {ToDisplayString(p)} to a BigInt"),
+        };
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string ToString(JsValue v) => v.O as string ?? ToStringSlow(v);
@@ -57,6 +82,7 @@ public static class Conversions
             case null: return NumberToString(v.D);
             case string s: return s;
             case JsSymbol: throw JsException.TypeError("Cannot convert a Symbol value to a string");
+            case JsBigInt b: return b.ToString();
             case JsObject: return ToString(ToPrimitive(v, PreferredType.String));
             case Tag t: return t.Name;
         }
@@ -69,6 +95,7 @@ public static class Conversions
         null => NumberToString(v.D),
         string s => s,
         JsSymbol sym => sym.ToString(),
+        JsBigInt b => b + "n",
         ProxyFunction => "function",
         JsFunction f => $"function {(f.TryGetOwnSlot("name", out var n, out _) && n.IsString ? n.AsString : "")}",
         JsArray => "[object Array]",

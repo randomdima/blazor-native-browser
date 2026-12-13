@@ -9,14 +9,17 @@ namespace BlazorNative.Browser.JavaScript;
 /// toExponential and toPrecision come from the double's exact value (BigInteger), rounding half up as the spec says.</summary>
 static class NumberBuiltins
 {
+    /// <summary>Number(value)'s conversion of a numeric: a BigInt to the nearest Number.</summary>
+    static double NumericToNumber(JsValue n) => n.O is JsBigInt b ? b.ToDouble() : n.D;
+
     public static void Install(Realm r)
     {
         var proto = r.NumberPrototype = new PrimitiveObject(Shape.Root(r.ObjectPrototype, 0), 0.0);
         var ctor = r.NumberConstructor = r.Constructor("Number", 1, proto,
-            (_, a) => a.Length == 0 ? 0.0 : Conversions.ToNumber(Conversions.ToNumeric(a[0])),
+            (_, a) => a.Length == 0 ? 0.0 : NumericToNumber(Conversions.ToNumeric(a[0])),
             (a, nt) =>
             {
-                double n = a.Length == 0 ? 0.0 : Conversions.ToNumber(Conversions.ToNumeric(a[0]));
+                double n = a.Length == 0 ? 0.0 : NumericToNumber(Conversions.ToNumeric(a[0]));
                 var p = nt == r.NumberConstructor ? r.NumberPrototype : PrototypeFrom(nt, r, static realm => realm.NumberPrototype);
                 return new PrimitiveObject(Shape.Root(p, 0), n);
             });
