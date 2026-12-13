@@ -43,6 +43,45 @@ public static partial class Op
     public static JsValue ShiftRight(JsValue a, JsValue b) => a.O is null && b.O is null
         ? new JsValue(Conversions.DoubleToInt32(a.D) >> (Conversions.DoubleToInt32(b.D) & 31)) : Numeric(NumericOp.Sar, a, b);
 
+    // The same operators where the result is used as a Number: a BigInt result could only meet a Number or ToNumber
+    // there, a TypeError either way, so it is thrown here.
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double SubNumber(JsValue a, JsValue b) => a.O is null && b.O is null ? a.D - b.D : AsNumber(Numeric(NumericOp.Sub, a, b));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double MulNumber(JsValue a, JsValue b) => a.O is null && b.O is null ? a.D * b.D : AsNumber(Numeric(NumericOp.Mul, a, b));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double DivNumber(JsValue a, JsValue b) => a.O is null && b.O is null ? a.D / b.D : AsNumber(Numeric(NumericOp.Div, a, b));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double RemNumber(JsValue a, JsValue b) => a.O is null && b.O is null ? a.D % b.D : AsNumber(Numeric(NumericOp.Rem, a, b));
+
+    public static double ExpNumber(JsValue a, JsValue b) => AsNumber(Exp(a, b));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double BitAndNumber(JsValue a, JsValue b) => a.O is null && b.O is null
+        ? Conversions.DoubleToInt32(a.D) & Conversions.DoubleToInt32(b.D) : AsNumber(Numeric(NumericOp.And, a, b));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double BitOrNumber(JsValue a, JsValue b) => a.O is null && b.O is null
+        ? Conversions.DoubleToInt32(a.D) | Conversions.DoubleToInt32(b.D) : AsNumber(Numeric(NumericOp.Or, a, b));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double BitXorNumber(JsValue a, JsValue b) => a.O is null && b.O is null
+        ? Conversions.DoubleToInt32(a.D) ^ Conversions.DoubleToInt32(b.D) : AsNumber(Numeric(NumericOp.Xor, a, b));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double ShiftLeftNumber(JsValue a, JsValue b) => a.O is null && b.O is null
+        ? Conversions.DoubleToInt32(a.D) << (Conversions.DoubleToInt32(b.D) & 31) : AsNumber(Numeric(NumericOp.Shl, a, b));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double ShiftRightNumber(JsValue a, JsValue b) => a.O is null && b.O is null
+        ? Conversions.DoubleToInt32(a.D) >> (Conversions.DoubleToInt32(b.D) & 31) : AsNumber(Numeric(NumericOp.Sar, a, b));
+
+    static double AsNumber(JsValue v) => v.O is null ? v.D : throw JsException.TypeError("Cannot mix BigInt and other types, use explicit conversions");
+
     /// <summary>The general case: ToNumeric of each operand, in order, then the Number or the BigInt operation.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static JsValue Numeric(NumericOp op, JsValue a, JsValue b)

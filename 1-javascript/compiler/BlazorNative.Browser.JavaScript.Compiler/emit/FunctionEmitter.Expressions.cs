@@ -10,7 +10,20 @@ sealed partial class FunctionEmitter
 {
     void EmitValue(Expression e) => Convert(Emit(e), Kind.Value);
 
-    void EmitNumber(Expression e) => Convert(Emit(e), Kind.Number);
+    void EmitNumber(Expression e)
+    {
+        // An operator that may give a BigInt, used as a Number: the runtime's Number form throws for a BigInt result,
+        // which only a TypeError could have met here.
+        if (e is BinaryExpression { Operator: var op } be and not LogicalExpression && IsNumericOperator(op) && !IsNumeric(be.Left) && !IsNumeric(be.Right)
+            && !(spilled is not null && spilled.ContainsKey(e)) && !NeedsSpill(e))
+        {
+            EmitValue(be.Left);
+            EmitValue(be.Right);
+            Call(GenericOperator(op) + "Number");
+            return;
+        }
+        Convert(Emit(e), Kind.Number);
+    }
 
     void EmitBool(Expression e) => Convert(Emit(e), Kind.Bool);
 
@@ -105,8 +118,10 @@ sealed partial class FunctionEmitter
                 LoadRealm();
                 Call(nameof(Op.RegExpLiteral));
                 return Kind.Value;
-            case Literal:
-                throw new NotSupportedException("BigInt (JS8)");
+            case BigIntLiteral bi:
+                EmitConstant(new JsBigInt(bi.Value));
+                Call(nameof(Op.BigIntLiteral));
+                return Kind.Value;
             case TemplateLiteral t:
                 EmitTemplate(t);
                 return Kind.Value;
@@ -202,13 +217,38 @@ sealed partial class FunctionEmitter
         NumericLiteral => true,
         Identifier { UserData: Binding ib } when inlined is not null && inlined.TryGetValue(ib, out var arg) => arg.Kind == Kind.Number,
         Identifier { UserData: Binding { IsNumber: true } } => true,
-        UnaryExpression { Operator: Operator.UnaryNegation or Operator.UnaryPlus or Operator.BitwiseNot } and not UpdateExpression => true,
-        UpdateExpression => true,
-        BinaryExpression { Operator: Operator.Subtraction or Operator.Multiplication or Operator.Division or Operator.Remainder or Operator.Exponentiation
-            or Operator.BitwiseAnd or Operator.BitwiseOr or Operator.BitwiseXor or Operator.LeftShift or Operator.RightShift or Operator.UnsignedRightShift } => true,
+        UnaryExpression { Operator: Operator.UnaryPlus } and not UpdateExpression => true,
+        UnaryExpression { Operator: Operator.UnaryNegation or Operator.BitwiseNot } u and not UpdateExpression => IsNumeric(u.Argument),
+        UpdateExpression u => IsNumeric(u.Argument),
+        BinaryExpression { Operator: Operator.UnsignedRightShift } => true,
+        BinaryExpression b when IsNumericOperator(b.Operator) => IsNumeric(b.Left) || IsNumeric(b.Right),
         BinaryExpression { Operator: Operator.Addition } add and not LogicalExpression => IsNumeric(add.Left) && IsNumeric(add.Right),
         ConditionalExpression c => IsNumeric(c.Consequent) && IsNumeric(c.Alternate),
         _ => false,
+    };
+
+    /// <summary>
+    /// An arithmetic or bitwise operator other than <c>&gt;&gt;&gt;</c>: its result is a Number when either operand is one (a
+    /// BigInt beside it throws), else it may be a BigInt, so it is a value.
+    /// </summary>
+    internal static bool IsNumericOperator(Operator op) => op is Operator.Subtraction or Operator.Multiplication or Operator.Division
+        or Operator.Remainder or Operator.Exponentiation or Operator.BitwiseAnd or Operator.BitwiseOr or Operator.BitwiseXor
+        or Operator.LeftShift or Operator.RightShift;
+
+    /// <summary>The runtime's generic operator (Number or BigInt) for an arithmetic or bitwise operator or its compound
+    /// assignment.</summary>
+    static string GenericOperator(Operator op) => op switch
+    {
+        Operator.Subtraction or Operator.SubtractionAssignment => nameof(Op.Sub),
+        Operator.Multiplication or Operator.MultiplicationAssignment => nameof(Op.Mul),
+        Operator.Division or Operator.DivisionAssignment => nameof(Op.Div),
+        Operator.Remainder or Operator.RemainderAssignment => nameof(Op.Rem),
+        Operator.Exponentiation or Operator.ExponentiationAssignment => nameof(Op.Exp),
+        Operator.BitwiseAnd or Operator.BitwiseAndAssignment => nameof(Op.BitAnd),
+        Operator.BitwiseOr or Operator.BitwiseOrAssignment => nameof(Op.BitOr),
+        Operator.BitwiseXor or Operator.BitwiseXorAssignment => nameof(Op.BitXor),
+        Operator.LeftShift or Operator.LeftShiftAssignment => nameof(Op.ShiftLeft),
+        _ => nameof(Op.ShiftRight),
     };
 
     /// <summary>An expression with no side effects and no conversion of its own: its value can be computed later.</summary>
@@ -1092,6 +1132,10 @@ sealed partial class FunctionEmitter
     {
         switch (ue.Operator)
         {
+            case Operator.UnaryNegation when !IsNumeric(ue.Argument):
+                EmitValue(ue.Argument);
+                Call(nameof(Op.Negate));
+                return Kind.Value;
             case Operator.UnaryNegation:
                 EmitNumber(ue.Argument);
                 il.Emit(OpCodes.Neg);
@@ -1104,6 +1148,10 @@ sealed partial class FunctionEmitter
                 il.Emit(OpCodes.Ldc_I4_0);
                 il.Emit(OpCodes.Ceq);
                 return Kind.Bool;
+            case Operator.BitwiseNot when !IsNumeric(ue.Argument):
+                EmitValue(ue.Argument);
+                Call(nameof(Op.BitNot));
+                return Kind.Value;
             case Operator.BitwiseNot:
                 EmitInt32(ue.Argument);
                 il.Emit(OpCodes.Not);
@@ -1309,6 +1357,11 @@ sealed partial class FunctionEmitter
                 EmitValue(be.Left);
                 EmitValue(be.Right);
                 Call(nameof(Op.Add));
+                return Kind.Value;
+            case var op when IsNumericOperator(op) && !IsNumeric(be.Left) && !IsNumeric(be.Right):
+                EmitValue(be.Left);
+                EmitValue(be.Right);
+                Call(GenericOperator(op));
                 return Kind.Value;
             case Operator.Subtraction:
             case Operator.Multiplication:

@@ -42,6 +42,10 @@ public class CompilerTests
     [InlineData("var o = { p: 1, m() { return this === o; } }; var r; with (o) { r = [p, m()].join(); p = 2; } r + o.p", "1,true2")]
     [InlineData("(function () { var r = typeof f; { function f() {} } return r + typeof f; })()", "undefinedfunction")]
     [InlineData("(function () { 'use strict'; eval('var s = 1'); return typeof s; })()", "undefined")]
+    // BigInt through the operators whose operands are not known numbers: no numeric local may hold one.
+    [InlineData("function f(n) { var r = 1n; for (var i = 1n; i <= n; i++) r *= i; return r; } String(f(25n)) + typeof f(1n)", "15511210043330985984000000bigint")]
+    [InlineData("var a = 2n ** 64n, b = a - 1n; [b, -a, ~b, a >> 63n, b & 0xffn, typeof (a % 3n), 1 - 2].join()", "18446744073709551615,-18446744073709551616,-18446744073709551616,2,255,bigint,-1")]
+    [InlineData("var e; try { 1n + 1; } catch (x) { e = x.constructor.name; } e + (1n < 2) + (2n == 2) + (2n === 2)", "TypeErrortruetruefalse")]
     public void Runs(string source, string expected)
     {
         Assert.Equal(expected, Run(source, lazy: false));

@@ -405,6 +405,12 @@ sealed partial class FunctionEmitter
     /// <summary>The current value (of <paramref name="current"/> kind) on the stack, combined with the right side.</summary>
     Kind CompoundNumeric(Operator op, Kind current, Expression right)
     {
+        if (current == Kind.Value && op != Operator.UnsignedRightShiftAssignment && !IsNumeric(right))
+        {
+            EmitValue(right);
+            Call(GenericOperator(op));
+            return Kind.Value;
+        }
         if (current == Kind.Value)
         {
             var rk = Emit(right);
@@ -486,6 +492,8 @@ sealed partial class FunctionEmitter
 
     Kind EmitUpdate(UpdateExpression ue, bool want)
     {
+        if (!IsNumeric(ue.Argument))
+            return EmitGenericUpdate(ue, want);
         var r = EvaluateReference(ue.Argument);
         Convert(ReadReference(r), Kind.Number);
         var old = Temp(typeof(double));
@@ -507,5 +515,56 @@ sealed partial class FunctionEmitter
             il.Emit(OpCodes.Ldloc, old);
         Free(old);
         return Kind.Number;
+    }
+
+    /// <summary><c>++</c> or <c>--</c> of a value that may be a BigInt: a Number stepped inline, anything else through
+    /// ToNumeric and the step in its own type.</summary>
+    Kind EmitGenericUpdate(UpdateExpression ue, bool want)
+    {
+        var r = EvaluateReference(ue.Argument);
+        Convert(ReadReference(r), Kind.Value);
+        var value = Temp(typeof(JsValue));
+        var old = Temp(typeof(JsValue));
+        var slow = il.DefineLabel();
+        var join = il.DefineLabel();
+        bool keepOld = want && !ue.Prefix;
+        il.Emit(OpCodes.Stloc, value);
+        il.Emit(OpCodes.Ldloca, value);
+        il.Emit(OpCodes.Ldfld, R.O);
+        il.Emit(OpCodes.Brtrue, slow);
+        if (keepOld)
+        {
+            il.Emit(OpCodes.Ldloc, value);
+            il.Emit(OpCodes.Stloc, old);
+        }
+        il.Emit(OpCodes.Ldloca, value);
+        il.Emit(OpCodes.Ldfld, R.D);
+        il.Emit(OpCodes.Ldc_R8, 1.0);
+        il.Emit(ue.Operator == Operator.Increment ? OpCodes.Add : OpCodes.Sub);
+        il.Emit(OpCodes.Newobj, R.NumberValue);
+        il.Emit(OpCodes.Br, join);
+        il.MarkLabel(slow);
+        il.Emit(OpCodes.Ldloc, value);
+        Call(nameof(Op.ToNumericValue));
+        if (keepOld)
+        {
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Stloc, old);
+        }
+        il.Emit(ue.Operator == Operator.Increment ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_M1);
+        Call(nameof(Op.Step));
+        il.MarkLabel(join);
+        if (want && ue.Prefix)
+        {
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Stloc, old);
+        }
+        WriteReference(r, Kind.Value);
+        FreeReference(r);
+        if (want)
+            il.Emit(OpCodes.Ldloc, old);
+        Free(old);
+        Free(value);
+        return Kind.Value;
     }
 }

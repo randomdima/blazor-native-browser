@@ -79,10 +79,11 @@ static class NumericInference
     {
         NumericLiteral => true,
         Identifier { UserData: Binding { IsNumber: true } } => true,
-        UpdateExpression => true,
-        UnaryExpression { Operator: Operator.UnaryNegation or Operator.UnaryPlus or Operator.BitwiseNot } => true,
-        BinaryExpression { Operator: Operator.Subtraction or Operator.Multiplication or Operator.Division or Operator.Remainder or Operator.Exponentiation
-            or Operator.BitwiseAnd or Operator.BitwiseOr or Operator.BitwiseXor or Operator.LeftShift or Operator.RightShift or Operator.UnsignedRightShift } => true,
+        UpdateExpression u => IsNumeric(u.Argument),
+        UnaryExpression { Operator: Operator.UnaryPlus } => true,
+        UnaryExpression { Operator: Operator.UnaryNegation or Operator.BitwiseNot } u => IsNumeric(u.Argument),
+        BinaryExpression { Operator: Operator.UnsignedRightShift } => true,
+        BinaryExpression b when FunctionEmitter.IsNumericOperator(b.Operator) => IsNumeric(b.Left) || IsNumeric(b.Right),
         BinaryExpression { Operator: Operator.Addition } add and not LogicalExpression => IsNumeric(add.Left) && IsNumeric(add.Right),
         ConditionalExpression c => IsNumeric(c.Consequent) && IsNumeric(c.Alternate),
         _ => false,

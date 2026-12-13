@@ -127,6 +127,10 @@ public static class Operators
         var pb = Conversions.ToPrimitive(b);
         if (pa.O is string || pb.O is string)
             return new JsValue(string.Concat(Conversions.ToString(pa), Conversions.ToString(pb)));
+        if (pa.O is JsBigInt || pb.O is JsBigInt)
+            return pa.O is JsBigInt ba && pb.O is JsBigInt bb
+                ? JsBigInt.Of(ba.Value + bb.Value)
+                : throw JsException.TypeError("Cannot mix BigInt and other types, use explicit conversions");
         return new JsValue(Conversions.ToNumber(pa) + Conversions.ToNumber(pb));
     }
 
