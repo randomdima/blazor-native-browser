@@ -558,6 +558,18 @@ test262, the intl402 subset of what is built (`common/tests/test262-subsets/js8-
 - **A worker's error thrown from its own `onerror`** (found by the web-platform-tests here): HTML reports an exception out of an error listener as unhandled, so a worker's reaches its `Worker` object; the browser only logged it. `workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html` had timed out waiting for that second error since the page-load investigation's readable messages made its first assertions pass (its harness OK → TIMEOUT, unnoticed then). Fixed in `WindowGlobal.ReportValue`.
 - **Tests:** `-t:Test` green, 266 tests. The web-platform-tests lost nothing; gains recorded: `workers` 374 → 399 (the fix, and subtests that passed since earlier commits), `wp1` 3, `xhr` 1 and `custom-elements` 2 subtests that passed since earlier commits.
 
+**ReadyToRun, measured (2026-12-13; not the default).** The managed code around the JavaScript engine (the browser, Blazor Native, the BCL's paths first used in a load) is JIT-compiled as a page loads. Three builds of `ef716e8` were compared headless under the page-load profiler, two rounds alternated (load average 3–7): the build output (IL); `dotnet publish 3-browser/app/BlazorNative.Browser.App -c Release -r linux-x64 --self-contained false -p:PublishReadyToRun=true` (the browser's and Blazor Native's assemblies precompiled, 5.6 → 12.5 MiB, the shared framework as installed); and the same self-contained with `-p:UseAppHost=true -p:PublishReadyToRunComposite=true` (one composite image with the framework, 157 MiB). Crossgen2 came from the NuGet cache.
+
+| | GitHub shown | GitHub managed JIT (tier 0) | MDN shown | MDN managed JIT (tier 0) | first frame |
+|---|---|---|---|---|---|
+| IL | 17.2, 15.7 s | 4.4, 4.1 s (1.1, 1.0) | 3.46, 3.18 s | 1.05, 0.77 s (0.75, 0.64) | 434, 383 ms |
+| ReadyToRun | 16.3, 14.9 s | 4.6, 3.8 s (0.29, 0.26) | 2.93, 2.71 s | 0.48, 0.49 s (0.19, 0.17) | 253, 241 ms |
+| composite, self-contained | 13.7, 13.2 s | 3.6, 3.2 s (0.03, 0.03) | 2.46, 3.18 s | 0.27, 0.15 s (0.02, 0.02) | 154, 134 ms |
+
+- **What it removes:** the first, tier-0 compiles that a load waits for (GitHub's 1.0–1.1 s, MDN's 0.6–0.75 s); the BCL's generic instantiations over the browser's types stay tier 0 unless the framework is in the composite image. What remains of the managed JIT is tiered compilation's later tier-1 compiles of hot methods (precompiled code is re-compiled instrumented, then optimised), mostly on the background thread: with `DOTNET_TieredPGO=0` GitHub's managed JIT fell to 2.1 s (ReadyToRun) and 1.7 s (composite), shown in 15.4 and 13.6 s.
+- **On os.net:** a ReadyToRun assembly keeps its IL and metadata, and os.net's JIT host reads assemblies through ILC's type system and never runs the precompiled code (OS-Plan §3.13, ReadyToRun rejected); loading one there has not been run. The packages and os.net's image stay IL: ReadyToRun would be a publish option of the desktop browser only.
+- **Open, for a decision:** whether the desktop browser publishes ReadyToRun (a 0.5–1 s and 40% first-frame gain for 7 MiB) or composite self-contained (1.5–3 s on GitHub, but 157 MiB and its own runtime), and `TieredPGO`.
+
 ### Network
 
 | Stage | What | Gate |
