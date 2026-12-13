@@ -77,7 +77,7 @@ html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEXT status] The value attribute mismatches the pattern attribute	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEXT status] The value attribute mismatches the pattern attribute even when a subset matches	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEXT status] Invalid regular expression gets ignored	PASS
-html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEXT status] Invalid `v` regular expression gets ignored	FAIL
+html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEXT status] Invalid `v` regular expression gets ignored	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEXT status] The pattern attribute tries to escape a group	FAIL
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEXT status] The pattern attribute uses Unicode features	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEXT status] The value attribute matches JavaScript-specific regular expression	PASS
@@ -89,7 +89,7 @@ html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in SEARCH status] The value attribute mismatches the pattern attribute	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in SEARCH status] The value attribute mismatches the pattern attribute even when a subset matches	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in SEARCH status] Invalid regular expression gets ignored	PASS
-html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in SEARCH status] Invalid `v` regular expression gets ignored	FAIL
+html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in SEARCH status] Invalid `v` regular expression gets ignored	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in SEARCH status] The pattern attribute tries to escape a group	FAIL
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in SEARCH status] The pattern attribute uses Unicode features	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in SEARCH status] The value attribute matches JavaScript-specific regular expression	PASS
@@ -101,7 +101,7 @@ html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEL status] The value attribute mismatches the pattern attribute	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEL status] The value attribute mismatches the pattern attribute even when a subset matches	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEL status] Invalid regular expression gets ignored	PASS
-html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEL status] Invalid `v` regular expression gets ignored	FAIL
+html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEL status] Invalid `v` regular expression gets ignored	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEL status] The pattern attribute tries to escape a group	FAIL
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEL status] The pattern attribute uses Unicode features	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEL status] The value attribute matches JavaScript-specific regular expression	PASS
@@ -113,7 +113,7 @@ html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in URL status] The value attribute mismatches the pattern attribute	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in URL status] The value attribute mismatches the pattern attribute even when a subset matches	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in URL status] Invalid regular expression gets ignored	PASS
-html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in URL status] Invalid `v` regular expression gets ignored	FAIL
+html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in URL status] Invalid `v` regular expression gets ignored	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in URL status] The pattern attribute tries to escape a group	FAIL
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in URL status] The pattern attribute uses Unicode features	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in URL status] The value attribute matches JavaScript-specific regular expression	PASS
@@ -125,7 +125,7 @@ html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] The value attribute mismatches the pattern attribute	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] The value attribute mismatches the pattern attribute even when a subset matches	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] Invalid regular expression gets ignored	PASS
-html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] Invalid `v` regular expression gets ignored	FAIL
+html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] Invalid `v` regular expression gets ignored	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] The pattern attribute tries to escape a group	FAIL
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] The pattern attribute uses Unicode features	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] The value attribute matches JavaScript-specific regular expression	PASS
@@ -137,7 +137,7 @@ html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in PASSWORD status] The value attribute mismatches the pattern attribute	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in PASSWORD status] The value attribute mismatches the pattern attribute even when a subset matches	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in PASSWORD status] Invalid regular expression gets ignored	PASS
-html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in PASSWORD status] Invalid `v` regular expression gets ignored	FAIL
+html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in PASSWORD status] Invalid `v` regular expression gets ignored	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in PASSWORD status] The pattern attribute tries to escape a group	FAIL
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in PASSWORD status] The pattern attribute uses Unicode features	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in PASSWORD status] The value attribute matches JavaScript-specific regular expression	PASS
@@ -149,7 +149,7 @@ html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] The value attribute mismatches the pattern attribute, if multiple is present	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] The value attribute mismatches the pattern attribute even when a subset matches, if multiple is present	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] Invalid regular expression gets ignored, if multiple is present	PASS
-html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] Invalid `v` regular expression gets ignored, if multiple is present	FAIL
+html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] Invalid `v` regular expression gets ignored, if multiple is present	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] The pattern attribute tries to escape a group, if multiple is present	FAIL
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] The pattern attribute uses Unicode features, if multiple is present	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in EMAIL status] The value attribute matches JavaScript-specific regular expression, if multiple is present	PASS

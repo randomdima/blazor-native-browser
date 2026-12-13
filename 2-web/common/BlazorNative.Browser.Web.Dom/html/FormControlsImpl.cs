@@ -294,7 +294,7 @@ public static class HTMLInputElementImpl
 
     public static bool get_willValidate(DomRealm dom, Element self) => Validation.WillValidate(self);
     public static ValidityStateNative get_validity(DomRealm dom, Element self) => Validation.State(dom, self);
-    public static string get_validationMessage(DomRealm dom, Element self) => Validation.Message(self);
+    public static string get_validationMessage(DomRealm dom, Element self) => Validation.Message(dom, self);
     public static bool checkValidity(DomRealm dom, Element self) => Validation.CheckOne(dom, self, report: false);
     public static bool reportValidity(DomRealm dom, Element self) => Validation.CheckOne(dom, self, report: true);
     public static void setCustomValidity(DomRealm dom, Element self, string error) => Validation.SetCustom(self, error);
@@ -383,7 +383,7 @@ public static class HTMLTextAreaElementImpl
     public static Element get_form(DomRealm dom, Element self) => Forms.Owner(self);
     public static bool get_willValidate(DomRealm dom, Element self) => Validation.WillValidate(self);
     public static ValidityStateNative get_validity(DomRealm dom, Element self) => Validation.State(dom, self);
-    public static string get_validationMessage(DomRealm dom, Element self) => Validation.Message(self);
+    public static string get_validationMessage(DomRealm dom, Element self) => Validation.Message(dom, self);
     public static bool checkValidity(DomRealm dom, Element self) => Validation.CheckOne(dom, self, report: false);
     public static bool reportValidity(DomRealm dom, Element self) => Validation.CheckOne(dom, self, report: true);
     public static void setCustomValidity(DomRealm dom, Element self, string error) => Validation.SetCustom(self, error);
@@ -412,7 +412,7 @@ public static class HTMLButtonElementImpl
     public static void set_formMethod(DomRealm dom, Element self, string value) => self.SetAttribute("formmethod", value);
     public static bool get_willValidate(DomRealm dom, Element self) => Validation.WillValidate(self);
     public static ValidityStateNative get_validity(DomRealm dom, Element self) => Validation.State(dom, self);
-    public static string get_validationMessage(DomRealm dom, Element self) => Validation.Message(self);
+    public static string get_validationMessage(DomRealm dom, Element self) => Validation.Message(dom, self);
     public static bool checkValidity(DomRealm dom, Element self) => Validation.CheckOne(dom, self, report: false);
     public static bool reportValidity(DomRealm dom, Element self) => Validation.CheckOne(dom, self, report: true);
     public static void setCustomValidity(DomRealm dom, Element self, string error) => Validation.SetCustom(self, error);
@@ -487,7 +487,7 @@ public static class HTMLSelectElementImpl
     public static Element get_form(DomRealm dom, Element self) => Forms.Owner(self);
     public static bool get_willValidate(DomRealm dom, Element self) => Validation.WillValidate(self);
     public static ValidityStateNative get_validity(DomRealm dom, Element self) => Validation.State(dom, self);
-    public static string get_validationMessage(DomRealm dom, Element self) => Validation.Message(self);
+    public static string get_validationMessage(DomRealm dom, Element self) => Validation.Message(dom, self);
     public static bool checkValidity(DomRealm dom, Element self) => Validation.CheckOne(dom, self, report: false);
     public static bool reportValidity(DomRealm dom, Element self) => Validation.CheckOne(dom, self, report: true);
     public static void setCustomValidity(DomRealm dom, Element self, string error) => Validation.SetCustom(self, error);

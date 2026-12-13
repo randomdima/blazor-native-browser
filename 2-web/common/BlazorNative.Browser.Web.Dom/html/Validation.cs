@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using BlazorNative.Browser.JavaScript;
 using BlazorNative.Dom;
 
 namespace BlazorNative.Browser.Web.Dom;
@@ -54,24 +55,24 @@ public enum Invalid
 
 public static class ValidityStateImpl
 {
-    private static bool Has(ValidityStateNative self, Invalid flag) => (Validation.Check(self.Element) & flag) != 0;
+    private static bool Has(DomRealm dom, ValidityStateNative self, Invalid flag) => (Validation.Check(dom, self.Element) & flag) != 0;
 
-    public static bool get_valueMissing(DomRealm dom, ValidityStateNative self) => Has(self, Invalid.ValueMissing);
-    public static bool get_typeMismatch(DomRealm dom, ValidityStateNative self) => Has(self, Invalid.TypeMismatch);
-    public static bool get_patternMismatch(DomRealm dom, ValidityStateNative self) => Has(self, Invalid.PatternMismatch);
-    public static bool get_tooLong(DomRealm dom, ValidityStateNative self) => Has(self, Invalid.TooLong);
-    public static bool get_tooShort(DomRealm dom, ValidityStateNative self) => Has(self, Invalid.TooShort);
-    public static bool get_rangeUnderflow(DomRealm dom, ValidityStateNative self) => Has(self, Invalid.RangeUnderflow);
-    public static bool get_rangeOverflow(DomRealm dom, ValidityStateNative self) => Has(self, Invalid.RangeOverflow);
-    public static bool get_stepMismatch(DomRealm dom, ValidityStateNative self) => Has(self, Invalid.StepMismatch);
-    public static bool get_badInput(DomRealm dom, ValidityStateNative self) => Has(self, Invalid.BadInput);
-    public static bool get_customError(DomRealm dom, ValidityStateNative self) => Has(self, Invalid.CustomError);
-    public static bool get_valid(DomRealm dom, ValidityStateNative self) => Validation.Check(self.Element) == Invalid.None;
+    public static bool get_valueMissing(DomRealm dom, ValidityStateNative self) => Has(dom, self, Invalid.ValueMissing);
+    public static bool get_typeMismatch(DomRealm dom, ValidityStateNative self) => Has(dom, self, Invalid.TypeMismatch);
+    public static bool get_patternMismatch(DomRealm dom, ValidityStateNative self) => Has(dom, self, Invalid.PatternMismatch);
+    public static bool get_tooLong(DomRealm dom, ValidityStateNative self) => Has(dom, self, Invalid.TooLong);
+    public static bool get_tooShort(DomRealm dom, ValidityStateNative self) => Has(dom, self, Invalid.TooShort);
+    public static bool get_rangeUnderflow(DomRealm dom, ValidityStateNative self) => Has(dom, self, Invalid.RangeUnderflow);
+    public static bool get_rangeOverflow(DomRealm dom, ValidityStateNative self) => Has(dom, self, Invalid.RangeOverflow);
+    public static bool get_stepMismatch(DomRealm dom, ValidityStateNative self) => Has(dom, self, Invalid.StepMismatch);
+    public static bool get_badInput(DomRealm dom, ValidityStateNative self) => Has(dom, self, Invalid.BadInput);
+    public static bool get_customError(DomRealm dom, ValidityStateNative self) => Has(dom, self, Invalid.CustomError);
+    public static bool get_valid(DomRealm dom, ValidityStateNative self) => Validation.Check(dom, self.Element) == Invalid.None;
 }
 
 /// <summary>
 /// Constraint validation (HTML §4.10.20) as far as it is cheap: <c>required</c>, the email and URL types, <c>pattern</c>
-/// (through .NET's <see cref="Regex"/>, not ECMAScript's <c>v</c> mode), <c>minlength</c>/<c>maxlength</c> after a user
+/// (the realm's RegExp in <c>v</c> mode), <c>minlength</c>/<c>maxlength</c> after a user
 /// edit, a number's <c>min</c>, <c>max</c> and <c>step</c>, and custom errors; <c>invalid</c> events, and interactive
 /// validation without its bubble (the first invalid control is focused and its message logged).
 /// </summary>
@@ -116,7 +117,7 @@ public static partial class Validation
     private static bool ReadOnlyApplies(string type) => type is "text" or "search" or "url" or "tel" or "email" or "password" or "date" or "month" or "week" or "time" or "datetime-local" or "number";
 
     /// <summary>The states <paramref name="e"/> suffers from now.</summary>
-    public static Invalid Check(Element e)
+    public static Invalid Check(DomRealm dom, Element e)
     {
         Invalid flags = Invalid.None;
         if (ControlState.Find(e) is { CustomError.Length: > 0 })
@@ -124,7 +125,7 @@ public static partial class Validation
         switch (Forms.Local(e))
         {
             case "input":
-                flags |= CheckInput(e);
+                flags |= CheckInput(dom, e);
                 break;
             case "textarea":
                 string text = HTMLTextAreaElementImpl.get_value(null, e);
@@ -142,7 +143,7 @@ public static partial class Validation
 
     private static bool Mutable(Element e) => !Forms.IsDisabled(e) && e.GetAttribute("readonly") == null;
 
-    private static Invalid CheckInput(Element e)
+    private static Invalid CheckInput(DomRealm dom, Element e)
     {
         string type = FormControlsImpl.InputType(e);
         string value = HTMLInputElementImpl.get_value(null, e);
@@ -167,7 +168,7 @@ public static partial class Validation
             flags |= Invalid.TypeMismatch;
         if (type == "url" && !Uri.TryCreate(value, UriKind.Absolute, out _))
             flags |= Invalid.TypeMismatch;
-        if (TextTypes.Contains(type) && e.GetAttribute("pattern") is { } pattern && !MatchesPattern(pattern, value, type == "email" && e.GetAttribute("multiple") != null))
+        if (TextTypes.Contains(type) && e.GetAttribute("pattern") is { } pattern && !MatchesPattern(dom, pattern, value, type == "email" && e.GetAttribute("multiple") != null))
             flags |= Invalid.PatternMismatch;
         if (TextTypes.Contains(type))
             flags |= Lengths(e, value);
@@ -222,18 +223,34 @@ public static partial class Validation
     /// <summary>A valid e-mail address (§4.10.5.1.5): the specification's own pattern.</summary>
     private static bool IsEmail(string value) => EmailPattern().IsMatch(value);
 
-    private static bool MatchesPattern(string pattern, string value, bool multiple)
+    /// <summary>
+    /// The pattern constraint (§4.10.5.3.6): the value, or each of a multiple e-mail field's values, matches
+    /// <c>^(?:pattern)$</c> compiled by the realm's RegExp with the <c>v</c> flag; a pattern that does not compile constrains nothing.
+    /// </summary>
+    private static bool MatchesPattern(DomRealm dom, string pattern, string value, bool multiple)
     {
-        Regex regex;
-        try
-        {
-            regex = new Regex("^(?:" + pattern + ")$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
-        }
-        catch (ArgumentException)
-        {
+        if (dom?.Realm.RegExpConstructor is not { } ctor)
             return true;
+        if (!dom.Patterns.TryGetValue(pattern, out JsObject regex))
+        {
+            try
+            {
+                regex = ctor.Construct([new JsValue("^(?:" + pattern + ")$"), new JsValue("v")], ctor);
+            }
+            catch (JsException)
+            {
+                regex = null;
+            }
+            dom.Patterns[pattern] = regex;
         }
-        return multiple ? value.Split(',').All(v => regex.IsMatch(v.Trim(Ascii.WhiteSpace))) : regex.IsMatch(value);
+        if (regex == null || regex.Get("test").O is not JsFunction test)
+            return true;
+        bool Matches(string v)
+        {
+            regex.Set("lastIndex", new JsValue(0.0), new JsValue(regex));
+            return Conversions.ToBoolean(test.Call1(new JsValue(regex), new JsValue(v)));
+        }
+        return multiple ? value.Split(',').All(v => Matches(v.Trim(Ascii.WhiteSpace))) : Matches(value);
     }
 
     /// <summary>A required radio button's group has none checked (§4.10.5.1.18): its group is the same name within the same form owner and tree.</summary>
@@ -267,11 +284,11 @@ public static partial class Validation
     }
 
     /// <summary>validationMessage (§4.10.20.3): empty when it will not validate or is valid; the custom message first.</summary>
-    public static string Message(Element e)
+    public static string Message(DomRealm dom, Element e)
     {
         if (!WillValidate(e))
             return "";
-        Invalid flags = Check(e);
+        Invalid flags = Check(dom, e);
         if ((flags & Invalid.CustomError) != 0)
             return ControlState.Find(e).CustomError;
         return flags switch
@@ -291,7 +308,7 @@ public static partial class Validation
     /// <summary>checkValidity (§4.10.20.3): a candidate that suffers from a state fires a cancelable <c>invalid</c> and is false.</summary>
     public static bool CheckOne(DomRealm dom, Element e, bool report)
     {
-        if (!WillValidate(e) || Check(e) == Invalid.None)
+        if (!WillValidate(e) || Check(dom, e) == Invalid.None)
             return true;
         bool shown = UiEvents.Fire(dom, e, "invalid", cancelable: true);
         if (report && shown)
@@ -305,7 +322,7 @@ public static partial class Validation
         var invalid = new List<Element>();
         foreach (Element e in Forms.ListedOf(form))
         {
-            if (Forms.IsSubmittable(e) && WillValidate(e) && Check(e) != Invalid.None)
+            if (Forms.IsSubmittable(e) && WillValidate(e) && Check(dom, e) != Invalid.None)
                 invalid.Add(e);
         }
         Element first = null;
@@ -324,7 +341,7 @@ public static partial class Validation
     {
         if (e.IsConnected)
             HTMLOrSVGOrMathMLElementImpl.focus(dom, e, new Dict_FocusOptions());
-        dom.Host?.Warn($"{Forms.Local(e)}{(e.GetAttribute(KnownAtoms.Name) is { } n ? $" '{n}'" : "")}: {Message(e)}");
+        dom.Host?.Warn($"{Forms.Local(e)}{(e.GetAttribute(KnownAtoms.Name) is { } n ? $" '{n}'" : "")}: {Message(dom, e)}");
     }
 
     [GeneratedRegex(@"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")]

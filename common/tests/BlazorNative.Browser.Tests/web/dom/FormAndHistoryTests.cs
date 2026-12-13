@@ -136,6 +136,20 @@ public sealed class FormAndHistoryTests
             """));
     }
 
+    /// <summary>A pattern is the realm's RegExp in <c>v</c> mode (HTML §4.10.5.3.6): set operations work, and a pattern invalid there constrains nothing.</summary>
+    [Fact]
+    public async Task APatternIsCompiledInVMode()
+    {
+        using TestPage page = await LoadedAsync("<!DOCTYPE html><body><input id=a pattern='[\\p{L}--[a-z]]+'><input id=b pattern='[a-z-]+'></body>");
+        Assert.Equal("false|true|false", page.Text("""
+            var a = document.getElementById('a'), b = document.getElementById('b'), r = [];
+            a.value = 'ÄB'; r.push(a.validity.patternMismatch);
+            a.value = 'ab'; r.push(a.validity.patternMismatch);
+            b.value = '!!'; r.push(b.validity.patternMismatch);
+            r.join('|')
+            """));
+    }
+
     [Fact]
     public async Task ASubmitButtonPostsTheEntryListUrlEncoded()
     {

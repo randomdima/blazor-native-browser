@@ -116,6 +116,9 @@ public sealed class DomRealm
     /// <summary>Checkboxes made indeterminate by script (§4.10.5.4); held weakly.</summary>
     internal readonly WeakSet<Element> Indeterminate = new WeakSet<Element>();
 
+    /// <summary>Compiled <c>pattern</c> attributes by their text (null for one that does not compile).</summary>
+    internal readonly Dictionary<string, JsObject> Patterns = new Dictionary<string, JsObject>(StringComparer.Ordinal);
+
     /// <summary>Wrappers made, for the measurements (Browser-Plan WP2's results).</summary>
     public long WrappersMade;
 
