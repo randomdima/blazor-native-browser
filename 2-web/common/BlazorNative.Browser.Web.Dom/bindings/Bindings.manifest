@@ -22,12 +22,13 @@ mixin ElementCSSInlineStyle native=BlazorNative.Dom.Element
 mixin HTMLOrSVGOrMathMLElement native=BlazorNative.Dom.Element
 mixin HTMLHyperlinkElementUtils native=BlazorNative.Dom.Element
 mixin HyperlinkElementUtils native=BlazorNative.Dom.Element
+mixin Body native=BodyNative
 
 # ---- the DOM standard
 interface DOMException native=DomExceptionNative members=constructor,name,message,code
 interface EventTarget native=target members=constructor,addEventListener,removeEventListener,dispatchEvent
 interface AbortController native=AbortControllerNative
-interface AbortSignal native=AbortSignalNative members=abort,aborted,reason,throwIfAborted,onabort
+interface AbortSignal native=AbortSignalNative
 interface Event native=EventNative
 interface CustomEvent native=CustomEventNative
 interface Node native=BlazorNative.Dom.Node
@@ -56,6 +57,8 @@ interface HTMLHeadElement native=BlazorNative.Dom.Element
 interface HTMLBodyElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLTitleElement native=BlazorNative.Dom.Element members=text
 interface HTMLMetaElement native=BlazorNative.Dom.Element members=reflect
+interface HTMLBaseElement native=BlazorNative.Dom.Element members=reflect,href
+interface HTMLAreaElement native=BlazorNative.Dom.Element members=reflect,href,protocol,username,password,host,hostname,port,pathname,search,hash,origin
 interface HTMLLinkElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLStyleElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLScriptElement native=BlazorNative.Dom.Element members=reflect,src,text
@@ -70,7 +73,7 @@ interface HTMLUListElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLOListElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLLIElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLDListElement native=BlazorNative.Dom.Element members=reflect
-interface HTMLAnchorElement native=BlazorNative.Dom.Element members=reflect,text,href,protocol,host,hostname,port,pathname,search,hash,origin
+interface HTMLAnchorElement native=BlazorNative.Dom.Element members=reflect,text,href,protocol,username,password,host,hostname,port,pathname,search,hash,origin
 interface HTMLImageElement native=BlazorNative.Dom.Element members=reflect,width,height,naturalWidth,naturalHeight,complete
 interface HTMLIFrameElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLFormElement native=BlazorNative.Dom.Element
@@ -95,7 +98,7 @@ interface HTMLSlotElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLCanvasElement native=BlazorNative.Dom.Element members=width,height
 interface DOMStringMap native=DOMStringMapNative
 interface DOMParser native=DomParserNative
-interface Window native=global specs=html,dom,cssom-1,cssom-view-1,pointerevents4 members=document,location,history,structuredClone,getComputedStyle,innerWidth,innerHeight,scrollX,scrollY,pageXOffset,pageYOffset,devicePixelRatio,scroll,scrollTo,scrollBy,event,handlers,name,length,frameElement,opener,closed,focus,blur
+interface Window native=global specs=html,dom,cssom-1,cssom-view-1,pointerevents4,fetch members=document,location,history,structuredClone,fetch,getComputedStyle,innerWidth,innerHeight,scrollX,scrollY,pageXOffset,pageYOffset,devicePixelRatio,scroll,scrollTo,scrollBy,event,handlers,name,length,frameElement,opener,closed,focus,blur
 interface ErrorEvent native=ErrorEventNative
 interface PromiseRejectionEvent native=PromiseRejectionEventNative
 interface HashChangeEvent native=HashChangeEventNative
@@ -123,3 +126,15 @@ interface DOMRectList native=DomRectListNative
 reflect Element.id id
 reflect Element.className class
 reflect Element.slot slot
+
+# ---- WP4a: URL, fetch and XMLHttpRequest with text bodies (binary bodies, Blob and streams wait for JS8: WP4b)
+interface URL native=UrlNative
+interface URLSearchParams native=UrlSearchParamsNative
+interface Headers native=HeadersNative
+interface Request native=RequestNative skip=body,arrayBuffer,blob,bytes,textStream,duplex
+interface Response native=ResponseNative skip=body,arrayBuffer,blob,bytes,textStream
+interface FormData native=FormDataNative
+interface XMLHttpRequestEventTarget native=XhrTargetNative
+interface XMLHttpRequestUpload native=XhrTargetNative
+interface XMLHttpRequest native=XhrNative
+interface ProgressEvent native=ProgressEventNative

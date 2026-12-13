@@ -44,6 +44,9 @@ public interface IDomHost
     /// <summary>Scrolls <paramref name="target"/> to the top of the view and makes it the <c>:target</c>, or scrolls the view to its top for null.</summary>
     void RevealFragment(Element target);
 
+    /// <summary>What fetches for the page's <c>fetch</c> and <c>XMLHttpRequest</c>; null for none (they fail as network errors).</summary>
+    IFetcher Fetcher => null;
+
     /// <summary>A warning for the page's console (a control that failed validation).</summary>
     void Warn(string message)
     {
@@ -168,17 +171,23 @@ public sealed class DomRealm
 
     public DocumentState StateOf(Document document) => _documents.GetValue(document, static _ => new DocumentState());
 
-    /// <summary>The document's base URL (HTML §2.4.1): its first <c>base</c> with an <c>href</c>, else its URL.</summary>
-    public Uri BaseUrl(Document document)
+    /// <summary>
+    /// The document's base URL (HTML §2.4.1): its first <c>base</c> with an <c>href</c>, parsed against the document's URL
+    /// by the URL Standard's parser (its frozen base URL), else the document's URL.
+    /// </summary>
+    public BlazorNative.Browser.Web.Url.WebUrl BaseWebUrl(Document document)
     {
-        Uri url = StateOf(document).Url;
+        var url = BlazorNative.Browser.Web.Url.WebUrl.Parse(StateOf(document).Url.AbsoluteUri);
         for (Element e = SelectorQuery.Next(document, document); e != null; e = SelectorQuery.Next(e, document))
         {
             if (e.Tag == KnownAtoms.Base && e.Namespace == ElementNamespace.Html && e.GetAttribute(KnownAtoms.Href) is { } href)
-                return Uri.TryCreate(url, href.Trim(), out Uri based) ? based : url;
+                return BlazorNative.Browser.Web.Url.WebUrl.Parse(href, url) is { } based && based.Scheme is not ("data" or "javascript") ? based : url;
         }
         return url;
     }
+
+    /// <summary>The base URL as .NET's <see cref="Uri"/>, for what the network and navigation take; the document's URL when .NET cannot represent it.</summary>
+    public Uri BaseUrl(Document document) => BaseWebUrl(document)?.ToUri() ?? StateOf(document).Url;
 
     public void ReportException(Exception e)
     {

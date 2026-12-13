@@ -118,6 +118,17 @@ public static class Geometry
 
     public static (double X, double Y) TargetOrigin(DomRealm dom, JsObject target)
         => target is PlatformObject { Native: Element e } && BoundingBox(dom, e) is { } r ? (r.X, r.Y) : default;
+
+    /// <summary>Runs an instant scroll and gives the promise of its ScrollResult (CSSOM View §4), resolved: never interrupted.</summary>
+    public static JsValue Scrolled(DomRealm dom, Action scroll)
+    {
+        scroll();
+        PromiseCapability capability = Promises.NewPromiseCapability(dom.Realm);
+        JsObject result = dom.Realm.NewObject();
+        result.CreateDataProperty("interrupted", JsValue.False);
+        capability.Resolve(new JsValue(result));
+        return new JsValue(capability.Promise);
+    }
 }
 
 /// <summary>A <c>DOMRect</c> or <c>DOMRectReadOnly</c> (Geometry §4).</summary>
@@ -177,4 +188,5 @@ public static class DOMRectListImpl
 {
     public static uint get_length(DomRealm dom, DomRectListNative self) => (uint)self.Rects.Count;
     public static DomRectNative item(DomRealm dom, DomRectListNative self, uint index) => index < self.Rects.Count ? self.Rects[(int)index] : null;
+
 }

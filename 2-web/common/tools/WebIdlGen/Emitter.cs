@@ -199,13 +199,17 @@ sealed class Emitter
 
         foreach (IGrouping<(string, bool), Member> ops in members.Where(m => m.Kind == "operation" && !string.IsNullOrEmpty(m.Name)).GroupBy(m => (m.Name, m.Special == "static")))
         {
-            List<Member> overloads = ops.ToList();
-            string why = overloads.SelectMany(o => o.Args.Select(x => _types.Unsupported(x.Type)).Append(_types.Unsupported(o.Type))).FirstOrDefault(x => x != null);
-            if (why != null)
+            // An overload over a type not bound (FormData.append's Blob) is left out; the operation goes only when none is left.
+            string OverloadWhy(Member o) => o.Args.Select(x => _types.Unsupported(x.Type)).Append(_types.Unsupported(o.Type)).FirstOrDefault(x => x != null);
+            List<Member> all = ops.ToList();
+            List<Member> overloads = all.Where(o => OverloadWhy(o) == null).ToList();
+            if (overloads.Count == 0)
             {
-                Skip(b, overloads[0], why);
+                Skip(b, all[0], OverloadWhy(all[0]));
                 continue;
             }
+            foreach (Member left in all.Where(o => OverloadWhy(o) != null))
+                _report.AppendLine($"- {b.Name}.{left.Name}: an overload skipped, {OverloadWhy(left)}");
             bool isStatic = ops.Key.Item2;
             int length = overloads.Min(o => o.Args.TakeWhile(x => !x.Optional && !x.Variadic).Count());
             string method = (isStatic ? "Static_" : "Op_") + Id(ops.Key.Item1);
@@ -229,6 +233,14 @@ sealed class Emitter
 
         foreach (Member m in members.Where(m => m.Kind is "iterable" or "maplike" or "setlike" or "async_iterable"))
         {
+            if (m.Kind == "iterable" && m.IterableArity == 2)
+            {
+                // A pair iterator (Web IDL §3.7.10): the hand-written Pairs gives the current list, read at each step.
+                install.AppendLine($"        Host.PairIterable(dom, proto, \"{b.Name}\", static (dom, self) => {Impl(b, null)}.Pairs(dom, ({b.Native})self.Native), Id, Depth);");
+                _impl++;
+                _members++;
+                continue;
+            }
             bool indexed = m.Kind == "iterable" && m.Type == null && _model.MembersOf(def, b.Specs).Any(x => x.Special == "getter" && x.Args.Count == 1 && _model.Resolve(x.Args[0].Type).Name == "unsigned long");
             if (indexed || (m.Kind == "iterable" && _model.MembersOf(def, b.Specs).Any(x => x.Special == "getter" && x.Args.Count == 1 && _model.Resolve(x.Args[0].Type).Name == "unsigned long")))
             {
@@ -457,7 +469,8 @@ sealed class Emitter
                 else if (a.Optional)
                 {
                     string type = a.Default == null && _types.IsValueType(t) ? _types.ClrType(t) + "?" : _types.ClrType(t);
-                    string missing = a.Default is { } d ? _types.DefaultValue(t, d, argWhere) : t.Union ? $"new {type} {{ Which = -2 }}" : $"({type})default";
+                    // A missing optional `any` is undefined, not default(JsValue), which is the number 0.
+                    string missing = a.Default is { } d ? _types.DefaultValue(t, d, argWhere) : t.Union ? $"new {type} {{ Which = -2 }}" : type == "JsValue" ? "JsValue.Undefined" : $"({type})default";
                     body.AppendLine($"        {type} {v} = {i} < args.Length && !args[{i}].IsUndefined ? {_types.Convert(t, $"args[{i}]", argWhere, a.ExtAttrs)} : {missing};");
                 }
                 else
@@ -466,9 +479,12 @@ sealed class Emitter
             }
             string call = $"{Impl(b, o)}.{(isStatic ? "static_" : "")}{Id(name)}({string.Join(", ", callArgs)})";
             IdlType ret = _types.Norm(o.Type);
-            // A Promise-returning member (CSSOM View's scrolls) returns undefined until the bindings make promises (Tech-Debt W13).
-            bool none = ret.Name == "undefined" || ret.Generic == "Promise";
-            body.AppendLine(none ? $"        {call};\n        return JsValue.Undefined;\n    }}\n" : $"        return {_types.ToJs(ret, call)};\n    }}\n");
+            // A Promise<undefined> member (CSSOM View's scrolls) returns undefined until those make promises (Tech-Debt W13); any
+            // other Promise member's hand-written code returns the promise, and an exception becomes its rejection (Web IDL §3.6.8).
+            bool promise = ret.Generic == "Promise" && _model.Resolve(ret.Sub[0]).Name != "undefined";
+            bool none = ret.Name == "undefined" || ret.Generic == "Promise" && !promise;
+            body.AppendLine(promise ? $"        try\n        {{\n            return {call};\n        }}\n        catch (JsException e)\n        {{\n            return Idl.Rejected(dom, e);\n        }}\n    }}\n"
+                : none ? $"        {call};\n        return JsValue.Undefined;\n    }}\n" : $"        return {_types.ToJs(ret, call)};\n    }}\n");
         }
         if (overloads.Count == 1)
             return;

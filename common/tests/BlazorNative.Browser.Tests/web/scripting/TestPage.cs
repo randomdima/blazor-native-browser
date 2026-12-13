@@ -1,5 +1,6 @@
 using BlazorNative.Browser.JavaScript;
 using BlazorNative.Browser.JavaScript.Compiler;
+using BlazorNative.Browser.Web.Dom;
 using BlazorNative.Browser.Web.Scripting;
 using BlazorNative.Html;
 
@@ -13,13 +14,14 @@ internal sealed class TestPage : IDisposable
 {
     private readonly List<string> _console = new List<string>();
 
-    private TestPage(Uri url, Dictionary<string, (string Text, int DelayMs)> files)
+    private TestPage(Uri url, Dictionary<string, (string Text, int DelayMs)> files, IFetcher fetcher)
     {
         Thread = new EventLoopThread("test page");
         Parser = new HtmlDocumentParser("test");
         Scripting = new PageScripting(url, Parser, new ScriptEnvironment
         {
             Navigable = Navigable,
+            Fetcher = fetcher,
             FetchScript = async (request, cancellation) =>
             {
                 if (!files.TryGetValue(request.Url.AbsolutePath.TrimStart('/'), out var file))
@@ -55,9 +57,9 @@ internal sealed class TestPage : IDisposable
     }
 
     /// <summary>Parses <paramref name="markup"/> whole with its scripts, then shows the page; <paramref name="files"/> are its external scripts by path.</summary>
-    public static async Task<TestPage> LoadAsync(string markup, Dictionary<string, (string Text, int DelayMs)> files = null)
+    public static async Task<TestPage> LoadAsync(string markup, Dictionary<string, (string Text, int DelayMs)> files = null, IFetcher fetcher = null)
     {
-        var page = new TestPage(new Uri("http://test.invalid/page.html"), files ?? []);
+        var page = new TestPage(new Uri("http://test.invalid/page.html"), files ?? [], fetcher);
         page.Parser.Append(markup.AsSpan());
         page.Parser.Close();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));

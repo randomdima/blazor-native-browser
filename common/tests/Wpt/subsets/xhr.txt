@@ -1,0 +1,3 @@
+# WP4a's XMLHttpRequest tests (Browser-Plan WP4): every test of xhr/ that runs in a window. Most need the suite's Python
+# handlers, which the runner does not run, or binary response types (WP4b); they fail and are recorded so in the baseline.
+xhr/

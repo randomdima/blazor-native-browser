@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using BlazorNative.Browser.JavaScript;
+using BlazorNative.Browser.Web.Dom;
 using BlazorNative.Browser.Web.Scripting;
 using BlazorNative.Html;
 
@@ -46,21 +47,23 @@ sealed class Harness(string suite)
         var environment = new ScriptEnvironment
         {
             FetchScript = (request, _) => Task.FromResult(Read(request.Url)),
+            Fetcher = new SuiteFetcher(suite),
             Console = (level, text) =>
             {
                 lock (console)
                     console.Add($"{level}: {text}");
             },
         };
-        var url = new Uri(Origin + test.Path);
+        bool windowScript = test.Kind == TestKind.Script && test.Path.EndsWith(".window.js", StringComparison.Ordinal);
+        var url = new Uri(Origin + (windowScript ? test.Path[..^".js".Length] + ".html" : test.Path));
         using var thread = new EventLoopThread("wpt");
         IDisposable global = null;
         List<Subtest> subtests;
         try
         {
-            string failed = test.Kind == TestKind.Script ? Script(test, url, environment, thread, report, console, out global) : await PageAsync(test, url, environment, thread, report, console, g => global = g);
+            string failed = test.Kind == TestKind.Script && !windowScript ? Script(test, url, environment, thread, report, console, out global) : await PageAsync(test, url, environment, thread, report, console, g => global = g, windowScript ? WindowWrapper(test) : null);
             // A page whose scripts threw while it loaded has a broken harness: reported now rather than after the timeout.
-            if (failed == null && test.Kind == TestKind.Page && !report.Task.IsCompleted && FirstError(console) is { } error)
+            if (failed == null && (test.Kind == TestKind.Page || windowScript) && !report.Task.IsCompleted && FirstError(console) is { } error)
                 failed = "the page's scripts threw while it loaded: " + error;
             if (failed != null)
                 subtests = [new Subtest(Subtest.HarnessName, "ERROR", failed)];
@@ -109,13 +112,26 @@ sealed class Harness(string suite)
     }
 
     /// <summary>A page test: parsed with its scripts (the reporter served as <c>testharnessreport.js</c>), then shown on the loop's thread.</summary>
-    async Task<string> PageAsync(WptTest test, Uri url, ScriptEnvironment environment, EventLoopThread thread, TaskCompletionSource<string> report, List<string> console, Action<IDisposable> keep)
+    /// <summary>
+    /// The page the suite's server makes of a <c>.window.js</c> test (<c>NAME.window.html</c>): testharness.js, the reporter,
+    /// the <c>META: script</c>s and the file, in a document, as the suite's own runners load it.
+    /// </summary>
+    static string WindowWrapper(WptTest test)
+    {
+        var page = new System.Text.StringBuilder("<!doctype html>\n<meta charset=utf-8>\n<script src=\"/resources/testharness.js\"></script>\n<script src=\"/resources/testharnessreport.js\"></script>\n");
+        foreach (string script in test.Scripts)
+            page.Append("<script src=\"").Append(script).Append("\"></script>\n");
+        page.Append("<div id=log></div>\n<script src=\"").Append(Path.GetFileName(test.Path)).Append("\"></script>\n");
+        return page.ToString();
+    }
+
+    async Task<string> PageAsync(WptTest test, Uri url, ScriptEnvironment environment, EventLoopThread thread, TaskCompletionSource<string> report, List<string> console, Action<IDisposable> keep, string markup = null)
     {
         var parser = new HtmlDocumentParser(Path.GetFileName(test.Path));
         var page = new PageScripting(url, parser, environment);
         keep(page);
         InstallReport(page.Realm, report);
-        parser.Append(File.ReadAllText(Path.Combine(suite, test.Path)).AsSpan());
+        parser.Append((markup ?? File.ReadAllText(Path.Combine(suite, test.Path))).AsSpan());
         parser.Close();
         using var timeout = new CancellationTokenSource(Normal);
         await page.ParseAsync(timeout.Token);
@@ -125,6 +141,33 @@ sealed class Harness(string suite)
             page.Shown(thread);
             return IsFunction(page.Realm, "add_completion_callback") ? null : "testharness.js did not start" + First(console);
         });
+    }
+
+    /// <summary>
+    /// <c>fetch</c> and <c>XMLHttpRequest</c> in a test: the suite's files by path under the test origin, a missing one a 404;
+    /// the suite's Python handlers (<c>.py</c>) are not run, so their requests are 404s too.
+    /// </summary>
+    sealed class SuiteFetcher(string suite) : IFetcher
+    {
+        public Task<FetchResponse> FetchAsync(FetchRequest request, CancellationToken cancellation)
+        {
+            if (!request.Url.AbsoluteUri.StartsWith(Origin, StringComparison.Ordinal))
+                return Task.FromException<FetchResponse>(new IOException("only the test origin is served"));
+            string path = Uri.UnescapeDataString(request.Url.AbsolutePath).TrimStart('/');
+            string file = Path.Combine(suite, path);
+            if (path == "resources/testharnessreport.js")
+                return Task.FromResult(Respond(request, 200, "OK", "text/javascript", System.Text.Encoding.UTF8.GetBytes(Reporter)));
+            if (path.EndsWith(".py", StringComparison.Ordinal) || !File.Exists(file))
+                return Task.FromResult(Respond(request, 404, "Not Found", "text/plain", System.Text.Encoding.UTF8.GetBytes("not found")));
+            string type = Path.GetExtension(file) switch
+            {
+                ".json" => "application/json", ".js" => "text/javascript", ".html" or ".htm" => "text/html", ".css" => "text/css", ".txt" => "text/plain", ".xml" => "application/xml", _ => "application/octet-stream",
+            };
+            return Task.FromResult(Respond(request, 200, "OK", type, request.Method == "HEAD" ? [] : File.ReadAllBytes(file)));
+        }
+
+        static FetchResponse Respond(FetchRequest request, int status, string text, string type, byte[] body)
+            => new FetchResponse(request.Url, status, text, [new KeyValuePair<string, string>("Content-Type", type), new KeyValuePair<string, string>("Content-Length", body.Length.ToString(System.Globalization.CultureInfo.InvariantCulture))], body);
     }
 
     string Read(Uri url)

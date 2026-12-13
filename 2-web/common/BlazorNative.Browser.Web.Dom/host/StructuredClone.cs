@@ -111,7 +111,7 @@ public static class StructuredClone
     }
 }
 
-public static class WindowOrWorkerGlobalScopeImpl
+public static partial class WindowOrWorkerGlobalScopeImpl
 {
     public static JsValue structuredClone(DomRealm dom, JsObject self, JsValue value, Dict_StructuredSerializeOptions options)
         => StructuredClone.Deserialize(dom.Realm, StructuredClone.Serialize(dom, value));

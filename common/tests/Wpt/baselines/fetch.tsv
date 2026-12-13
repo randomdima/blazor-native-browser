@@ -1,0 +1,1028 @@
+# web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
+# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+fetch/api/abort/cache.https.any.js	(harness)	OK
+fetch/api/abort/cache.https.any.js	Signals are not stored in the cache API	FAIL
+fetch/api/abort/cache.https.any.js	Signals are not stored in the cache API, even if they're already aborted	FAIL
+fetch/api/abort/destroyed-context.html	(harness)	TIMEOUT
+fetch/api/abort/destroyed-context.html	aborting a fetch in a destroyed context should not crash	TIMEOUT
+fetch/api/abort/general.any.js	(harness)	OK
+fetch/api/abort/general.any.js	Aborting rejects with AbortError	PASS
+fetch/api/abort/general.any.js	Aborting rejects with abort reason	PASS
+fetch/api/abort/general.any.js	Aborting rejects with abort reason when aborted after fetch() called	PASS
+fetch/api/abort/general.any.js	Aborting rejects with AbortError - no-cors	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - RequestInit's window is not null	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - Input URL is not valid	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - Input URL has credentials	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - RequestInit's mode is navigate	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - RequestInit's referrer is invalid	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - RequestInit's method is invalid	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - RequestInit's method is forbidden	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - RequestInit's mode is no-cors and method is not simple	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - RequestInit's cache mode is only-if-cached and mode is not same-origin	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - Request with cache mode: only-if-cached and fetch mode cors	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - Request with cache mode: only-if-cached and fetch mode no-cors	PASS
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - Bad referrerPolicy init parameter value	FAIL
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - Bad mode init parameter value	FAIL
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - Bad credentials init parameter value	FAIL
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - Bad cache init parameter value	FAIL
+fetch/api/abort/general.any.js	TypeError from request constructor takes priority - Bad redirect init parameter value	FAIL
+fetch/api/abort/general.any.js	Request objects have a signal property	PASS
+fetch/api/abort/general.any.js	Signal on request object	PASS
+fetch/api/abort/general.any.js	Signal on request object should also have abort reason	PASS
+fetch/api/abort/general.any.js	Signal on request object created from request object	PASS
+fetch/api/abort/general.any.js	Signal on request object created from request object, with signal on second request	PASS
+fetch/api/abort/general.any.js	Signal on request object created from request object, with signal on second request overriding another	PASS
+fetch/api/abort/general.any.js	Signal retained after unrelated properties are overridden by fetch	PASS
+fetch/api/abort/general.any.js	Signal removed by setting to null	PASS
+fetch/api/abort/general.any.js	Already aborted signal rejects immediately	PASS
+fetch/api/abort/general.any.js	Request is still 'used' if signal is aborted before fetching	PASS
+fetch/api/abort/general.any.js	response.arrayBuffer() rejects if already aborted	FAIL
+fetch/api/abort/general.any.js	response.arrayBuffer() rejects with abort reason if already aborted	FAIL
+fetch/api/abort/general.any.js	response.blob() rejects if already aborted	FAIL
+fetch/api/abort/general.any.js	response.blob() rejects with abort reason if already aborted	FAIL
+fetch/api/abort/general.any.js	response.bytes() rejects if already aborted	FAIL
+fetch/api/abort/general.any.js	response.bytes() rejects with abort reason if already aborted	FAIL
+fetch/api/abort/general.any.js	response.formData() rejects if already aborted	FAIL
+fetch/api/abort/general.any.js	response.formData() rejects with abort reason if already aborted	FAIL
+fetch/api/abort/general.any.js	response.json() rejects if already aborted	FAIL
+fetch/api/abort/general.any.js	response.json() rejects with abort reason if already aborted	FAIL
+fetch/api/abort/general.any.js	response.text() rejects if already aborted	FAIL
+fetch/api/abort/general.any.js	response.text() rejects with abort reason if already aborted	FAIL
+fetch/api/abort/general.any.js	Call text() twice on aborted response	FAIL
+fetch/api/abort/general.any.js	Already aborted signal does not make request	FAIL
+fetch/api/abort/general.any.js	Already aborted signal can be used for many fetches	PASS
+fetch/api/abort/general.any.js	Signal can be used to abort other fetches, even if another fetch succeeded before aborting	PASS
+fetch/api/abort/general.any.js	Underlying connection is closed when aborting after receiving response	FAIL
+fetch/api/abort/general.any.js	Underlying connection is closed when aborting after receiving response - no-cors	FAIL
+fetch/api/abort/general.any.js	Fetch aborted & connection closed when aborted after calling response.arrayBuffer()	FAIL
+fetch/api/abort/general.any.js	Fetch aborted & connection closed when aborted after calling response.blob()	FAIL
+fetch/api/abort/general.any.js	Fetch aborted & connection closed when aborted after calling response.bytes()	FAIL
+fetch/api/abort/general.any.js	Fetch aborted & connection closed when aborted after calling response.formData()	FAIL
+fetch/api/abort/general.any.js	Fetch aborted & connection closed when aborted after calling response.json()	FAIL
+fetch/api/abort/general.any.js	Fetch aborted & connection closed when aborted after calling response.text()	FAIL
+fetch/api/abort/general.any.js	Stream errors once aborted. Underlying connection closed.	FAIL
+fetch/api/abort/general.any.js	Stream errors once aborted with abort reason. Underlying connection closed.	FAIL
+fetch/api/abort/general.any.js	Stream errors once aborted, after reading. Underlying connection closed.	FAIL
+fetch/api/abort/general.any.js	Stream will not error if body is empty. It's closed with an empty queue before it errors.	FAIL
+fetch/api/abort/general.any.js	Readable stream synchronously cancels with AbortError if aborted before reading	FAIL
+fetch/api/abort/general.any.js	Signal state is cloned	PASS
+fetch/api/abort/general.any.js	Clone aborts with original controller	FAIL
+fetch/api/abort/keepalive.html	(harness)	OK
+fetch/api/abort/keepalive.html	aborting a keepalive fetch should work	FAIL
+fetch/api/abort/keepalive.html	aborting a detached keepalive fetch should not do anything	FAIL
+fetch/api/abort/request.any.js	(harness)	ERROR
+fetch/api/abort/serviceworker-intercepted.https.html	(harness)	ERROR
+fetch/api/basic/accept-header.any.js	(harness)	OK
+fetch/api/basic/accept-header.any.js	Request through fetch should have 'accept' header with value '*/*'	FAIL
+fetch/api/basic/accept-header.any.js	Request through fetch should have 'accept' header with value 'custom/*'	FAIL
+fetch/api/basic/accept-header.any.js	Request through fetch should have a 'accept-language' header	FAIL
+fetch/api/basic/accept-header.any.js	Request through fetch should have 'accept-language' header with value 'bzh'	FAIL
+fetch/api/basic/block-mime-as-script.html	(harness)	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with text/csv MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with audio/aiff MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with audio/midi MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with audio/whatever MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with video/avi MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with video/fli MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with video/whatever MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with image/jpeg MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with image/gif MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with image/whatever MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with text/csv MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with audio/aiff MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with audio/midi MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with audio/whatever MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with video/avi MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with video/fli MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with video/whatever MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with image/jpeg MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with image/gif MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with image/whatever MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should load script with text/html MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	Should load script with text/plain MIME type	TIMEOUT
+fetch/api/basic/conditional-get.any.js	(harness)	OK
+fetch/api/basic/conditional-get.any.js	Testing conditional GET with ETags	FAIL
+fetch/api/basic/error-after-response.any.js	(harness)	OK
+fetch/api/basic/error-after-response.any.js	Response reader read() promise should reject after a network error happening after resolving fetch promise	FAIL
+fetch/api/basic/error-after-response.any.js	Response reader closed promise should reject after a network error happening after resolving fetch promise	FAIL
+fetch/api/basic/fetch-in-popup-from-iframe.html	(harness)	OK
+fetch/api/basic/fetch-in-popup-from-iframe.html	Fetch from initial empty document in popup opened from iframe	FAIL
+fetch/api/basic/gc.any.js	(harness)	OK
+fetch/api/basic/gc.any.js	GC/CC should not abruptly close the stream while being consumed by Response	FAIL
+fetch/api/basic/gc.any.js	GC/CC should not discard a Response's FormData body Blob before it is read	FAIL
+fetch/api/basic/gc.any.js	GC/CC should not discard a Request's FormData body Blob before it is read	FAIL
+fetch/api/basic/gc.any.js	GC/CC should not discard a cloned FormData body's Blob before it is read	FAIL
+fetch/api/basic/gc.any.js	GC/CC should not discard a moved FormData body's Blob before it is read	FAIL
+fetch/api/basic/gc.any.js	GC/CC should not discard a FormData body's Blob before its stream is read	FAIL
+fetch/api/basic/header-value-combining.any.js	(harness)	OK
+fetch/api/basic/header-value-combining.any.js	response.headers.get('content-length') expects 0	FAIL
+fetch/api/basic/header-value-combining.any.js	response.headers.get('content-length') expects 0, 0	FAIL
+fetch/api/basic/header-value-combining.any.js	response.headers.get('double-trouble') expects , 	FAIL
+fetch/api/basic/header-value-combining.any.js	response.headers.get('foo-test') expects 1, 2, 3	FAIL
+fetch/api/basic/header-value-combining.any.js	response.headers.get('heya') expects ,  , 1, , , 2	FAIL
+fetch/api/basic/header-value-combining.any.js	response.headers.get('www-authenticate') expects 1, 2, 3, 4	FAIL
+fetch/api/basic/header-value-null-byte.any.js	(harness)	OK
+fetch/api/basic/header-value-null-byte.any.js	Ensure fetch() rejects null bytes in headers	FAIL
+fetch/api/basic/historical.any.js	(harness)	OK
+fetch/api/basic/historical.any.js	Headers object no longer has a getAll() method	PASS
+fetch/api/basic/http-response-code.any.js	(harness)	OK
+fetch/api/basic/http-response-code.any.js	Fetch on 425 response should not be retried for non TLS early data.	FAIL
+fetch/api/basic/integrity.sub.any.js	(harness)	OK
+fetch/api/basic/integrity.sub.any.js	Empty string integrity	PASS
+fetch/api/basic/integrity.sub.any.js	SHA-256 integrity	PASS
+fetch/api/basic/integrity.sub.any.js	SHA-384 integrity	PASS
+fetch/api/basic/integrity.sub.any.js	SHA-512 integrity	PASS
+fetch/api/basic/integrity.sub.any.js	SHA-512 integrity with missing padding	PASS
+fetch/api/basic/integrity.sub.any.js	SHA-512 integrity base64url encoded	PASS
+fetch/api/basic/integrity.sub.any.js	SHA-512 integrity base64url encoded with missing padding	PASS
+fetch/api/basic/integrity.sub.any.js	Invalid integrity	FAIL
+fetch/api/basic/integrity.sub.any.js	Multiple integrities: valid stronger than invalid	PASS
+fetch/api/basic/integrity.sub.any.js	Multiple integrities: invalid stronger than valid	FAIL
+fetch/api/basic/integrity.sub.any.js	Multiple integrities: invalid as strong as valid	PASS
+fetch/api/basic/integrity.sub.any.js	Multiple integrities: both are valid	PASS
+fetch/api/basic/integrity.sub.any.js	Multiple integrities: both are invalid	FAIL
+fetch/api/basic/integrity.sub.any.js	CORS empty integrity	FAIL
+fetch/api/basic/integrity.sub.any.js	CORS SHA-512 integrity	FAIL
+fetch/api/basic/integrity.sub.any.js	CORS invalid integrity	PASS
+fetch/api/basic/integrity.sub.any.js	Empty string integrity for opaque response	FAIL
+fetch/api/basic/integrity.sub.any.js	SHA-* integrity for opaque response	PASS
+fetch/api/basic/keepalive.any.js	(harness)	OK
+fetch/api/basic/keepalive.any.js	[keepalive] simple GET request on 'load' [no payload]; setting up	FAIL
+fetch/api/basic/keepalive.any.js	[keepalive] simple GET request on 'unload' [no payload]; setting up	FAIL
+fetch/api/basic/keepalive.any.js	[keepalive] simple GET request on 'pagehide' [no payload]; setting up	FAIL
+fetch/api/basic/keepalive.any.js	[keepalive] simple POST request on 'load' [no payload]; setting up	FAIL
+fetch/api/basic/keepalive.any.js	[keepalive] simple POST request on 'unload' [no payload]; setting up	FAIL
+fetch/api/basic/keepalive.any.js	[keepalive] simple POST request on 'pagehide' [no payload]; setting up	FAIL
+fetch/api/basic/keepalive.any.js	simple keepalive test for web workers;	FAIL
+fetch/api/basic/mediasource.window.js	(harness)	OK
+fetch/api/basic/mediasource.window.js	Cannot fetch blob: URL from a MediaSource	FAIL
+fetch/api/basic/mode-no-cors.sub.any.js	(harness)	OK
+fetch/api/basic/mode-no-cors.sub.any.js	Fetch ../resources/top.txt with no-cors mode	FAIL
+fetch/api/basic/mode-no-cors.sub.any.js	Fetch http://{{host}}:{{ports[http][0]}}/fetch/api/resources/top.txt with no-cors mode	FAIL
+fetch/api/basic/mode-no-cors.sub.any.js	Fetch https://{{host}}:{{ports[https][0]}}/fetch/api/resources/top.txt with no-cors mode	FAIL
+fetch/api/basic/mode-no-cors.sub.any.js	Fetch http://{{host}}:{{ports[http][1]}}/fetch/api/resources/top.txt with no-cors mode	FAIL
+fetch/api/basic/mode-same-origin.any.js	(harness)	OK
+fetch/api/basic/mode-same-origin.any.js	Fetch ../resources/top.txt with same-origin mode	PASS
+fetch/api/basic/mode-same-origin.any.js	Fetch http://{{host}}:{{ports[http][0]}}/fetch/api/resources/top.txt with same-origin mode	FAIL
+fetch/api/basic/mode-same-origin.any.js	Fetch https://{{host}}:{{ports[https][0]}}/fetch/api/resources/top.txt with same-origin mode	PASS
+fetch/api/basic/mode-same-origin.any.js	Fetch http://www1.{{host}}:{{ports[http][0]}}/fetch/api/resources/top.txt with same-origin mode	PASS
+fetch/api/basic/mode-same-origin.any.js	Fetch /fetch/api/basic/../resources/redirect.py?location=../resources/top.txt with same-origin mode	FAIL
+fetch/api/basic/mode-same-origin.any.js	Fetch /fetch/api/basic/../resources/redirect.py?location=http://{{host}}:{{ports[http][0]}}/fetch/api/resources/top.txt with same-origin mode	FAIL
+fetch/api/basic/mode-same-origin.any.js	Fetch /fetch/api/basic/../resources/redirect.py?location=https://{{host}}:{{ports[https][0]}}/fetch/api/resources/top.txt with same-origin mode	FAIL
+fetch/api/basic/mode-same-origin.any.js	Fetch /fetch/api/basic/../resources/redirect.py?location=http://www1.{{host}}:{{ports[http][0]}}/fetch/api/resources/top.txt with same-origin mode	FAIL
+fetch/api/basic/referrer.any.js	(harness)	OK
+fetch/api/basic/referrer.any.js	origin-when-cross-origin policy on a same-origin URL	FAIL
+fetch/api/basic/referrer.any.js	origin-when-cross-origin policy on a cross-origin URL	FAIL
+fetch/api/basic/referrer.any.js	origin-when-cross-origin policy on a cross-origin URL after same-origin redirection	FAIL
+fetch/api/basic/referrer.any.js	origin-when-cross-origin policy on a same-origin URL after cross-origin redirection	FAIL
+fetch/api/basic/referrer.any.js	Referrer with credentials should be stripped	FAIL
+fetch/api/basic/referrer.any.js	Referrer with fragment ID should be stripped	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	(harness)	OK
+fetch/api/basic/request-forbidden-headers.any.js	Accept-Charset is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Accept-Encoding is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Access-Control-Request-Headers is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Access-Control-Request-Method is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Connection is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Content-Length is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Cookie is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Cookie2 is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Date is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	DNT is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Expect is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Host is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Keep-Alive is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Origin is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Referer is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	TE is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Trailer is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Transfer-Encoding is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Upgrade is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Via is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Proxy- is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Proxy-Test is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Sec- is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	Sec-Test is a forbidden request header	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is forbidden to use value TRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is forbidden to use value TRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is forbidden to use value TRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is forbidden to use value TRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is forbidden to use value TRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is forbidden to use value TRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is forbidden to use value TRACK	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is forbidden to use value TRACK	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is forbidden to use value TRACK	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is forbidden to use value TRACK	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is forbidden to use value TRACK	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is forbidden to use value TRACK	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is forbidden to use value CONNECT	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is forbidden to use value CONNECT	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is forbidden to use value CONNECT	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is forbidden to use value CONNECT	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is forbidden to use value CONNECT	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is forbidden to use value CONNECT	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is forbidden to use value trace	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is forbidden to use value trace	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is forbidden to use value trace	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is forbidden to use value trace	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is forbidden to use value trace	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is forbidden to use value trace	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is forbidden to use value track	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is forbidden to use value track	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is forbidden to use value track	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is forbidden to use value track	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is forbidden to use value track	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is forbidden to use value track	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is forbidden to use value connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is forbidden to use value connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is forbidden to use value connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is forbidden to use value connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is forbidden to use value connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is forbidden to use value connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is forbidden to use value trace,	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is forbidden to use value trace,	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is forbidden to use value trace,	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is forbidden to use value trace,	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is forbidden to use value trace,	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is forbidden to use value trace,	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is forbidden to use value GET,track 	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is forbidden to use value GET,track 	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is forbidden to use value GET,track 	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is forbidden to use value GET,track 	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is forbidden to use value GET,track 	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is forbidden to use value GET,track 	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is forbidden to use value  connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is forbidden to use value  connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is forbidden to use value  connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is forbidden to use value  connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is forbidden to use value  connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is forbidden to use value  connect	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is allowed to use value GETTRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is allowed to use value GETTRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is allowed to use value GETTRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is allowed to use value GETTRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is allowed to use value GETTRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is allowed to use value GETTRACE	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is allowed to use value GET	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is allowed to use value GET	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is allowed to use value GET	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is allowed to use value GET	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is allowed to use value GET	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is allowed to use value GET	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method-override is allowed to use value ",TRACE",	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-http-method is allowed to use value ",TRACE",	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header x-method-override is allowed to use value ",TRACE",	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD-OVERRIDE is allowed to use value ",TRACE",	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-HTTP-METHOD is allowed to use value ",TRACE",	FAIL
+fetch/api/basic/request-forbidden-headers.any.js	header X-METHOD-OVERRIDE is allowed to use value ",TRACE",	FAIL
+fetch/api/basic/request-head.any.js	(harness)	OK
+fetch/api/basic/request-head.any.js	Fetch with HEAD with body	PASS
+fetch/api/basic/request-headers-case.any.js	(harness)	OK
+fetch/api/basic/request-headers-case.any.js	Multiple headers with the same name, different case (THIS-is-A-test first)	FAIL
+fetch/api/basic/request-headers-case.any.js	Multiple headers with the same name, different case (THIS-IS-A-TEST first)	FAIL
+fetch/api/basic/request-headers-nonascii.any.js	(harness)	OK
+fetch/api/basic/request-headers-nonascii.any.js	Non-ascii bytes in request headers	FAIL
+fetch/api/basic/request-headers.any.js	(harness)	ERROR
+fetch/api/basic/request-headers.any.js	Fetch with GET	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with HEAD	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with PUT without body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with PUT with body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST without body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with text body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with FormData body	FAIL
+fetch/api/basic/request-headers.any.js	Fetch with POST with URLSearchParams body	FAIL
+fetch/api/basic/request-referrer-redirected-worker.html	(harness)	ERROR
+fetch/api/basic/request-referrer.any.js	(harness)	OK
+fetch/api/basic/request-referrer.any.js	about:client referrer	FAIL
+fetch/api/basic/request-referrer.any.js	url referrer	FAIL
+fetch/api/basic/request-upload-421.any.js	(harness)	OK
+fetch/api/basic/request-upload-421.any.js	Fetch with POST with text body on 421 response should be retried once on new connection.	FAIL
+fetch/api/basic/request-upload.any.js	(harness)	OK
+fetch/api/basic/request-upload.any.js	Fetch with PUT with body	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with text body	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with URLSearchParams body	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with Blob body	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with ArrayBuffer body	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with Uint8Array body	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with Int8Array body	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with Float16Array body	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with Float32Array body	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with Float64Array body	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with DataView body	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with Blob body with mime type	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing String	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing null	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing number	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing ArrayBuffer	FAIL
+fetch/api/basic/request-upload.any.js	Fetch with POST with ReadableStream containing Blob	FAIL
+fetch/api/basic/request-upload.any.js	Streaming upload shouldn't work on Http/1.1.	FAIL
+fetch/api/basic/request-upload.h2.any.js	(harness)	ERROR
+fetch/api/basic/request-upload.h2.any.js	Fetch with POST with empty ReadableStream	FAIL
+fetch/api/basic/request-upload.h2.any.js	Fetch with POST with ReadableStream	FAIL
+fetch/api/basic/request-upload.h2.any.js	Fetch with POST with ReadableStream on 421 response should return the response and not retry.	FAIL
+fetch/api/basic/request-upload.h2.any.js	Feature detect for POST with ReadableStream	FAIL
+fetch/api/basic/request-upload.h2.any.js	Feature detect for POST with ReadableStream, using request object	FAIL
+fetch/api/basic/request-upload.h2.any.js	Synchronous feature detect	FAIL
+fetch/api/basic/request-upload.h2.any.js	Synchronous feature detect fails if feature unsupported	FAIL
+fetch/api/basic/request-upload.h2.any.js	Streaming upload with body containing a String	FAIL
+fetch/api/basic/request-upload.h2.any.js	Streaming upload with body containing null	FAIL
+fetch/api/basic/request-upload.h2.any.js	Streaming upload with body containing a number	FAIL
+fetch/api/basic/request-upload.h2.any.js	Streaming upload should fail on a 401 response	FAIL
+fetch/api/basic/request-upload.h2.any.js	ReadbleStream should be closed on signal.abort	FAIL
+fetch/api/basic/response-null-body.any.js	(harness)	OK
+fetch/api/basic/response-null-body.any.js	Response.body is null for responses with status=204 (method=GET)	FAIL
+fetch/api/basic/response-null-body.any.js	Response.body is null for responses with status=204 (method=POST)	FAIL
+fetch/api/basic/response-null-body.any.js	Response.body is null for responses with status=204 (method=OPTIONS)	FAIL
+fetch/api/basic/response-null-body.any.js	Response.body is null for responses with status=205 (method=GET)	FAIL
+fetch/api/basic/response-null-body.any.js	Response.body is null for responses with status=205 (method=POST)	FAIL
+fetch/api/basic/response-null-body.any.js	Response.body is null for responses with status=205 (method=OPTIONS)	FAIL
+fetch/api/basic/response-null-body.any.js	Response.body is null for responses with status=304 (method=GET)	FAIL
+fetch/api/basic/response-null-body.any.js	Response.body is null for responses with status=304 (method=POST)	FAIL
+fetch/api/basic/response-null-body.any.js	Response.body is null for responses with status=304 (method=OPTIONS)	FAIL
+fetch/api/basic/response-null-body.any.js	Response.body is null for responses with method=HEAD	FAIL
+fetch/api/basic/response-null-body.any.js	Null body status with subresource integrity should abort	PASS
+fetch/api/basic/response-url.sub.any.js	(harness)	OK
+fetch/api/basic/response-url.sub.any.js	Testing response url getter with http://{{host}}:{{ports[http][0]}}/ada	FAIL
+fetch/api/basic/response-url.sub.any.js	Testing response url getter with http://{{host}}:{{ports[http][0]}}/#	FAIL
+fetch/api/basic/response-url.sub.any.js	Testing response url getter with http://{{host}}:{{ports[http][0]}}/#ada	FAIL
+fetch/api/basic/response-url.sub.any.js	Testing response url getter with http://{{host}}:{{ports[http][0]}}#ada	FAIL
+fetch/api/basic/scheme-about.any.js	(harness)	OK
+fetch/api/basic/scheme-about.any.js	Fetching about:blank with method GET is KO	PASS
+fetch/api/basic/scheme-about.any.js	Fetching about:blank with method PUT is KO	PASS
+fetch/api/basic/scheme-about.any.js	Fetching about:blank with method POST is KO	PASS
+fetch/api/basic/scheme-about.any.js	Fetching about:invalid.com with method GET is KO	PASS
+fetch/api/basic/scheme-about.any.js	Fetching about:config with method GET is KO	PASS
+fetch/api/basic/scheme-about.any.js	Fetching about:unicorn with method GET is KO	PASS
+fetch/api/basic/scheme-about.any.js	Fetching about:blank with range header does not affect behavior	PASS
+fetch/api/basic/scheme-blob.sub.any.js	(harness)	ERROR
+fetch/api/basic/scheme-data.any.js	(harness)	OK
+fetch/api/basic/scheme-data.any.js	Fetching data:,response%27s%20body is OK	FAIL
+fetch/api/basic/scheme-data.any.js	Fetching data:,response%27s%20body is OK (same-origin)	FAIL
+fetch/api/basic/scheme-data.any.js	Fetching data:,response%27s%20body is OK (cors)	FAIL
+fetch/api/basic/scheme-data.any.js	Fetching data:text/plain;base64,cmVzcG9uc2UncyBib[...] is OK	FAIL
+fetch/api/basic/scheme-data.any.js	Fetching data:image/png;base64,cmVzcG9uc2UncyBib2[...] is OK	FAIL
+fetch/api/basic/scheme-data.any.js	Fetching [POST] data:,response%27s%20body is OK	FAIL
+fetch/api/basic/scheme-data.any.js	Fetching [HEAD] data:,response%27s%20body is OK	FAIL
+fetch/api/basic/scheme-data.any.js	Fetching [GET] data:notAdataUrl.com is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	(harness)	OK
+fetch/api/basic/scheme-others.sub.any.js	Fetching aaa://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching cap://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching cid://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching dav://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching dict://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching dns://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching geo://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching im://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching imap://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching ipp://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching ldap://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching mailto://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching nfs://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching pop://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching rtsp://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-others.sub.any.js	Fetching snmp://{{host}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/split-byte-order-mark.any.js	(harness)	OK
+fetch/api/basic/split-byte-order-mark.any.js	text() strips a UTF-8 byte order mark split across chunks	FAIL
+fetch/api/basic/split-byte-order-mark.any.js	text() does not strip a UTF-8 byte order mark in a later chunk	FAIL
+fetch/api/basic/split-byte-order-mark.any.js	text() decodes a UTF-8 sequence split across chunks	FAIL
+fetch/api/basic/split-byte-order-mark.any.js	text() does not use a UTF-16LE byte order mark split across chunks	FAIL
+fetch/api/basic/split-byte-order-mark.any.js	json() strips a UTF-8 byte order mark split across chunks	FAIL
+fetch/api/basic/status.h2.any.js	(harness)	OK
+fetch/api/basic/status.h2.any.js	statusText over H2 for status 200 should be the empty string	FAIL
+fetch/api/basic/status.h2.any.js	statusText over H2 for status 210 should be the empty string	FAIL
+fetch/api/basic/status.h2.any.js	statusText over H2 for status 400 should be the empty string	FAIL
+fetch/api/basic/status.h2.any.js	statusText over H2 for status 404 should be the empty string	FAIL
+fetch/api/basic/status.h2.any.js	statusText over H2 for status 410 should be the empty string	FAIL
+fetch/api/basic/status.h2.any.js	statusText over H2 for status 500 should be the empty string	FAIL
+fetch/api/basic/status.h2.any.js	statusText over H2 for status 502 should be the empty string	FAIL
+fetch/api/basic/stream-response.any.js	(harness)	OK
+fetch/api/basic/stream-response.any.js	Stream response's body when content-type is present	FAIL
+fetch/api/basic/stream-response.any.js	Stream response's body when content-type is not present	FAIL
+fetch/api/basic/stream-safe-creation.any.js	(harness)	OK
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.start accessor should not affect stream creation by 'fetch'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start accessor returning invalid value should not affect stream creation by 'fetch'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.type accessor should not affect stream creation by 'fetch'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.type accessor returning invalid value should not affect stream creation by 'fetch'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.size accessor should not affect stream creation by 'fetch'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.size accessor returning invalid value should not affect stream creation by 'fetch'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'fetch'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'fetch'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start function which errors the stream should not affect stream creation by 'fetch'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.start accessor should not affect stream creation by 'request'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start accessor returning invalid value should not affect stream creation by 'request'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.type accessor should not affect stream creation by 'request'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.type accessor returning invalid value should not affect stream creation by 'request'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.size accessor should not affect stream creation by 'request'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.size accessor returning invalid value should not affect stream creation by 'request'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'request'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'request'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start function which errors the stream should not affect stream creation by 'request'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.start accessor should not affect stream creation by 'response'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start accessor returning invalid value should not affect stream creation by 'response'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.type accessor should not affect stream creation by 'response'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.type accessor returning invalid value should not affect stream creation by 'response'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.size accessor should not affect stream creation by 'response'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.size accessor returning invalid value should not affect stream creation by 'response'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'response'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'response'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start function which errors the stream should not affect stream creation by 'response'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.start accessor should not affect stream creation by 'consumeEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.type accessor should not affect stream creation by 'consumeEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.size accessor should not affect stream creation by 'consumeEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start function which errors the stream should not affect stream creation by 'consumeEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.start accessor should not affect stream creation by 'consumeNonEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeNonEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.type accessor should not affect stream creation by 'consumeNonEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeNonEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.size accessor should not affect stream creation by 'consumeNonEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeNonEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeNonEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeNonEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start function which errors the stream should not affect stream creation by 'consumeNonEmptyResponse'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.start accessor should not affect stream creation by 'consumeEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.type accessor should not affect stream creation by 'consumeEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.size accessor should not affect stream creation by 'consumeEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start function which errors the stream should not affect stream creation by 'consumeEmptyRequest'	PASS
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.start accessor should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.type accessor should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.size accessor should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
+fetch/api/basic/stream-safe-creation.any.js	throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
+fetch/api/basic/stream-safe-creation.any.js	Object.prototype.start function which errors the stream should not affect stream creation by 'consumeNonEmptyRequest'	FAIL
+fetch/api/basic/text-utf8.any.js	(harness)	OK
+fetch/api/basic/text-utf8.any.js	UTF-8 with BOM with Request.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 with BOM with Response.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 with BOM with fetched data (UTF-8 charset)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 with BOM with fetched data (UTF-16 charset)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 with BOM (Response object)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 with BOM (Request object)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 without BOM with Request.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 without BOM with Response.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 without BOM with fetched data (UTF-8 charset)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 without BOM with fetched data (UTF-16 charset)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 without BOM (Response object)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-8 without BOM (Request object)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 with Request.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 with Response.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 with fetched data (UTF-8 charset)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 with fetched data (UTF-16 charset)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 (Response object)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16BE with BOM decoded as UTF-8 (Request object)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 with Request.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 with Response.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 with fetched data (UTF-8 charset)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 with fetched data (UTF-16 charset)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 (Response object)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16LE with BOM decoded as UTF-8 (Request object)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 with Request.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 with Response.text()	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 with fetched data (UTF-8 charset)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 with fetched data (UTF-16 charset)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 (Response object)	FAIL
+fetch/api/basic/text-utf8.any.js	UTF-16 without BOM decoded as UTF-8 (Request object)	FAIL
+fetch/api/basic/url-parsing.sub.html	(harness)	OK
+fetch/api/basic/url-parsing.sub.html	Request uses the UTF-8 URL parser	PASS
+fetch/api/basic/url-parsing.sub.html	Request's referrer uses the UTF-8 URL parser	PASS
+fetch/api/basic/url-parsing.sub.html	Response.redirect() uses the UTF-8 URL parser	PASS
+fetch/api/headers/header-forbidden-compression-dictionary.tentative.any.js	(harness)	OK
+fetch/api/headers/header-forbidden-compression-dictionary.tentative.any.js	Available-Dictionary is a forbidden request header name	FAIL
+fetch/api/headers/header-setcookie.any.js	(harness)	OK
+fetch/api/headers/header-setcookie.any.js	Headers.prototype.get combines set-cookie headers in order	PASS
+fetch/api/headers/header-values-last-event-id.any.js	(harness)	OK
+fetch/api/headers/header-values-last-event-id.any.js	fetch() sends the bytes of a non-ASCII Last-Event-ID header value unchanged	FAIL
+fetch/api/headers/header-values-normalize.any.js	(harness)	ERROR
+fetch/api/headers/header-values.any.js	(harness)	ERROR
+fetch/api/headers/headers-basic.any.js	(harness)	OK
+fetch/api/headers/headers-basic.any.js	Create headers from no parameter	PASS
+fetch/api/headers/headers-casing.any.js	(harness)	OK
+fetch/api/headers/headers-casing.any.js	Create headers, names use characters with different case	PASS
+fetch/api/headers/headers-combine.any.js	(harness)	OK
+fetch/api/headers/headers-combine.any.js	Create headers using same name for different values	PASS
+fetch/api/headers/headers-errors.any.js	(harness)	OK
+fetch/api/headers/headers-errors.any.js	Create headers giving an array having one string as init argument	PASS
+fetch/api/headers/headers-forbidden-override.any.js	(harness)	OK
+fetch/api/headers/headers-forbidden-override.any.js	header x-http-method-override is forbidden to use value TRACE	PASS
+fetch/api/headers/headers-no-cors.any.js	(harness)	OK
+fetch/api/headers/headers-no-cors.any.js	Loading data…	PASS
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have accept set to sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss, , sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have accept-language set to sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss, , sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have content-language set to sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss, , sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have accept set to , sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have accept-language set to , sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have content-language set to , sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have content-type set to text/plain;ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss, text/plain	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have accept/" as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have accept/012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678 as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have accept-language/ as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have accept-language/@ as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have authorization/basics as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have content-language/ as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have content-language/@ as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have content-type/text/html as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have content-type/text/plain; long=0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901 as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have range/bytes 0- as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have test/hi as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have dpr/2 as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have rtt/1.0 as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have downlink/-1.0 as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have ect/6g as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have save-data/on as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have viewport-width/100 as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have width/100 as header	FAIL
+fetch/api/headers/headers-no-cors.any.js	"no-cors" Headers object cannot have unknown/doesitmatter as header	FAIL
+fetch/api/headers/headers-normalize.any.js	(harness)	OK
+fetch/api/headers/headers-normalize.any.js	Create headers with not normalized values	PASS
+fetch/api/headers/headers-record.any.js	(harness)	OK
+fetch/api/headers/headers-record.any.js	Passing nothing to Headers constructor	PASS
+fetch/api/headers/headers-structure.any.js	(harness)	OK
+fetch/api/headers/headers-structure.any.js	Headers has append method	PASS
+fetch/api/request/destination/fetch-destination-frame.https.html	(harness)	ERROR
+fetch/api/request/destination/fetch-destination-iframe.https.html	(harness)	ERROR
+fetch/api/request/destination/fetch-destination-no-load-event.https.html	(harness)	ERROR
+fetch/api/request/destination/fetch-destination-prefetch.https.html	(harness)	ERROR
+fetch/api/request/destination/fetch-destination-worker.https.html	(harness)	ERROR
+fetch/api/request/destination/fetch-destination.https.html	(harness)	ERROR
+fetch/api/request/forbidden-method.any.js	(harness)	OK
+fetch/api/request/forbidden-method.any.js	Request() with a forbidden method CONNECT must throw.	PASS
+fetch/api/request/multi-globals/construct-in-detached-frame.window.js	(harness)	OK
+fetch/api/request/multi-globals/construct-in-detached-frame.window.js	creating a request from another request in a detached realm should work	FAIL
+fetch/api/request/multi-globals/url-parsing.html	(harness)	OK
+fetch/api/request/multi-globals/url-parsing.html	should parse the URL relative to the current settings object	FAIL
+fetch/api/request/request-bad-port.any.js	(harness)	OK
+fetch/api/request/request-bad-port.any.js	Request on a port that is not bad should succeed through the proxy.	FAIL
+fetch/api/request/request-bad-port.any.js	Request on bad port 0 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 1 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 7 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 9 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 11 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 13 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 15 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 17 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 19 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 20 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 21 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 22 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 23 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 25 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 37 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 42 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 43 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 53 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 69 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 77 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 79 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 87 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 95 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 101 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 102 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 103 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 104 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 109 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 110 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 111 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 113 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 115 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 117 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 119 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 123 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 135 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 137 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 139 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 143 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 161 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 179 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 389 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 427 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 465 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 512 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 513 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 514 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 515 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 526 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 530 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 531 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 532 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 540 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 548 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 554 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 556 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 563 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 587 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 601 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 636 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 989 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 990 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 993 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 995 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 1719 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 1720 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 1723 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 2049 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 3659 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 4045 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 4190 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 5060 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 5061 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 6000 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 6566 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 6665 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 6666 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 6667 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 6668 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 6669 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 6679 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 6697 should throw TypeError.	PASS
+fetch/api/request/request-bad-port.any.js	Request on bad port 10080 should throw TypeError.	PASS
+fetch/api/request/request-cache-default-conditional.any.js	(harness)	OK
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Modified-Since header (following a request without additional headers) is treated similarly to "no-store" with Etag and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Modified-Since header (following a request without additional headers) is treated similarly to "no-store" with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Modified-Since header (following a request without additional headers) is treated similarly to "no-store" with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Modified-Since header (following a request without additional headers) is treated similarly to "no-store" with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Modified-Since header is treated similarly to "no-store" with Etag and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Modified-Since header is treated similarly to "no-store" with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Modified-Since header is treated similarly to "no-store" with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Modified-Since header is treated similarly to "no-store" with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-None-Match header (following a request without additional headers) is treated similarly to "no-store" with Etag and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-None-Match header (following a request without additional headers) is treated similarly to "no-store" with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-None-Match header (following a request without additional headers) is treated similarly to "no-store" with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-None-Match header (following a request without additional headers) is treated similarly to "no-store" with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-None-Match header is treated similarly to "no-store" with Etag and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-None-Match header is treated similarly to "no-store" with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-None-Match header is treated similarly to "no-store" with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-None-Match header is treated similarly to "no-store" with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Unmodified-Since header (following a request without additional headers) is treated similarly to "no-store" with Etag and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Unmodified-Since header (following a request without additional headers) is treated similarly to "no-store" with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Unmodified-Since header (following a request without additional headers) is treated similarly to "no-store" with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Unmodified-Since header (following a request without additional headers) is treated similarly to "no-store" with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Unmodified-Since header is treated similarly to "no-store" with Etag and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Unmodified-Since header is treated similarly to "no-store" with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Unmodified-Since header is treated similarly to "no-store" with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Unmodified-Since header is treated similarly to "no-store" with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Match header (following a request without additional headers) is treated similarly to "no-store" with Etag and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Match header (following a request without additional headers) is treated similarly to "no-store" with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Match header (following a request without additional headers) is treated similarly to "no-store" with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Match header (following a request without additional headers) is treated similarly to "no-store" with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Match header is treated similarly to "no-store" with Etag and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Match header is treated similarly to "no-store" with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Match header is treated similarly to "no-store" with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Match header is treated similarly to "no-store" with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Range header (following a request without additional headers) is treated similarly to "no-store" with Etag and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Range header (following a request without additional headers) is treated similarly to "no-store" with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Range header (following a request without additional headers) is treated similarly to "no-store" with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Range header (following a request without additional headers) is treated similarly to "no-store" with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Range header is treated similarly to "no-store" with Etag and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Range header is treated similarly to "no-store" with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Range header is treated similarly to "no-store" with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default-conditional.any.js	RequestCache "default" mode with an If-Range header is treated similarly to "no-store" with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-default.any.js	(harness)	OK
+fetch/api/request/request-cache-default.any.js	RequestCache "default" mode checks the cache for previously cached content and goes to the network for stale responses with Etag and stale response	FAIL
+fetch/api/request/request-cache-default.any.js	RequestCache "default" mode checks the cache for previously cached content and goes to the network for stale responses with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default.any.js	RequestCache "default" mode checks the cache for previously cached content and avoids going to the network if a fresh response exists with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default.any.js	RequestCache "default" mode checks the cache for previously cached content and avoids going to the network if a fresh response exists with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-default.any.js	Responses with the "Cache-Control: no-store" header are not stored in the cache with Etag and stale response	FAIL
+fetch/api/request/request-cache-default.any.js	Responses with the "Cache-Control: no-store" header are not stored in the cache with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-default.any.js	Responses with the "Cache-Control: no-store" header are not stored in the cache with Etag and fresh response	FAIL
+fetch/api/request/request-cache-default.any.js	Responses with the "Cache-Control: no-store" header are not stored in the cache with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	(harness)	OK
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and avoid revalidation for stale responses with Etag and stale response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and avoid revalidation for stale responses with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and avoid revalidation for fresh responses with Etag and fresh response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and avoid revalidation for fresh responses with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and goes to the network if a cached response is not found with Etag and stale response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and goes to the network if a cached response is not found with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and goes to the network if a cached response is not found with Etag and fresh response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and goes to the network if a cached response is not found with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and goes to the network if a cached response would vary with Etag and stale response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and goes to the network if a cached response would vary with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and goes to the network if a cached response would vary with Etag and fresh response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" mode checks the cache for previously cached content and goes to the network if a cached response would vary with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" stores the response in the cache if it goes to the network with Etag and stale response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" stores the response in the cache if it goes to the network with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" stores the response in the cache if it goes to the network with Etag and fresh response	FAIL
+fetch/api/request/request-cache-force-cache.any.js	RequestCache "force-cache" stores the response in the cache if it goes to the network with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-no-cache.any.js	(harness)	OK
+fetch/api/request/request-cache-no-cache.any.js	RequestCache "no-cache" mode revalidates stale responses found in the cache with Etag and stale response	FAIL
+fetch/api/request/request-cache-no-cache.any.js	RequestCache "no-cache" mode revalidates stale responses found in the cache with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-no-cache.any.js	RequestCache "no-cache" mode revalidates fresh responses found in the cache with Etag and fresh response	FAIL
+fetch/api/request/request-cache-no-cache.any.js	RequestCache "no-cache" mode revalidates fresh responses found in the cache with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-no-store.any.js	(harness)	OK
+fetch/api/request/request-cache-no-store.any.js	RequestCache "no-store" mode does not check the cache for previously cached content and goes to the network regardless with Etag and stale response	FAIL
+fetch/api/request/request-cache-no-store.any.js	RequestCache "no-store" mode does not check the cache for previously cached content and goes to the network regardless with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-no-store.any.js	RequestCache "no-store" mode does not check the cache for previously cached content and goes to the network regardless with Etag and fresh response	FAIL
+fetch/api/request/request-cache-no-store.any.js	RequestCache "no-store" mode does not check the cache for previously cached content and goes to the network regardless with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-no-store.any.js	RequestCache "no-store" mode does not store the response in the cache with Etag and stale response	FAIL
+fetch/api/request/request-cache-no-store.any.js	RequestCache "no-store" mode does not store the response in the cache with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-no-store.any.js	RequestCache "no-store" mode does not store the response in the cache with Etag and fresh response	FAIL
+fetch/api/request/request-cache-no-store.any.js	RequestCache "no-store" mode does not store the response in the cache with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	(harness)	OK
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" mode checks the cache for previously cached content and avoids revalidation for stale responses with Etag and stale response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" mode checks the cache for previously cached content and avoids revalidation for stale responses with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" mode checks the cache for previously cached content and avoids revalidation for fresh responses with Etag and fresh response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" mode checks the cache for previously cached content and avoids revalidation for fresh responses with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" mode checks the cache for previously cached content and does not go to the network if a cached response is not found with Etag and fresh response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" mode checks the cache for previously cached content and does not go to the network if a cached response is not found with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" (with "same-origin") uses cached same-origin redirects to same-origin content with Etag and fresh response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" (with "same-origin") uses cached same-origin redirects to same-origin content with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" (with "same-origin") uses cached same-origin redirects to same-origin content with Etag and stale response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" (with "same-origin") uses cached same-origin redirects to same-origin content with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" (with "same-origin") does not follow redirects across origins and rejects with Etag and fresh response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" (with "same-origin") does not follow redirects across origins and rejects with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" (with "same-origin") does not follow redirects across origins and rejects with Etag and stale response	FAIL
+fetch/api/request/request-cache-only-if-cached.any.js	RequestCache "only-if-cached" (with "same-origin") does not follow redirects across origins and rejects with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-reload.any.js	(harness)	OK
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does not check the cache for previously cached content and goes to the network regardless with Etag and stale response	FAIL
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does not check the cache for previously cached content and goes to the network regardless with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does not check the cache for previously cached content and goes to the network regardless with Etag and fresh response	FAIL
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does not check the cache for previously cached content and goes to the network regardless with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does store the response in the cache with Etag and stale response	FAIL
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does store the response in the cache with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does store the response in the cache with Etag and fresh response	FAIL
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does store the response in the cache with Last-Modified and fresh response	FAIL
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does store the response in the cache even if a previous response is already stored with Etag and stale response	FAIL
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does store the response in the cache even if a previous response is already stored with Last-Modified and stale response	FAIL
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does store the response in the cache even if a previous response is already stored with Etag and fresh response	FAIL
+fetch/api/request/request-cache-reload.any.js	RequestCache "reload" mode does store the response in the cache even if a previous response is already stored with Last-Modified and fresh response	FAIL
+fetch/api/request/request-clone-readable-stream-body.any.js	(harness)	OK
+fetch/api/request/request-clone-readable-stream-body.any.js	new Request(clone) preserves a ReadableStream body that came from clone()	FAIL
+fetch/api/request/request-clone.sub.html	(harness)	OK
+fetch/api/request/request-clone.sub.html	Check cloning a request	FAIL
+fetch/api/request/request-clone.sub.html	Check cloning a request copies the headers	PASS
+fetch/api/request/request-constructor-init-body-override.any.js	(harness)	OK
+fetch/api/request/request-constructor-init-body-override.any.js	Check that the body of a new request can be overridden when created from an existing Request object	PASS
+fetch/api/request/request-constructor-init-body-override.any.js	Check that the body of a new request can be duplicated from an existing Request object	FAIL
+fetch/api/request/request-consume-empty.any.js	(harness)	ERROR
+fetch/api/request/request-consume-empty.any.js	Consume request's body as text	PASS
+fetch/api/request/request-consume-empty.any.js	Consume request's body as blob	FAIL
+fetch/api/request/request-consume-empty.any.js	Consume request's body as arrayBuffer	FAIL
+fetch/api/request/request-consume-empty.any.js	Consume request's body as json (error case)	PASS
+fetch/api/request/request-consume-empty.any.js	Consume request's body as formData with correct multipart type (error case)	FAIL
+fetch/api/request/request-consume-empty.any.js	Consume request's body as formData with correct urlencoded type	PASS
+fetch/api/request/request-consume-empty.any.js	Consume request's body as formData without correct type (error case)	PASS
+fetch/api/request/request-consume.any.js	(harness)	ERROR
+fetch/api/request/request-disturbed.any.js	(harness)	OK
+fetch/api/request/request-disturbed.any.js	Request's body: initial state	FAIL
+fetch/api/request/request-error.any.js	(harness)	OK
+fetch/api/request/request-error.any.js	RequestInit's window is not null	FAIL
+fetch/api/request/request-headers.any.js	(harness)	OK
+fetch/api/request/request-headers.any.js	Adding valid request header "Content-Type: OK"	PASS
+fetch/api/request/request-init-001.sub.html	(harness)	OK
+fetch/api/request/request-init-001.sub.html	Check method init value of GET and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of HEAD and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of POST and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of PUT and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of DELETE and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of OPTIONS and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of get and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of head and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of post and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of put and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of delete and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of options and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of Get and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of hEad and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of poSt and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of Put and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of deleTe and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of optionS and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of PATCH and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of patch and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check method init value of patCh and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check referrer init value of /relative/ressource and associated getter	FAIL
+fetch/api/request/request-init-001.sub.html	Check referrer init value of http://{{host}}:{{ports[http][0]}}/relative/ressource?query=true#fragment and associated getter	FAIL
+fetch/api/request/request-init-001.sub.html	Check referrer init value of http://{{host}}:{{ports[http][0]}}/ and associated getter	FAIL
+fetch/api/request/request-init-001.sub.html	Check referrer init value of http://test.url and associated getter	FAIL
+fetch/api/request/request-init-001.sub.html	Check referrer init value of about:client and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check referrer init value of  and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check referrerPolicy init value of  and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check referrerPolicy init value of no-referrer and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check referrerPolicy init value of no-referrer-when-downgrade and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check referrerPolicy init value of origin and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check referrerPolicy init value of origin-when-cross-origin and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check referrerPolicy init value of unsafe-url and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check referrerPolicy init value of same-origin and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check referrerPolicy init value of strict-origin and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check referrerPolicy init value of strict-origin-when-cross-origin and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check mode init value of same-origin and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check mode init value of no-cors and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check mode init value of cors and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check credentials init value of omit and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check credentials init value of same-origin and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check credentials init value of include and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check cache init value of default and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check cache init value of no-store and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check cache init value of reload and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check cache init value of no-cache and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check cache init value of force-cache and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check redirect init value of follow and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check redirect init value of error and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check redirect init value of manual and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check integrity init value of  and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check integrity init value of AZERTYUIOP1234567890 and associated getter	PASS
+fetch/api/request/request-init-001.sub.html	Check window init value of null and associated getter	PASS
+fetch/api/request/request-init-002.any.js	(harness)	OK
+fetch/api/request/request-init-002.any.js	Initialize Request with headers values	PASS
+fetch/api/request/request-init-003.sub.html	(harness)	ERROR
+fetch/api/request/request-init-contenttype.any.js	(harness)	OK
+fetch/api/request/request-init-contenttype.any.js	Default Content-Type for Request with empty body	PASS
+fetch/api/request/request-init-priority.any.js	(harness)	OK
+fetch/api/request/request-init-priority.any.js	new Request() with a 'high' priority does not throw an error	PASS
+fetch/api/request/request-init-stream.any.js	(harness)	OK
+fetch/api/request/request-init-stream.any.js	Constructing a Request with a stream holds the original object.	FAIL
+fetch/api/request/request-keepalive-quota.html	(harness)	OK
+fetch/api/request/request-keepalive-quota.html	A Keep-Alive fetch() with a small body should succeed.	PASS
+fetch/api/request/request-keepalive-quota.html	A Keep-Alive fetch() with a body at the Quota Limit should succeed.	PASS
+fetch/api/request/request-keepalive-quota.html	A Keep-Alive fetch() with a body over the Quota Limit should reject.	FAIL
+fetch/api/request/request-keepalive-quota.html	A Keep-Alive fetch() should return its allocated Quota upon promise resolution.	PASS
+fetch/api/request/request-keepalive-quota.html	A Keep-Alive fetch() should return only its allocated Quota upon promise resolution.	FAIL
+fetch/api/request/request-keepalive-quota.html	A Keep-Alive fetch() should not be allowed if the Quota is used up.	FAIL
+fetch/api/request/request-keepalive.any.js	(harness)	OK
+fetch/api/request/request-keepalive.any.js	keepalive flag	PASS
+fetch/api/request/request-reset-attributes.https.html	(harness)	ERROR
+fetch/api/request/request-structure.any.js	(harness)	OK
+fetch/api/request/request-structure.any.js	Request has clone method	PASS
+fetch/api/request/url-encoding.html	(harness)	OK
+fetch/api/request/url-encoding.html	URL encoding and Request	PASS
+fetch/api/request/url-encoding.html	URL encoding and fetch()	PASS
+fetch/api/response/json.any.js	(harness)	OK
+fetch/api/response/json.any.js	Ensure the correct JSON parser is used	FAIL
+fetch/api/response/json.any.js	Ensure UTF-16 results in an error	PASS
+fetch/api/response/multi-globals/url-parsing.html	(harness)	OK
+fetch/api/response/multi-globals/url-parsing.html	should parse the redirect Location URL relative to the current settings object	FAIL
+fetch/api/response/response-arraybuffer-realm.window.js	(harness)	TIMEOUT
+fetch/api/response/response-arraybuffer-realm.window.js	realm of the ArrayBuffer from Response arrayBuffer()	TIMEOUT
+fetch/api/response/response-blob-realm.any.js	(harness)	TIMEOUT
+fetch/api/response/response-body-read-task-handling.html	(harness)	OK
+fetch/api/response/response-body-read-task-handling.html	reading from a body stream should occur in a microtask scope	FAIL
+fetch/api/response/response-body-read-task-handling.html	piping from a body stream to a JS-written WritableStream should occur in a microtask scope	FAIL
+fetch/api/response/response-body-stashed-chunk.html	(harness)	OK
+fetch/api/response/response-body-stashed-chunk.html	Response body: chunks stashed while the source is not pulling are delivered on the next pull	FAIL
+fetch/api/response/response-cancel-stream.any.js	(harness)	OK
+fetch/api/response/response-cancel-stream.any.js	Cancelling a starting blob Response stream	FAIL
+fetch/api/response/response-cancel-stream.any.js	Cancelling a loading blob Response stream	FAIL
+fetch/api/response/response-cancel-stream.any.js	Cancelling a closed blob Response stream	FAIL
+fetch/api/response/response-cancel-stream.any.js	Cancelling a starting Response stream	FAIL
+fetch/api/response/response-cancel-stream.any.js	Cancelling a loading Response stream	FAIL
+fetch/api/response/response-cancel-stream.any.js	Cancelling a closed Response stream	FAIL
+fetch/api/response/response-cancel-stream.any.js	Accessing .body after canceling it	FAIL
+fetch/api/response/response-clone-iframe.window.js	(harness)	TIMEOUT
+fetch/api/response/response-clone-iframe.window.js	clone within removed iframe should not crash	TIMEOUT
+fetch/api/response/response-clone.any.js	(harness)	OK
+fetch/api/response/response-clone.any.js	Check Response's clone with default values, without body	PASS
+fetch/api/response/response-consume-empty.any.js	(harness)	ERROR
+fetch/api/response/response-consume-empty.any.js	Consume response's body as text	PASS
+fetch/api/response/response-consume-empty.any.js	Consume response's body as blob	FAIL
+fetch/api/response/response-consume-empty.any.js	Consume response's body as arrayBuffer	FAIL
+fetch/api/response/response-consume-empty.any.js	Consume response's body as json (error case)	PASS
+fetch/api/response/response-consume-empty.any.js	Consume response's body as formData with correct multipart type (error case)	FAIL
+fetch/api/response/response-consume-empty.any.js	Consume response's body as formData with correct urlencoded type	PASS
+fetch/api/response/response-consume-empty.any.js	Consume response's body as formData without correct type (error case)	PASS
+fetch/api/response/response-consume-stream.any.js	(harness)	ERROR
+fetch/api/response/response-consume-stream.any.js	Read empty text response's body as readableStream	FAIL
+fetch/api/response/response-consume-stream.any.js	Read empty blob response's body as readableStream	FAIL
+fetch/api/response/response-consume.html	(harness)	ERROR
+fetch/api/response/response-error-from-stream.any.js	(harness)	ERROR
+fetch/api/response/response-error-from-stream.any.js	ReadableStreamDefaultReader Promise receives ReadableStream start() Error	FAIL
+fetch/api/response/response-error-from-stream.any.js	ReadableStreamDefaultReader Promise receives ReadableStream pull() Error	FAIL
+fetch/api/response/response-error.any.js	(harness)	OK
+fetch/api/response/response-error.any.js	Throws RangeError when responseInit's status is 0	PASS
+fetch/api/response/response-form-data.html	(harness)	OK
+fetch/api/response/response-form-data.html	Validate form data - onePartWithEpilogue	PASS
+fetch/api/response/response-form-data.html	Validate form data - onePartWithTransportPadding	PASS
+fetch/api/response/response-form-data.html	Validate form data - onePartWithoutEpilogue	PASS
+fetch/api/response/response-form-data.html	Validate form data - twoPartsWithEpilogue	PASS
+fetch/api/response/response-form-data.html	Validate form data - twoPartsWithoutEpilogue	PASS
+fetch/api/response/response-form-data.html	Validate form data - twoPartsWithTransportPadding	PASS
+fetch/api/response/response-form-data.html	Validate buggy form data - empty	PASS
+fetch/api/response/response-form-data.html	Validate buggy form data - cr1	PASS
+fetch/api/response/response-form-data.html	Validate buggy form data - cr2	PASS
+fetch/api/response/response-form-data.html	Validate buggy form data - cr3	PASS
+fetch/api/response/response-form-data.html	Validate buggy form data - cr_	PASS
+fetch/api/response/response-form-data.html	Validate buggy form data - dashes	PASS
+fetch/api/response/response-form-data.html	Validate buggy form data - boundary	PASS
+fetch/api/response/response-form-data.html	Empty form data	PASS
+fetch/api/response/response-from-stream.any.js	(harness)	OK
+fetch/api/response/response-from-stream.any.js	Constructing a Response with a stream on which getReader() is called	FAIL
+fetch/api/response/response-headers-guard.any.js	(harness)	OK
+fetch/api/response/response-headers-guard.any.js	Ensure response headers are immutable	PASS
+fetch/api/response/response-init-001.any.js	(harness)	OK
+fetch/api/response/response-init-001.any.js	Check default value for type attribute	PASS
+fetch/api/response/response-init-002.any.js	(harness)	OK
+fetch/api/response/response-init-002.any.js	Initialize Response with headers values	PASS
+fetch/api/response/response-init-contenttype.any.js	(harness)	OK
+fetch/api/response/response-init-contenttype.any.js	Default Content-Type for Response with empty body	PASS
+fetch/api/response/response-static-error.any.js	(harness)	OK
+fetch/api/response/response-static-error.any.js	Check response returned by static method error()	FAIL
+fetch/api/response/response-static-json.any.js	(harness)	OK
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with init undefined	PASS
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with init {"status":400}	PASS
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with init {"statusText":"foo"}	PASS
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with init {"headers":{}}	PASS
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with init {"headers":{"content-type":"foo/bar"}}	PASS
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with init {"headers":{"x-foo":"bar"}}	PASS
+fetch/api/response/response-static-json.any.js	Throws TypeError when calling static json() with a status of 204	PASS
+fetch/api/response/response-static-json.any.js	Throws TypeError when calling static json() with a status of 205	PASS
+fetch/api/response/response-static-json.any.js	Throws TypeError when calling static json() with a status of 304	PASS
+fetch/api/response/response-static-json.any.js	Check static json() encodes JSON objects correctly	PASS
+fetch/api/response/response-static-json.any.js	Check static json() throws when data is not encodable	PASS
+fetch/api/response/response-static-json.any.js	Check static json() throws when data is circular	PASS
+fetch/api/response/response-static-json.any.js	Check static json() propagates JSON serializer errors	PASS
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with input 𝌆	FAIL
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with input U+df06U+d834	FAIL
+fetch/api/response/response-static-json.any.js	Check response returned by static json() with input U+dead	FAIL
+fetch/api/response/response-static-redirect.any.js	(harness)	OK
+fetch/api/response/response-static-redirect.any.js	Check default redirect response	PASS
+fetch/api/response/response-stream-bad-chunk.any.js	(harness)	OK
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.arrayBuffer() causes TypeError	FAIL
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.blob() causes TypeError	FAIL
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.bytes() causes TypeError	FAIL
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.formData() causes TypeError	FAIL
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.json() causes TypeError	FAIL
+fetch/api/response/response-stream-bad-chunk.any.js	ReadableStream with non-Uint8Array chunk passed to Response.text() causes TypeError	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	(harness)	OK
+fetch/api/response/response-stream-disturbed-1.any.js	Getting blob after getting the Response body - not disturbed, not locked (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting text after getting the Response body - not disturbed, not locked (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting json after getting the Response body - not disturbed, not locked (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting arrayBuffer after getting the Response body - not disturbed, not locked (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting blob after getting the Response body - not disturbed, not locked (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting text after getting the Response body - not disturbed, not locked (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting json after getting the Response body - not disturbed, not locked (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting arrayBuffer after getting the Response body - not disturbed, not locked (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting blob after getting the Response body - not disturbed, not locked (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting text after getting the Response body - not disturbed, not locked (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting json after getting the Response body - not disturbed, not locked (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-1.any.js	Getting arrayBuffer after getting the Response body - not disturbed, not locked (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	(harness)	OK
+fetch/api/response/response-stream-disturbed-2.any.js	Getting blob after getting a locked Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting text after getting a locked Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting json after getting a locked Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting arrayBuffer after getting a locked Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting blob after getting a locked Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting text after getting a locked Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting json after getting a locked Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting arrayBuffer after getting a locked Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting blob after getting a locked Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting text after getting a locked Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting json after getting a locked Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-2.any.js	Getting arrayBuffer after getting a locked Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	(harness)	OK
+fetch/api/response/response-stream-disturbed-3.any.js	Getting blob after reading the Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting text after reading the Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting json after reading the Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting arrayBuffer after reading the Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting blob after reading the Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting text after reading the Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting json after reading the Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting arrayBuffer after reading the Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting blob after reading the Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting text after reading the Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting json after reading the Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-3.any.js	Getting arrayBuffer after reading the Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	(harness)	OK
+fetch/api/response/response-stream-disturbed-4.any.js	Getting blob after cancelling the Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting text after cancelling the Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting json after cancelling the Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting arrayBuffer after cancelling the Response body (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting blob after cancelling the Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting text after cancelling the Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting json after cancelling the Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting arrayBuffer after cancelling the Response body (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting blob after cancelling the Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting text after cancelling the Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting json after cancelling the Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-4.any.js	Getting arrayBuffer after cancelling the Response body (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-5.any.js	(harness)	OK
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as blob (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as text (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as json (body source: fetch)	PASS
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as arrayBuffer (body source: fetch)	FAIL
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as blob (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as text (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as json (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as arrayBuffer (body source: stream)	FAIL
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as blob (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as text (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as json (body source: string)	PASS
+fetch/api/response/response-stream-disturbed-5.any.js	Getting a body reader after consuming as arrayBuffer (body source: string)	FAIL
+fetch/api/response/response-stream-disturbed-6.any.js	(harness)	OK
+fetch/api/response/response-stream-disturbed-6.any.js	A non-closed stream on which read() has been called	FAIL
+fetch/api/response/response-stream-disturbed-by-pipe.any.js	(harness)	OK
+fetch/api/response/response-stream-disturbed-by-pipe.any.js	using pipeTo on Response body should disturb it synchronously	FAIL
+fetch/api/response/response-stream-with-broken-then.any.js	(harness)	OK
+fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject {done: false, value: bye} via Object.prototype.then.	FAIL
+fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject value: undefined via Object.prototype.then.	FAIL
+fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject undefined via Object.prototype.then.	FAIL
+fetch/api/response/response-stream-with-broken-then.any.js	Attempt to inject 8.2 via Object.prototype.then.	FAIL
+fetch/api/response/response-stream-with-broken-then.any.js	intercepting arraybuffer to text conversion via Object.prototype.then should not be possible	FAIL
+fetch/api/response/response-stream-with-broken-then.any.js	intercepting arraybuffer to body readable stream conversion via Object.prototype.then should not be possible	FAIL

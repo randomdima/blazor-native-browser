@@ -1,4 +1,5 @@
 using BlazorNative.Browser.JavaScript;
+using BlazorNative.Browser.Web.Url;
 using BlazorNative.Dom;
 
 namespace BlazorNative.Browser.Web.Dom;
@@ -234,7 +235,7 @@ public static class Navigation
     {
         Document page = Page(dom);
         Uri baseUrl = page != null ? dom.BaseUrl(page) : UrlOf(dom);
-        return Uri.TryCreate(baseUrl, url, out Uri parsed) ? parsed : throw DomError.Syntax(dom, $"'{url}' is not a valid URL.");
+        return WebUrl.Parse(url, WebUrl.Parse(baseUrl.AbsoluteUri))?.ToUri() ?? throw DomError.Syntax(dom, $"'{url}' is not a valid URL.");
     }
 }
 
@@ -245,96 +246,61 @@ public sealed class LocationNative : DomNative
 
 public static class LocationImpl
 {
-    private static Uri Url(DomRealm dom) => Navigation.UrlOf(dom);
+    private static WebUrl Url(DomRealm dom) => WebUrl.Parse(Navigation.UrlOf(dom).AbsoluteUri) ?? new WebUrl { Scheme = "about", OpaquePath = "blank" };
 
-    public static string get_href(DomRealm dom, LocationNative self) => Url(dom).AbsoluteUri;
+    public static string get_href(DomRealm dom, LocationNative self) => Url(dom).Href;
     public static void set_href(DomRealm dom, LocationNative self, string value) => Go(dom, Navigation.Parse(dom, value));
 
     /// <summary>"Location-object navigate" (§7.10.4.1): a replace while the document is not completely loaded (Navigation's).</summary>
     private static void Go(DomRealm dom, Uri url, bool replace = false) => Navigation.Navigate(dom, url, replace);
 
-    public static string get_origin(DomRealm dom, LocationNative self) => Origin(Url(dom));
+    /// <summary>A setter's steps (§7.10.4): a copy of the URL changed by the URL Standard's setter, then navigated to.</summary>
+    private static void Change(DomRealm dom, Action<WebUrl> change, Func<WebUrl, bool> applies = null)
+    {
+        WebUrl copy = Url(dom);
+        if (applies != null && !applies(copy))
+            return;
+        change(copy);
+        if (copy.ToUri() is { } url)
+            Go(dom, url);
+    }
 
-    internal static string Origin(Uri u) => u.Scheme is "http" or "https" or "ws" or "wss" or "ftp" ? u.GetLeftPart(UriPartial.Authority) : "null";
+    public static string get_origin(DomRealm dom, LocationNative self) => Url(dom).Origin;
 
-    public static string get_protocol(DomRealm dom, LocationNative self) => Url(dom).Scheme + ":";
+    internal static string Origin(Uri u) => WebUrl.Parse(u.AbsoluteUri)?.Origin ?? "null";
+
+    public static string get_protocol(DomRealm dom, LocationNative self) => Url(dom).Protocol;
 
     public static void set_protocol(DomRealm dom, LocationNative self, string value)
     {
-        string scheme = value.Split(':')[0].ToLowerInvariant();
-        if (scheme.Length == 0 || !char.IsAsciiLetter(scheme[0]) || !scheme.All(c => char.IsAsciiLetterOrDigit(c) || c is '+' or '-' or '.'))
+        WebUrl copy = Url(dom);
+        if (WebUrl.BasicParse(value + ":", null, copy, UrlState.SchemeStart) == null)
             throw DomError.Syntax(dom, $"'{value}' is not a valid scheme.");
-        Uri url = Url(dom);
-        if (url.Scheme is not ("http" or "https") || scheme is not ("http" or "https"))
-            return;
-        Change(dom, b => b.Scheme = scheme, keepDefaultPort: false);
+        if (copy.Scheme is "http" or "https" && copy.ToUri() is { } url)
+            Go(dom, url);
     }
 
-    public static string get_host(DomRealm dom, LocationNative self) => Url(dom) is var u && u.IsDefaultPort ? u.Host : u.Host + ":" + u.Port;
+    public static string get_host(DomRealm dom, LocationNative self) => Url(dom).HostAndPort;
+    public static void set_host(DomRealm dom, LocationNative self, string value) => Change(dom, u => u.HostAndPort = value, u => !u.HasOpaquePath);
+    public static string get_hostname(DomRealm dom, LocationNative self) => Url(dom).Hostname;
+    public static void set_hostname(DomRealm dom, LocationNative self, string value) => Change(dom, u => u.Hostname = value, u => !u.HasOpaquePath);
+    public static string get_port(DomRealm dom, LocationNative self) => Url(dom).PortString;
+    public static void set_port(DomRealm dom, LocationNative self, string value) => Change(dom, u => u.PortString = value, u => !u.CannotHaveUsernamePasswordPort);
+    public static string get_pathname(DomRealm dom, LocationNative self) => Url(dom).Pathname;
+    public static void set_pathname(DomRealm dom, LocationNative self, string value) => Change(dom, u => u.Pathname = value, u => !u.HasOpaquePath);
+    public static string get_search(DomRealm dom, LocationNative self) => Url(dom).Search;
+    public static void set_search(DomRealm dom, LocationNative self, string value) => Change(dom, u => u.Search = value);
+    public static string get_hash(DomRealm dom, LocationNative self) => Url(dom).Hash;
 
-    public static void set_host(DomRealm dom, LocationNative self, string value)
-    {
-        string[] parts = value.Split(':', 2);
-        if (parts[0].Length == 0)
-            return;
-        Change(dom, b =>
-        {
-            b.Host = parts[0];
-            if (parts.Length > 1 && int.TryParse(parts[1], out int port))
-                b.Port = port;
-        });
-    }
-
-    public static string get_hostname(DomRealm dom, LocationNative self) => Url(dom).Host;
-
-    public static void set_hostname(DomRealm dom, LocationNative self, string value)
-    {
-        if (value.Length > 0)
-            Change(dom, b => b.Host = value);
-    }
-
-    public static string get_port(DomRealm dom, LocationNative self) => Url(dom) is var u && !u.IsDefaultPort ? u.Port.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
-
-    public static void set_port(DomRealm dom, LocationNative self, string value)
-    {
-        string digits = new string(value.TakeWhile(char.IsAsciiDigit).ToArray());
-        if (value.Length > 0 && digits.Length == 0)
-            return;
-        Change(dom, b => b.Port = digits.Length == 0 ? -1 : int.Parse(digits, System.Globalization.CultureInfo.InvariantCulture));
-    }
-
-    public static string get_pathname(DomRealm dom, LocationNative self) => Url(dom).AbsolutePath;
-
-    public static void set_pathname(DomRealm dom, LocationNative self, string value)
-    {
-        if (Url(dom).Scheme is not ("http" or "https" or "file"))
-            return;
-        Change(dom, b => b.Path = value.Replace("?", "%3F").Replace("#", "%23"));
-    }
-
-    public static string get_search(DomRealm dom, LocationNative self) => Url(dom).Query is { Length: > 1 } q ? q : "";
-    public static void set_search(DomRealm dom, LocationNative self, string value) => Change(dom, b => b.Query = value.StartsWith('?') ? value[1..] : value);
-
-    public static string get_hash(DomRealm dom, LocationNative self) => Navigation.FragmentOf(Url(dom)) is { Length: > 0 } f ? "#" + f : "";
-
+    /// <summary>hash's setter (§7.10.4): the fragment set as the URL Standard's setter does; nothing when it is the same.</summary>
     public static void set_hash(DomRealm dom, LocationNative self, string value)
     {
-        string fragment = value.StartsWith('#') ? value[1..] : value;
-        Uri url = Url(dom);
-        string next = Navigation.WithoutFragment(url) + "#" + fragment;
-        if (Uri.TryCreate(next, UriKind.Absolute, out Uri target) && Navigation.FragmentOf(target) != Navigation.FragmentOf(url))
-            Go(dom, target);
-    }
-
-    /// <summary>A URL changed from the page's, then navigated to; an empty query or fragment stays empty.</summary>
-    private static void Change(DomRealm dom, Action<UriBuilder> change, bool keepDefaultPort = true)
-    {
-        Uri url = Url(dom);
-        var builder = new UriBuilder(url);
-        if (url.IsDefaultPort && !keepDefaultPort)
-            builder.Port = -1;
-        change(builder);
-        Go(dom, builder.Uri);
+        WebUrl copy = Url(dom);
+        string before = copy.Fragment;
+        copy.Fragment = "";
+        WebUrl.BasicParse(value.StartsWith('#') ? value[1..] : value, null, copy, UrlState.Fragment);
+        if (copy.Fragment != before && copy.ToUri() is { } url)
+            Go(dom, url);
     }
 
     public static void assign(DomRealm dom, LocationNative self, string url) => Go(dom, Navigation.Parse(dom, url));

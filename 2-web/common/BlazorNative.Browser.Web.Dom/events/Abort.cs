@@ -16,7 +16,7 @@ public sealed class AbortSignalNative : DomNative
         if (Aborted)
             return;
         Aborted = true;
-        Reason = reason.IsUndefined ? new JsValue(DomError.Make(dom, "AbortError", "signal is aborted without reason").GetValue(dom.Realm)) : reason;
+        Reason = reason.IsUndefined ? DomError.Make(dom, "AbortError", "signal is aborted without reason").GetValue(dom.Realm) : reason;
         foreach (Action algorithm in OnAbort.ToArray())
             algorithm();
         OnAbort.Clear();
@@ -45,6 +45,37 @@ public static class AbortSignalImpl
         AbortSignalNative signal = Host.Make(dom, new AbortSignalNative(), InterfaceIds.AbortSignal);
         signal.Abort(dom, reason);
         return signal;
+    }
+
+    /// <summary>timeout (DOM §3.1.3): aborted with a "TimeoutError" DOMException after <paramref name="milliseconds"/>, as a task.</summary>
+    public static AbortSignalNative static_timeout(DomRealm dom, ulong milliseconds)
+    {
+        AbortSignalNative signal = Host.Make(dom, new AbortSignalNative(), InterfaceIds.AbortSignal);
+        Timer timer = null;
+        timer = new Timer(_ =>
+        {
+            timer?.Dispose();
+            dom.Host?.QueueTask(() => signal.Abort(dom, DomError.Make(dom, "TimeoutError", "signal timed out").GetValue(dom.Realm)));
+        }, null, (long)Math.Min(milliseconds, int.MaxValue), Timeout.Infinite);
+        return signal;
+    }
+
+    /// <summary>any (DOM §3.1.3): aborted as soon as one of <paramref name="signals"/> is, with its reason.</summary>
+    public static AbortSignalNative static_any(DomRealm dom, AbortSignalNative[] signals)
+    {
+        AbortSignalNative result = Host.Make(dom, new AbortSignalNative(), InterfaceIds.AbortSignal);
+        foreach (AbortSignalNative s in signals)
+        {
+            if (s.Aborted)
+            {
+                result.Aborted = true;
+                result.Reason = s.Reason;
+                return result;
+            }
+        }
+        foreach (AbortSignalNative s in signals)
+            s.OnAbort.Add(() => result.Abort(dom, s.Reason));
+        return result;
     }
 
     public static bool get_aborted(DomRealm dom, AbortSignalNative self) => self.Aborted;

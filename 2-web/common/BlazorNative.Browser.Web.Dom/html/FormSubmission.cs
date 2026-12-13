@@ -41,7 +41,7 @@ public static class FormSubmission
 
     /// <summary>An action, resolved against the base URL; the document's URL for a missing or empty one; null when it is no URL.</summary>
     public static Uri Url(DomRealm dom, Element element, string action)
-        => string.IsNullOrEmpty(action) ? dom.StateOf(element.Document).Url : Uri.TryCreate(dom.BaseUrl(element.Document), action.Trim(Ascii.WhiteSpace), out Uri url) ? url : null;
+        => string.IsNullOrEmpty(action) ? dom.StateOf(element.Document).Url : BlazorNative.Browser.Web.Url.WebUrl.Parse(action, BlazorNative.Browser.Web.Url.WebUrl.Parse(dom.BaseUrl(element.Document).AbsoluteUri))?.ToUri();
 
     public static bool IsSubmitButton(Element e) => Forms.Local(e) switch
     {

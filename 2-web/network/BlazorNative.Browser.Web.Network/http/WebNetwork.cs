@@ -1,3 +1,4 @@
+using BlazorNative.Browser.Web.Url;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
@@ -163,10 +164,10 @@ public sealed class WebNetwork : IDisposable
             }
             if (request.Method is not ("GET" or "HEAD" or "OPTIONS" or "TRACE") && status < 400)
                 cache.Invalidate(url, responseHeaders);
-            if (status is 301 or 302 or 303 or 307 or 308 && response.Headers.Location is { } location)
+            if (status is 301 or 302 or 303 or 307 or 308 && CacheEntry.HeaderOf(responseHeaders, "Location") is { } location && Resolve(url, location) is { } target)
             {
                 response.Dispose();
-                return new Hop(null, Redirect(request, status, new Uri(url, location)));
+                return new Hop(null, Redirect(request, status, target));
             }
             Stream content = await response.Content.ReadAsStreamAsync(cancellation).ConfigureAwait(false);
             bool storing = request.Cache != CacheMode.NoStore && HttpCache.Storable(request.Method, status, responseHeaders, default);
@@ -211,11 +212,14 @@ public sealed class WebNetwork : IDisposable
     private static string Describe(HttpRequestException e)
         => e.InnerException is { } inner && inner.Message != e.Message ? $"{e.Message} ({inner.InnerException?.Message ?? inner.Message})" : e.Message;
 
+    /// <summary>A redirect's <c>Location</c> parsed against the response's URL by the URL Standard's parser (Fetch §4.4).</summary>
+    private static Uri Resolve(Uri url, string location) => WebUrl.Parse(location, WebUrl.Parse(url.AbsoluteUri))?.ToUri();
+
     /// <summary>The cached response for <paramref name="request"/>, counted.</summary>
     private Hop Serve(WebRequest request, CacheEntry entry, bool revalidated)
     {
         _options.Cache.CountHit(entry, revalidated);
-        if (entry.Status is 301 or 302 or 303 or 307 or 308 && CacheEntry.HeaderOf(entry.Headers, "Location") is { } location && Uri.TryCreate(entry.Url, location, out Uri next))
+        if (entry.Status is 301 or 302 or 303 or 307 or 308 && CacheEntry.HeaderOf(entry.Headers, "Location") is { } location && Resolve(entry.Url, location) is { } next)
             return new Hop(null, Redirect(request, entry.Status, next));
         return new Hop(new WebResponse(request.Url, entry.Status, entry.Reason, entry.Headers, new MemoryStream(entry.Body, writable: false))
         {

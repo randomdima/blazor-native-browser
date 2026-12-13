@@ -38,31 +38,31 @@ public static class WindowImpl
 
     private static Element Root(DomRealm dom) => dom.Host?.Document?.DocumentElement;
 
-    public static void scroll(DomRealm dom, JsObject self, Dict_ScrollToOptions options)
+    internal static void ScrollNow(DomRealm dom, JsObject self, Dict_ScrollToOptions options)
     {
         if (Root(dom) is { } root)
             Geometry.ScrollTo(dom, root, options.Left, options.Top);
     }
 
-    public static void scroll(DomRealm dom, JsObject self, double x, double y)
+    internal static void ScrollNow(DomRealm dom, JsObject self, double x, double y)
     {
         if (Root(dom) is { } root)
             Geometry.ScrollTo(dom, root, x, y);
     }
 
-    public static void scrollTo(DomRealm dom, JsObject self, Dict_ScrollToOptions options) => scroll(dom, self, options);
-    public static void scrollTo(DomRealm dom, JsObject self, double x, double y) => scroll(dom, self, x, y);
+    internal static void ScrollToNow(DomRealm dom, JsObject self, Dict_ScrollToOptions options) => ScrollNow(dom, self, options);
+    internal static void ScrollToNow(DomRealm dom, JsObject self, double x, double y) => ScrollNow(dom, self, x, y);
 
-    public static void scrollBy(DomRealm dom, JsObject self, Dict_ScrollToOptions options)
+    internal static void ScrollByNow(DomRealm dom, JsObject self, Dict_ScrollToOptions options)
     {
         (double x, double y) = Geometry.ScrollOf(dom);
-        scroll(dom, self, x + (options.Left ?? 0), y + (options.Top ?? 0));
+        ScrollNow(dom, self, x + (options.Left ?? 0), y + (options.Top ?? 0));
     }
 
-    public static void scrollBy(DomRealm dom, JsObject self, double x, double y)
+    internal static void ScrollByNow(DomRealm dom, JsObject self, double x, double y)
     {
         (double sx, double sy) = Geometry.ScrollOf(dom);
-        scroll(dom, self, sx + x, sy + y);
+        ScrollNow(dom, self, sx + x, sy + y);
     }
 
     public static JsValue get_event(DomRealm dom, JsObject self) => dom.CurrentEvent;
@@ -86,4 +86,12 @@ public static class WindowImpl
     public static void blur(DomRealm dom, JsObject self)
     {
     }
+
+    // CSSOM View's scrolls return a promise of their ScrollResult; scrolling is instant here, so it is settled at once.
+    public static JsValue scroll(DomRealm dom, JsObject self, Dict_ScrollToOptions options) => Geometry.Scrolled(dom, () => ScrollNow(dom, self, options));
+    public static JsValue scroll(DomRealm dom, JsObject self, double x, double y) => Geometry.Scrolled(dom, () => ScrollNow(dom, self, x, y));
+    public static JsValue scrollTo(DomRealm dom, JsObject self, Dict_ScrollToOptions options) => Geometry.Scrolled(dom, () => ScrollToNow(dom, self, options));
+    public static JsValue scrollTo(DomRealm dom, JsObject self, double x, double y) => Geometry.Scrolled(dom, () => ScrollToNow(dom, self, x, y));
+    public static JsValue scrollBy(DomRealm dom, JsObject self, Dict_ScrollToOptions options) => Geometry.Scrolled(dom, () => ScrollByNow(dom, self, options));
+    public static JsValue scrollBy(DomRealm dom, JsObject self, double x, double y) => Geometry.Scrolled(dom, () => ScrollByNow(dom, self, x, y));
 }

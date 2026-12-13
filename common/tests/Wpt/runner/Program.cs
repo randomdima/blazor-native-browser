@@ -48,7 +48,7 @@ Console.WriteLine($"wpt {name}: {passed} of {total} subtests pass ({files} files
 
 if (baseline == null || filters.Count > 0)
     return 0;
-if (accept || !File.Exists(baseline))
+if (!File.Exists(baseline))
 {
     WriteBaseline(baseline, commit, results);
     Console.WriteLine($"wpt {name}: the baseline written to {baseline}");
@@ -57,6 +57,13 @@ if (accept || !File.Exists(baseline))
 var drops = Compare(baseline, results, out int gained);
 foreach (string drop in drops)
     Console.WriteLine($"wpt {name}: dropped: {drop}");
+// An accepted run still lists what it drops, so the commit that records it can say why.
+if (accept)
+{
+    WriteBaseline(baseline, commit, results);
+    Console.WriteLine($"wpt {name}: the baseline written to {baseline} ({drops.Count} drop(s), {gained} gain(s))");
+    return 0;
+}
 if (gained > 0)
     Console.WriteLine($"wpt {name}: {gained} subtest(s) pass that the baseline has failing: record them with -p:WptAccept=true");
 return drops.Count > 0 ? 1 : 0;
@@ -66,7 +73,7 @@ static string Report(string name, string commit, TestResult[] results, TimeSpan 
     var text = new StringBuilder();
     text.AppendLine($"# web-platform-tests: {name}");
     text.AppendLine();
-    text.AppendLine($"WPT {commit ?? "(commit unknown)"}, {results.Length} files in {elapsed.TotalSeconds:F1} s. Script tests (`.any.js`, `.window.js`) run in a global without `document` (testharness.js's shell environment), page tests on the DOM's bindings with no view; the harness's status counts as a subtest.");
+    text.AppendLine($"WPT {commit ?? "(commit unknown)"}, {results.Length} files in {elapsed.TotalSeconds:F1} s. `.any.js` tests run in a global without `document` (testharness.js's shell environment), page tests and `.window.js` tests (as the page the suite's server makes of them) on the DOM's bindings with no view; the harness's status counts as a subtest.");
     text.AppendLine();
     text.AppendLine("| Directory | Pass | Total |");
     text.AppendLine("|---|---:|---:|");

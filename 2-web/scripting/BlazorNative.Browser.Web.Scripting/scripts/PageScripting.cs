@@ -375,6 +375,8 @@ public sealed class PageScripting : IDomHost, IDisposable
 
     Uri IDomHost.Referrer => _environment.Referrer;
 
+    IFetcher IDomHost.Fetcher => _environment.Fetcher;
+
     void IDomHost.Warn(string message) => _environment.Console(ConsoleLevel.Warn, message);
 
     /// <summary>The fragment's target scrolled to the top of the view and made the <c>:target</c> through the page's interaction; nothing before it is shown.</summary>

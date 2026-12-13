@@ -52,7 +52,7 @@ public static class Host
     {
         // A window with no document (a worker-like shell global, as the web-platform-tests' script tests run in) has no
         // `document` either, which is how testharness.js tells its environment.
-        if (target == dom.Global && name == "document" && dom.Host == null)
+        if (target == dom.Global && name == "document" && dom.Host?.Document == null)
             return;
         var g = new NativeFunction(dom.Realm, "get " + name, 0, get);
         var s = set == null ? null : new NativeFunction(dom.Realm, "set " + name, 1, set);
@@ -85,6 +85,71 @@ public static class Host
         foreach (string name in (string[])["entries", "keys", "values", "forEach"])
             proto.AddProperty(name, array.Get(name), PropertyFlags.Default);
         proto.AddProperty(JsSymbol.Iterator, array.Get("values"), PropertyFlags.Hidden);
+    }
+
+    /// <summary>
+    /// A pair iterator (Web IDL §3.7.10): <c>entries</c>, <c>keys</c>, <c>values</c>, <c>forEach</c> and @@iterator over
+    /// the pairs <paramref name="pairs"/> gives at each step, so changes during iteration are seen, as the standard says.
+    /// </summary>
+    public static void PairIterable(DomRealm dom, JsObject proto, string name, Func<DomRealm, PlatformObject, IReadOnlyList<KeyValuePair<JsValue, JsValue>>> pairs, int id, int depth)
+    {
+        Realm realm = dom.Realm;
+        var iteratorProto = new JsObject(Shape.Root(realm.IteratorPrototype, 0));
+        iteratorProto.AddProperty(JsSymbol.ToStringTag, new JsValue((object)(name + " Iterator")), PropertyFlags.Configurable);
+        PlatformObject Self(JsValue thisValue, string op)
+            => thisValue.O is PlatformObject p && p.Info.Is(id, depth) ? p : throw JsException.TypeError($"Illegal invocation: {name}.prototype.{op}'s receiver is not a {name}");
+        Operation(dom, iteratorProto, "next", 0, (t, _) =>
+        {
+            if (t.O is not PairIteratorState state)
+                throw JsException.TypeError($"next called on an object that is not a {name} Iterator");
+            JsObject result = realm.NewObject();
+            IReadOnlyList<KeyValuePair<JsValue, JsValue>> list = state.Target == null ? [] : pairs(dom, state.Target);
+            if (state.Target == null || state.Index >= list.Count)
+            {
+                state.Target = null;
+                result.CreateDataProperty("value", JsValue.Undefined);
+                result.CreateDataProperty("done", JsValue.True);
+                return new JsValue(result);
+            }
+            KeyValuePair<JsValue, JsValue> pair = list[state.Index++];
+            JsValue value = state.Kind switch
+            {
+                0 => pair.Key,
+                1 => pair.Value,
+                _ => new JsValue(realm.NewArray([pair.Key, pair.Value])),
+            };
+            result.CreateDataProperty("value", value);
+            result.CreateDataProperty("done", JsValue.False);
+            return new JsValue(result);
+        });
+        NativeCall make(int kind, string op) => (t, _) => new JsValue(new PairIteratorState(Shape.Root(iteratorProto, 0)) { Target = Self(t, op), Kind = kind });
+        var entries = new NativeFunction(realm, "entries", 0, make(2, "entries"));
+        proto.AddProperty("entries", new JsValue(entries), PropertyFlags.Default);
+        Operation(dom, proto, "keys", 0, make(0, "keys"));
+        Operation(dom, proto, "values", 0, make(1, "values"));
+        Operation(dom, proto, "forEach", 1, (t, a) =>
+        {
+            PlatformObject self = Self(t, "forEach");
+            if (Realm.Arg(a, 0).O is not JsFunction callback)
+                throw JsException.TypeError($"Failed to execute 'forEach' on '{name}': parameter 1 is not of type 'Function'.");
+            JsValue thisArg = Realm.Arg(a, 1);
+            IReadOnlyList<KeyValuePair<JsValue, JsValue>> list = pairs(dom, self);
+            for (int i = 0; i < list.Count; i++)
+            {
+                callback.Call3(thisArg, list[i].Value, list[i].Key, new JsValue(self));
+                list = pairs(dom, self);
+            }
+            return JsValue.Undefined;
+        });
+        proto.AddProperty(JsSymbol.Iterator, new JsValue(entries), PropertyFlags.Hidden);
+    }
+
+    /// <summary>A pair iterator's state: its target (null once done), the next index and what it yields (keys, values, entries).</summary>
+    private sealed class PairIteratorState(Shape shape) : JsObject(shape)
+    {
+        public PlatformObject Target;
+        public int Index;
+        public int Kind;
     }
 
     /// <summary>@@iterator alone, for an interface with an indexed getter and no iterable declaration (Web IDL §3.7.9).</summary>

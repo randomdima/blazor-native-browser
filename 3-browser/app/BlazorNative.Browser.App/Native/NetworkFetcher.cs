@@ -1,0 +1,38 @@
+using BlazorNative.Browser.Web.Dom;
+using BlazorNative.Browser.Web.Network;
+
+namespace BlazorNative.Browser.App.Native;
+
+/// <summary>
+/// The pages' <c>fetch</c> and <c>XMLHttpRequest</c> through the network layer (Browser-Plan WP4a): its cookies, cache and
+/// redirects, the request's origin kept. The request and credentials modes are passed on but not enforced (CORS is
+/// deferred with the rest of security); the redirect mode is always "follow".
+/// </summary>
+public sealed class NetworkFetcher(WebNetwork network) : IFetcher
+{
+    public async Task<FetchResponse> FetchAsync(FetchRequest request, CancellationToken cancellation)
+    {
+        string type = request.Headers.FirstOrDefault(h => h.Key.Equals("content-type", StringComparison.OrdinalIgnoreCase)).Value;
+        var web = new WebRequest(request.Url)
+        {
+            Method = request.Method,
+            Destination = RequestDestination.Fetch,
+            Cache = request.Cache switch
+            {
+                "no-store" => CacheMode.NoStore,
+                "reload" => CacheMode.Reload,
+                "no-cache" => CacheMode.NoCache,
+                "force-cache" or "only-if-cached" => CacheMode.ForceCache,
+                _ => CacheMode.Default,
+            },
+            Initiator = request.Client is { } client ? Origin.Of(client) : null,
+            Referrer = request.Client,
+            TopLevel = request.Client,
+            Body = request.Body is { } body ? (body, type ?? "text/plain;charset=UTF-8") : null,
+            Headers = [.. request.Headers.Where(h => !h.Key.Equals("content-type", StringComparison.OrdinalIgnoreCase))],
+        };
+        using WebResponse response = await network.FetchAsync(web, cancellation).ConfigureAwait(false);
+        byte[] content = await response.ReadAllAsync(cancellation).ConfigureAwait(false);
+        return new FetchResponse(response.Url, response.Status, response.Reason ?? "", response.Headers, content) { Redirected = response.Redirects.Count > 0 };
+    }
+}

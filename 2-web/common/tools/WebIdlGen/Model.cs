@@ -99,6 +99,9 @@ sealed class Member
     public JsonElement? Value;
     public string Spec;
 
+    /// <summary>An iterable's types: one for a value iterator, two for a pair iterator (<c>iterable&lt;K, V&gt;</c>).</summary>
+    public int IterableArity;
+
     /// <summary>The mixin the member comes from, else null.</summary>
     public string Mixin;
 
@@ -108,7 +111,7 @@ sealed class Member
     public Member From(string mixin) => new Member
     {
         Kind = Kind, Name = Name, Type = Type, Readonly = Readonly, Required = Required, Special = Special, Args = Args,
-        ExtAttrs = ExtAttrs, Value = Value, Spec = Spec, Mixin = mixin,
+        ExtAttrs = ExtAttrs, Value = Value, Spec = Spec, Mixin = mixin, IterableArity = IterableArity,
     };
 
     public static Member Read(JsonElement m, string spec)
@@ -118,6 +121,8 @@ sealed class Member
             x.Name = n.GetString();
         if (m.TryGetProperty("idlType", out JsonElement t) && t.ValueKind == JsonValueKind.Object)
             x.Type = IdlType.Read(t);
+        else if (t.ValueKind == JsonValueKind.Array)
+            x.IterableArity = t.GetArrayLength();
         if (m.TryGetProperty("readonly", out JsonElement ro) && ro.ValueKind == JsonValueKind.True)
             x.Readonly = true;
         if (m.TryGetProperty("required", out JsonElement rq) && rq.ValueKind == JsonValueKind.True)

@@ -1,45 +1,54 @@
+using BlazorNative.Browser.Web.Url;
 using BlazorNative.Dom;
 
 namespace BlazorNative.Browser.Web.Dom;
 
-/// <summary>The URL decomposition attributes of links (HTML §4.6.4, HTMLHyperlinkElementUtils): read from <c>href</c> resolved against the base URL; setting a part rewrites <c>href</c>.</summary>
+/// <summary>
+/// The URL decomposition attributes of links (HTML §4.6.4, HTMLHyperlinkElementUtils): <c>href</c> parsed against the base
+/// URL by the URL Standard's parser; setting a part runs the URL API's setter on a copy and writes <c>href</c> back.
+/// </summary>
 public static class HTMLHyperlinkElementUtilsImpl
 {
-    internal static Uri Url(DomRealm dom, Element e)
-        => e.GetAttribute(KnownAtoms.Href) is { } href && Uri.TryCreate(dom.BaseUrl(e.Document), href.Trim(), out Uri url) ? url : null;
+    internal static WebUrl WebUrlOf(DomRealm dom, Element e)
+        => e.GetAttribute(KnownAtoms.Href) is { } href ? WebUrl.Parse(href, dom.BaseWebUrl(e.Document)) : null;
 
-    public static string get_href(DomRealm dom, Element self) => Url(dom, self)?.AbsoluteUri ?? self.GetAttribute(KnownAtoms.Href) ?? "";
+    internal static Uri Url(DomRealm dom, Element e) => WebUrlOf(dom, e)?.ToUri();
+
+    public static string get_href(DomRealm dom, Element self) => WebUrlOf(dom, self)?.Href ?? self.GetAttribute(KnownAtoms.Href) ?? "";
     public static void set_href(DomRealm dom, Element self, string value) => self.SetAttribute(KnownAtoms.Href, value);
 }
 
 public static class HyperlinkElementUtilsImpl
 {
-    private static string Part(DomRealm dom, Element e, Func<Uri, string> part) => HTMLHyperlinkElementUtilsImpl.Url(dom, e) is { } url ? part(url) : "";
+    private static string Part(DomRealm dom, Element e, Func<WebUrl, string> part) => HTMLHyperlinkElementUtilsImpl.WebUrlOf(dom, e) is { } url ? part(url) : "";
 
-    private static void Change(DomRealm dom, Element e, Action<UriBuilder> change)
+    private static void Change(DomRealm dom, Element e, Action<WebUrl> change, Func<WebUrl, bool> applies = null)
     {
-        if (HTMLHyperlinkElementUtilsImpl.Url(dom, e) is not { } url)
+        if (HTMLHyperlinkElementUtilsImpl.WebUrlOf(dom, e) is not { } url || applies != null && !applies(url))
             return;
-        var builder = new UriBuilder(url);
-        change(builder);
-        e.SetAttribute(KnownAtoms.Href, builder.Uri.AbsoluteUri);
+        change(url);
+        e.SetAttribute(KnownAtoms.Href, url.Href);
     }
 
-    public static string get_origin(DomRealm dom, Element self) => Part(dom, self, u => u.Scheme is "http" or "https" ? u.GetLeftPart(UriPartial.Authority) : "null");
-    public static string get_protocol(DomRealm dom, Element self) => Part(dom, self, u => u.Scheme + ":") is { Length: > 0 } p ? p : ":";
-    public static void set_protocol(DomRealm dom, Element self, string value) => Change(dom, self, b => b.Scheme = value.TrimEnd(':'));
-    public static string get_host(DomRealm dom, Element self) => Part(dom, self, u => u.IsDefaultPort ? u.Host : u.Host + ":" + u.Port);
-    public static void set_host(DomRealm dom, Element self, string value) => Change(dom, self, b => b.Host = value.Split(':')[0]);
-    public static string get_hostname(DomRealm dom, Element self) => Part(dom, self, u => u.Host);
-    public static void set_hostname(DomRealm dom, Element self, string value) => Change(dom, self, b => b.Host = value);
-    public static string get_port(DomRealm dom, Element self) => Part(dom, self, u => u.IsDefaultPort ? "" : u.Port.ToString(System.Globalization.CultureInfo.InvariantCulture));
-    public static void set_port(DomRealm dom, Element self, string value) => Change(dom, self, b => b.Port = int.TryParse(value, out int p) ? p : -1);
-    public static string get_pathname(DomRealm dom, Element self) => Part(dom, self, u => u.AbsolutePath);
-    public static void set_pathname(DomRealm dom, Element self, string value) => Change(dom, self, b => b.Path = value);
-    public static string get_search(DomRealm dom, Element self) => Part(dom, self, u => u.Query.Length > 1 ? u.Query : "");
-    public static void set_search(DomRealm dom, Element self, string value) => Change(dom, self, b => b.Query = value.TrimStart('?'));
-    public static string get_hash(DomRealm dom, Element self) => Part(dom, self, u => u.Fragment.Length > 1 ? u.Fragment : "");
-    public static void set_hash(DomRealm dom, Element self, string value) => Change(dom, self, b => b.Fragment = value.TrimStart('#'));
+    public static string get_origin(DomRealm dom, Element self) => Part(dom, self, u => u.Origin) is { Length: > 0 } o ? o : "";
+    public static string get_protocol(DomRealm dom, Element self) => Part(dom, self, u => u.Protocol) is { Length: > 0 } p ? p : ":";
+    public static void set_protocol(DomRealm dom, Element self, string value) => Change(dom, self, u => u.Protocol = value);
+    public static string get_username(DomRealm dom, Element self) => Part(dom, self, u => u.Username);
+    public static void set_username(DomRealm dom, Element self, string value) => Change(dom, self, u => u.SetUsername(value));
+    public static string get_password(DomRealm dom, Element self) => Part(dom, self, u => u.Password);
+    public static void set_password(DomRealm dom, Element self, string value) => Change(dom, self, u => u.SetPassword(value));
+    public static string get_host(DomRealm dom, Element self) => Part(dom, self, u => u.HostAndPort);
+    public static void set_host(DomRealm dom, Element self, string value) => Change(dom, self, u => u.HostAndPort = value, u => !u.HasOpaquePath);
+    public static string get_hostname(DomRealm dom, Element self) => Part(dom, self, u => u.Hostname);
+    public static void set_hostname(DomRealm dom, Element self, string value) => Change(dom, self, u => u.Hostname = value, u => !u.HasOpaquePath);
+    public static string get_port(DomRealm dom, Element self) => Part(dom, self, u => u.PortString);
+    public static void set_port(DomRealm dom, Element self, string value) => Change(dom, self, u => u.PortString = value);
+    public static string get_pathname(DomRealm dom, Element self) => Part(dom, self, u => u.Pathname);
+    public static void set_pathname(DomRealm dom, Element self, string value) => Change(dom, self, u => u.Pathname = value, u => !u.HasOpaquePath);
+    public static string get_search(DomRealm dom, Element self) => Part(dom, self, u => u.Search);
+    public static void set_search(DomRealm dom, Element self, string value) => Change(dom, self, u => u.Search = value);
+    public static string get_hash(DomRealm dom, Element self) => Part(dom, self, u => u.Hash);
+    public static void set_hash(DomRealm dom, Element self, string value) => Change(dom, self, u => u.Hash = value);
 }
 
 public static class HTMLAnchorElementImpl
@@ -89,4 +98,17 @@ public static class HTMLTemplateElementImpl
 {
     /// <summary>A template's contents: the engine keeps them in a detached element, not a fragment yet (Tech-Debt E29 in Blazor Native), which is what script gets.</summary>
     public static Node get_content(DomRealm dom, Element self) => self.Document.TemplateContent(self) ?? (Node)self.Document.CreateDocumentFragment();
+}
+
+/// <summary>HTMLBaseElement (HTML §4.2.3): <c>href</c> its frozen base URL, parsed against the document's URL.</summary>
+public static class HTMLBaseElementImpl
+{
+    public static string get_href(DomRealm dom, Element self)
+    {
+        string href = self.GetAttribute(KnownAtoms.Href) ?? "";
+        WebUrl documentUrl = WebUrl.Parse(dom.StateOf(self.Document).Url.AbsoluteUri);
+        return WebUrl.Parse(href, documentUrl)?.Href ?? href;
+    }
+
+    public static void set_href(DomRealm dom, Element self, string value) => self.SetAttribute(KnownAtoms.Href, value);
 }

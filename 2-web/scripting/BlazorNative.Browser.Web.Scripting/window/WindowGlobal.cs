@@ -18,6 +18,7 @@ internal sealed class WindowGlobal
     private readonly Action<ConsoleLevel, string> _console;
     private readonly long _origin = Stopwatch.GetTimestamp();
     private readonly List<PromiseObject> _rejected = new List<PromiseObject>();
+    private bool _reporting;
 
     /// <param name="page">The page's hooks for its document; null for a window with no document.</param>
     public WindowGlobal(Realm realm, EventLoop loop, Uri url, IDomHost page, Action<ConsoleLevel, string> console, string userAgent)
@@ -161,7 +162,14 @@ internal sealed class WindowGlobal
     private void ReportValue(JsValue error, string filename)
     {
         string message = error.O is ErrorObject o ? ConsoleBinding.ErrorText(o) : Conversions.ToDisplayString(error);
+        // HTML's "in error reporting mode": an exception out of an error listener is not reported as another error event.
+        if (_reporting)
+        {
+            _console(ConsoleLevel.Error, "Uncaught " + message);
+            return;
+        }
         bool notCancelled = true;
+        _reporting = true;
         try
         {
             ErrorEventNative e = EventImpl.Make(Dom, new ErrorEventNative(), InterfaceIds.ErrorEvent, "error", cancelable: true);
@@ -170,6 +178,10 @@ internal sealed class WindowGlobal
         }
         catch (Exception)
         {
+        }
+        finally
+        {
+            _reporting = false;
         }
         if (notCancelled)
             _console(ConsoleLevel.Error, "Uncaught " + message);

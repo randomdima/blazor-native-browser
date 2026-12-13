@@ -54,4 +54,5 @@ public static class DomError
     public static JsException InUseAttribute(DomRealm dom, string message) => Make(dom, "InUseAttributeError", message);
     public static JsException Security(DomRealm dom, string message) => Make(dom, "SecurityError", message);
     public static JsException DataClone(DomRealm dom, string message) => Make(dom, "DataCloneError", message);
+    public static JsException InvalidAccess(DomRealm dom, string message) => Make(dom, "InvalidAccessError", message);
 }

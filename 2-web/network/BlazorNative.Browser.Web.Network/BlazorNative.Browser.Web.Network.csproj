@@ -3,6 +3,9 @@
        the cookie jar, the HTTP cache and a connection pool per origin; file: and data: URLs. Portable .NET, nothing of
        Blazor Native or os.net. -->
   <ItemGroup>
+    <ProjectReference Include="../../common/BlazorNative.Browser.Web.Url/BlazorNative.Browser.Web.Url.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="BlazorNative.Browser.Tests" />
   </ItemGroup>
 </Project>

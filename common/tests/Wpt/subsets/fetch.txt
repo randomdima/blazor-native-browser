@@ -1,0 +1,8 @@
+# WP4a's fetch tests (Browser-Plan WP4): Headers, Request, Response, basic fetches and aborting them. A directory per line,
+# every test under it that runs in a window. Tests that need the suite's Python handlers, binary bodies, Blob or streams
+# (WP4b) fail and are recorded so in the baseline.
+fetch/api/headers/
+fetch/api/request/
+fetch/api/response/
+fetch/api/basic/
+fetch/api/abort/

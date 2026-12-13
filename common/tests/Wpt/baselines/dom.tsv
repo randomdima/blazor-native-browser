@@ -33,7 +33,11 @@ dom/collections/HTMLCollection-live-item-removal.html	(harness)	OK
 dom/collections/HTMLCollection-live-item-removal.html	getElementsByClassName collection should update live when removing item(0)	PASS
 dom/collections/HTMLCollection-live-item-removal.html	document.body.getElementsByClassName collection should update live when removing item(0)	PASS
 dom/collections/HTMLCollection-live-mutations.window.js	(harness)	OK
-dom/collections/HTMLCollection-live-mutations.window.js	HTMLCollection live mutations: HTMLCollection.length	FAIL
+dom/collections/HTMLCollection-live-mutations.window.js	HTMLCollection live mutations: HTMLCollection.length	PASS
+dom/collections/HTMLCollection-live-mutations.window.js	HTMLCollection live mutations: HTMLCollection.item(index)	PASS
+dom/collections/HTMLCollection-live-mutations.window.js	HTMLCollection live mutations: HTMLCollection[index]	PASS
+dom/collections/HTMLCollection-live-mutations.window.js	HTMLCollection live mutations: HTMLCollection.namedItem(index)	PASS
+dom/collections/HTMLCollection-live-mutations.window.js	HTMLCollection live mutations: HTMLCollection ownPropertyNames	FAIL
 dom/collections/HTMLCollection-own-props.html	(harness)	OK
 dom/collections/HTMLCollection-own-props.html	Setting non-array index while named property exists (loose)	PASS
 dom/collections/HTMLCollection-own-props.html	Setting non-array index while named property exists (strict)	PASS
@@ -112,7 +116,7 @@ dom/lists/DOMTokenList-coverage-for-attributes.html	output.classList in http://w
 dom/lists/DOMTokenList-coverage-for-attributes.html	td.classList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	th.classList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	a.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	PASS
-dom/lists/DOMTokenList-coverage-for-attributes.html	area.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	FAIL
+dom/lists/DOMTokenList-coverage-for-attributes.html	area.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	link.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	iframe.relList in http://www.w3.org/1999/xhtml namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	output.relList in http://www.w3.org/1999/xhtml namespace should be undefined.	PASS
@@ -133,14 +137,14 @@ dom/lists/DOMTokenList-coverage-for-attributes.html	output.relList in http://www
 dom/lists/DOMTokenList-coverage-for-attributes.html	td.relList in http://www.w3.org/1998/Math/MathML namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	th.relList in http://www.w3.org/1998/Math/MathML namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	a.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	PASS
-dom/lists/DOMTokenList-coverage-for-attributes.html	area.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	FAIL
+dom/lists/DOMTokenList-coverage-for-attributes.html	area.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	link.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	iframe.relList in http://www.w3.org/1999/xhtml namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	output.relList in http://www.w3.org/1999/xhtml namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	td.relList in http://www.w3.org/1999/xhtml namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	th.relList in http://www.w3.org/1999/xhtml namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	a.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	PASS
-dom/lists/DOMTokenList-coverage-for-attributes.html	area.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	FAIL
+dom/lists/DOMTokenList-coverage-for-attributes.html	area.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	link.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	iframe.relList in http://www.w3.org/1999/xhtml namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	output.relList in http://www.w3.org/1999/xhtml namespace should be undefined.	PASS
@@ -815,7 +819,13 @@ dom/nodes/DOMImplementation-hasFeature.html	hasFeature("http://www.w3.org/TR/SVG
 dom/nodes/Document-URL.html	(harness)	TIMEOUT
 dom/nodes/Document-URL.html	Document.URL with redirect	TIMEOUT
 dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	(harness)	OK
-dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() plain DocumentFragment (no host): adopts and returns it	FAIL
+dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() plain DocumentFragment (no host): adopts and returns it	PASS
+dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() template.content: adopts fragment + children, returns it	FAIL
+dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() template.content into browsing-context document	FAIL
+dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() shadow root: throws HierarchyRequestError	FAIL
+dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() <template> element: content follows via template adopting steps	FAIL
+dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() nested <template> elements: all owner documents update	FAIL
+dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	appendChild() template.content: moves children, fragment ownerDocument stays	FAIL
 dom/nodes/Document-adoptNode.html	(harness)	OK
 dom/nodes/Document-adoptNode.html	Adopting an Element called 'x<' should work.	FAIL
 dom/nodes/Document-adoptNode.html	Adopting an Element called ':good:times:' should work.	FAIL
@@ -824,9 +834,9 @@ dom/nodes/Document-adoptNode.html	Adopting a Document should throw.	FAIL
 dom/nodes/Document-adoptNode.html	Adopting an Element should adopt its Attr nodes.	FAIL
 dom/nodes/Document-adoptNode.html	Inserting an Element into another document should adopt its Attr nodes.	FAIL
 dom/nodes/Document-adoptNode.html	Adopting an Element should adopt its namespaced attributes.	FAIL
-dom/nodes/Document-base-url-not-live.window.js	(harness)	OK
-dom/nodes/Document-base-url-not-live.window.js	about:blank base URL is not live	FAIL
-dom/nodes/Document-base-url-not-live.window.js	about:srcdoc base URL is not live	FAIL
+dom/nodes/Document-base-url-not-live.window.js	(harness)	TIMEOUT
+dom/nodes/Document-base-url-not-live.window.js	about:blank base URL is not live	TIMEOUT
+dom/nodes/Document-base-url-not-live.window.js	about:srcdoc base URL is not live	NOTRUN
 dom/nodes/Document-characterSet-normalization-1.html	(harness)	TIMEOUT
 dom/nodes/Document-characterSet-normalization-1.html	Name "UTF-8" has label "unicode-1-1-utf-8" (characterSet)	NOTRUN
 dom/nodes/Document-characterSet-normalization-1.html	Name "UTF-8" has label "unicode-1-1-utf-8" (inputEncoding)	NOTRUN
@@ -1483,26 +1493,38 @@ dom/nodes/Document-characterSet-normalization-2.html	Name "replacement" has labe
 dom/nodes/Document-characterSet-normalization-2.html	Name "replacement" has label "iso-2022-kr" (characterSet)	NOTRUN
 dom/nodes/Document-characterSet-normalization-2.html	Name "replacement" has label "iso-2022-kr" (inputEncoding)	NOTRUN
 dom/nodes/Document-characterSet-normalization-2.html	Name "replacement" has label "iso-2022-kr" (charset)	NOTRUN
-dom/nodes/Document-cloneNode-about-base-url-relative.window.js	(harness)	OK
-dom/nodes/Document-cloneNode-about-base-url-relative.window.js	A relative <base> in an about:blank document resolves against the inherited base URL	FAIL
-dom/nodes/Document-cloneNode-about-base-url-relative.window.js	Clone of an about:blank document with a relative <base>	FAIL
-dom/nodes/Document-cloneNode-about-base-url-relative.window.js	A relative <base> inserted into a shallow clone of an about:blank document resolves against the inherited base URL	FAIL
-dom/nodes/Document-cloneNode-about-base-url-relative.window.js	A data: <base> in an about:blank document and its clone falls back to the inherited base URL	FAIL
-dom/nodes/Document-cloneNode-about-base-url.window.js	(harness)	OK
-dom/nodes/Document-cloneNode-about-base-url.window.js	An about:blank document inherits the initiator base URL	FAIL
-dom/nodes/Document-cloneNode-about-base-url.window.js	Deep clone of an about:blank document	FAIL
-dom/nodes/Document-cloneNode-about-base-url.window.js	Shallow clone of an about:blank document	FAIL
-dom/nodes/Document-cloneNode-about-base-url.window.js	Clone of an about:blank document after detaching the source	FAIL
-dom/nodes/Document-cloneNode-about-base-url.window.js	Clone of an about:blank document with a <base>	FAIL
+dom/nodes/Document-cloneNode-about-base-url-relative.window.js	(harness)	TIMEOUT
+dom/nodes/Document-cloneNode-about-base-url-relative.window.js	A relative <base> in an about:blank document resolves against the inherited base URL	TIMEOUT
+dom/nodes/Document-cloneNode-about-base-url-relative.window.js	Clone of an about:blank document with a relative <base>	NOTRUN
+dom/nodes/Document-cloneNode-about-base-url-relative.window.js	A relative <base> inserted into a shallow clone of an about:blank document resolves against the inherited base URL	NOTRUN
+dom/nodes/Document-cloneNode-about-base-url-relative.window.js	A data: <base> in an about:blank document and its clone falls back to the inherited base URL	NOTRUN
+dom/nodes/Document-cloneNode-about-base-url.window.js	(harness)	TIMEOUT
+dom/nodes/Document-cloneNode-about-base-url.window.js	An about:blank document inherits the initiator base URL	TIMEOUT
+dom/nodes/Document-cloneNode-about-base-url.window.js	Deep clone of an about:blank document	NOTRUN
+dom/nodes/Document-cloneNode-about-base-url.window.js	Shallow clone of an about:blank document	NOTRUN
+dom/nodes/Document-cloneNode-about-base-url.window.js	Clone of an about:blank document after detaching the source	NOTRUN
+dom/nodes/Document-cloneNode-about-base-url.window.js	Clone of an about:blank document with a <base>	NOTRUN
 dom/nodes/Document-cloneNode-base-url-xml.window.js	(harness)	OK
 dom/nodes/Document-cloneNode-base-url-xml.window.js	Clone of an XML document ignores a non-HTML <base> element	FAIL
+dom/nodes/Document-cloneNode-base-url-xml.window.js	Clone of an XHTML document with a <base>	FAIL
+dom/nodes/Document-cloneNode-base-url-xml.window.js	Clone of an XML document without a <base>	PASS
 dom/nodes/Document-cloneNode-base-url.window.js	(harness)	OK
 dom/nodes/Document-cloneNode-base-url.window.js	Deep clone of a document with a <base>	PASS
-dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	(harness)	OK
-dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	A relative <base> in an about:srcdoc document resolves against the inherited base URL	FAIL
-dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	Clone of an about:srcdoc document with a relative <base>	FAIL
-dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	A relative <base> inserted into a shallow clone of an about:srcdoc document resolves against the inherited base URL	FAIL
-dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	A data: <base> in an about:srcdoc document and its clone falls back to the inherited base URL	FAIL
+dom/nodes/Document-cloneNode-base-url.window.js	Shallow clone of a document with a <base>	FAIL
+dom/nodes/Document-cloneNode-base-url.window.js	Clone of a document without a <base>	PASS
+dom/nodes/Document-cloneNode-base-url.window.js	Clone of a createHTMLDocument() document without a <base>	FAIL
+dom/nodes/Document-cloneNode-base-url.window.js	Clone of a createHTMLDocument() document with a <base>	FAIL
+dom/nodes/Document-cloneNode-base-url.window.js	Deep clone of a document with a relative <base>	PASS
+dom/nodes/Document-cloneNode-base-url.window.js	Shallow clone of a document with a relative <base>	FAIL
+dom/nodes/Document-cloneNode-base-url.window.js	Shallow clone is unaffected by later mutation of the source	FAIL
+dom/nodes/Document-cloneNode-base-url.window.js	Shallow clone's base URL survives later mutation of the clone	FAIL
+dom/nodes/Document-cloneNode-base-url.window.js	Inserting a <base> into a shallow clone overrides the copied base URL	FAIL
+dom/nodes/Document-cloneNode-base-url.window.js	Clone of a blob: URL document	FAIL
+dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	(harness)	TIMEOUT
+dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	A relative <base> in an about:srcdoc document resolves against the inherited base URL	TIMEOUT
+dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	Clone of an about:srcdoc document with a relative <base>	NOTRUN
+dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	A relative <base> inserted into a shallow clone of an about:srcdoc document resolves against the inherited base URL	NOTRUN
+dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	A data: <base> in an about:srcdoc document and its clone falls back to the inherited base URL	NOTRUN
 dom/nodes/Document-constructor.html	(harness)	OK
 dom/nodes/Document-constructor.html	new Document(): interfaces	FAIL
 dom/nodes/Document-constructor.html	new Document(): children	PASS
@@ -2348,7 +2370,9 @@ dom/nodes/Document-createElementNS.html	null namespace	FAIL
 dom/nodes/Document-createElementNS.html	undefined namespace	FAIL
 dom/nodes/Document-createElementNS.html	empty string namespace	FAIL
 dom/nodes/Document-createEvent-touchevent.window.js	(harness)	OK
-dom/nodes/Document-createEvent-touchevent.window.js	document.createEvent('TouchEvent') should throw if 'expose legacy touch event APIs' is false	FAIL
+dom/nodes/Document-createEvent-touchevent.window.js	document.createEvent('TouchEvent') should throw if 'expose legacy touch event APIs' is false	PASS
+dom/nodes/Document-createEvent-touchevent.window.js	document.createEvent('touchevent') should throw if 'expose legacy touch event APIs' is false	PASS
+dom/nodes/Document-createEvent-touchevent.window.js	document.createEvent('TOUCHEVENT') should throw if 'expose legacy touch event APIs' is false	PASS
 dom/nodes/Document-createEvent.https.html	(harness)	OK
 dom/nodes/Document-createEvent.https.html	BeforeUnloadEvent should be an alias for BeforeUnloadEvent.	FAIL
 dom/nodes/Document-createEvent.https.html	createEvent('BeforeUnloadEvent') should be initialized correctly.	FAIL
@@ -4515,6 +4539,22 @@ dom/nodes/MutationObserver-takeRecords.html	No more records present	FAIL
 dom/nodes/MutationObserver-textContent.html	(harness)	ERROR
 dom/nodes/MutationObserver-transient-registered-observers.window.js	(harness)	OK
 dom/nodes/MutationObserver-transient-registered-observers.window.js	Mutations in a removed subtree are observed until mutation observers are notified	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	Attribute mutations in a removed subtree are observed until mutation observers are notified	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	Mutations in a subtree removed by replaceChildren() are observed until mutation observers are notified	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	takeRecords() does not stop observing a removed subtree	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	A removed subtree is no longer observed after mutation observers are notified	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	A removed subtree is no longer observed after mutation observers are notified, even if no record was queued	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	A removed subtree is no longer observed after mutation observers are notified, even if the callback was not invoked	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	A subtree removed from a removed subtree is no longer observed after mutation observers are notified	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	Removing a node from an observed subtree queues the mutation observer microtask	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	Removing a text node from an observed subtree queues the mutation observer microtask	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	Character data mutations of a removed text node are observed until mutation observers are notified	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	disconnect() stops observing a removed subtree	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	disconnect() stops observing a subtree removed from a removed subtree	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	disconnect() does not affect another observer observing a removed subtree	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	observe() stops observing a removed subtree through the target, but not through other targets	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	observe() stops observing subtrees removed from a removed subtree	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	observe() on a node in a removed subtree keeps observing it after mutation observers are notified	FAIL
 dom/nodes/Node-appendChild-cereactions-vs-script.window.js	(harness)	OK
 dom/nodes/Node-appendChild-cereactions-vs-script.window.js	Custom element reactions follow script execution	FAIL
 dom/nodes/Node-appendChild.html	(harness)	OK
@@ -4558,7 +4598,8 @@ dom/nodes/Node-cloneNode-document-with-doctype.html	(harness)	OK
 dom/nodes/Node-cloneNode-document-with-doctype.html	Created with the createDocument/createDocumentType	FAIL
 dom/nodes/Node-cloneNode-document-with-doctype.html	Created with the createHTMLDocument	PASS
 dom/nodes/Node-cloneNode-document-with-doctype.html	Created with DOMParser	PASS
-dom/nodes/Node-cloneNode-external-stylesheet-no-bc.sub.html	(harness)	ERROR
+dom/nodes/Node-cloneNode-external-stylesheet-no-bc.sub.html	(harness)	OK
+dom/nodes/Node-cloneNode-external-stylesheet-no-bc.sub.html	cloneNode on a stylesheet link in a browsing-context-less document	PASS
 dom/nodes/Node-cloneNode-parser-created-names.html	(harness)	OK
 dom/nodes/Node-cloneNode-parser-created-names.html	cloneNode on elements with names containing colons	PASS
 dom/nodes/Node-cloneNode-parser-created-names.html	cloneNode on elements with names containing angle brackets	PASS
@@ -4572,12 +4613,12 @@ dom/nodes/Node-cloneNode.html	createElement(a)	PASS
 dom/nodes/Node-cloneNode.html	createElement(abbr)	PASS
 dom/nodes/Node-cloneNode.html	createElement(acronym)	PASS
 dom/nodes/Node-cloneNode.html	createElement(address)	PASS
-dom/nodes/Node-cloneNode.html	createElement(area)	FAIL
+dom/nodes/Node-cloneNode.html	createElement(area)	PASS
 dom/nodes/Node-cloneNode.html	createElement(article)	PASS
 dom/nodes/Node-cloneNode.html	createElement(aside)	PASS
 dom/nodes/Node-cloneNode.html	createElement(audio)	FAIL
 dom/nodes/Node-cloneNode.html	createElement(b)	PASS
-dom/nodes/Node-cloneNode.html	createElement(base)	FAIL
+dom/nodes/Node-cloneNode.html	createElement(base)	PASS
 dom/nodes/Node-cloneNode.html	createElement(bdi)	PASS
 dom/nodes/Node-cloneNode.html	createElement(bdo)	PASS
 dom/nodes/Node-cloneNode.html	createElement(bgsound)	PASS
@@ -4977,7 +5018,10 @@ dom/nodes/NodeList-Iterable.html	NodeList is iterable via for-of loop.	PASS
 dom/nodes/NodeList-Iterable.html	NodeList responds to Object.keys correctly	PASS
 dom/nodes/NodeList-Iterable.html	live NodeLists are for-of iterable and update appropriately	PASS
 dom/nodes/NodeList-live-mutations.window.js	(harness)	OK
-dom/nodes/NodeList-live-mutations.window.js	NodeList live mutations: NodeList.length	FAIL
+dom/nodes/NodeList-live-mutations.window.js	NodeList live mutations: NodeList.length	PASS
+dom/nodes/NodeList-live-mutations.window.js	NodeList live mutations: NodeList.item(index)	PASS
+dom/nodes/NodeList-live-mutations.window.js	NodeList live mutations: NodeList[index]	PASS
+dom/nodes/NodeList-live-mutations.window.js	NodeList live mutations: NodeList ownPropertyNames	PASS
 dom/nodes/NodeList-static-length-getter-tampered-1.html	(harness)	OK
 dom/nodes/NodeList-static-length-getter-tampered-1.html	NodeList (static collection) "length" getter tampered	PASS
 dom/nodes/NodeList-static-length-getter-tampered-2.html	(harness)	OK
@@ -5246,6 +5290,8 @@ dom/nodes/ParentNode-querySelector-tag-case.html	Tag name case-insensitivity wit
 dom/nodes/ParentNode-querySelector-tag-case.html	Case-insensitivity with non-standard tag names	PASS
 dom/nodes/ParentNode-querySelector-xml-capitalization.window.js	(harness)	OK
 dom/nodes/ParentNode-querySelector-xml-capitalization.window.js	Descendant combinator	FAIL
+dom/nodes/ParentNode-querySelector-xml-capitalization.window.js	Descendant combinator with *	PASS
+dom/nodes/ParentNode-querySelector-xml-capitalization.window.js	Child combinator	FAIL
 dom/nodes/ParentNode-querySelectorAll-case-insensitive-attribute-flag.html	(harness)	OK
 dom/nodes/ParentNode-querySelectorAll-case-insensitive-attribute-flag.html	Case-insensitive attribute selector with lowercase flag 'i' should work	PASS
 dom/nodes/ParentNode-querySelectorAll-case-insensitive-attribute-flag.html	Case-insensitive attribute selector with uppercase flag 'I' should work	PASS
@@ -5306,7 +5352,13 @@ dom/nodes/ParentNode-replaceChildren.html	Document.replaceChildren() with text t
 dom/nodes/ParentNode-replaceChildren.html	There should be a MutationRecord for the node removed from another parent node.	FAIL
 dom/nodes/ParentNode-replaceChildren.html	There should be MutationRecords for the nodes removed from another parent node.	FAIL
 dom/nodes/SameObject-collections.window.js	(harness)	OK
-dom/nodes/SameObject-collections.window.js	ParentNode.children is [SameObject] (on Document)	FAIL
+dom/nodes/SameObject-collections.window.js	ParentNode.children is [SameObject] (on Document)	PASS
+dom/nodes/SameObject-collections.window.js	ParentNode.children is [SameObject] (on DocumentFragment)	PASS
+dom/nodes/SameObject-collections.window.js	ParentNode.children is [SameObject] (on Element)	PASS
+dom/nodes/SameObject-collections.window.js	HTMLFieldSetElement.elements is [SameObject]	PASS
+dom/nodes/SameObject-collections.window.js	HTMLTableElement.rows is [SameObject]	PASS
+dom/nodes/SameObject-collections.window.js	HTMLTableSectionElement.rows is [SameObject]	PASS
+dom/nodes/SameObject-collections.window.js	HTMLDataListElement.options is [SameObject]	PASS
 dom/nodes/Text-constructor.html	(harness)	TIMEOUT
 dom/nodes/Text-constructor.html	new Text(): prototype chain	PASS
 dom/nodes/Text-constructor.html	new Text(): instanceof	PASS
@@ -5335,6 +5387,11 @@ dom/nodes/Text-wholeText.html	(harness)	OK
 dom/nodes/Text-wholeText.html	wholeText returns text of all Text nodes logically adjacent to the node, in document order.	PASS
 dom/nodes/adoption.window.js	(harness)	OK
 dom/nodes/adoption.window.js	appendChild() and DocumentFragment with host	FAIL
+dom/nodes/adoption.window.js	adoptNode() and DocumentFragment with host	FAIL
+dom/nodes/adoption.window.js	appendChild() and DocumentFragment	FAIL
+dom/nodes/adoption.window.js	adoptNode() and DocumentFragment	PASS
+dom/nodes/adoption.window.js	appendChild() and ShadowRoot	FAIL
+dom/nodes/adoption.window.js	adoptNode() and ShadowRoot	FAIL
 dom/nodes/append-on-Document.html	(harness)	ERROR
 dom/nodes/attach-shadow-realm-after-adoption.html	(harness)	ERROR
 dom/nodes/attr-identity-preserved-across-gc.html	(harness)	OK
@@ -5345,6 +5402,7 @@ dom/nodes/attr-realm-preserved-across-adoption.html	(harness)	OK
 dom/nodes/attr-realm-preserved-across-adoption.html	Attribute takes the realm of the element's node document when it is added	FAIL
 dom/nodes/attributes-namednodemap-cross-document.window.js	(harness)	OK
 dom/nodes/attributes-namednodemap-cross-document.window.js	Moving an attribute between documents	FAIL
+dom/nodes/attributes-namednodemap-cross-document.window.js	Replacing an attribute across documents	FAIL
 dom/nodes/attributes-namednodemap.html	(harness)	OK
 dom/nodes/attributes-namednodemap.html	an attribute set by setAttribute should be accessible as a field on the `attributes` field of an Element	PASS
 dom/nodes/attributes-namednodemap.html	setNamedItem and removeNamedItem on `attributes` should add and remove fields from `attributes`	PASS
@@ -5712,7 +5770,7 @@ dom/nodes/create-element-realm-after-adoption.html	(harness)	ERROR
 dom/nodes/getElementById-namespaced-id.html	(harness)	OK
 dom/nodes/getElementById-namespaced-id.html	append a namespaced ID preserves ID lookup and form association	FAIL
 dom/nodes/getElementById-namespaced-id.html	change a namespaced ID preserves ID lookup and form association	FAIL
-dom/nodes/getElementById-namespaced-id.html	remove a namespaced ID preserves ID lookup and form association	FAIL
+dom/nodes/getElementById-namespaced-id.html	remove a namespaced ID preserves ID lookup and form association	PASS
 dom/nodes/getElementById-namespaced-id.html	replace a namespaced ID preserves ID lookup and form association	FAIL
 dom/nodes/getElementsByClassName-01.htm	(harness)	OK
 dom/nodes/getElementsByClassName-01.htm	document.getElementsByClassName(): simple	PASS
@@ -5862,7 +5920,8 @@ dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts-from-fragment.
 dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts.html	(harness)	OK
 dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts.html	Node.appendChild: inserting three scripts from a div	FAIL
 dom/nodes/insertion-removing-steps/blur-event.window.js	(harness)	OK
-dom/nodes/insertion-removing-steps/blur-event.window.js	<input> element does not fire blur event upon DOM removal	FAIL
+dom/nodes/insertion-removing-steps/blur-event.window.js	<input> element does not fire blur event upon DOM removal	PASS
+dom/nodes/insertion-removing-steps/blur-event.window.js	<button> element does not fire blur/focusout events upon DOM removal	PASS
 dom/nodes/insertion-removing-steps/change-event.window.js	(harness)	ERROR
 dom/nodes/insertion-removing-steps/frame-post-connection-steps.html	(harness)	OK
 dom/nodes/insertion-removing-steps/frame-post-connection-steps.html	A script before frame and iframe elements observes post-connection order	FAIL
@@ -5880,9 +5939,10 @@ dom/nodes/insertion-removing-steps/later-script-removed-by-earlier-script.html	(
 dom/nodes/insertion-removing-steps/later-script-removed-by-earlier-script.html	A later-inserted script removed by an earlier-inserted script in the same document fragment should not run	PASS
 dom/nodes/insertion-removing-steps/later-script-removed-by-earlier-script.html	A later-inserted script removed by an earlier-inserted script in the same append() call should not run	PASS
 dom/nodes/insertion-removing-steps/script-does-not-run-on-child-removal.window.js	(harness)	OK
-dom/nodes/insertion-removing-steps/script-does-not-run-on-child-removal.window.js	Script execution is never triggered on child removals	FAIL
+dom/nodes/insertion-removing-steps/script-does-not-run-on-child-removal.window.js	Script execution is never triggered on child removals	PASS
 dom/nodes/live-collections-batched-mutations.window.js	(harness)	OK
 dom/nodes/live-collections-batched-mutations.window.js	children on Element instances remains live across batched mutations and supported access methods	FAIL
+dom/nodes/live-collections-batched-mutations.window.js	childNodes on Node instances remains live across batched mutations and supported access methods	PASS
 dom/nodes/moveBefore/Node-moveBefore.html	(harness)	OK
 dom/nodes/moveBefore/Node-moveBefore.html	If node is a host-including inclusive ancestor of parent, then throw a HierarchyRequestError DOMException.	FAIL
 dom/nodes/moveBefore/Node-moveBefore.html	If node is not a DocumentFragment, DocumentType, Element, Text, ProcessingInstruction, or Comment node, then throw a HierarchyRequestError DOMException.	FAIL
@@ -6011,14 +6071,14 @@ dom/nodes/moveBefore/form-owner-after-move.html	Moving a parser-associated input
 dom/nodes/moveBefore/form-owner-after-move.html	Moving a form away from an input type=image it was associated with by the parser resets the input's form owner	FAIL
 dom/nodes/moveBefore/fullscreen-preserve.html	(harness)	ERROR
 dom/nodes/moveBefore/hover-style-update.html	(harness)	ERROR
-dom/nodes/moveBefore/iframe-document-preserve.window.js	(harness)	OK
-dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): about:blank iframe's document is preserved	FAIL
-dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): simple same-origin document is preserved	FAIL
-dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): cross-origin iframe is preserved: remove new parent	FAIL
-dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): cross-origin iframe is preserved: remove self	FAIL
-dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): cross-origin iframe is preserved: remove self via replaceChildren()	FAIL
-dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): cross-origin iframe is preserved: remove self via innerHTML	FAIL
-dom/nodes/moveBefore/iframe-document-preserve.window.js	window.frames ordering does not change due to moveBefore()	FAIL
+dom/nodes/moveBefore/iframe-document-preserve.window.js	(harness)	TIMEOUT
+dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): about:blank iframe's document is preserved	TIMEOUT
+dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): simple same-origin document is preserved	NOTRUN
+dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): cross-origin iframe is preserved: remove new parent	NOTRUN
+dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): cross-origin iframe is preserved: remove self	NOTRUN
+dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): cross-origin iframe is preserved: remove self via replaceChildren()	NOTRUN
+dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): cross-origin iframe is preserved: remove self via innerHTML	NOTRUN
+dom/nodes/moveBefore/iframe-document-preserve.window.js	window.frames ordering does not change due to moveBefore()	NOTRUN
 dom/nodes/moveBefore/listed-form-element-reset.html	(harness)	OK
 dom/nodes/moveBefore/listed-form-element-reset.html	Listed form element form owner is reset when a new form is moved closer before the listed element	FAIL
 dom/nodes/moveBefore/listed-form-element-reset.html	Moving a non-form ID match updates form owners in a document	FAIL
@@ -7202,7 +7262,7 @@ dom/traversal/TreeWalker-acceptNode-filter.html	performs `Get` on every traverse
 dom/traversal/TreeWalker-acceptNode-filter.html	Testing with filter object that throws	PASS
 dom/traversal/TreeWalker-acceptNode-filter.html	Testing with filter object: this value and `node` argument	PASS
 dom/traversal/TreeWalker-acceptNode-filter.html	Testing with raw function filter: this value	PASS
-dom/traversal/TreeWalker-acceptNode-filter.html	Testing with strict raw function filter: this value	FAIL
+dom/traversal/TreeWalker-acceptNode-filter.html	Testing with strict raw function filter: this value	PASS
 dom/traversal/TreeWalker-basic.html	(harness)	OK
 dom/traversal/TreeWalker-basic.html	Construct a TreeWalker by document.createTreeWalker(root).	PASS
 dom/traversal/TreeWalker-basic.html	Construct a TreeWalker by document.createTreeWalker(root, null, null).	PASS
@@ -7216,7 +7276,9 @@ dom/traversal/TreeWalker-currentNode.html	Test that setting currentNode to non-N
 dom/traversal/TreeWalker-currentNode.html	Test that we handle setting the currentNode to arbitrary nodes not under the root element.	PASS
 dom/traversal/TreeWalker-currentNode.html	Test how we handle the case when the traversed to node is within the root, but the currentElement is not.	PASS
 dom/traversal/TreeWalker-nextNode-detached-currentNode.window.js	(harness)	OK
-dom/traversal/TreeWalker-nextNode-detached-currentNode.window.js	nextNode() returns null when currentNode is a detached element with no descendants and whatToShow does not match it	FAIL
+dom/traversal/TreeWalker-nextNode-detached-currentNode.window.js	nextNode() returns null when currentNode is a detached element with no descendants and whatToShow does not match it	PASS
+dom/traversal/TreeWalker-nextNode-detached-currentNode.window.js	nextNode() returns null after exhausting a detached subtree	PASS
+dom/traversal/TreeWalker-nextNode-detached-currentNode.window.js	nextNode() terminates when iterating over template.content not under the walker's root	FAIL
 dom/traversal/TreeWalker-previousNodeLastChildReject.html	(harness)	OK
 dom/traversal/TreeWalker-previousNodeLastChildReject.html	Test that previousNode properly respects the filter.	PASS
 dom/traversal/TreeWalker-previousSiblingLastChildSkip.html	(harness)	OK

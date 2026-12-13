@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using BlazorNative.Browser.JavaScript;
 using BlazorNative.Browser.JavaScript.Compiler;
+using BlazorNative.Browser.Web.Dom;
+using BlazorNative.Dom;
 
 namespace BlazorNative.Browser.Web.Scripting;
 
@@ -15,7 +17,43 @@ public sealed class ShellGlobal : IDisposable
         Loop = new EventLoop(environment.Time);
         Realm = new Realm();
         ScriptCompiler.Install(Realm);
-        _ = new WindowGlobal(Realm, Loop, url, page: null, environment.Console, environment.UserAgent);
+        var host = new ShellHost(url, Loop, environment);
+        host.Window = new WindowGlobal(Realm, Loop, url, host, environment.Console, environment.UserAgent);
+    }
+
+    /// <summary>The bindings' host of a global with no document: its loop's tasks, and the environment's fetcher.</summary>
+    private sealed class ShellHost(Uri url, EventLoop loop, ScriptEnvironment environment) : IDomHost
+    {
+        public WindowGlobal Window;
+
+        public Document Document => null;
+        public Uri Url => url;
+        public string ReadyState => "complete";
+        public bool Write(string text) => false;
+        public Element CurrentScript => null;
+        public BlazorNative.DocumentView View => null;
+        public bool Focus(Element element) => false;
+
+        public void Blur(Element element)
+        {
+        }
+
+        public Element Focused => null;
+        public void ReportException(Exception e) => Window?.ReportException(e);
+
+        public void QueueTask(Action task)
+        {
+            if (!loop.IsDisposed)
+                loop.Queue(task);
+        }
+
+        public INavigable Navigable => null;
+
+        public void RevealFragment(Element target)
+        {
+        }
+
+        public IFetcher Fetcher => environment.Fetcher;
     }
 
     public Realm Realm { get; private set; }

@@ -1,0 +1,1404 @@
+# web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
+# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+xhr/XMLHttpRequest-withCredentials.any.js	(harness)	OK
+xhr/XMLHttpRequest-withCredentials.any.js	default value is false, set value is true	PASS
+xhr/abort-after-receive.any.js	(harness)	OK
+xhr/abort-after-receive.any.js	abort-after-receive	PASS
+xhr/abort-after-send.any.js	(harness)	OK
+xhr/abort-after-send.any.js	abort-after-send	FAIL
+xhr/abort-after-stop.window.js	(harness)	OK
+xhr/abort-after-stop.window.js	abort-after-stop	FAIL
+xhr/abort-after-timeout.any.js	(harness)	OK
+xhr/abort-after-timeout.any.js	abort-after-timeout	FAIL
+xhr/abort-during-done.window.js	(harness)	OK
+xhr/abort-during-done.window.js	 (sync)	FAIL
+xhr/abort-during-done.window.js	 (sync aborted in readystatechange)	FAIL
+xhr/abort-during-done.window.js	 (async)	FAIL
+xhr/abort-during-headers-received.window.js	(harness)	OK
+xhr/abort-during-headers-received.window.js	abort-during-headers-received	PASS
+xhr/abort-during-loading.window.js	(harness)	OK
+xhr/abort-during-loading.window.js	abort-during-loading	FAIL
+xhr/abort-during-navigation.window.js	(harness)	TIMEOUT
+xhr/abort-during-navigation.window.js	XHR should not fire abort or error events when cancelled by navigation	TIMEOUT
+xhr/abort-during-open.any.js	(harness)	OK
+xhr/abort-during-open.any.js	XMLHttpRequest: abort() during OPEN	PASS
+xhr/abort-during-readystatechange.any.js	(harness)	OK
+xhr/abort-during-readystatechange.any.js	abort-during-readystatechange	PASS
+xhr/abort-during-unsent.any.js	(harness)	OK
+xhr/abort-during-unsent.any.js	abort-during-unsent	PASS
+xhr/abort-during-upload.any.js	(harness)	OK
+xhr/abort-during-upload.any.js	abort-during-upload	PASS
+xhr/abort-event-abort.any.js	(harness)	OK
+xhr/abort-event-abort.any.js	abort-event-abort	PASS
+xhr/abort-event-listeners.any.js	(harness)	OK
+xhr/abort-event-listeners.any.js	abort-event-listeners	PASS
+xhr/abort-event-loadend.any.js	(harness)	OK
+xhr/abort-event-loadend.any.js	abort-event-loadend	PASS
+xhr/abort-event-order.htm	(harness)	OK
+xhr/abort-event-order.htm	XMLHttpRequest: The abort() method: abort and loadend events	PASS
+xhr/abort-progress-events.any.js	(harness)	OK
+xhr/abort-progress-events.any.js	Events must not fire when state is UNSENT after abort()	PASS
+xhr/abort-progress-events.any.js	Calling open/abort in readystatechange should not crash	PASS
+xhr/abort-upload-event-abort.any.js	(harness)	OK
+xhr/abort-upload-event-abort.any.js	XMLHttpRequest: The abort() method: Fire a progress event named abort on the XMLHttpRequestUpload object	PASS
+xhr/abort-upload-event-loadend.any.js	(harness)	OK
+xhr/abort-upload-event-loadend.any.js	XMLHttpRequest: The abort() method: Fire a progress event named loadend on the XMLHttpRequestUpload object	PASS
+xhr/abort-with-error.any.js	(harness)	OK
+xhr/abort-with-error.any.js	abort-with-error	PASS
+xhr/access-control-and-redirects-async-same-origin.any.js	(harness)	OK
+xhr/access-control-and-redirects-async-same-origin.any.js	Request without credentials is redirected to a cross-origin response with Access-Control-Allow-Origin=* (with star)	FAIL
+xhr/access-control-and-redirects-async-same-origin.any.js	Request with credentials is redirected to a cross-origin response with Access-Control-Allow-Origin=* (with star)	FAIL
+xhr/access-control-and-redirects-async-same-origin.any.js	Request without credentials is redirected to a cross-origin response with a specific Access-Control-Allow-Origin	FAIL
+xhr/access-control-and-redirects-async-same-origin.any.js	Request with credentials is redirected to a cross-origin response with a specific Access-Control-Allow-Origin	FAIL
+xhr/access-control-and-redirects-async-same-origin.any.js	Request without credentials is redirected to a cross-origin response with a specific Access-Control-Allow-Origin (no credentials)	FAIL
+xhr/access-control-and-redirects-async-same-origin.any.js	Request with credentials is redirected to a cross-origin response with a specific Access-Control-Allow-Origin (no credentials)	FAIL
+xhr/access-control-and-redirects-async.any.js	(harness)	OK
+xhr/access-control-and-redirects-async.any.js	Request is redirected without CORS headers to a response with Access-Control-Allow-Origin=*	FAIL
+xhr/access-control-and-redirects.any.js	(harness)	OK
+xhr/access-control-and-redirects.any.js	Local sync redirect to remote origin	FAIL
+xhr/access-control-basic-allow-access-control-origin-header-data-url.htm	(harness)	TIMEOUT
+xhr/access-control-basic-allow-access-control-origin-header-data-url.htm	Access granted to null-origin iframe	TIMEOUT
+xhr/access-control-basic-allow-access-control-origin-header.any.js	(harness)	OK
+xhr/access-control-basic-allow-access-control-origin-header.any.js	Access control test with origin header	FAIL
+xhr/access-control-basic-allow-async.any.js	(harness)	OK
+xhr/access-control-basic-allow-async.any.js	Basic async cross-origin XHR request	FAIL
+xhr/access-control-basic-allow-non-cors-safelisted-method-async.any.js	(harness)	OK
+xhr/access-control-basic-allow-non-cors-safelisted-method-async.any.js	Allow async PUT request	FAIL
+xhr/access-control-basic-allow-non-cors-safelisted-method.any.js	(harness)	OK
+xhr/access-control-basic-allow-non-cors-safelisted-method.any.js	Allow PUT request	FAIL
+xhr/access-control-basic-allow-preflight-cache-invalidation-by-header.any.js	(harness)	OK
+xhr/access-control-basic-allow-preflight-cache-invalidation-by-header.any.js	Preflight cache should be invalidated in presence of custom header	FAIL
+xhr/access-control-basic-allow-preflight-cache-invalidation-by-method.any.js	(harness)	OK
+xhr/access-control-basic-allow-preflight-cache-invalidation-by-method.any.js	Preflight cache should be invalidated by changed method	FAIL
+xhr/access-control-basic-allow-preflight-cache-timeout.any.js	(harness)	OK
+xhr/access-control-basic-allow-preflight-cache-timeout.any.js	Preflight cache should be invalidated on timeout	FAIL
+xhr/access-control-basic-allow-preflight-cache.any.js	(harness)	OK
+xhr/access-control-basic-allow-preflight-cache.any.js	Preflight cache should allow second request	FAIL
+xhr/access-control-basic-allow-star.any.js	(harness)	OK
+xhr/access-control-basic-allow-star.any.js	Allow star	FAIL
+xhr/access-control-basic-allow.any.js	(harness)	OK
+xhr/access-control-basic-allow.any.js	Allow basic	FAIL
+xhr/access-control-basic-cors-safelisted-request-headers.htm	(harness)	OK
+xhr/access-control-basic-cors-safelisted-request-headers.htm	Request with CORS-safelisted headers	FAIL
+xhr/access-control-basic-cors-safelisted-response-headers.htm	(harness)	OK
+xhr/access-control-basic-cors-safelisted-response-headers.htm	Response with CORS-safelisted headers	FAIL
+xhr/access-control-basic-denied.htm	(harness)	OK
+xhr/access-control-basic-denied.htm	Same-origin request accepted	FAIL
+xhr/access-control-basic-denied.htm	Cross-origin request denied	FAIL
+xhr/access-control-basic-get-fail-non-simple.htm	(harness)	OK
+xhr/access-control-basic-get-fail-non-simple.htm	Preflighted cross-origin request denied	FAIL
+xhr/access-control-basic-non-cors-safelisted-content-type.htm	(harness)	OK
+xhr/access-control-basic-non-cors-safelisted-content-type.htm	Deny cross-origin request with non-CORS-safelisted content type	FAIL
+xhr/access-control-basic-post-success-no-content-type.htm	(harness)	OK
+xhr/access-control-basic-post-success-no-content-type.htm	POST request with text content and no Content-Type header	FAIL
+xhr/access-control-basic-post-with-non-cors-safelisted-content-type.htm	(harness)	OK
+xhr/access-control-basic-post-with-non-cors-safelisted-content-type.htm	Same-origin request with non-safelisted content type succeeds	FAIL
+xhr/access-control-basic-post-with-non-cors-safelisted-content-type.htm	CORS request with non-safelisted content type sends preflight and fails	FAIL
+xhr/access-control-basic-preflight-denied.htm	(harness)	OK
+xhr/access-control-basic-preflight-denied.htm	Tests async XHR preflight denial due to lack of CORS headers	FAIL
+xhr/access-control-expose-headers-on-redirect.html	(harness)	OK
+xhr/access-control-expose-headers-on-redirect.html	XHR should respect access-control-expose-headers header on redirect	FAIL
+xhr/access-control-preflight-async-header-denied.htm	(harness)	OK
+xhr/access-control-preflight-async-header-denied.htm	Async request denied at preflight	FAIL
+xhr/access-control-preflight-async-method-denied.htm	(harness)	OK
+xhr/access-control-preflight-async-method-denied.htm	Async request denied at preflight	FAIL
+xhr/access-control-preflight-async-not-supported.htm	(harness)	OK
+xhr/access-control-preflight-async-not-supported.htm	Async PUT request denied at preflight	FAIL
+xhr/access-control-preflight-credential-async.htm	(harness)	OK
+xhr/access-control-preflight-credential-async.htm	CORS async request with URL credentials	FAIL
+xhr/access-control-preflight-credential-sync.htm	(harness)	OK
+xhr/access-control-preflight-credential-sync.htm	CORS sync request with URL credentials	FAIL
+xhr/access-control-preflight-headers-async.htm	(harness)	OK
+xhr/access-control-preflight-headers-async.htm	Preflighted async request with custom header	FAIL
+xhr/access-control-preflight-headers-sync.htm	(harness)	OK
+xhr/access-control-preflight-headers-sync.htm	Preflighted sync request with custom header	FAIL
+xhr/access-control-preflight-request-allow-headers-returns-star.any.js	(harness)	OK
+xhr/access-control-preflight-request-allow-headers-returns-star.any.js	access-control-preflight-request-allow-headers-returns-star	FAIL
+xhr/access-control-preflight-request-header-lowercase.htm	(harness)	OK
+xhr/access-control-preflight-request-header-lowercase.htm	Request with uppercase header set	FAIL
+xhr/access-control-preflight-request-header-returns-origin.any.js	(harness)	OK
+xhr/access-control-preflight-request-header-returns-origin.any.js	access-control-preflight-request-header-returns-origin	FAIL
+xhr/access-control-preflight-request-header-sorted.htm	(harness)	OK
+xhr/access-control-preflight-request-header-sorted.htm	Tests that Access-Control-Request-Headers are sorted.	FAIL
+xhr/access-control-preflight-request-headers-origin.htm	(harness)	OK
+xhr/access-control-preflight-request-headers-origin.htm	'Origin' should not be included in CORS Request-Headers	FAIL
+xhr/access-control-preflight-request-invalid-status-301.htm	(harness)	OK
+xhr/access-control-preflight-request-invalid-status-301.htm	Request with 301 preflight response	FAIL
+xhr/access-control-preflight-request-invalid-status-400.htm	(harness)	OK
+xhr/access-control-preflight-request-invalid-status-400.htm	Request with 400 preflight response	FAIL
+xhr/access-control-preflight-request-invalid-status-501.htm	(harness)	OK
+xhr/access-control-preflight-request-invalid-status-501.htm	Request with 501 preflight response	FAIL
+xhr/access-control-preflight-request-must-not-contain-cookie.htm	(harness)	OK
+xhr/access-control-preflight-request-must-not-contain-cookie.htm	Preflight request must not contain any cookie header	FAIL
+xhr/access-control-preflight-sync-header-denied.htm	(harness)	OK
+xhr/access-control-preflight-sync-header-denied.htm	Sync request denied at preflight	FAIL
+xhr/access-control-preflight-sync-method-denied.htm	(harness)	OK
+xhr/access-control-preflight-sync-method-denied.htm	Sync request denied at preflight because of non-CORS-safelisted method	FAIL
+xhr/access-control-preflight-sync-not-supported.htm	(harness)	OK
+xhr/access-control-preflight-sync-not-supported.htm	Sync PUT request denied at preflight	FAIL
+xhr/access-control-recursive-failed-request.htm	(harness)	OK
+xhr/access-control-recursive-failed-request.htm	Recursively repeated CORS requests with failed preflights should never result in unexpected behavior	FAIL
+xhr/access-control-response-with-body-sync.htm	(harness)	OK
+xhr/access-control-response-with-body-sync.htm	Tests body from CORS preflight response and actual response with sync request	FAIL
+xhr/access-control-response-with-body.htm	(harness)	OK
+xhr/access-control-response-with-body.htm	Tests that XHR doesn't prepend the body from CORS preflight response to the actual response	FAIL
+xhr/access-control-response-with-exposed-headers.htm	(harness)	OK
+xhr/access-control-response-with-exposed-headers.htm	Test CORS response with 'Access-Control-Expose-Headers' header	FAIL
+xhr/access-control-sandboxed-iframe-allow-origin-null.htm	(harness)	TIMEOUT
+xhr/access-control-sandboxed-iframe-allow-origin-null.htm	Tests that sandboxed iframe has CORS XHR access to a server that accepts null domain	TIMEOUT
+xhr/access-control-sandboxed-iframe-allow.htm	(harness)	TIMEOUT
+xhr/access-control-sandboxed-iframe-allow.htm	Tests that sandboxed iframe has CORS XHR access to a server that accepts all domains	TIMEOUT
+xhr/access-control-sandboxed-iframe-denied-without-wildcard.htm	(harness)	TIMEOUT
+xhr/access-control-sandboxed-iframe-denied-without-wildcard.htm	Check that path exists and is accessible via CORS XHR request	FAIL
+xhr/access-control-sandboxed-iframe-denied-without-wildcard.htm	Sandboxed iframe is denied CORS access to server that allows parent origin	TIMEOUT
+xhr/access-control-sandboxed-iframe-denied.htm	(harness)	TIMEOUT
+xhr/access-control-sandboxed-iframe-denied.htm	Check that path exists and is accessible via local XHR request	FAIL
+xhr/access-control-sandboxed-iframe-denied.htm	Sandboxed iframe is denied access to path	TIMEOUT
+xhr/allow-lists-starting-with-comma.htm	(harness)	OK
+xhr/allow-lists-starting-with-comma.htm	Allow lists starting with a comma should be parsed correctly	FAIL
+xhr/anonymous-mode-unsupported.htm	(harness)	OK
+xhr/anonymous-mode-unsupported.htm	XMLHttpRequest: anonymous mode unsupported	FAIL
+xhr/blob-range.any.js	(harness)	OK
+xhr/blob-range.any.js	A simple blob range request.	FAIL
+xhr/blob-range.any.js	A blob range request with no type.	FAIL
+xhr/blob-range.any.js	A blob range request with no end.	FAIL
+xhr/blob-range.any.js	A blob range request with no start.	FAIL
+xhr/blob-range.any.js	A simple blob range request with whitespace.	FAIL
+xhr/blob-range.any.js	Blob content with short content and a large range end	FAIL
+xhr/blob-range.any.js	Blob content with short content and a range end matching content length	FAIL
+xhr/blob-range.any.js	Blob range with whitespace before and after hyphen	FAIL
+xhr/blob-range.any.js	Blob range with whitespace after hyphen	FAIL
+xhr/blob-range.any.js	Blob range with whitespace around equals sign	FAIL
+xhr/blob-range.any.js	Blob range with no value	FAIL
+xhr/blob-range.any.js	Blob range with incorrect range header	FAIL
+xhr/blob-range.any.js	Blob range with incorrect range header #2	FAIL
+xhr/blob-range.any.js	Blob range with incorrect range header #3	FAIL
+xhr/blob-range.any.js	Blob range request with multiple range values	FAIL
+xhr/blob-range.any.js	Blob range request with multiple range values and whitespace	FAIL
+xhr/blob-range.any.js	Blob range request with trailing comma	FAIL
+xhr/blob-range.any.js	Blob range with no start or end	FAIL
+xhr/blob-range.any.js	Blob range request with short range end	FAIL
+xhr/blob-range.any.js	Blob range start should be an ASCII digit	FAIL
+xhr/blob-range.any.js	Blob range should have a dash	FAIL
+xhr/blob-range.any.js	Blob range end should be an ASCII digit	FAIL
+xhr/blob-range.any.js	Blob range should include '-'	FAIL
+xhr/blob-range.any.js	Blob range should include '='	FAIL
+xhr/blob-range.any.js	Blob range should include 'bytes='	FAIL
+xhr/blob-range.any.js	Blob content with short content and a large range start	FAIL
+xhr/blob-range.any.js	Blob content with short content and a range start matching the content length	FAIL
+xhr/close-worker-with-xhr-in-progress.html	(harness)	OK
+xhr/close-worker-with-xhr-in-progress.html	Terminating a worker with a XHR in progress doesn't crash	FAIL
+xhr/content-type-unmodified.any.js	(harness)	OK
+xhr/content-type-unmodified.any.js	content-type-unmodified	FAIL
+xhr/cookies.http.html	(harness)	OK
+xhr/cookies.http.html	Basic non-cross-site cookie handling in XHR	FAIL
+xhr/cors-expose-star.sub.any.js	(harness)	OK
+xhr/cors-expose-star.sub.any.js	Basic Access-Control-Expose-Headers: * support	FAIL
+xhr/cors-upload-listener-preflight.any.js	(harness)	OK
+xhr/cors-upload-listener-preflight.any.js	Asynchronous POST with a body and upload listeners forces a CORS-preflight request	FAIL
+xhr/cors-upload-listener-preflight.any.js	Asynchronous POST with an empty body and upload listeners forces a CORS-preflight request	FAIL
+xhr/cors-upload-listener-preflight.any.js	Asynchronous POST without a body and upload listeners does not force a CORS-preflight request	FAIL
+xhr/cors-upload-listener-preflight.any.js	Asynchronous GET with upload listeners does not force a CORS-preflight request	FAIL
+xhr/cors-upload-listener-preflight.any.js	Asynchronous GET with an ignored body and upload listeners does not force a CORS-preflight request	FAIL
+xhr/cors-upload-listener-preflight.any.js	Synchronous POST with a body and upload listeners does not force a CORS-preflight request	FAIL
+xhr/cors-upload-listener-timing.any.js	(harness)	OK
+xhr/cors-upload-listener-timing.any.js	CORS allow, upload listeners late	FAIL
+xhr/cors-upload-listener-timing.any.js	CORS allow, upload listeners late with upload object	FAIL
+xhr/cors-upload-listener-timing.any.js	CORS allow, upload listeners early	FAIL
+xhr/cors-upload-listener-timing.any.js	CORS deny, upload listeners late	FAIL
+xhr/cors-upload-listener-timing.any.js	CORS deny, upload listeners late with upload object	FAIL
+xhr/cors-upload-listener-timing.any.js	CORS deny, upload listeners early	FAIL
+xhr/cors-upload.any.js	(harness)	TIMEOUT
+xhr/data-uri.htm	(harness)	OK
+xhr/data-uri.htm	XHR method GET with MIME type text/plain	FAIL
+xhr/data-uri.htm	XHR method GET with MIME type text/plain (base64)	FAIL
+xhr/data-uri.htm	XHR method GET with MIME type text/html	FAIL
+xhr/data-uri.htm	XHR method GET with MIME type text/html;charset=UTF-8	FAIL
+xhr/data-uri.htm	XHR method GET with MIME type image/png	FAIL
+xhr/data-uri.htm	XHR method POST with MIME type text/plain	FAIL
+xhr/data-uri.htm	XHR method PUT with MIME type text/plain	FAIL
+xhr/data-uri.htm	XHR method DELETE with MIME type text/plain	FAIL
+xhr/data-uri.htm	XHR method HEAD with MIME type text/plain	FAIL
+xhr/data-uri.htm	XHR method UNICORN with MIME type text/plain	FAIL
+xhr/event-abort.any.js	(harness)	OK
+xhr/event-abort.any.js	event-abort	PASS
+xhr/event-error-order.sub.html	(harness)	OK
+xhr/event-error-order.sub.html	XMLHttpRequest: event - error (order of events)	FAIL
+xhr/event-error.sub.any.js	(harness)	OK
+xhr/event-error.sub.any.js	onerror should be called	FAIL
+xhr/event-load.any.js	(harness)	OK
+xhr/event-load.any.js	event-load	PASS
+xhr/event-loadend.any.js	(harness)	OK
+xhr/event-loadend.any.js	event-loadend	PASS
+xhr/event-loadstart-upload.any.js	(harness)	OK
+xhr/event-loadstart-upload.any.js	event-loadstart-upload	PASS
+xhr/event-loadstart.any.js	(harness)	OK
+xhr/event-loadstart.any.js	event-loadstart	PASS
+xhr/event-progress.any.js	(harness)	OK
+xhr/event-progress.any.js	event-progress	PASS
+xhr/event-readystate-sync-open.any.js	(harness)	OK
+xhr/event-readystate-sync-open.any.js	XMLHttpRequest: open() call fires sync readystate event (sync)	PASS
+xhr/event-readystatechange-loaded.any.js	(harness)	OK
+xhr/event-readystatechange-loaded.any.js	event-readystatechange-loaded	FAIL
+xhr/event-timeout-order.any.js	(harness)	OK
+xhr/event-timeout-order.any.js	event-timeout-order	FAIL
+xhr/event-timeout.any.js	(harness)	OK
+xhr/event-timeout.any.js	event-timeout	FAIL
+xhr/event-upload-progress-crossorigin.any.js	(harness)	OK
+xhr/event-upload-progress-crossorigin.any.js	Upload events registered on time (http://www1.{{host}}:{{ports[http][0]}}/xhr/resources/corsenabled.py)	FAIL
+xhr/event-upload-progress.any.js	(harness)	OK
+xhr/event-upload-progress.any.js	Upload events registered on time (http://www1.{{host}}:{{ports[http][0]}}/xhr/resources/corsenabled.py)	FAIL
+xhr/firing-events-http-content-length.html	(harness)	OK
+xhr/firing-events-http-content-length.html	ProgressEvent: firing events for HTTP with Content-Length	FAIL
+xhr/firing-events-http-no-content-length.html	(harness)	OK
+xhr/firing-events-http-no-content-length.html	ProgressEvent: firing events for HTTP with no Content-Length	FAIL
+xhr/formdata.html	(harness)	ERROR
+xhr/formdata/append-formelement.html	(harness)	OK
+xhr/formdata/append-formelement.html	testFormDataAppendToForm1	PASS
+xhr/formdata/append-formelement.html	testFormDataAppendToForm2	PASS
+xhr/formdata/append-formelement.html	testFormDataAppendToFormUndefined1	PASS
+xhr/formdata/append-formelement.html	testFormDataAppendToFormUndefined2	PASS
+xhr/formdata/append-formelement.html	testFormDataAppendToFormNull1	PASS
+xhr/formdata/append-formelement.html	testFormDataAppendToFormNull2	PASS
+xhr/formdata/append-formelement.html	testFormDataAppendToFormString	FAIL
+xhr/formdata/append-formelement.html	testFormDataAppendToFormWrongPlatformObject	FAIL
+xhr/formdata/append.any.js	(harness)	OK
+xhr/formdata/append.any.js	testFormDataAppend1	PASS
+xhr/formdata/constructor-formelement.html	(harness)	OK
+xhr/formdata/constructor-formelement.html	test that FormData is correctly constructed from the form data set	FAIL
+xhr/formdata/constructor-submitter-coordinate.html	(harness)	OK
+xhr/formdata/constructor-submitter-coordinate.html	The constructed FormData object should contain correct entries for Image Button submitter's dispatched coordinate	FAIL
+xhr/formdata/constructor-submitter.html	(harness)	OK
+xhr/formdata/constructor-submitter.html	FormData construction should allow a null submitter	PASS
+xhr/formdata/constructor-submitter.html	FormData construction should allow an undefined form and an undefined submitter	PASS
+xhr/formdata/constructor-submitter.html	FormData construction should allow an undefined form and a null submitter	PASS
+xhr/formdata/constructor-submitter.html	FormData construction should throw a TypeError if a non-null submitter is not a submit button	PASS
+xhr/formdata/constructor-submitter.html	FormData construction should throw a 'NotFoundError' DOMException if a non-null submitter is not owned by the form	PASS
+xhr/formdata/constructor-submitter.html	The constructed FormData object should contain an in-tree-order entry for a named submit button submitter	PASS
+xhr/formdata/constructor-submitter.html	The constructed FormData object should not contain an entry for an unnamed submit button submitter	PASS
+xhr/formdata/constructor-submitter.html	The constructed FormData object should contain in-tree-order entries for an activated Image Button submitter	PASS
+xhr/formdata/constructor-submitter.html	The constructed FormData object should contain in-tree-order entries for an unactivated Image Button submitter	PASS
+xhr/formdata/constructor.any.js	(harness)	OK
+xhr/formdata/constructor.any.js	Constructors should throw a type error	PASS
+xhr/formdata/delete-formelement.html	(harness)	OK
+xhr/formdata/delete-formelement.html	testFormDataDeleteFromForm	PASS
+xhr/formdata/delete-formelement.html	testFormDataDeleteFromFormNonExistentKey	PASS
+xhr/formdata/delete-formelement.html	testFormDataDeleteFromFormOtherKey	PASS
+xhr/formdata/delete-formelement.html	testFormDataDeleteFromEmptyForm	PASS
+xhr/formdata/delete.any.js	(harness)	OK
+xhr/formdata/delete.any.js	testFormDataDelete	PASS
+xhr/formdata/foreach.any.js	(harness)	ERROR
+xhr/formdata/get-formelement.html	(harness)	OK
+xhr/formdata/get-formelement.html	testFormDataGetFromForm	PASS
+xhr/formdata/get-formelement.html	testFormDataGetFromFormNull	PASS
+xhr/formdata/get-formelement.html	testFormDataGetFromEmptyForm	PASS
+xhr/formdata/get-formelement.html	testFormDataGetAllFromForm	PASS
+xhr/formdata/get-formelement.html	testFormDataGetAllFromFormNull	PASS
+xhr/formdata/get-formelement.html	testFormDataGetAllFromEmptyForm	PASS
+xhr/formdata/get.any.js	(harness)	OK
+xhr/formdata/get.any.js	testFormDataGet	PASS
+xhr/formdata/has-formelement.html	(harness)	OK
+xhr/formdata/has-formelement.html	testFormDataHasFromForm	PASS
+xhr/formdata/has-formelement.html	testFormDataHasFromFormNull	PASS
+xhr/formdata/has-formelement.html	testFormDataHasFromEmptyForm	PASS
+xhr/formdata/has.any.js	(harness)	OK
+xhr/formdata/has.any.js	testFormDataHas	PASS
+xhr/formdata/iteration.any.js	(harness)	OK
+xhr/formdata/iteration.any.js	Iteration skips elements removed while iterating	PASS
+xhr/formdata/set-blob.any.js	(harness)	OK
+xhr/formdata/set-blob.any.js	blob without type	FAIL
+xhr/formdata/set-formelement.html	(harness)	OK
+xhr/formdata/set-formelement.html	testFormDataSetToForm1	PASS
+xhr/formdata/set-formelement.html	testFormDataSetToForm2	PASS
+xhr/formdata/set-formelement.html	testFormDataSetToFormUndefined1	PASS
+xhr/formdata/set-formelement.html	testFormDataSetToFormUndefined2	PASS
+xhr/formdata/set-formelement.html	testFormDataSetToFormNull1	PASS
+xhr/formdata/set-formelement.html	testFormDataSetToFormNull2	PASS
+xhr/formdata/set-formelement.html	testFormDataSetToFormString	FAIL
+xhr/formdata/set-formelement.html	testFormDataSetToFormWrongPlatformObject	FAIL
+xhr/formdata/set.any.js	(harness)	OK
+xhr/formdata/set.any.js	testFormDataSet1	PASS
+xhr/formdata/submitter-coordinate-value.html	(harness)	ERROR
+xhr/getallresponseheaders-after-reuse.html	(harness)	OK
+xhr/getallresponseheaders-after-reuse.html	getAllResponseHeaders() must not return the previous response's headers	FAIL
+xhr/getallresponseheaders-cookies.htm	(harness)	OK
+xhr/getallresponseheaders-cookies.htm	XMLHttpRequest: getAllResponseHeaders() excludes cookies	FAIL
+xhr/getallresponseheaders-status.htm	(harness)	OK
+xhr/getallresponseheaders-status.htm	XMLHttpRequest: getAllResponseHeaders() excludes status	PASS
+xhr/getallresponseheaders.htm	(harness)	OK
+xhr/getallresponseheaders.htm	XMLHttpRequest: getAllResponseHeaders()	FAIL
+xhr/getallresponseheaders.htm	XMLHttpRequest: getAllResponseHeaders() 1	FAIL
+xhr/getallresponseheaders.htm	XMLHttpRequest: getAllResponseHeaders() 2	FAIL
+xhr/getallresponseheaders.htm	XMLHttpRequest: getAllResponseHeaders() 3	FAIL
+xhr/getallresponseheaders.htm	XMLHttpRequest: getAllResponseHeaders() 4	FAIL
+xhr/getallresponseheaders.htm	XMLHttpRequest: getAllResponseHeaders() 5	FAIL
+xhr/getallresponseheaders.htm	XMLHttpRequest: getAllResponseHeaders() 6	FAIL
+xhr/getresponseheader-case-insensitive.htm	(harness)	OK
+xhr/getresponseheader-case-insensitive.htm	XMLHttpRequest: getResponseHeader() case-insensitive matching	FAIL
+xhr/getresponseheader-chunked-trailer.htm	(harness)	OK
+xhr/getresponseheader-chunked-trailer.htm	XMLHttpRequest: getResponseHeader() and HTTP trailer	FAIL
+xhr/getresponseheader-cookies-and-more.htm	(harness)	OK
+xhr/getresponseheader-cookies-and-more.htm	XMLHttpRequest: getResponseHeader() custom/non-existent headers and cookies	FAIL
+xhr/getresponseheader-cookies-and-more.htm	getResponseHeader() excludes cookies on sync POST	FAIL
+xhr/getresponseheader-error-state.htm	(harness)	OK
+xhr/getresponseheader-error-state.htm	XMLHttpRequest: getResponseHeader() in error state (failing cross-origin test)	PASS
+xhr/getresponseheader-server-date.htm	(harness)	OK
+xhr/getresponseheader-server-date.htm	XMLHttpRequest: getResponseHeader() server and date	FAIL
+xhr/getresponseheader-special-characters.htm	(harness)	OK
+xhr/getresponseheader-special-characters.htm	XMLHttpRequest: getResponseHeader() funny characters	FAIL
+xhr/getresponseheader-unsent-opened-state.htm	(harness)	OK
+xhr/getresponseheader-unsent-opened-state.htm	XMLHttpRequest: getResponseHeader() in unsent, opened states	PASS
+xhr/getresponseheader.any.js	(harness)	OK
+xhr/getresponseheader.any.js	getResponseHeader('content-length') expects 0	FAIL
+xhr/getresponseheader.any.js	getResponseHeader('content-length') expects 0, 0	FAIL
+xhr/getresponseheader.any.js	getResponseHeader('double-trouble') expects , 	FAIL
+xhr/getresponseheader.any.js	getResponseHeader('foo-test') expects 1, 2, 3	FAIL
+xhr/getresponseheader.any.js	getResponseHeader('heya') expects ,  , 1, , , 2	FAIL
+xhr/getresponseheader.any.js	getResponseHeader('www-authenticate') expects 1, 2, 3, 4	FAIL
+xhr/header-user-agent-async.htm	(harness)	OK
+xhr/header-user-agent-async.htm	Async request has User-Agent header	FAIL
+xhr/header-user-agent-sync.htm	(harness)	OK
+xhr/header-user-agent-sync.htm	Sync request has User-Agent header	FAIL
+xhr/headers-normalize-response.htm	(harness)	OK
+xhr/headers-normalize-response.htm	Header value: hello world\0	FAIL
+xhr/headers-normalize-response.htm	Header value: \0hello world	FAIL
+xhr/headers-normalize-response.htm	Header value: hello\0world	FAIL
+xhr/headers-normalize-response.htm	Header value: __hello_world	FAIL
+xhr/headers-normalize-response.htm	Header value: hello_world__	FAIL
+xhr/headers-normalize-response.htm	Header value: __hello_world__	FAIL
+xhr/headers-normalize-response.htm	Header value: [tab]hello_world	FAIL
+xhr/headers-normalize-response.htm	Header value: hello_world[tab]	FAIL
+xhr/headers-normalize-response.htm	Header value: [tab]hello_world[tab]	FAIL
+xhr/headers-normalize-response.htm	Header value: hello______world	FAIL
+xhr/headers-normalize-response.htm	Header value: hello[tab]world	FAIL
+xhr/headers-normalize-response.htm	Header value: \0	FAIL
+xhr/headers-normalize-response.htm	Header value: ___	FAIL
+xhr/headers-normalize-response.htm	Header value: [tab]	FAIL
+xhr/headers-normalize-response.htm	Header value: 	FAIL
+xhr/historical.html	(harness)	OK
+xhr/historical.html	Support for responseType = moz-blob	FAIL
+xhr/historical.html	Support for responseType = moz-chunked-text	FAIL
+xhr/historical.html	Support for responseType = moz-chunked-arraybuffer	FAIL
+xhr/idlharness.any.js	(harness)	ERROR
+xhr/json.any.js	(harness)	TIMEOUT
+xhr/loadstart-and-state.html	(harness)	TIMEOUT
+xhr/loadstart-and-state.html	open() during loadstart	TIMEOUT
+xhr/loadstart-and-state.html	abort() during loadstart	PASS
+xhr/open-after-abort.htm	(harness)	OK
+xhr/open-after-abort.htm	XMLHttpRequest: open() after abort()	PASS
+xhr/open-after-setrequestheader.htm	(harness)	OK
+xhr/open-after-setrequestheader.htm	XMLHttpRequest: open() after setRequestHeader()	FAIL
+xhr/open-after-stop.window.js	(harness)	OK
+xhr/open-after-stop.window.js	open() after window.stop()	FAIL
+xhr/open-during-abort-event.htm	(harness)	OK
+xhr/open-during-abort-event.htm	XMLHttpRequest: open() during abort event - abort() called from upload.onloadstart	PASS
+xhr/open-during-abort-processing.htm	(harness)	OK
+xhr/open-during-abort-processing.htm	XMLHttpRequest: open() during abort processing - abort() called from onloadstart	PASS
+xhr/open-during-abort.htm	(harness)	OK
+xhr/open-during-abort.htm	XMLHttpRequest: open() during abort()	PASS
+xhr/open-method-bogus.htm	(harness)	OK
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods ()	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (>)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods ( GET)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (G T)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (@GET)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (G:ET)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (GET?)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (GET )	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (test foobar)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods ( )	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (A A)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (")	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (()	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods ())	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (,)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (/)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (:)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (;)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (<)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (=)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (?)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (@)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods ([)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (\)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (])	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods ({)	PASS
+xhr/open-method-bogus.htm	XMLHttpRequest: open() - bogus methods (})	PASS
+xhr/open-method-case-insensitive.htm	(harness)	OK
+xhr/open-method-case-insensitive.htm	XMLHttpRequest: open() - case-insensitive methods test (DELETE)	FAIL
+xhr/open-method-case-insensitive.htm	XMLHttpRequest: open() - case-insensitive methods test (GET)	FAIL
+xhr/open-method-case-insensitive.htm	XMLHttpRequest: open() - case-insensitive methods test (HEAD)	FAIL
+xhr/open-method-case-insensitive.htm	XMLHttpRequest: open() - case-insensitive methods test (OPTIONS)	FAIL
+xhr/open-method-case-insensitive.htm	XMLHttpRequest: open() - case-insensitive methods test (POST)	FAIL
+xhr/open-method-case-insensitive.htm	XMLHttpRequest: open() - case-insensitive methods test (PUT)	FAIL
+xhr/open-method-case-sensitive.htm	(harness)	OK
+xhr/open-method-case-sensitive.htm	XMLHttpRequest: open() - case-sensitive methods test (XUNICORN)	FAIL
+xhr/open-method-case-sensitive.htm	XMLHttpRequest: open() - case-sensitive methods test (xUNIcorn)	FAIL
+xhr/open-method-case-sensitive.htm	XMLHttpRequest: open() - case-sensitive methods test (chiCKEN)	FAIL
+xhr/open-method-case-sensitive.htm	XMLHttpRequest: open() - case-sensitive methods test (PATCH)	FAIL
+xhr/open-method-case-sensitive.htm	XMLHttpRequest: open() - case-sensitive methods test (patCH)	FAIL
+xhr/open-method-case-sensitive.htm	XMLHttpRequest: open() - case-sensitive methods test (copy)	FAIL
+xhr/open-method-case-sensitive.htm	XMLHttpRequest: open() - case-sensitive methods test (COpy)	FAIL
+xhr/open-method-case-sensitive.htm	XMLHttpRequest: open() - case-sensitive methods test (inDEX)	FAIL
+xhr/open-method-case-sensitive.htm	XMLHttpRequest: open() - case-sensitive methods test (movE)	FAIL
+xhr/open-method-insecure.htm	(harness)	OK
+xhr/open-method-insecure.htm	XMLHttpRequest: open() - "insecure" methods (track)	PASS
+xhr/open-method-insecure.htm	XMLHttpRequest: open() - "insecure" methods (TRACK)	PASS
+xhr/open-method-insecure.htm	XMLHttpRequest: open() - "insecure" methods (trAck)	PASS
+xhr/open-method-insecure.htm	XMLHttpRequest: open() - "insecure" methods (TRACE)	PASS
+xhr/open-method-insecure.htm	XMLHttpRequest: open() - "insecure" methods (trace)	PASS
+xhr/open-method-insecure.htm	XMLHttpRequest: open() - "insecure" methods (traCE)	PASS
+xhr/open-method-insecure.htm	XMLHttpRequest: open() - "insecure" methods (connect)	PASS
+xhr/open-method-insecure.htm	XMLHttpRequest: open() - "insecure" methods (CONNECT)	PASS
+xhr/open-method-insecure.htm	XMLHttpRequest: open() - "insecure" methods (connECT)	PASS
+xhr/open-method-responsetype-set-sync.htm	(harness)	OK
+xhr/open-method-responsetype-set-sync.htm	XMLHttpRequest: open() sync request not allowed if responseType is set (arraybuffer)	FAIL
+xhr/open-method-responsetype-set-sync.htm	XMLHttpRequest: open() sync request not allowed if responseType is set (blob)	FAIL
+xhr/open-method-responsetype-set-sync.htm	XMLHttpRequest: open() sync request not allowed if responseType is set (json)	FAIL
+xhr/open-method-responsetype-set-sync.htm	XMLHttpRequest: open() sync request not allowed if responseType is set (text)	FAIL
+xhr/open-method-responsetype-set-sync.htm	XMLHttpRequest: open() sync request not allowed if responseType is set (document)	FAIL
+xhr/open-open-send.htm	(harness)	OK
+xhr/open-open-send.htm	XMLHttpRequest: open() - open() - send()	PASS
+xhr/open-open-sync-send.htm	(harness)	OK
+xhr/open-open-sync-send.htm	XMLHttpRequest: open() - open() (sync) - send()	PASS
+xhr/open-parameters-toString.htm	(harness)	OK
+xhr/open-parameters-toString.htm	XMLHttpRequest: open() attempts to toString its string parameters	PASS
+xhr/open-referer.htm	(harness)	OK
+xhr/open-referer.htm	XMLHttpRequest: open() - value of Referer header	FAIL
+xhr/open-send-during-abort.htm	(harness)	TIMEOUT
+xhr/open-send-during-abort.htm	XMLHttpRequest: open() during abort()	TIMEOUT
+xhr/open-send-during-error.any.js	(harness)	OK
+xhr/open-send-during-error.any.js	open() and send() in an error event listener start a new request	FAIL
+xhr/open-send-during-error.any.js	open() and send() in an error event listener start a new request, which can fail too	PASS
+xhr/open-send-open.htm	(harness)	OK
+xhr/open-send-open.htm	XMLHttpRequest: open() - send() - open()	PASS
+xhr/open-sync-open-send.htm	(harness)	OK
+xhr/open-sync-open-send.htm	XMLHttpRequest: open() (sync) - send() - open()	PASS
+xhr/open-url-about-blank-window.htm	(harness)	OK
+xhr/open-url-about-blank-window.htm	XMLHttpRequest: open() resolving URLs (about:blank iframe)	FAIL
+xhr/open-url-base-inserted-after-open.htm	(harness)	OK
+xhr/open-url-base-inserted-after-open.htm	XMLHttpRequest: open() resolving URLs - insert <base> after open()	PASS
+xhr/open-url-base-inserted.htm	(harness)	OK
+xhr/open-url-base-inserted.htm	XMLHttpRequest: open() resolving URLs - insert <base>	PASS
+xhr/open-url-base.htm	(harness)	OK
+xhr/open-url-base.htm	XMLHttpRequest: open() resolving URLs - <base>	PASS
+xhr/open-url-bogus.htm	(harness)	OK
+xhr/open-url-bogus.htm	open() throws SyntaxError for invalid URL: //[	PASS
+xhr/open-url-bogus.htm	open() throws SyntaxError for invalid URL: ftp:	PASS
+xhr/open-url-bogus.htm	open() throws SyntaxError for invalid URL: http:////////////	PASS
+xhr/open-url-bogus.htm	open() throws SyntaxError for invalid URL: http://u:p@/	PASS
+xhr/open-url-bogus.htm	open() throws SyntaxError for invalid URL: http://localhost:1291x/	PASS
+xhr/open-url-encoding.htm	(harness)	OK
+xhr/open-url-encoding.htm	percent encode characters	FAIL
+xhr/open-url-encoding.htm	lone surrogate	FAIL
+xhr/open-url-fragment.htm	(harness)	OK
+xhr/open-url-fragment.htm	XMLHttpRequest: open() resolving URLs - fragment identifier	PASS
+xhr/open-url-fragment.htm	make sure fragment is removed from URL before request	FAIL
+xhr/open-url-fragment.htm	make sure fragment is removed from URL before request (with query string)	FAIL
+xhr/open-url-fragment.htm	make sure escaped # is not removed	FAIL
+xhr/open-url-javascript-window-2.htm	(harness)	TIMEOUT
+xhr/open-url-javascript-window-2.htm	XMLHttpRequest: open() - resolving URLs (javascript: <iframe>; 2)	TIMEOUT
+xhr/open-url-javascript-window.htm	(harness)	TIMEOUT
+xhr/open-url-javascript-window.htm	XMLHttpRequest: open() - resolving URLs (javascript: <iframe>; 1)	TIMEOUT
+xhr/open-url-multi-window-2.htm	(harness)	TIMEOUT
+xhr/open-url-multi-window-3.htm	(harness)	TIMEOUT
+xhr/open-url-multi-window-4.htm	(harness)	TIMEOUT
+xhr/open-url-multi-window-4.htm	XMLHttpRequest: open() resolving URLs (multi-Window; 4; evil)	NOTRUN
+xhr/open-url-multi-window-5.htm	(harness)	TIMEOUT
+xhr/open-url-multi-window-5.htm	XMLHttpRequest: open() resolving URLs (multi-Window; 5)	NOTRUN
+xhr/open-url-multi-window-6.htm	(harness)	ERROR
+xhr/open-url-multi-window.htm	(harness)	TIMEOUT
+xhr/open-url-multi-window.htm	XMLHttpRequest: open() resolving URLs (multi-Window; 1)	NOTRUN
+xhr/open-url-redirected-sharedworker-origin.htm	(harness)	ERROR
+xhr/open-url-redirected-worker-origin.htm	(harness)	ERROR
+xhr/open-url-worker-origin.htm	(harness)	ERROR
+xhr/open-url-worker-simple.htm	(harness)	ERROR
+xhr/open-user-password-non-same-origin.htm	(harness)	OK
+xhr/open-user-password-non-same-origin.htm	XMLHttpRequest: open() - user/pass argument and non same-origin URL doesn't throw	PASS
+xhr/over-1-meg.any.js	(harness)	OK
+xhr/over-1-meg.any.js	over-1-meg	PASS
+xhr/overridemimetype-blob.html	(harness)	OK
+xhr/overridemimetype-blob.html	Use text/xml as fallback MIME type	FAIL
+xhr/overridemimetype-blob.html	Use text/xml as fallback MIME type, 2	FAIL
+xhr/overridemimetype-blob.html	Loading data…	FAIL
+xhr/overridemimetype-chunked-response.window.js	(harness)	OK
+xhr/overridemimetype-chunked-response.window.js	overrideMimeType() charset is used for every chunk of a chunked response	FAIL
+xhr/overridemimetype-chunked-response.window.js	overrideMimeType() charset overrides the response charset for every chunk of a chunked response	FAIL
+xhr/overridemimetype-chunked-response.window.js	Response charset is used for every chunk of a chunked response when overrideMimeType() has no charset	FAIL
+xhr/overridemimetype-chunked-response.window.js	Response charset is used for every chunk of a chunked response	FAIL
+xhr/overridemimetype-done-state.any.js	(harness)	OK
+xhr/overridemimetype-done-state.any.js	overridemimetype-done-state	FAIL
+xhr/overridemimetype-edge-cases.window.js	(harness)	OK
+xhr/overridemimetype-edge-cases.window.js	overrideMimeType() is not reset by open(), basic	FAIL
+xhr/overridemimetype-edge-cases.window.js	overrideMimeType() is not reset by open()	FAIL
+xhr/overridemimetype-edge-cases.window.js	If charset is not overridden by overrideMimeType() the original continues to be used	FAIL
+xhr/overridemimetype-edge-cases.window.js	Charset can be overridden by overrideMimeType() with a bogus charset	FAIL
+xhr/overridemimetype-headers-received-state-force-shiftjis.htm	(harness)	OK
+xhr/overridemimetype-headers-received-state-force-shiftjis.htm	XMLHttpRequest: overrideMimeType() in HEADERS RECEIVED state, enforcing Shift-JIS encoding	FAIL
+xhr/overridemimetype-invalid-mime-type.htm	(harness)	OK
+xhr/overridemimetype-invalid-mime-type.htm	Bogus MIME type does not override encoding	FAIL
+xhr/overridemimetype-invalid-mime-type.htm	Bogus MIME type does not override encoding, 2	FAIL
+xhr/overridemimetype-invalid-mime-type.htm	Bogus MIME type does override MIME type	FAIL
+xhr/overridemimetype-loading-state.htm	(harness)	OK
+xhr/overridemimetype-loading-state.htm	XMLHttpRequest: overrideMimeType() in LOADING state	PASS
+xhr/overridemimetype-open-state-force-utf-8.htm	(harness)	ERROR
+xhr/overridemimetype-open-state-force-utf-8.htm	XMLHttpRequest: overrideMimeType() in open state, enforcing UTF-8 encoding	TIMEOUT
+xhr/overridemimetype-open-state-force-xml.htm	(harness)	ERROR
+xhr/overridemimetype-unsent-state-force-shiftjis.any.js	(harness)	OK
+xhr/overridemimetype-unsent-state-force-shiftjis.any.js	XMLHttpRequest: overrideMimeType() in unsent state, enforcing Shift-JIS encoding	FAIL
+xhr/preserve-ua-header-on-redirect.htm	(harness)	OK
+xhr/preserve-ua-header-on-redirect.htm	XMLHttpRequest: User-Agent header is preserved on redirect	FAIL
+xhr/preserve-ua-header-on-redirect.htm	XMLHttpRequest: User-Agent header is preserved on redirect 1	FAIL
+xhr/progress-events-response-data-gzip.htm	(harness)	OK
+xhr/progress-events-response-data-gzip.htm	XMLHttpRequest: progress events and GZIP encoding	PASS
+xhr/progressevent-constructor.any.js	(harness)	OK
+xhr/progressevent-constructor.any.js	Default event values.	PASS
+xhr/progressevent-interface.html	(harness)	OK
+xhr/progressevent-interface.html	The ProgressEvent interface	PASS
+xhr/progressevent-interface.html	interface prototype object	PASS
+xhr/progressevent-interface.html	The ProgressEvent interface 1	PASS
+xhr/progressevent-interface.html	The ProgressEvent interface 2	PASS
+xhr/progressevent-interface.html	The ProgressEvent interface 3	PASS
+xhr/progressevent-interface.html	Interface objects properties should not be Enumerable	PASS
+xhr/progressevent-interface.html	Should be able to delete ProgressEvent.	PASS
+xhr/request-content-length.any.js	(harness)	OK
+xhr/request-content-length.any.js	Uploads need to set the Content-Length header	FAIL
+xhr/request-content-length.any.js	Fetched blob: URLs set the Content-Length header	FAIL
+xhr/response-body-errors.any.js	(harness)	OK
+xhr/response-body-errors.any.js	Synchronous XMLHttpRequest should throw on bad chunk	FAIL
+xhr/response-data-arraybuffer.htm	(harness)	OK
+xhr/response-data-arraybuffer.htm	XMLHttpRequest: The response attribute: ArrayBuffer data	FAIL
+xhr/response-data-blob.htm	(harness)	OK
+xhr/response-data-blob.htm	XMLHttpRequest: The response attribute: Blob data	FAIL
+xhr/response-data-deflate.htm	(harness)	OK
+xhr/response-data-deflate.htm	XMLHttpRequest: content-encoding:deflate response was correctly inflated	FAIL
+xhr/response-data-gzip.htm	(harness)	OK
+xhr/response-data-gzip.htm	XMLHttpRequest: GZIP response was correctly inflated	FAIL
+xhr/response-data-progress.htm	(harness)	OK
+xhr/response-data-progress.htm	XMLHttpRequest: progress events grow response body size, unknown content-length	FAIL
+xhr/response-data-progress.htm	XMLHttpRequest: progress events grow response body size, known content-length	FAIL
+xhr/response-invalid-responsetype.htm	(harness)	OK
+xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (arrayBuffer)	FAIL
+xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (JSON)	FAIL
+xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (glob)	FAIL
+xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (txt)	FAIL
+xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (text/html)	FAIL
+xhr/response-invalid-utf8.html	(harness)	OK
+xhr/response-invalid-utf8.html	JSON response with invalid UTF-8 should parse with replacement characters	FAIL
+xhr/response-json-bom.html	(harness)	OK
+xhr/response-json-bom.html	JSON response with UTF-8 BOM should be parsed correctly	FAIL
+xhr/response-json-during-loading.html	(harness)	OK
+xhr/response-json-during-loading.html	xhr.response must be null during LOADING state for responseType json	FAIL
+xhr/response-json.htm	(harness)	OK
+xhr/response-json.htm	json response with no data: response property is null	FAIL
+xhr/response-json.htm	json response with malformed data: response property is null	FAIL
+xhr/response-json.htm	JSON object roundtrip	FAIL
+xhr/response-json.htm	JSON roundtrip with Japanese text	FAIL
+xhr/response-method.htm	(harness)	OK
+xhr/response-method.htm	GET	FAIL
+xhr/response-method.htm	HEAD	FAIL
+xhr/response-method.htm	POST	FAIL
+xhr/responseText-status.html	(harness)	OK
+xhr/responseText-status.html	XMLHttpRequest Test: responseText - status	PASS
+xhr/responseType-document-in-worker.html	(harness)	ERROR
+xhr/responseXML-unavailable-in-worker.html	(harness)	ERROR
+xhr/responseXML-xml-scripting-support-disabled.html	(harness)	OK
+xhr/responseXML-xml-scripting-support-disabled.html	XMLHttpRequest responseXML, svg script, appendChild	FAIL
+xhr/responseXML-xml-scripting-support-disabled.html	XMLHttpRequest responseXML, svg script, append importNode result	FAIL
+xhr/responseXML-xml-scripting-support-disabled.html	XMLHttpRequest responseXML, svg script, append adoptNode result	FAIL
+xhr/responseXML-xml-scripting-support-disabled.html	XMLHttpRequest responseXML, xhtml script, append importNode result	FAIL
+xhr/responseXML-xml-scripting-support-disabled.html	XMLHttpRequest responseXML, xhtml script, append adoptNode result	FAIL
+xhr/responsedocument-decoding.htm	(harness)	OK
+xhr/responsedocument-decoding.htm	XMLHttpRequest: response document decoding (application/xml %3C%3Fxml%20version%3D'1.0'%20encoding%3D'windows-1252'%3F%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E)	FAIL
+xhr/responsedocument-decoding.htm	XMLHttpRequest: response document decoding (application/xml;charset=utf-8 %3C%3Fxml%20version%3D'1.0'%20encoding%3D'windows-1252'%3F%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E)	FAIL
+xhr/responsedocument-decoding.htm	XMLHttpRequest: response document decoding (application/xml;charset=windows-1252 %3C%3Fxml%20version%3D'1.0'%20encoding%3D'windows-1252'%3F%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E)	FAIL
+xhr/responsedocument-decoding.htm	XMLHttpRequest: response document decoding (text/html %3C!doctype%20html%3E%3Cmeta%20charset%3Dwindows-1252%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E)	FAIL
+xhr/responsedocument-decoding.htm	XMLHttpRequest: response document decoding (text/html;charset=utf-8 %3C!doctype%20html%3E%3Cmeta%20charset%3Dwindows-1252%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E)	FAIL
+xhr/responsedocument-decoding.htm	XMLHttpRequest: response document decoding (text/html;charset=windows-1252 %3C!doctype%20html%3E%3Cmeta%20charset%3Dwindows-1252%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E)	FAIL
+xhr/responsetext-decoding.htm	(harness)	OK
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (application/xml %3C%3Fxml%20version%3D'1.0'%20encoding%3D'windows-1252'%3F%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/html %3C!doctype%20html%3E%3Cmeta%20charset%3Dwindows-1252%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (application/xml;charset=utf-8 %3C%3Fxml%20version%3D'1.0'%20encoding%3D'windows-1252'%3F%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (application/xml;charset=windows-1252 %3C%3Fxml%20version%3D'1.0'%20encoding%3D'windows-1252'%3F%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/html;charset=utf-8 %3C!doctype%20html%3E%3Cmeta%20charset%3Dwindows-1252%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/html;charset=windows-1252 %3C!doctype%20html%3E%3Cmeta%20charset%3Dwindows-1252%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain;charset=windows-1252 %FF empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %FF empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %FE%FF empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %FE%FF%FE%FF empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %EF%BB%BF empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %EF%BB%BF%EF%BB%BF empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %C2 empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/xml %FE%FF empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/xml %FE%FF%FE%FF empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/xml %EF%BB%BF empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/xml %EF%BB%BF%EF%BB%BF empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %E3%81%B2 empty)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (application/xml %3C%3Fxml%20version%3D'1.0'%20encoding%3D'windows-1252'%3F%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/html %3C!doctype%20html%3E%3Cmeta%20charset%3Dwindows-1252%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (application/xml;charset=utf-8 %3C%3Fxml%20version%3D'1.0'%20encoding%3D'windows-1252'%3F%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (application/xml;charset=windows-1252 %3C%3Fxml%20version%3D'1.0'%20encoding%3D'windows-1252'%3F%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/html;charset=utf-8 %3C!doctype%20html%3E%3Cmeta%20charset%3Dwindows-1252%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/html;charset=windows-1252 %3C!doctype%20html%3E%3Cmeta%20charset%3Dwindows-1252%3E%3Cx%3E%e6%a9%9f%3C%2Fx%3E  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain;charset=windows-1252 %FF  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %FF  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %FE%FF  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %FE%FF%FE%FF  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %EF%BB%BF  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %EF%BB%BF%EF%BB%BF  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %C2  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain;charset=bogus %C2  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/xml %FE%FF  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/xml %FE%FF%FE%FF  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/xml %EF%BB%BF  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/xml %EF%BB%BF%EF%BB%BF  text)	FAIL
+xhr/responsetext-decoding.htm	XMLHttpRequest: responseText decoding (text/plain %E3%81%B2  text)	FAIL
+xhr/responsetype.any.js	(harness)	OK
+xhr/responsetype.any.js	Initial value of responseType	PASS
+xhr/responseurl-after-abort.any.js	(harness)	OK
+xhr/responseurl-after-abort.any.js	abort() during HEADERS_RECEIVED clears responseURL	PASS
+xhr/responseurl-after-abort.any.js	abort() during LOADING clears responseURL	PASS
+xhr/responseurl-after-abort.any.js	abort() during DONE clears responseURL (async)	PASS
+xhr/responseurl-after-abort.any.js	abort() during DONE clears responseURL (sync)	PASS
+xhr/responseurl-after-abort.any.js	responseURL reflects the new response after abort() and reuse	PASS
+xhr/responseurl.html	(harness)	OK
+xhr/responseurl.html	404 response has proper responseURL	PASS
+xhr/responseurl.html	Redirected response has proper responseURL	FAIL
+xhr/responsexml-basic.htm	(harness)	OK
+xhr/responsexml-basic.htm	XMLHttpRequest: responseXML basic test	FAIL
+xhr/responsexml-basic.htm	responseXML on empty response documents	PASS
+xhr/responsexml-document-properties.htm	(harness)	ERROR
+xhr/responsexml-get-twice.htm	(harness)	OK
+xhr/responsexml-get-twice.htm	Getting response, then response	FAIL
+xhr/responsexml-get-twice.htm	Getting responseXML, then responseXML	FAIL
+xhr/responsexml-get-twice.htm	Getting responseXML, then response	FAIL
+xhr/responsexml-get-twice.htm	Getting response, then responseXML	FAIL
+xhr/responsexml-invalid-type.html	(harness)	OK
+xhr/responsexml-invalid-type.html	XMLHttpRequest: response with an invalid responseXML document	FAIL
+xhr/responsexml-media-type.htm	(harness)	OK
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('', should  parse)	FAIL
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('text/html', should not parse)	PASS
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('bogus', should  parse)	FAIL
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('bogus+xml', should  parse)	FAIL
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('text/plain;+xml', should not parse)	PASS
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('text/plainxml', should not parse)	PASS
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('video/x-awesome+xml', should  parse)	FAIL
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('video/x-awesome', should not parse)	PASS
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('text/xml', should  parse)	FAIL
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('application', should  parse)	FAIL
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('text/xsl', should not parse)	PASS
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('text/plain', should not parse)	PASS
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('application/rdf', should not parse)	PASS
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('application/xhtml+xml', should  parse)	FAIL
+xhr/responsexml-media-type.htm	XMLHttpRequest: responseXML MIME type tests ('image/svg+xml', should  parse)	FAIL
+xhr/responsexml-non-document-types.htm	(harness)	OK
+xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (arraybuffer)	FAIL
+xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (blob)	FAIL
+xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (json)	PASS
+xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (text)	PASS
+xhr/responsexml-non-document-types.htm	XMLHttpRequest: responseXML/responseText on other responseType (document)	FAIL
+xhr/responsexml-non-well-formed.htm	(harness)	OK
+xhr/responsexml-non-well-formed.htm	XMLHttpRequest: responseXML non well-formed tests	PASS
+xhr/responsexml-non-well-formed.htm	XMLHttpRequest: responseXML non well-formed tests 1	PASS
+xhr/responsexml-non-well-formed.htm	XMLHttpRequest: responseXML non well-formed tests 2	PASS
+xhr/responsexml-non-well-formed.htm	XMLHttpRequest: responseXML non well-formed tests 3	PASS
+xhr/responsexml-non-well-formed.htm	XMLHttpRequest: responseXML non well-formed tests 4	PASS
+xhr/responsexml-non-well-formed.htm	XMLHttpRequest: responseXML non well-formed tests 5	PASS
+xhr/responsexml-non-well-formed.htm	XMLHttpRequest: responseXML non well-formed tests 6	PASS
+xhr/security-consideration.sub.html	(harness)	OK
+xhr/security-consideration.sub.html	ProgressEvent: security consideration	FAIL
+xhr/send-accept-language.htm	(harness)	OK
+xhr/send-accept-language.htm	Send "sensible" default value, whatever that means	FAIL
+xhr/send-accept-language.htm	XMLHttpRequest: send() - Accept-Language	FAIL
+xhr/send-accept.htm	(harness)	OK
+xhr/send-accept.htm	XMLHttpRequest: send() - Accept	FAIL
+xhr/send-after-setting-document-domain.htm	(harness)	ERROR
+xhr/send-authentication-basic-cors-not-enabled.htm	(harness)	OK
+xhr/send-authentication-basic-cors-not-enabled.htm	XMLHttpRequest: send() - "Basic" authenticated CORS requests with user name and password passed to open() (asserts failure)	FAIL
+xhr/send-authentication-basic-cors.htm	(harness)	OK
+xhr/send-authentication-basic-cors.htm	XMLHttpRequest: send() - "Basic" authenticated CORS requests with user name and password passed to open() (asserts failure)	PASS
+xhr/send-authentication-basic-repeat-no-args.htm	(harness)	OK
+xhr/send-authentication-basic-repeat-no-args.htm	XMLHttpRequest: send() - "Basic" authenticated requests with user name and password passed to open() in first request, without in second	FAIL
+xhr/send-authentication-basic-setrequestheader-and-arguments.htm	(harness)	OK
+xhr/send-authentication-basic-setrequestheader-and-arguments.htm	XMLHttpRequest: send() - "Basic" authenticated request using setRequestHeader() and open() arguments (asserts header wins)	FAIL
+xhr/send-authentication-basic-setrequestheader-existing-session.htm	(harness)	OK
+xhr/send-authentication-basic-setrequestheader-existing-session.htm	XMLHttpRequest: send() - "Basic" authenticated request using setRequestHeader() when there is an existing session	FAIL
+xhr/send-authentication-basic-setrequestheader.htm	(harness)	OK
+xhr/send-authentication-basic-setrequestheader.htm	XMLHttpRequest: send() - "Basic" authenticated request using setRequestHeader()	FAIL
+xhr/send-authentication-basic.htm	(harness)	OK
+xhr/send-authentication-basic.htm	XMLHttpRequest: send() - "Basic" authenticated requests with user name and password passed to open()	FAIL
+xhr/send-authentication-competing-names-passwords.htm	(harness)	OK
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: user in open()	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: user/pass in open()	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: another user/pass in open(); must override cached credentials from previous test	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: pass in URL, user in open()	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: pass in URL, user/pass in open()	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: user in URL	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: user in URL, pass in open()	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: user/pass in URL	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: user in URL and open()	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: user in URL; user/pass in open()	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: user/pass in URL; user in open()	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: user/pass in URL; pass in open()	FAIL
+xhr/send-authentication-competing-names-passwords.htm	XMLHttpRequest user/pass options: user/pass in URL and open()	FAIL
+xhr/send-authentication-cors-basic-setrequestheader.htm	(harness)	OK
+xhr/send-authentication-cors-basic-setrequestheader.htm	XMLHttpRequest: send() - "Basic" authenticated CORS request using setRequestHeader() (expects to succeed)	FAIL
+xhr/send-authentication-cors-setrequestheader-no-cred.htm	(harness)	OK
+xhr/send-authentication-cors-setrequestheader-no-cred.htm	CORS request with setRequestHeader auth to URL accepting Authorization header	FAIL
+xhr/send-authentication-cors-setrequestheader-no-cred.htm	CORS request with setRequestHeader auth to URL NOT accepting Authorization header	FAIL
+xhr/send-blob-with-no-mime-type.html	(harness)	ERROR
+xhr/send-conditional-cors.htm	(harness)	ERROR
+xhr/send-conditional.htm	(harness)	OK
+xhr/send-conditional.htm	XMLHttpRequest: send() - conditional requests (tag)	FAIL
+xhr/send-conditional.htm	XMLHttpRequest: send() - conditional requests (date)	FAIL
+xhr/send-content-type-charset.htm	(harness)	OK
+xhr/send-content-type-charset.htm	header with invalid MIME type is not changed	FAIL
+xhr/send-content-type-charset.htm	header with invalid MIME type (empty string) is not changed	FAIL
+xhr/send-content-type-charset.htm	known charset but bogus header - missing MIME type	FAIL
+xhr/send-content-type-charset.htm	bogus charset and bogus header - missing MIME type	FAIL
+xhr/send-content-type-charset.htm	If charset= param is UTF-8 (case-insensitive), it should not be changed	FAIL
+xhr/send-content-type-charset.htm	If no charset= param is given, implementation should not add one - unknown MIME	FAIL
+xhr/send-content-type-charset.htm	If no charset= param is given, implementation should not add one - known MIME	FAIL
+xhr/send-content-type-charset.htm	If no charset= param is given, implementation should not add one - known MIME, unknown param, two spaces	FAIL
+xhr/send-content-type-charset.htm	charset given but wrong, fix it (unknown MIME, bogus charset)	FAIL
+xhr/send-content-type-charset.htm	If charset= param is UTF-8 (case-insensitive), it should not be changed (bogus charset)	FAIL
+xhr/send-content-type-charset.htm	charset given but wrong, fix it (known MIME, actual charset)	FAIL
+xhr/send-content-type-charset.htm	Multiple non-UTF-8 charset parameters deduplicate, bogus parameter dropped	FAIL
+xhr/send-content-type-charset.htm	No content type set, give MIME and charset	FAIL
+xhr/send-content-type-charset.htm	charset with leading space that is UTF-8 does change	FAIL
+xhr/send-content-type-charset.htm	charset with trailing space that is UTF-8 does not change	FAIL
+xhr/send-content-type-charset.htm	charset in double quotes that is UTF-8 does not change	FAIL
+xhr/send-content-type-charset.htm	charset in double quotes with space	FAIL
+xhr/send-content-type-charset.htm	charset in double quotes with backslashes that is UTF-8 does not change	FAIL
+xhr/send-content-type-charset.htm	unknown parameters need to be preserved	FAIL
+xhr/send-content-type-string.htm	(harness)	OK
+xhr/send-content-type-string.htm	XMLHttpRequest: send() - Content-Type	FAIL
+xhr/send-data-arraybuffer.any.js	(harness)	OK
+xhr/send-data-arraybuffer.any.js	send-data-arraybuffer	FAIL
+xhr/send-data-arraybufferview.any.js	(harness)	OK
+xhr/send-data-arraybufferview.any.js	send-data-arraybufferview	FAIL
+xhr/send-data-blob.htm	(harness)	OK
+xhr/send-data-blob.htm	XMLHttpRequest: The send() method: Blob data	FAIL
+xhr/send-data-es-object.any.js	(harness)	ERROR
+xhr/send-data-es-object.any.js	sending a plain empty object	FAIL
+xhr/send-data-es-object.any.js	sending the ES Math object	FAIL
+xhr/send-data-es-object.any.js	sending a new XHR instance	FAIL
+xhr/send-data-formdata.any.js	(harness)	OK
+xhr/send-data-formdata.any.js	send-data-formdata	FAIL
+xhr/send-data-isolation.html	(harness)	OK
+xhr/send-data-isolation.html	Modifying a Uint8Array after send() does not affect the sent data	FAIL
+xhr/send-data-isolation.html	Modifying an ArrayBuffer after send() does not affect the sent data	FAIL
+xhr/send-data-isolation.html	Modifying a typed array view after send() does not affect the sent data	FAIL
+xhr/send-data-sharedarraybuffer.any.js	(harness)	OK
+xhr/send-data-sharedarraybuffer.any.js	sending a SharedArrayBuffer	FAIL
+xhr/send-data-string-invalid-unicode.any.js	(harness)	OK
+xhr/send-data-string-invalid-unicode.any.js	invalid unicode '\u{d83d}' should be fixed with replacement character	FAIL
+xhr/send-data-string-invalid-unicode.any.js	invalid unicode '\u{d83d}ab' should be fixed with replacement character	FAIL
+xhr/send-data-string-invalid-unicode.any.js	invalid unicode 'a\u{d83d}b' should be fixed with replacement character	FAIL
+xhr/send-data-string-invalid-unicode.any.js	invalid unicode 'ab\u{d83d}' should be fixed with replacement character	FAIL
+xhr/send-data-string-invalid-unicode.any.js	invalid unicode '\u{dc94}' should be fixed with replacement character	FAIL
+xhr/send-data-string-invalid-unicode.any.js	invalid unicode '\u{dc94}ab' should be fixed with replacement character	FAIL
+xhr/send-data-string-invalid-unicode.any.js	invalid unicode 'a\u{dc94}b' should be fixed with replacement character	FAIL
+xhr/send-data-string-invalid-unicode.any.js	invalid unicode 'ab\u{dc94}' should be fixed with replacement character	FAIL
+xhr/send-data-string-invalid-unicode.any.js	valid unicode should be sent correctly	FAIL
+xhr/send-data-unexpected-tostring.htm	(harness)	OK
+xhr/send-data-unexpected-tostring.htm	abort() called from data stringification	PASS
+xhr/send-data-unexpected-tostring.htm	open() called from data stringification	FAIL
+xhr/send-data-unexpected-tostring.htm	send() called from data stringification	FAIL
+xhr/send-document-lone-surrogate.html	(harness)	OK
+xhr/send-document-lone-surrogate.html	send() with Document containing lone surrogate should not throw	FAIL
+xhr/send-entity-body-basic.htm	(harness)	OK
+xhr/send-entity-body-basic.htm	XMLHttpRequest: send() - data argument (1)	FAIL
+xhr/send-entity-body-basic.htm	XMLHttpRequest: send() - data argument (10000000)	FAIL
+xhr/send-entity-body-basic.htm	XMLHttpRequest: send() - data argument (2,2)	FAIL
+xhr/send-entity-body-basic.htm	XMLHttpRequest: send() - data argument (false)	FAIL
+xhr/send-entity-body-basic.htm	XMLHttpRequest: send() - data argument (A A)	FAIL
+xhr/send-entity-body-basic.htm	XMLHttpRequest: send() - data argument (1=2&3=4)	FAIL
+xhr/send-entity-body-document-bogus.htm	(harness)	ERROR
+xhr/send-entity-body-document.htm	(harness)	TIMEOUT
+xhr/send-entity-body-document.htm	XML document, windows-1252	TIMEOUT
+xhr/send-entity-body-document.htm	HTML document, invalid UTF-8	TIMEOUT
+xhr/send-entity-body-document.htm	HTML document, shift-jis	TIMEOUT
+xhr/send-entity-body-document.htm	plain text file	TIMEOUT
+xhr/send-entity-body-document.htm	image file	TIMEOUT
+xhr/send-entity-body-document.htm	img tag	TIMEOUT
+xhr/send-entity-body-document.htm	empty div	TIMEOUT
+xhr/send-entity-body-empty.htm	(harness)	OK
+xhr/send-entity-body-empty.htm	XMLHttpRequest: send("") - empty entity body (POST)	FAIL
+xhr/send-entity-body-empty.htm	XMLHttpRequest: send("") - empty entity body (PUT)	FAIL
+xhr/send-entity-body-empty.htm	XMLHttpRequest: send("") - empty entity body (HEAD)	FAIL
+xhr/send-entity-body-get-head-async.htm	(harness)	OK
+xhr/send-entity-body-get-head-async.htm	XMLHttpRequest: send() - non-empty data argument and GET/HEAD - async, no upload events should fire (GET)	FAIL
+xhr/send-entity-body-get-head-async.htm	XMLHttpRequest: send() - non-empty data argument and GET/HEAD - async, no upload events should fire (HEAD)	FAIL
+xhr/send-entity-body-get-head.htm	(harness)	OK
+xhr/send-entity-body-get-head.htm	XMLHttpRequest: send() - non-empty data argument and GET/HEAD (GET)	FAIL
+xhr/send-entity-body-get-head.htm	XMLHttpRequest: send() - non-empty data argument and GET/HEAD (HEAD)	FAIL
+xhr/send-entity-body-none.htm	(harness)	OK
+xhr/send-entity-body-none.htm	No content type (POST)	FAIL
+xhr/send-entity-body-none.htm	No content type (PUT)	FAIL
+xhr/send-entity-body-none.htm	No content type (HEAD)	FAIL
+xhr/send-entity-body-none.htm	Explicit content type (POST)	FAIL
+xhr/send-entity-body-none.htm	Explicit content type (PUT)	FAIL
+xhr/send-entity-body-none.htm	Explicit content type (HEAD)	FAIL
+xhr/send-network-error-async-events.sub.htm	(harness)	OK
+xhr/send-network-error-async-events.sub.htm	XMLHttpRequest: The send() method: Fire a progress event named error when Network error happens (synchronous flag is unset)	FAIL
+xhr/send-network-error-sync-events.sub.htm	(harness)	OK
+xhr/send-network-error-sync-events.sub.htm	http URL	PASS
+xhr/send-network-error-sync-events.sub.htm	data URL	PASS
+xhr/send-no-response-event-loadend.htm	(harness)	OK
+xhr/send-no-response-event-loadend.htm	XMLHttpRequest: The send() method: Fire a progress event named loadend (no response entity body)	FAIL
+xhr/send-no-response-event-loadstart.htm	(harness)	OK
+xhr/send-no-response-event-loadstart.htm	XMLHttpRequest: The send() method: Fire a progress event named loadstart (no response entity body and the state is LOADING)	PASS
+xhr/send-no-response-event-order.htm	(harness)	OK
+xhr/send-no-response-event-order.htm	XMLHttpRequest: The send() method: event order when there is no response entity body	FAIL
+xhr/send-non-same-origin.htm	(harness)	OK
+xhr/send-non-same-origin.htm	XMLHttpRequest: send() - non same-origin (mailto:test@example.org)	PASS
+xhr/send-non-same-origin.htm	XMLHttpRequest: send() - non same-origin (tel:+31600000000)	PASS
+xhr/send-non-same-origin.htm	XMLHttpRequest: send() - non same-origin (http://www1.{{host}}:{{ports[http][0]}})	FAIL
+xhr/send-non-same-origin.htm	XMLHttpRequest: send() - non same-origin (javascript:alert('FAIL'))	PASS
+xhr/send-non-same-origin.htm	XMLHttpRequest: send() - non same-origin (folder.txt)	FAIL
+xhr/send-non-same-origin.htm	XMLHttpRequest: send() - non same-origin (about:blank)	PASS
+xhr/send-non-same-origin.htm	XMLHttpRequest: send() - non same-origin (blob:bogusidentifier)	PASS
+xhr/send-receive-utf16.htm	(harness)	OK
+xhr/send-receive-utf16.htm	UTF-16 with BOM, no encoding in content-type	FAIL
+xhr/send-receive-utf16.htm	UTF-16 without BOM, with charset label in content-type	FAIL
+xhr/send-receive-utf16.htm	UTF-16 without BOM, mislabelled as UTF-8 in content-type	FAIL
+xhr/send-redirect-bogus-sync.sub.htm	(harness)	OK
+xhr/send-redirect-bogus-sync.sub.htm	XMLHttpRequest: send() - Redirects (bogus Location header; sync) (301: foobar://abcd)	FAIL
+xhr/send-redirect-bogus-sync.sub.htm	XMLHttpRequest: send() - Redirects (bogus Location header; sync) (302: http://{{hosts[][nonexistent]}})	FAIL
+xhr/send-redirect-bogus-sync.sub.htm	XMLHttpRequest: send() - Redirects (bogus Location header; sync) (302: mailto:someone@example.org)	FAIL
+xhr/send-redirect-bogus-sync.sub.htm	XMLHttpRequest: send() - Redirects (bogus Location header; sync) (303: http://{{hosts[][nonexistent]}})	FAIL
+xhr/send-redirect-bogus-sync.sub.htm	XMLHttpRequest: send() - Redirects (bogus Location header; sync) (303: tel:1234567890)	FAIL
+xhr/send-redirect-bogus.sub.htm	(harness)	OK
+xhr/send-redirect-bogus.sub.htm	XMLHttpRequest: send() - Redirects (bogus Location header) (302: http://{{hosts[][nonexistent]}})	FAIL
+xhr/send-redirect-bogus.sub.htm	XMLHttpRequest: send() - Redirects (bogus Location header) (302: mailto:someone@example.org)	FAIL
+xhr/send-redirect-bogus.sub.htm	XMLHttpRequest: send() - Redirects (bogus Location header) (303: http://{{hosts[][nonexistent]}})	FAIL
+xhr/send-redirect-bogus.sub.htm	XMLHttpRequest: send() - Redirects (bogus Location header) (303: foobar:someone@example.org)	FAIL
+xhr/send-redirect-infinite-sync.htm	(harness)	OK
+xhr/send-redirect-infinite-sync.htm	XMLHttpRequest: send() - Redirects (infinite loop; sync) (301)	FAIL
+xhr/send-redirect-infinite.htm	(harness)	OK
+xhr/send-redirect-infinite.htm	XMLHttpRequest: send() - Redirects (infinite loop)	FAIL
+xhr/send-redirect-no-location.htm	(harness)	OK
+xhr/send-redirect-no-location.htm	XMLHttpRequest: send() - Redirects (no Location header) (301)	FAIL
+xhr/send-redirect-no-location.htm	XMLHttpRequest: send() - Redirects (no Location header) (302)	FAIL
+xhr/send-redirect-no-location.htm	XMLHttpRequest: send() - Redirects (no Location header) (303)	FAIL
+xhr/send-redirect-no-location.htm	XMLHttpRequest: send() - Redirects (no Location header) (307)	FAIL
+xhr/send-redirect-post-upload.htm	(harness)	ERROR
+xhr/send-redirect-to-cors.htm	(harness)	OK
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (301)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (301 GET with explicit Content-Type)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (301 GET with explicit Content-Type safelisted)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (303 GET with explicit Content-Type safelisted)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (302)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (303)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (302 FOO with string and explicit Content-Type safelisted)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (303 FOO with string and explicit Content-Type safelisted)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (307)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (307 post with null)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (307 post with string)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (307 post with typed array)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (301 POST with string and explicit Content-Type)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (301 POST with string and explicit Content-Type safelisted)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (302 POST with string and explicit Content-Type)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (307 POST with string and explicit Content-Type)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (307 FOO with string and explicit Content-Type)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (308 POST with string and explicit Content-Type)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (308 FOO with string and explicit Content-Type)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (308 FOO with string and explicit Content-Type text/plain)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (308 FOO with string and explicit Content-Type multipart/form-data)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (308 FOO with string and explicit Content-Type safelisted)	FAIL
+xhr/send-redirect-to-cors.htm	XMLHttpRequest: send() - Redirect to CORS-enabled resource (307 POST with string and explicit Content-Type safelisted)	FAIL
+xhr/send-redirect-to-non-cors.htm	(harness)	OK
+xhr/send-redirect-to-non-cors.htm	XMLHttpRequest: send() - Redirect to cross-origin resource, not CORS-enabled (301)	FAIL
+xhr/send-redirect-to-non-cors.htm	XMLHttpRequest: send() - Redirect to cross-origin resource, not CORS-enabled (302)	FAIL
+xhr/send-redirect-to-non-cors.htm	XMLHttpRequest: send() - Redirect to cross-origin resource, not CORS-enabled (303)	FAIL
+xhr/send-redirect-to-non-cors.htm	XMLHttpRequest: send() - Redirect to cross-origin resource, not CORS-enabled (307)	FAIL
+xhr/send-redirect.htm	(harness)	OK
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (300, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (301, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (302, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (303, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (304, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (305, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (306, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (307, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (308, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (309, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (310, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (350, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (399, GET, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (301, POST, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (302, POST, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (303, POST, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (307, POST, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (301, HEAD, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (302, HEAD, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (303, HEAD, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (307, HEAD, content.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (301, GET, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (302, GET, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (303, GET, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (307, GET, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (301, POST, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (302, POST, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (303, POST, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (307, POST, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (303, CHICKEN, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (301, HEAD, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (302, HEAD, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (303, HEAD, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-redirect.htm	XMLHttpRequest: send() - Redirects (basics) (307, HEAD, redirect.py%3Flocation%3Dcontent.py)	FAIL
+xhr/send-response-event-order.htm	(harness)	OK
+xhr/send-response-event-order.htm	XMLHttpRequest: The send() method: event order when synchronous flag is unset	FAIL
+xhr/send-response-upload-event-loadend.htm	(harness)	OK
+xhr/send-response-upload-event-loadend.htm	XMLHttpRequest: The send() method: Fire a progress event named loadend on the XMLHttpRequestUpload (synchronous flag is unset)	PASS
+xhr/send-response-upload-event-loadstart.htm	(harness)	OK
+xhr/send-response-upload-event-loadstart.htm	XMLHttpRequest: The send() method: Fire a progress event named loadstart on the XMLHttpRequestUpload (synchronous flag is unset)	PASS
+xhr/send-response-upload-event-progress.htm	(harness)	OK
+xhr/send-response-upload-event-progress.htm	XMLHttpRequest: The send() method: Fire a progress event named progress on the XMLHttpRequestUpload (synchronous flag is unset)	PASS
+xhr/send-send.any.js	(harness)	OK
+xhr/send-send.any.js	XMLHttpRequest: send() - send()	PASS
+xhr/send-sync-blocks-async.htm	(harness)	OK
+xhr/send-sync-blocks-async.htm	XMLHttpRequest: sync requests should block events on pending async requests	FAIL
+xhr/send-sync-no-response-event-load.htm	(harness)	OK
+xhr/send-sync-no-response-event-load.htm	XMLHttpRequest: The send() method: Fire an event named load (no response entity body and the synchronous flag is set)	FAIL
+xhr/send-sync-no-response-event-loadend.htm	(harness)	OK
+xhr/send-sync-no-response-event-loadend.htm	XMLHttpRequest: The send() method: Fire an event named loadend (no response entity body and the synchronous flag is set)	FAIL
+xhr/send-sync-no-response-event-order.htm	(harness)	OK
+xhr/send-sync-no-response-event-order.htm	XMLHttpRequest: The send() method: event order when synchronous flag is set and there is no response entity body	FAIL
+xhr/send-sync-response-event-order.htm	(harness)	OK
+xhr/send-sync-response-event-order.htm	XMLHttpRequest: The send() method: event order when synchronous flag is set	FAIL
+xhr/send-sync-timeout.htm	(harness)	OK
+xhr/send-sync-timeout.htm	XMLHttpRequest: timeout during sync send() should not run	PASS
+xhr/send-timeout-events.htm	(harness)	TIMEOUT
+xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	FAIL
+xhr/send-usp.any.js	(harness)	OK
+xhr/send-usp.any.js	Overall fetch with URLSearchParams	PASS
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (0)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (1)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (2)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (3)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (4)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (5)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (6)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (7)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (8)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (9)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (10)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (11)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (12)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (13)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (14)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (15)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (16)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (17)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (18)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (19)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (20)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (21)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (22)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (23)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (24)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (25)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (26)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (27)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (28)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (29)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (30)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (31)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (32)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (33)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (34)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (35)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (36)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (37)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (38)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (39)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (40)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (41)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (42)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (43)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (44)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (45)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (46)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (47)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (48)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (49)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (50)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (51)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (52)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (53)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (54)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (55)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (56)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (57)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (58)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (59)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (60)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (61)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (62)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (63)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (64)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (65)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (66)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (67)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (68)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (69)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (70)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (71)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (72)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (73)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (74)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (75)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (76)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (77)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (78)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (79)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (80)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (81)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (82)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (83)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (84)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (85)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (86)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (87)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (88)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (89)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (90)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (91)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (92)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (93)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (94)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (95)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (96)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (97)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (98)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (99)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (100)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (101)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (102)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (103)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (104)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (105)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (106)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (107)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (108)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (109)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (110)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (111)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (112)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (113)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (114)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (115)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (116)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (117)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (118)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (119)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (120)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (121)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (122)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (123)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (124)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (125)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (126)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (127)	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams): POST uses the URLSearchParams MIME type when no Content-Type was set	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams): POST keeps an author-set Content-Type	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams): POST replaces the charset parameter of an author-set Content-Type	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams): GET sends neither a body nor a Content-Type	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams): HEAD sends neither a body nor a Content-Type	FAIL
+xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams): GET keeps an author-set Content-Type	FAIL
+xhr/setrequestheader-after-send.htm	(harness)	OK
+xhr/setrequestheader-after-send.htm	XMLHttpRequest: setRequestHeader() after send()	PASS
+xhr/setrequestheader-allow-empty-value.htm	(harness)	OK
+xhr/setrequestheader-allow-empty-value.htm	XMLHttpRequest: setRequestHeader() - empty header ()	FAIL
+xhr/setrequestheader-allow-empty-value.htm	XMLHttpRequest: setRequestHeader() - empty header (null)	FAIL
+xhr/setrequestheader-allow-empty-value.htm	XMLHttpRequest: setRequestHeader() - empty header (undefined)	FAIL
+xhr/setrequestheader-allow-whitespace-in-value.htm	(harness)	OK
+xhr/setrequestheader-allow-whitespace-in-value.htm	XMLHttpRequest: setRequestHeader() - header value with whitespace ( )	FAIL
+xhr/setrequestheader-allow-whitespace-in-value.htm	XMLHttpRequest: setRequestHeader() - header value with whitespace ( t)	FAIL
+xhr/setrequestheader-allow-whitespace-in-value.htm	XMLHttpRequest: setRequestHeader() - header value with whitespace (t )	FAIL
+xhr/setrequestheader-allow-whitespace-in-value.htm	XMLHttpRequest: setRequestHeader() - header value with whitespace ( t )	FAIL
+xhr/setrequestheader-before-open.htm	(harness)	OK
+xhr/setrequestheader-before-open.htm	setRequestHeader invoked before open()	PASS
+xhr/setrequestheader-bogus-name.htm	(harness)	OK
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "(".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name ")".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "<".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name ">".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "@".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name ",".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name ";".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name ":".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\\".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\"".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "/".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "[".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "]".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "?".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "=".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "{".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "}".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name " ".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "t\rt".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "t\nt".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "t: t".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "t:t".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "t<t".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "t t".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name " tt".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name ":tt".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\ttt".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\vtt".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "t\0t".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "t\"t".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "t,t".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "t;t".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "()[]{}".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "a?B".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "a=B".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\0".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x01".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x02".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x03".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x04".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x05".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x06".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x07".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\b".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\t".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\n".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\v".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\f".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\r".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x0e".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x0f".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x10".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x11".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x12".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x13".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x14".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x15".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x16".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x17".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x18".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x19".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x1a".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x1b".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x1c".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x1d".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x1e".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "\x1f".	PASS
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "ﾃｽﾄ".	FAIL
+xhr/setrequestheader-bogus-name.htm	setRequestHeader should throw with header name "X-ﾃｽﾄ".	FAIL
+xhr/setrequestheader-bogus-value.htm	(harness)	OK
+xhr/setrequestheader-bogus-value.htm	XMLHttpRequest: setRequestHeader() value argument checks	PASS
+xhr/setrequestheader-bogus-value.htm	XMLHttpRequest: setRequestHeader() value argument checks 1	PASS
+xhr/setrequestheader-bogus-value.htm	XMLHttpRequest: setRequestHeader() value argument checks 2	PASS
+xhr/setrequestheader-bogus-value.htm	XMLHttpRequest: setRequestHeader() value argument checks 3	FAIL
+xhr/setrequestheader-bogus-value.htm	Omitted value argument	PASS
+xhr/setrequestheader-case-insensitive.htm	(harness)	OK
+xhr/setrequestheader-case-insensitive.htm	XMLHttpRequest: setRequestHeader() - headers that differ in case	FAIL
+xhr/setrequestheader-case-insensitive.htm	XMLHttpRequest: setRequestHeader() - headers that differ in case 1	FAIL
+xhr/setrequestheader-combining.window.js	(harness)	OK
+xhr/setrequestheader-combining.window.js	setRequestHeader() combining header values	FAIL
+xhr/setrequestheader-content-type.htm	(harness)	OK
+xhr/setrequestheader-content-type.htm	setRequestHeader("") sends a blank string	FAIL
+xhr/setrequestheader-content-type.htm	setRequestHeader(" ") sends the string " "	FAIL
+xhr/setrequestheader-content-type.htm	setRequestHeader(null) sends the string "null"	FAIL
+xhr/setrequestheader-content-type.htm	setRequestHeader(undefined) sends the string "undefined"	FAIL
+xhr/setrequestheader-content-type.htm	String request has correct default Content-Type of "text/plain;charset=UTF-8"	FAIL
+xhr/setrequestheader-content-type.htm	String request keeps setRequestHeader() Content-Type, with charset adjusted to UTF-8	FAIL
+xhr/setrequestheader-content-type.htm	String request keeps setRequestHeader() Content-Type without charset	FAIL
+xhr/setrequestheader-content-type.htm	XML Document request respects setRequestHeader("")	FAIL
+xhr/setrequestheader-content-type.htm	XML Document request has correct default Content-Type of "application/xml;charset=UTF-8"	FAIL
+xhr/setrequestheader-content-type.htm	XML Document request keeps setRequestHeader() Content-Type, with charset adjusted to UTF-8	FAIL
+xhr/setrequestheader-content-type.htm	XML Document request keeps setRequestHeader() Content-Type without charset	FAIL
+xhr/setrequestheader-content-type.htm	HTML Document request respects setRequestHeader("")	FAIL
+xhr/setrequestheader-content-type.htm	HTML Document request has correct default Content-Type of "text/html;charset=UTF-8"	FAIL
+xhr/setrequestheader-content-type.htm	HTML Document request keeps setRequestHeader() Content-Type, with charset adjusted to UTF-8	FAIL
+xhr/setrequestheader-content-type.htm	HTML Document request keeps setRequestHeader() Content-Type without charset	FAIL
+xhr/setrequestheader-content-type.htm	Blob request respects setRequestHeader("") to be specified	FAIL
+xhr/setrequestheader-content-type.htm	Blob request with unset type sends no Content-Type without setRequestHeader() call	FAIL
+xhr/setrequestheader-content-type.htm	Blob request with unset type keeps setRequestHeader() Content-Type and charset	FAIL
+xhr/setrequestheader-content-type.htm	Blob request with set type respects setRequestHeader("") to be specified	FAIL
+xhr/setrequestheader-content-type.htm	Blob request with set type uses that it for Content-Type unless setRequestHeader()	FAIL
+xhr/setrequestheader-content-type.htm	Blob request with set type keeps setRequestHeader() Content-Type and charset	FAIL
+xhr/setrequestheader-content-type.htm	ArrayBuffer request respects setRequestHeader("")	FAIL
+xhr/setrequestheader-content-type.htm	ArrayBuffer request sends no Content-Type without setRequestHeader() call	FAIL
+xhr/setrequestheader-content-type.htm	ArrayBuffer request keeps setRequestHeader() Content-Type and charset	FAIL
+xhr/setrequestheader-content-type.htm	ArrayBufferView request respects setRequestHeader("")	FAIL
+xhr/setrequestheader-content-type.htm	ArrayBufferView request sends no Content-Type without setRequestHeader() call	FAIL
+xhr/setrequestheader-content-type.htm	ArrayBufferView request keeps setRequestHeader() Content-Type and charset	FAIL
+xhr/setrequestheader-content-type.htm	FormData request respects setRequestHeader("")	FAIL
+xhr/setrequestheader-content-type.htm	FormData request has correct default Content-Type of "multipart/form-data; boundary=_"	FAIL
+xhr/setrequestheader-content-type.htm	FormData request keeps setRequestHeader() Content-Type and charset	FAIL
+xhr/setrequestheader-content-type.htm	URLSearchParams respects setRequestHeader("")	FAIL
+xhr/setrequestheader-content-type.htm	URLSearchParams request has correct default Content-Type of "application/x-www-form-urlencoded;charset=UTF-8"	FAIL
+xhr/setrequestheader-content-type.htm	URLSearchParams request keeps setRequestHeader() Content-Type, with charset adjusted to UTF-8	FAIL
+xhr/setrequestheader-content-type.htm	URLSearchParams request keeps setRequestHeader() Content-Type without charset	FAIL
+xhr/setrequestheader-header-allowed.htm	(harness)	OK
+xhr/setrequestheader-header-allowed.htm	XMLHttpRequest: setRequestHeader() - headers that are allowed (Authorization)	FAIL
+xhr/setrequestheader-header-allowed.htm	XMLHttpRequest: setRequestHeader() - headers that are allowed (Pragma)	FAIL
+xhr/setrequestheader-header-allowed.htm	XMLHttpRequest: setRequestHeader() - headers that are allowed (User-Agent)	FAIL
+xhr/setrequestheader-header-allowed.htm	XMLHttpRequest: setRequestHeader() - headers that are allowed (Content-Transfer-Encoding)	FAIL
+xhr/setrequestheader-header-allowed.htm	XMLHttpRequest: setRequestHeader() - headers that are allowed (Content-Type)	FAIL
+xhr/setrequestheader-header-allowed.htm	XMLHttpRequest: setRequestHeader() - headers that are allowed (Overwrite)	FAIL
+xhr/setrequestheader-header-allowed.htm	XMLHttpRequest: setRequestHeader() - headers that are allowed (If)	FAIL
+xhr/setrequestheader-header-allowed.htm	XMLHttpRequest: setRequestHeader() - headers that are allowed (Status-URI)	FAIL
+xhr/setrequestheader-header-allowed.htm	XMLHttpRequest: setRequestHeader() - headers that are allowed (X-Pink-Unicorn)	FAIL
+xhr/setrequestheader-header-allowed.htm	XMLHttpRequest: setRequestHeader() - headers that are allowed (!#$%&'*+-.^_`|~0123456789abcdefghijklmnopqrstuvwxyz)	FAIL
+xhr/setrequestheader-header-forbidden.htm	(harness)	OK
+xhr/setrequestheader-header-forbidden.htm	XMLHttpRequest: setRequestHeader() - headers that are forbidden	FAIL
+xhr/setrequestheader-header-forbidden.htm	XMLHttpRequest: setRequestHeader() - headers that are forbidden 1	FAIL
+xhr/setrequestheader-open-setrequestheader.htm	(harness)	OK
+xhr/setrequestheader-open-setrequestheader.htm	XMLHttpRequest: setRequestHeader() and open()	FAIL
+xhr/split-byte-order-mark.any.js	(harness)	OK
+xhr/split-byte-order-mark.any.js	responseText strips a UTF-8 byte order mark split across chunks	FAIL
+xhr/split-byte-order-mark.any.js	responseText uses a UTF-16LE byte order mark split across chunks	FAIL
+xhr/split-byte-order-mark.any.js	responseText does not strip a UTF-8 byte order mark in a later chunk	FAIL
+xhr/split-byte-order-mark.any.js	JSON response strips a UTF-8 byte order mark split across chunks	FAIL
+xhr/status-async.htm	(harness)	OK
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 1 (GET 204)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 2 (HEAD 204)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 3 (CHICKEN 204)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 4 (GET 401)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 5 (HEAD 401)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 6 (CHICKEN 401)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 7 (GET 402)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 8 (HEAD 402)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 9 (CHICKEN 402)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 10 (GET 402)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 11 (HEAD 402)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 12 (CHICKEN 402)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 13 (GET 402)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 14 (HEAD 402)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 15 (CHICKEN 402)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 16 (GET 502)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 17 (HEAD 502)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 18 (CHICKEN 502)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 19 (GET 502)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 20 (HEAD 502)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 21 (CHICKEN 502)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 22 (GET 503)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 23 (HEAD 503)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 24 (CHICKEN 503)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 25 (GET 699)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 26 (HEAD 699)	FAIL
+xhr/status-async.htm	XMLHttpRequest: status/statusText - various responses 27 (CHICKEN 699)	FAIL
+xhr/status-basic.htm	(harness)	OK
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 1 (GET 204)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 2 (HEAD 204)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 3 (CHICKEN 204)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 4 (GET 401)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 5 (HEAD 401)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 6 (CHICKEN 401)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 7 (GET 402)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 8 (HEAD 402)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 9 (CHICKEN 402)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 10 (GET 402)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 11 (HEAD 402)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 12 (CHICKEN 402)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 13 (GET 402)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 14 (HEAD 402)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 15 (CHICKEN 402)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 16 (GET 502)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 17 (HEAD 502)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 18 (CHICKEN 502)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 19 (GET 502)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 20 (HEAD 502)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 21 (CHICKEN 502)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 22 (GET 503)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 23 (HEAD 503)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 24 (CHICKEN 503)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 25 (GET 699)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 26 (HEAD 699)	FAIL
+xhr/status-basic.htm	XMLHttpRequest: status/statusText - various responses 27 (CHICKEN 699)	FAIL
+xhr/status-error.htm	(harness)	OK
+xhr/status-error.htm	XMLHttpRequest: status error handling GET 200	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling GET 400	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling GET 401	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling GET 404	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling GET 410	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling GET 500	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling GET 699	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling HEAD 200	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling HEAD 404	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling HEAD 500	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling HEAD 699	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling POST 200	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling POST 404	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling POST 500	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling POST 699	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling PUT 200	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling PUT 404	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling PUT 500	FAIL
+xhr/status-error.htm	XMLHttpRequest: status error handling PUT 699	FAIL
+xhr/status-error.htm	Unknown scheme	PASS
+xhr/status-error.htm	POST on blob uri	FAIL
+xhr/status.h2.window.js	(harness)	OK
+xhr/status.h2.window.js	statusText over H2 for status 200 should be the empty string	FAIL
+xhr/status.h2.window.js	statusText over H2 for status 210 should be the empty string	FAIL
+xhr/status.h2.window.js	statusText over H2 for status 400 should be the empty string	FAIL
+xhr/status.h2.window.js	statusText over H2 for status 404 should be the empty string	FAIL
+xhr/status.h2.window.js	statusText over H2 for status 410 should be the empty string	FAIL
+xhr/status.h2.window.js	statusText over H2 for status 500 should be the empty string	FAIL
+xhr/status.h2.window.js	statusText over H2 for status 502 should be the empty string	FAIL
+xhr/sync-no-progress.any.js	(harness)	OK
+xhr/sync-no-progress.any.js	progress event should not be fired by sync XHR	PASS
+xhr/sync-no-timeout.any.js	(harness)	OK
+xhr/sync-no-timeout.any.js	Sync XHR should not have a timeout	PASS
+xhr/sync-xhr-and-window-onload.html	(harness)	OK
+xhr/sync-xhr-and-window-onload.html	sync XHR should not fire window.onload synchronously	PASS
+xhr/sync-xhr-supported-by-permissions-policy.tentative.html	(harness)	OK
+xhr/sync-xhr-supported-by-permissions-policy.tentative.html	document.permissionsPolicy.features should advertise sync-xhr.	FAIL
+xhr/template-element.html	(harness)	TIMEOUT
+xhr/template-element.html	XMLHttpRequest: template element parsing	TIMEOUT
+xhr/template-element.html	XMLHttpRequest: template element parsing 1	TIMEOUT
+xhr/template-element.html	XMLHttpRequest: template element parsing 2	TIMEOUT
+xhr/thrown-error-in-events.html	(harness)	ERROR
+xhr/timeout-cors-async.htm	(harness)	OK
+xhr/timeout-cors-async.htm	XMLHttpRequest: timeout event and cross-origin request	FAIL
+xhr/timeout-multiple-fetches.html	(harness)	OK
+xhr/timeout-multiple-fetches.html	Redirects should not reset the timer	FAIL
+xhr/timeout-multiple-fetches.html	CORS preflights should not reset the timer	FAIL
+xhr/timeout-sync.htm	(harness)	OK
+xhr/timeout-sync.htm	setting timeout attribute on sync request	PASS
+xhr/timeout-sync.htm	open() with async false when timeout is set	FAIL
+xhr/xhr-authorization-redirect.any.js	(harness)	ERROR
+xhr/xhr-timeout-longtask.any.js	(harness)	OK
+xhr/xhr-timeout-longtask.any.js	Long tasks should not trigger load timeout	PASS
+xhr/xmlhttprequest-basic.htm	(harness)	OK
+xhr/xmlhttprequest-basic.htm	XMLHttpRequest: prototype and members	PASS
+xhr/xmlhttprequest-eventtarget.htm	(harness)	OK
+xhr/xmlhttprequest-eventtarget.htm	XMLHttpRequest: implements EventTarget	PASS
+xhr/xmlhttprequest-network-error-sync.htm	(harness)	OK
+xhr/xmlhttprequest-network-error-sync.htm	XMLHttpRequest: members during network errors (sync)	FAIL
+xhr/xmlhttprequest-network-error.htm	(harness)	OK
+xhr/xmlhttprequest-network-error.htm	XMLHttpRequest: members during network errors	FAIL
+xhr/xmlhttprequest-sync-block-defer-scripts.html	(harness)	TIMEOUT
+xhr/xmlhttprequest-sync-block-defer-scripts.html	Check that a sync XHR in a defer script blocks later defer scripts from running	NOTRUN
+xhr/xmlhttprequest-sync-block-scripts.html	(harness)	OK
+xhr/xmlhttprequest-sync-block-scripts.html	Check that while a sync XHR is in flight async script loads don't complete and run script	FAIL
+xhr/xmlhttprequest-sync-default-permissions-policy.tentative.sub.html	(harness)	ERROR
+xhr/xmlhttprequest-sync-not-hang-scriptloader.html	(harness)	TIMEOUT
+xhr/xmlhttprequest-sync-not-hang-scriptloader.html	Ensure that an async script added during a defer script that then does a   sync XHR still runs	NOTRUN
+xhr/xmlhttprequest-timeout-aborted.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-abortedonmain.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-overrides.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-overridesexpires.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-reused.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-reused.html	XHR2 Timeout Property Tests	TIMEOUT
+xhr/xmlhttprequest-timeout-simple.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-synconmain.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-twice.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-worker-aborted.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-worker-overrides.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-worker-overridesexpires.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-worker-simple.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-worker-synconworker.html	(harness)	ERROR
+xhr/xmlhttprequest-timeout-worker-twice.html	(harness)	ERROR
+xhr/xmlhttprequest-unsent.htm	(harness)	OK
+xhr/xmlhttprequest-unsent.htm	XMLHttpRequest: members during UNSENT	PASS

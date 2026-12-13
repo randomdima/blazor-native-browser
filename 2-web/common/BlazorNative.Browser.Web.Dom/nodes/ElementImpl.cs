@@ -229,28 +229,28 @@ public static class ElementImpl
     public static DomRectListNative getClientRects(DomRealm dom, Element self) => Geometry.ClientRects(dom, self);
     public static DomRectNative getBoundingClientRect(DomRealm dom, Element self) => Geometry.BoundingClientRect(dom, self);
 
-    public static void scrollIntoView(DomRealm dom, Element self, Union_Boolean_or_ScrollIntoViewOptions arg) => Geometry.ScrollIntoView(dom, self);
+    internal static void ScrollIntoViewNow(DomRealm dom, Element self, Union_Boolean_or_ScrollIntoViewOptions arg) => Geometry.ScrollIntoView(dom, self);
 
-    public static void scroll(DomRealm dom, Element self, Dict_ScrollToOptions options)
+    internal static void ScrollNow(DomRealm dom, Element self, Dict_ScrollToOptions options)
     {
         Geometry.ScrollTo(dom, self, options.Left, options.Top);
     }
 
-    public static void scroll(DomRealm dom, Element self, double x, double y)
+    internal static void ScrollNow(DomRealm dom, Element self, double x, double y)
     {
         Geometry.ScrollTo(dom, self, x, y);
     }
 
-    public static void scrollTo(DomRealm dom, Element self, Dict_ScrollToOptions options) => scroll(dom, self, options);
-    public static void scrollTo(DomRealm dom, Element self, double x, double y) => scroll(dom, self, x, y);
+    internal static void ScrollToNow(DomRealm dom, Element self, Dict_ScrollToOptions options) => ScrollNow(dom, self, options);
+    internal static void ScrollToNow(DomRealm dom, Element self, double x, double y) => ScrollNow(dom, self, x, y);
 
-    public static void scrollBy(DomRealm dom, Element self, Dict_ScrollToOptions options)
+    internal static void ScrollByNow(DomRealm dom, Element self, Dict_ScrollToOptions options)
     {
         (double x, double y) = Geometry.ScrollOffset(dom, self);
         Geometry.ScrollTo(dom, self, x + (options.Left ?? 0), y + (options.Top ?? 0));
     }
 
-    public static void scrollBy(DomRealm dom, Element self, double x, double y)
+    internal static void ScrollByNow(DomRealm dom, Element self, double x, double y)
     {
         (double sx, double sy) = Geometry.ScrollOffset(dom, self);
         Geometry.ScrollTo(dom, self, sx + x, sy + y);
@@ -266,4 +266,13 @@ public static class ElementImpl
     public static int get_clientLeft(DomRealm dom, Element self) => Geometry.ClientBox(dom, self).Left;
     public static int get_clientWidth(DomRealm dom, Element self) => Geometry.ClientBox(dom, self).Width;
     public static int get_clientHeight(DomRealm dom, Element self) => Geometry.ClientBox(dom, self).Height;
+
+    // CSSOM View's scrolls return a promise of their ScrollResult; scrolling is instant here, so it is settled at once.
+    public static JsValue scrollIntoView(DomRealm dom, Element self, Union_Boolean_or_ScrollIntoViewOptions arg) => Geometry.Scrolled(dom, () => ScrollIntoViewNow(dom, self, arg));
+    public static JsValue scroll(DomRealm dom, Element self, Dict_ScrollToOptions options) => Geometry.Scrolled(dom, () => ScrollNow(dom, self, options));
+    public static JsValue scroll(DomRealm dom, Element self, double x, double y) => Geometry.Scrolled(dom, () => ScrollNow(dom, self, x, y));
+    public static JsValue scrollTo(DomRealm dom, Element self, Dict_ScrollToOptions options) => Geometry.Scrolled(dom, () => ScrollToNow(dom, self, options));
+    public static JsValue scrollTo(DomRealm dom, Element self, double x, double y) => Geometry.Scrolled(dom, () => ScrollToNow(dom, self, x, y));
+    public static JsValue scrollBy(DomRealm dom, Element self, Dict_ScrollToOptions options) => Geometry.Scrolled(dom, () => ScrollByNow(dom, self, options));
+    public static JsValue scrollBy(DomRealm dom, Element self, double x, double y) => Geometry.Scrolled(dom, () => ScrollByNow(dom, self, x, y));
 }

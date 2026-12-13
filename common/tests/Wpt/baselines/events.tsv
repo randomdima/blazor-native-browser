@@ -3,15 +3,15 @@
 dom/abort/AbortSignal.any.js	(harness)	OK
 dom/abort/AbortSignal.any.js	the AbortSignal.abort() static returns an already aborted signal	PASS
 dom/abort/abort-signal-any.any.js	(harness)	OK
-dom/abort/abort-signal-any.any.js	AbortSignal.any() works with an empty array of signals	FAIL
+dom/abort/abort-signal-any.any.js	AbortSignal.any() works with an empty array of signals	PASS
 dom/abort/abort-signal-timeout.html	(harness)	OK
 dom/abort/abort-signal-timeout.html	Signal returned by AbortSignal.timeout() is not aborted after frame detach	FAIL
 dom/abort/event.any.js	(harness)	OK
-dom/abort/event.any.js	AbortController abort() should fire event synchronously	FAIL
+dom/abort/event.any.js	AbortController abort() should fire event synchronously	PASS
 dom/abort/reason-constructor.html	(harness)	OK
 dom/abort/reason-constructor.html	AbortSignal.reason.constructor should be from iframe	FAIL
 dom/abort/timeout.any.js	(harness)	OK
-dom/abort/timeout.any.js	AbortSignal.timeout() returns a non-aborted signal	FAIL
+dom/abort/timeout.any.js	AbortSignal.timeout() returns a non-aborted signal	PASS
 dom/events/AddEventListenerOptions-once.any.js	(harness)	OK
 dom/events/AddEventListenerOptions-once.any.js	Once listener should be invoked only once	PASS
 dom/events/AddEventListenerOptions-passive.any.js	(harness)	OK
@@ -237,17 +237,17 @@ dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <A></A> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	PASS
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <INPUT type=radio></INPUT>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <A></A>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	FAIL
-dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	FAIL
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <INPUT type=radio></INPUT>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <FORM><INPUT type=image></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <FORM><INPUT type=reset></INPUT></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <FORM><BUTTON type=submit></BUTTON></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <FORM><BUTTON type=reset></BUTTON></FORM>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <A></A>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <DETAILS><SUMMARY></SUMMARY></DETAILS>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <LABEL><INPUT type=checkbox></INPUT><SPAN></SPAN></LABEL>, only child should be activated.	PASS
+dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <AREA></AREA> of parent <LABEL><BUTTON type=button></BUTTON></LABEL>, only child should be activated.	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <DETAILS><SUMMARY></SUMMARY></DETAILS> of parent <INPUT type=checkbox></INPUT>, only child should be activated.	FAIL
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <DETAILS><SUMMARY></SUMMARY></DETAILS> of parent <INPUT type=radio></INPUT>, only child should be activated.	FAIL
 dom/events/Event-dispatch-single-activation-behavior.html	When clicking child <DETAILS><SUMMARY></SUMMARY></DETAILS> of parent <FORM><INPUT type=submit></INPUT></FORM>, only child should be activated.	FAIL
@@ -403,8 +403,8 @@ dom/events/Event-type.html	(harness)	OK
 dom/events/Event-type.html	Event.type should initially be the empty string	PASS
 dom/events/Event-type.html	Event.type should be initialized by initEvent	PASS
 dom/events/Event-type.html	Event.type should be initialized by the constructor	PASS
-dom/events/EventListener-addEventListener.sub.window.js	(harness)	OK
-dom/events/EventListener-addEventListener.sub.window.js	EventListener.addEventListener doesn't throw when a cross origin object is passed in.	FAIL
+dom/events/EventListener-addEventListener.sub.window.js	(harness)	TIMEOUT
+dom/events/EventListener-addEventListener.sub.window.js	EventListener.addEventListener doesn't throw when a cross origin object is passed in.	TIMEOUT
 dom/events/EventListener-handleEvent-cross-realm.html	(harness)	OK
 dom/events/EventListener-handleEvent-cross-realm.html	EventListener is cross-realm plain object without 'handleEvent' property	FAIL
 dom/events/EventListener-handleEvent-cross-realm.html	EventListener is cross-realm plain object with non-callable 'handleEvent' property	FAIL
@@ -468,7 +468,13 @@ dom/events/event-global-event-targets.html	window.event is set when dispatching 
 dom/events/event-global-event-targets.html	window.event is set when dispatching on FileReader	FAIL
 dom/events/event-global-event-targets.html	window.event is set when dispatching on Performance	FAIL
 dom/events/event-global-event-targets.html	An event target's _document property does not affect window.event	FAIL
-dom/events/event-global-extra.window.js	(harness)	ERROR
+dom/events/event-global-extra.window.js	(harness)	TIMEOUT
+dom/events/event-global-extra.window.js	window.event for constructors from another global: EventTarget	FAIL
+dom/events/event-global-extra.window.js	window.event for constructors from another global: XMLHttpRequest	FAIL
+dom/events/event-global-extra.window.js	window.event and element from another document	FAIL
+dom/events/event-global-extra.window.js	window.event and moving an element post-dispatch	FAIL
+dom/events/event-global-extra.window.js	window.event should not be affected by nodes moving post-dispatch	FAIL
+dom/events/event-global-extra.window.js	Listener from a different global	TIMEOUT
 dom/events/event-global-is-still-set-when-coercing-beforeunload-result.html	(harness)	OK
 dom/events/event-global-is-still-set-when-coercing-beforeunload-result.html	window.event is still set when 'beforeunload' result is coerced to string	FAIL
 dom/events/event-global-is-still-set-when-reporting-exception-onerror.html	(harness)	OK
@@ -529,7 +535,7 @@ dom/events/handler-count.html	(harness)	ERROR
 dom/events/label-default-action.html	(harness)	OK
 dom/events/label-default-action.html	Label default action should not trigger when clicked button removes itself	PASS
 dom/events/legacy-pre-activation-behavior.window.js	(harness)	OK
-dom/events/legacy-pre-activation-behavior.window.js	Use NONE phase during legacy-pre-activation behavior	FAIL
+dom/events/legacy-pre-activation-behavior.window.js	Use NONE phase during legacy-pre-activation behavior	PASS
 dom/events/mouse-event-retarget.html	(harness)	OK
 dom/events/mouse-event-retarget.html	offsetX is correctly adjusted	FAIL
 dom/events/no-focus-events-at-clicking-editable-content-in-link.html	(harness)	ERROR

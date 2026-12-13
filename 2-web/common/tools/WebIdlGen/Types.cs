@@ -64,7 +64,9 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
         }
         if (t.Generic == "Promise")
             return null;
-        if (t.Generic is "record" or "ObservableArray")
+        if (t.Generic == "record")
+            return Unsupported(t.Sub[1]);
+        if (t.Generic == "ObservableArray")
             return $"{t.Generic}<>";
         if (t.Generic is "sequence" or "FrozenArray")
             return Unsupported(t.Sub[0]);
@@ -77,6 +79,8 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             "interface" => bound.ContainsKey(t.Name) ? null : $"interface {t.Name} not bound",
             "dictionary" => DictionaryUnsupported(t.Name),
             "enum" or "callback interface" or "callback" => null,
+            null when t.Name is "ArrayBuffer" or "SharedArrayBuffer" or "DataView" or "Int8Array" or "Uint8Array" or "Uint8ClampedArray" or "Int16Array" or "Uint16Array"
+                or "Int32Array" or "Uint32Array" or "Float16Array" or "Float32Array" or "Float64Array" or "BigInt64Array" or "BigUint64Array" => $"interface {t.Name} not bound",
             null => $"unknown type {t.Name}",
             string k => $"{k} {t.Name}",
         };
@@ -115,6 +119,8 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             return "JsValue";
         if (t.Generic is "sequence" or "FrozenArray")
             return ClrType(t.Sub[0]) + "[]";
+        if (t.Generic == "record")
+            return $"KeyValuePair<string, {ClrType(t.Sub[1])}>[]";
         return t.Name switch
         {
             "DOMString" or "USVString" or "ByteString" or "CSSOMString" => "string",
@@ -174,6 +180,8 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             return v;
         if (t.Generic is "sequence" or "FrozenArray")
             return $"Idl.ToSequence(dom, {v}, static (dom, x) => {Convert(t.Sub[0], "x", where)}, \"{where}\")";
+        if (t.Generic == "record")
+            return $"Idl.ToRecord(dom, {v}, static (dom, x) => {Convert(t.Sub[0], "x", where)}, static (dom, x) => {Convert(t.Sub[1], "x", where)}, \"{where}\")";
         bool enforce = t.Has("EnforceRange"), clamp = t.Has("Clamp");
         string range = enforce ? ", IntegerMode.EnforceRange" : clamp ? ", IntegerMode.Clamp" : "";
         return t.Name switch
@@ -219,6 +227,8 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             return e;
         if (t.Generic is "sequence" or "FrozenArray")
             return $"Idl.FromSequence(dom, {e}, static (dom, x) => {ToJs(t.Sub[0], "x")})";
+        if (t.Generic == "record")
+            return $"Idl.FromRecord(dom, {e}, static (dom, x) => {ToJs(t.Sub[1], "x")})";
         if (IsEventHandler(t))
             return e;
         return t.Name switch
@@ -250,6 +260,7 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             return "JsValue.Null";
         return kind switch
         {
+            "dictionary" when t.Generic == "record" => $"System.Array.Empty<KeyValuePair<string, {ClrType(t.Sub[1])}>>()",
             "dictionary" => t.Union ? $"{UnionType(t)}.From(dom, JsValue.Undefined, \"{where}\")" : $"{DictType(t.Name)}.From(dom, JsValue.Undefined, \"{where}\")",
             "boolean" => d.GetProperty("value").GetBoolean() ? "true" : "false",
             "number" => $"({ClrType(t)}){Number(d.GetProperty("value").GetString())}",
@@ -374,7 +385,7 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
         Flatten(t);
         bool undefinedMember = members.Any(m => m.Name == "undefined");
         members = members.Where(m => m.Name != "undefined" && Unsupported(m) == null).ToList();
-        string type = "Union_" + string.Join("_or_", members.Select(m => Field(m.ToString().Replace("?", "").Replace(" ", "_").Replace("<", "_").Replace(">", "")))) + (t.Nullable ? "_Nullable" : "");
+        string type = "Union_" + string.Join("_or_", members.Select(m => Field(m.ToString().Replace("?", "").Replace(" ", "_").Replace(",", "_").Replace("<", "_").Replace(">", "")))) + (t.Nullable ? "_Nullable" : "");
         if (Generated.ContainsKey(type))
             return type;
         Generated[type] = "";
@@ -401,9 +412,14 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
         int callback = Find(m => m.Name != null && model.KindOf(m.Name) == "callback");
         if (callback >= 0)
             sb.AppendLine($"        if (v.O is JsFunction f)\n            return {Pick(callback, "f")};");
-        int objectish = Find(m => (m.Name != null && model.KindOf(m.Name) is "dictionary" or "callback interface") || m.Name == "object" || m.Generic is "sequence" or "FrozenArray");
+        // A record beside a sequence takes the objects that are not iterable (Web IDL §3.2.24, step 12).
+        int record = Find(m => m.Generic == "record");
+        int sequence = Find(m => m.Generic is "sequence" or "FrozenArray");
+        if (record >= 0 && sequence >= 0)
+            sb.AppendLine($"        if (v.IsObject && Idl.IsIterable(v))\n            return {Pick(sequence, Convert(members[sequence], "v", t.ToString()))};");
+        int objectish = record >= 0 ? record : Find(m => (m.Name != null && model.KindOf(m.Name) is "dictionary" or "callback interface") || m.Name == "object" || m.Generic is "sequence" or "FrozenArray");
         if (objectish >= 0)
-            sb.AppendLine($"        if (v.IsObject)\n            return {Pick(objectish, Convert(members[objectish], "v", "where").Replace("\"where\"", "where"))};");
+            sb.AppendLine($"        if (v.IsObject)\n            return {Pick(objectish, objectish == record ? Convert(members[objectish], "v", t.ToString()) : Convert(members[objectish], "v", "where").Replace("\"where\"", "where"))};");
         int boolean = Find(m => m.Name == "boolean");
         int numeric = Find(m => IsNumeric(m.Name));
         int str = Find(m => m.Name is "DOMString" or "USVString" or "ByteString" or "CSSOMString" || (m.Name != null && model.KindOf(m.Name) == "enum"));

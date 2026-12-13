@@ -25,6 +25,9 @@ public sealed class ScriptEnvironment
     /// </summary>
     public INavigable Navigable { get; init; }
 
+    /// <summary>What fetches for the page's <c>fetch</c> and <c>XMLHttpRequest</c> (the network layer); null for none.</summary>
+    public IFetcher Fetcher { get; init; }
+
     /// <summary>The page the navigation came from (<c>document.referrer</c>); null for none.</summary>
     public Uri Referrer { get; init; }
 }

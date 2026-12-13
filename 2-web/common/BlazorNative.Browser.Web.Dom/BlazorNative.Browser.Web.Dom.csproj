@@ -4,6 +4,7 @@
        names Blazor Native for its DOM, its HTML parser and serializer, and the view a page's geometry comes from. -->
   <ItemGroup>
     <ProjectReference Include="../../../1-javascript/common/BlazorNative.Browser.JavaScript.Runtime/BlazorNative.Browser.JavaScript.Runtime.csproj" />
+    <ProjectReference Include="../BlazorNative.Browser.Web.Url/BlazorNative.Browser.Web.Url.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BlazorNative.Html" />

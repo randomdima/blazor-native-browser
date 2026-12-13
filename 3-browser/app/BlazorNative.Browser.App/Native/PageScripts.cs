@@ -34,7 +34,9 @@ public sealed class PageScripts : IPageScripts
 
     /// <summary>For tests: the host a shown page's loop runs on, asked for on its thread, and where the console goes.</summary>
     internal PageScripts(WebNetwork network, Func<EventLoopHost> host, Action<ConsoleLevel, string> console)
-        => (_network, _host, _console) = (network, host, console);
+        => (_network, _host, _console, _fetcher) = (network, host, console, new NetworkFetcher(network));
+
+    private readonly NetworkFetcher _fetcher;
 
     public bool RunsScripts => true;
 
@@ -42,7 +44,7 @@ public sealed class PageScripts : IPageScripts
 
     public PageScripting Begin(Uri url, HtmlDocumentParser parser)
     {
-        var scripting = new PageScripting(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console, Navigable = Navigable });
+        var scripting = new PageScripting(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console, Navigable = Navigable, Fetcher = _fetcher });
         _pages.AddOrUpdate(parser.Document, scripting);
         return scripting;
     }

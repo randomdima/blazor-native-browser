@@ -3,7 +3,11 @@
 html/semantics/forms/attributes-common-to-form-controls/dirname-ltr.html	(harness)	TIMEOUT
 html/semantics/forms/attributes-common-to-form-controls/dirname-ltr.html	submit input element directionality	NOTRUN
 html/semantics/forms/attributes-common-to-form-controls/dirname-ltr.html	submit textarea element directionality	NOTRUN
-html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	(harness)	ERROR
+html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	(harness)	TIMEOUT
+html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	Submit input element directionality to FormData, if dirname applies.	PASS
+html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	Submit textarea element directionality to FormData.	PASS
+html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	Submit input element directionality, if dirname applies.	NOTRUN
+html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	Submit textarea element directionality.	NOTRUN
 html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-auto.html	(harness)	TIMEOUT
 html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-auto.html	submit input element directionality	NOTRUN
 html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-auto.html	submit textarea element directionality	NOTRUN
@@ -537,7 +541,7 @@ html/semantics/forms/constraints/radio-valueMissing.html	One of the radios is re
 html/semantics/forms/constraints/using-form-attribute.html	(harness)	OK
 html/semantics/forms/constraints/using-form-attribute.html	Forms outside the form element that use the form="" attribute still get validated	PASS
 html/semantics/forms/form-control-infrastructure/association.window.js	(harness)	OK
-html/semantics/forms/form-control-infrastructure/association.window.js	Ensure input and form get associated when not in a document	FAIL
+html/semantics/forms/form-control-infrastructure/association.window.js	Ensure input and form get associated when not in a document	PASS
 html/semantics/forms/form-control-infrastructure/form-attribute-tree-mutations.html	(harness)	ERROR
 html/semantics/forms/form-control-infrastructure/form-named-items-non-descendant.html	(harness)	OK
 html/semantics/forms/form-control-infrastructure/form-named-items-non-descendant.html	Elements the parser associates with a form that isn't their ancestor are added to the form's named items after a lookup	FAIL
@@ -687,13 +691,36 @@ html/semantics/forms/form-control-infrastructure/parser-reparented-open-element.
 html/semantics/forms/form-control-infrastructure/parser-reparented-open-element.html	Elements parsed into an open container detached from the document are not associated with the open form	PASS
 html/semantics/forms/form-submission-0/FormDataEvent.window.js	(harness)	OK
 html/semantics/forms/form-submission-0/FormDataEvent.window.js	Failing FormDataEvent constructor	FAIL
+html/semantics/forms/form-submission-0/FormDataEvent.window.js	Successful FormDataEvent constructor	FAIL
 html/semantics/forms/form-submission-0/SubmitEvent.window.js	(harness)	OK
 html/semantics/forms/form-submission-0/SubmitEvent.window.js	Failing SubmitEvent constructor	PASS
+html/semantics/forms/form-submission-0/SubmitEvent.window.js	Successful SubmitEvent constructor	PASS
+html/semantics/forms/form-submission-0/SubmitEvent.window.js	Successful SubmitEvent constructor; null/undefined submitter	PASS
+html/semantics/forms/form-submission-0/SubmitEvent.window.js	Successful SubmitEvent constructor; null/undefined dictionary	PASS
+html/semantics/forms/form-submission-0/SubmitEvent.window.js	Successful SubmitEvent constructor; empty dictionary	PASS
+html/semantics/forms/form-submission-0/SubmitEvent.window.js	Successful SubmitEvent constructor; missing dictionary	PASS
+html/semantics/forms/form-submission-0/SubmitEvent.window.js	SubmitEvent.submitter remains set after dispatch in a shadow tree	FAIL
 html/semantics/forms/form-submission-0/action-encoding.html	(harness)	OK
 html/semantics/forms/form-submission-0/action-encoding.html	Encoding of form action URL	FAIL
-html/semantics/forms/form-submission-0/constructing-form-data-set.html	(harness)	ERROR
-html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	(harness)	OK
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	(harness)	TIMEOUT
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	FormData constructor always produces UTF-8 _charset_ value.	PASS
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	_charset_ control sets the expected encoding name.	TIMEOUT
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	The button cannot be setted if it is not a submitter.	TIMEOUT
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	"formdata" event bubbles, and is not cancelable.	FAIL
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	"formdata" event bubbles in an orphan tree.	FAIL
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	Files in a application/x-www-form-urlencoded form show up as File objects in the "formData" IDL attribute	FAIL
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	Files in a multipart/form-data form show up as File objects in the "formData" IDL attribute	FAIL
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	Files in a text/plain form show up as File objects in the "formData" IDL attribute	FAIL
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	"formData" IDL attribute should have entries for form-associated elements in the first event handler, and the second handler can read entries set by the first handler.	FAIL
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	Entries added to "formData" IDL attribute should be submitted.	TIMEOUT
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	Entries added to the "formdata" IDL attribute shouldn't be newline normalized in the resulting FormData	FAIL
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	The constructed FormData object should not contain an entry for the submit button that was used to submit the form.	PASS
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	The constructed FormData object should not contain an entry for the image submit button that was used to submit the form.	PASS
+html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	(harness)	TIMEOUT
 html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> is still added to the form's entry list	FAIL
+html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the urlencoded serialization	TIMEOUT
+html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the multipart/form-data serialization	TIMEOUT
+html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the text/plain serialization	TIMEOUT
 html/semantics/forms/form-submission-0/form-data-set-usv.html	(harness)	OK
 html/semantics/forms/form-submission-0/form-data-set-usv.html	Strings from form controls should be converted to Unicode scalar values in form submission	FAIL
 html/semantics/forms/form-submission-0/form-data-set-usv.html	Strings from form controls should be converted to Unicode scalar values in FormData	FAIL
@@ -816,24 +843,22 @@ html/semantics/forms/form-submission-0/form-submitters.html	Form is not submitte
 html/semantics/forms/form-submission-0/getactionurl.html	(harness)	TIMEOUT
 html/semantics/forms/form-submission-0/getactionurl.html	Verifies that a form element's target can be a data url.	TIMEOUT
 html/semantics/forms/form-submission-0/historical.window.js	(harness)	OK
-html/semantics/forms/form-submission-0/historical.window.js	invalid event is only supported for form controls	FAIL
+html/semantics/forms/form-submission-0/historical.window.js	invalid event is only supported for form controls	PASS
 html/semantics/forms/form-submission-0/implicit-submission.optional.html	(harness)	ERROR
 html/semantics/forms/form-submission-0/jsurl-form-submit.tentative.html	(harness)	OK
 html/semantics/forms/form-submission-0/jsurl-form-submit.tentative.html	Verifies that form submissions scheduled inside javascript: urls take precedence over the javascript: url's return value.	FAIL
 html/semantics/forms/form-submission-0/jsurl-navigation-then-form-submit.html	(harness)	TIMEOUT
 html/semantics/forms/form-submission-0/jsurl-navigation-then-form-submit.html	Verifies that form submissions cancel javascript navigations to prevent duplicate load events.	TIMEOUT
 html/semantics/forms/form-submission-0/multipart-formdata.window.js	(harness)	ERROR
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic test (normal form)	FAIL
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic test (formdata event)	FAIL
 html/semantics/forms/form-submission-0/newline-normalization.html	(harness)	OK
-html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n in the value	FAIL
-html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r in the value	FAIL
-html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r\n in the value	FAIL
-html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n\r in the value	FAIL
-html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n in the name	FAIL
-html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r in the name	FAIL
-html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r\n in the name	FAIL
-html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n\r in the name	FAIL
+html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n in the value	PASS
+html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r in the value	PASS
+html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r\n in the value	PASS
+html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n\r in the value	PASS
+html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n in the name	PASS
+html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r in the name	PASS
+html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r\n in the name	PASS
+html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n\r in the name	PASS
 html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n in the filename	FAIL
 html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r in the filename	FAIL
 html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r\n in the filename	FAIL
@@ -845,8 +870,10 @@ html/semantics/forms/form-submission-0/request-submit-activation.html	Test activ
 html/semantics/forms/form-submission-0/request-submit-activation.html	Test activation of submitter for requestSubmit 2	NOTRUN
 html/semantics/forms/form-submission-0/submission-checks.window.js	(harness)	OK
 html/semantics/forms/form-submission-0/submission-checks.window.js	<form> not connected to a document cannot navigate	FAIL
-html/semantics/forms/form-submission-0/submit-button-clicked-in-data-document.html	(harness)	OK
-html/semantics/forms/form-submission-0/submit-button-clicked-in-data-document.html	A form is still submittable after its submit button was clicked while the form was in a data document	FAIL
+html/semantics/forms/form-submission-0/submission-checks.window.js	<form> not connected to a document after submit event cannot navigate	FAIL
+html/semantics/forms/form-submission-0/submission-checks.window.js	<form> in a navigated document cannot navigate	FAIL
+html/semantics/forms/form-submission-0/submit-button-clicked-in-data-document.html	(harness)	TIMEOUT
+html/semantics/forms/form-submission-0/submit-button-clicked-in-data-document.html	A form is still submittable after its submit button was clicked while the form was in a data document	TIMEOUT
 html/semantics/forms/form-submission-0/submit-entity-body.html	(harness)	TIMEOUT
 html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from form should navigate to url with x-www-form-urlencoded	NOTRUN
 html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from form should navigate to url with multipart/form-data	NOTRUN
@@ -870,15 +897,11 @@ html/semantics/forms/form-submission-0/submit-event.html	Requesting submit witho
 html/semantics/forms/form-submission-0/submit-file.sub.html	(harness)	OK
 html/semantics/forms/form-submission-0/submit-file.sub.html	Posting a File	FAIL
 html/semantics/forms/form-submission-0/text-plain.window.js	(harness)	ERROR
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic test (normal form)	FAIL
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic test (formdata event)	FAIL
 html/semantics/forms/form-submission-0/url-encoded.html	(harness)	TIMEOUT
 html/semantics/forms/form-submission-0/url-encoded.html	text.simple	NOTRUN
 html/semantics/forms/form-submission-0/url-encoded.html	textarea.simple	NOTRUN
 html/semantics/forms/form-submission-0/url-encoded.html	nokeygen.simple	NOTRUN
 html/semantics/forms/form-submission-0/urlencoded2.window.js	(harness)	ERROR
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic test (normal form)	FAIL
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic test (formdata event)	FAIL
 html/semantics/forms/form-submission-target/form-target-blank-useractivation-multi-globals.html	(harness)	ERROR
 html/semantics/forms/form-submission-target/form-target-blank-useractivation.html	(harness)	ERROR
 html/semantics/forms/form-submission-target/form-target-iframe.html	(harness)	TIMEOUT
@@ -1711,11 +1734,11 @@ html/semantics/forms/the-fieldset-element/fieldset-validity.html	Forms	PASS
 html/semantics/forms/the-fieldset-element/fieldset-willvalidate.html	(harness)	OK
 html/semantics/forms/the-fieldset-element/fieldset-willvalidate.html	Forms	PASS
 html/semantics/forms/the-form-element/form-action-reflection-with-base-url.html	(harness)	OK
-html/semantics/forms/the-form-element/form-action-reflection-with-base-url.html	An action URL should be resolved relative to the document's base URL (not the document's URL)	FAIL
+html/semantics/forms/the-form-element/form-action-reflection-with-base-url.html	An action URL should be resolved relative to the document's base URL (not the document's URL)	PASS
 html/semantics/forms/the-form-element/form-action-reflection-with-base-url.html	An empty-string action content attribute should cause the IDL attribute to return the document's URL (not the document's base URL)	PASS
 html/semantics/forms/the-form-element/form-action-reflection-with-base-url.html	A missing action content attribute should cause the IDL attribute to return the document's URL (not the document's base URL)	PASS
 html/semantics/forms/the-form-element/form-action-reflection.html	(harness)	OK
-html/semantics/forms/the-form-element/form-action-reflection.html	An action URL should be resolved relative to the document's base URL (= the document's URL in this case)	FAIL
+html/semantics/forms/the-form-element/form-action-reflection.html	An action URL should be resolved relative to the document's base URL (= the document's URL in this case)	PASS
 html/semantics/forms/the-form-element/form-action-reflection.html	An empty-string action content attribute should cause the IDL attribute to return the document's URL (= the document's base URL in this case)	PASS
 html/semantics/forms/the-form-element/form-action-reflection.html	A missing action content attribute should cause the IDL attribute to return the document's URL (= the document's base URL in this case)	PASS
 html/semantics/forms/the-form-element/form-action-submission-with-base-url.html	(harness)	TIMEOUT
@@ -1850,7 +1873,17 @@ html/semantics/forms/the-form-element/form-nameditem.html	Trying to set an expan
 html/semantics/forms/the-form-element/form-nameditem.html	Trying to set an expando that shadows a named property that gets added later	PASS
 html/semantics/forms/the-form-element/form-nameditem.html	Trying to set a non-configurable expando that shadows a named property that gets added later	PASS
 html/semantics/forms/the-form-element/form-nameditem.html	Past names map should work correctly	FAIL
-html/semantics/forms/the-form-element/form-requestsubmit.html	(harness)	ERROR
+html/semantics/forms/the-form-element/form-requestsubmit.html	(harness)	OK
+html/semantics/forms/the-form-element/form-requestsubmit.html	Passing an element which is not a submit button should throw	PASS
+html/semantics/forms/the-form-element/form-requestsubmit.html	Passing a submit button not owned by the context object should throw	PASS
+html/semantics/forms/the-form-element/form-requestsubmit.html	requestSubmit() should accept button[type=submit], input[type=submit], and input[type=image]	PASS
+html/semantics/forms/the-form-element/form-requestsubmit.html	requestSubmit() should trigger interactive form validation	FAIL
+html/semantics/forms/the-form-element/form-requestsubmit.html	requestSubmit() doesn't run form submission reentrantly	PASS
+html/semantics/forms/the-form-element/form-requestsubmit.html	requestSubmit() doesn't run interactive validation reentrantly	PASS
+html/semantics/forms/the-form-element/form-requestsubmit.html	requestSubmit() for a disconnected form should not submit the form	PASS
+html/semantics/forms/the-form-element/form-requestsubmit.html	The value of the submitter should be appended, and form* attributes of the submitter should be handled.	FAIL
+html/semantics/forms/the-form-element/form-requestsubmit.html	The constructed FormData object should not contain an entry for the submit button that was used to submit the form.	PASS
+html/semantics/forms/the-form-element/form-requestsubmit.html	Using requestSubmit on a disabled button (via disabled attribute) should trigger submit but not be visible in FormData	PASS
 html/semantics/forms/the-input-element/button.html	(harness)	OK
 html/semantics/forms/the-input-element/button.html	clicking on button should not submit a form	PASS
 html/semantics/forms/the-input-element/button.html	the element is barred from constraint validation	PASS
@@ -1923,7 +1956,8 @@ html/semantics/forms/the-input-element/clone.html	Range control must retain chan
 html/semantics/forms/the-input-element/clone.html	Color picker must retain changed value.	PASS
 html/semantics/forms/the-input-element/cloning-steps.html	(harness)	TIMEOUT
 html/semantics/forms/the-input-element/color-attributes.window.js	(harness)	OK
-html/semantics/forms/the-input-element/color-attributes.window.js	<input type=color>: alpha attribute	FAIL
+html/semantics/forms/the-input-element/color-attributes.window.js	<input type=color>: alpha attribute	PASS
+html/semantics/forms/the-input-element/color-attributes.window.js	<input type=color>: colorspace attribute	FAIL
 html/semantics/forms/the-input-element/color.html	(harness)	ERROR
 html/semantics/forms/the-input-element/color.window.js	(harness)	ERROR
 html/semantics/forms/the-input-element/date-readonly-keyboard.html	(harness)	ERROR
@@ -2294,7 +2328,10 @@ html/semantics/forms/the-input-element/input-type-change-value.html	With focus	F
 html/semantics/forms/the-input-element/input-type-checkbox-switch-activation.window.js	(harness)	ERROR
 html/semantics/forms/the-input-element/input-type-checkbox-switch-drag.optional.window.js	(harness)	ERROR
 html/semantics/forms/the-input-element/input-type-checkbox-switch.window.js	(harness)	OK
-html/semantics/forms/the-input-element/input-type-checkbox-switch.window.js	switch IDL attribute, setter	FAIL
+html/semantics/forms/the-input-element/input-type-checkbox-switch.window.js	switch IDL attribute, setter	PASS
+html/semantics/forms/the-input-element/input-type-checkbox-switch.window.js	switch IDL attribute, getter	PASS
+html/semantics/forms/the-input-element/input-type-checkbox-switch.window.js	switch IDL attribute, false	PASS
+html/semantics/forms/the-input-element/input-type-checkbox-switch.window.js	Cloning a switch control	PASS
 html/semantics/forms/the-input-element/input-type-checkbox.html	(harness)	OK
 html/semantics/forms/the-input-element/input-type-checkbox.html	default checkbox has no checkedness state	PASS
 html/semantics/forms/the-input-element/input-type-checkbox.html	checkbox with initial state set to checked has checkedness state	PASS
@@ -3522,7 +3559,7 @@ html/semantics/forms/the-legend-element/legend-form.html	Check if legend.form re
 html/semantics/forms/the-optgroup-element/optgroup-label-legend.html	(harness)	OK
 html/semantics/forms/the-optgroup-element/optgroup-label-legend.html	optgroup.label reflects the label attribute even when the first element child is a legend	PASS
 html/semantics/forms/the-optgroup-element/optgroup-removal.window.js	(harness)	OK
-html/semantics/forms/the-optgroup-element/optgroup-removal.window.js	<select> needs to be updated when <optgroup> is removed	FAIL
+html/semantics/forms/the-optgroup-element/optgroup-removal.window.js	<select> needs to be updated when <optgroup> is removed	PASS
 html/semantics/forms/the-option-element/option-element-constructor.html	(harness)	OK
 html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor with no arguments	FAIL
 html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor with falsy arguments	FAIL
@@ -4047,7 +4084,17 @@ html/semantics/forms/the-select-element/select-selectedOptions-and-selected.html
 html/semantics/forms/the-select-element/select-selectedOptions-and-value.html	(harness)	OK
 html/semantics/forms/the-select-element/select-selectedOptions-and-value.html	`HTMLSelectElement.selectedOptions` is correctly updated when `HTMLSelectElement.value` changes	FAIL
 html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	(harness)	OK
-html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select> containing <option><option selected>	FAIL
+html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select> containing <option><option selected>	PASS
+html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select> containing <hr><option selected>	PASS
+html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select> containing <select><option selected>	PASS
+html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select><optgroup> containing <option><option selected>	PASS
+html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select><optgroup> containing <hr><option selected>	PASS
+html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select><optgroup> containing <select><option selected>	PASS
+html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select><optgroup> containing <optgroup><option selected>	PASS
+html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select><div><optgroup><div> containing <option><option selected>	FAIL
+html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select><div><optgroup><div> containing <hr><option selected>	FAIL
+html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select><div><optgroup><div> containing <select><option selected>	FAIL
+html/semantics/forms/the-select-element/select-selectedOptions-nesting.window.js	<select><div><optgroup><div> containing <optgroup><option selected>	FAIL
 html/semantics/forms/the-select-element/select-selectedOptions.html	(harness)	OK
 html/semantics/forms/the-select-element/select-selectedOptions.html	.selectedOptions with no selected option	PASS
 html/semantics/forms/the-select-element/select-selectedOptions.html	.selectedOptions with one selected option	PASS
@@ -4182,3 +4229,10 @@ html/semantics/forms/the-textarea-element/wrap-enumerated-ascii-case-insensitive
 html/semantics/forms/the-textarea-element/wrap-enumerated-ascii-case-insensitive.html	keywords	TIMEOUT
 html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	(harness)	OK
 html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	Textarea wrapping transformation: Newlines should be normalized to LF.	FAIL
+html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	Textarea wrapping transformation: Wrapping happens with LF newlines.	FAIL
+html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	Textarea hard-wrapping should honor the col count unconditionally,	FAIL
+html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	Textarea wrapping transformation: wrapping round-trips: Some text that is too long for the specified character width.	PASS
+html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	Textarea wrapping transformation: wrapping round-trips: Some text that is too long for the   specified character width.	PASS
+html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	Textarea wrapping transformation: wrapping round-trips: exact  len	PASS
+html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	Textarea wrapping transformation: wrapping round-trips: exact  len and then some	PASS
+html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	Textarea wrapping transformation: wrapping round-trips: One two three intermingled  lines and so	PASS

@@ -125,6 +125,46 @@ public static class Idl
         return [.. list];
     }
 
+    /// <summary>Whether an object's @@iterator is callable: a union's sequence rather than its record (Web IDL §3.2.24).</summary>
+    public static bool IsIterable(JsValue v) => v.O is JsObject o && o.Get(JsSymbol.Iterator).O is JsFunction;
+
+    /// <summary>record&lt;K, V&gt; (§3.2.25): the object's own enumerable string keys and their values, converted, in order.</summary>
+    public static KeyValuePair<string, T>[] ToRecord<T>(DomRealm dom, JsValue v, Func<DomRealm, JsValue, string> key, Func<DomRealm, JsValue, T> convert, string where)
+    {
+        if (v.O is not JsObject o)
+            throw JsException.TypeError($"{where} is not an object.");
+        var list = new List<KeyValuePair<string, T>>();
+        foreach (object k in o.OwnPropertyKeys())
+        {
+            if (k is not string name || !o.TryGetOwnSlot(name, out _, out PropertyFlags flags) || (flags & PropertyFlags.Enumerable) == 0)
+                continue;
+            string typed = key(dom, new JsValue(name));
+            T value = convert(dom, o.Get(name));
+            int at = list.FindIndex(p => p.Key == typed);
+            if (at >= 0)
+                list[at] = new KeyValuePair<string, T>(typed, value);
+            else
+                list.Add(new KeyValuePair<string, T>(typed, value));
+        }
+        return [.. list];
+    }
+
+    /// <summary>A promise rejected with the exception's value: what a promise-returning operation gives instead of throwing.</summary>
+    public static JsValue Rejected(DomRealm dom, JsException e)
+    {
+        PromiseCapability capability = Promises.NewPromiseCapability(dom.Realm);
+        capability.Reject(e.GetValue(dom.Realm));
+        return new JsValue(capability.Promise);
+    }
+
+    public static JsValue FromRecord<T>(DomRealm dom, KeyValuePair<string, T>[] items, Func<DomRealm, T, JsValue> convert)
+    {
+        JsObject o = dom.Realm.NewObject();
+        foreach ((string key, T value) in items)
+            o.CreateDataProperty(key, convert(dom, value));
+        return new JsValue(o);
+    }
+
     public static JsValue FromSequence<T>(DomRealm dom, T[] items, Func<DomRealm, T, JsValue> convert)
     {
         var values = new JsValue[items.Length];
