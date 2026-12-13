@@ -421,30 +421,13 @@ public static partial class Op
 
     public static object ToPropertyKey(JsValue key) => Conversions.ToPropertyKey(key);
 
-    /// <summary>The key of <c>base[key]</c> in a compound assignment or update: the base checked first, the key converted once.</summary>
-    public static object ComputedKey(JsValue target, JsValue key)
-    {
-        CheckCoercible(target, Conversions.ToDisplayString(key));
-        return Conversions.ToPropertyKey(key);
-    }
-
-    /// <summary>A member read with an already-converted key (compound assignment's second read).</summary>
-    public static JsValue GetKey(JsValue target, object key)
+    /// <summary>The key of <c>base[key]</c> in a compound assignment or update: the base checked first, the key
+    /// converted once, a number kept as one for <see cref="GetElement"/> and <see cref="SetElement"/>.</summary>
+    public static JsValue ElementKey(JsValue target, JsValue key)
     {
         if (target.IsNullish)
-            throw JsException.TypeError($"Cannot read properties of {Conversions.ToDisplayString(target)} (reading '{JsFunction.NameFor(key)}')");
-        return target.O is JsObject o ? o.Get(key, target) : Operators.GetPrimitive(target, key);
-    }
-
-    public static void SetKey(JsValue target, object key, JsValue value, bool strict)
-    {
-        if (target.O is JsObject o)
-        {
-            if (!o.Set(key, value, target) && strict)
-                throw JsException.TypeError($"Cannot assign to read only property '{JsFunction.NameFor(key)}' of object");
-        }
-        else
-            SetOnPrimitive(target, key, value, strict);
+            CheckCoercible(target, Conversions.ToDisplayString(key));
+        return key.O is null ? key : new JsValue(Conversions.ToPropertyKey(key));
     }
 
     /// <summary>RequireObjectCoercible for a member expression's base, before its key is evaluated.</summary>

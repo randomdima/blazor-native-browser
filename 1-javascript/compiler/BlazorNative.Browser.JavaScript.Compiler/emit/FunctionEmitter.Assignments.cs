@@ -14,7 +14,10 @@ sealed partial class FunctionEmitter
         public GlobalSite Global;
         public PropertySite Site;
         public LocalBuilder Base;
+        /// <summary>A <c>super</c> reference's key, converted.</summary>
         public LocalBuilder Key;
+        /// <summary>A computed member's key: a number, a string or a symbol.</summary>
+        public LocalBuilder ElementKey;
         public bool Private, Super;
         public Node PrivateName;
         public Binding This;
@@ -61,7 +64,7 @@ sealed partial class FunctionEmitter
                     r.Site = new PropertySite(name, strict);
                 else
                 {
-                    r.Key = Temp(typeof(object));
+                    r.ElementKey = Temp(typeof(JsValue));
                     EmitValue(me.Property);
                     ConvertKey(r);
                 }
@@ -83,15 +86,16 @@ sealed partial class FunctionEmitter
         Call(nameof(Op.ThrowSuperDelete));
     }
 
-    /// <summary>The computed key on the stack, converted once (after the base is checked) into the reference's key.</summary>
+    /// <summary>The computed key on the stack, converted once (after the base is checked) into the reference's key: a
+    /// number stays one, so the read and the write take the element paths.</summary>
     void ConvertKey(Reference r)
     {
         var raw = Temp(typeof(JsValue));
         il.Emit(OpCodes.Stloc, raw);
         il.Emit(OpCodes.Ldloc, r.Base);
         il.Emit(OpCodes.Ldloc, raw);
-        Call(nameof(Op.ComputedKey));
-        il.Emit(OpCodes.Stloc, r.Key);
+        Call(nameof(Op.ElementKey));
+        il.Emit(OpCodes.Stloc, r.ElementKey);
         Free(raw);
     }
 
@@ -103,6 +107,8 @@ sealed partial class FunctionEmitter
             Free(r.Base);
         if (r.Key is not null)
             Free(r.Key);
+        if (r.ElementKey is not null)
+            Free(r.ElementKey);
     }
 
     /// <summary>GetValue of an evaluated reference.</summary>
@@ -164,8 +170,8 @@ sealed partial class FunctionEmitter
         }
         else
         {
-            il.Emit(OpCodes.Ldloc, r.Key);
-            Call(nameof(Op.GetKey));
+            il.Emit(OpCodes.Ldloc, r.ElementKey);
+            Call(nameof(Op.GetElement));
         }
         return Kind.Value;
     }
@@ -245,10 +251,10 @@ sealed partial class FunctionEmitter
         }
         else
         {
-            il.Emit(OpCodes.Ldloc, r.Key);
+            il.Emit(OpCodes.Ldloc, r.ElementKey);
             il.Emit(OpCodes.Ldloc, storeTemp);
             il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
-            Call(nameof(Op.SetKey));
+            Call(nameof(Op.SetElement));
         }
     }
 
