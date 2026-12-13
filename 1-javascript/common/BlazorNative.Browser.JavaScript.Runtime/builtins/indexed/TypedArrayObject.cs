@@ -99,6 +99,86 @@ public sealed class TypedArrayObject : ArrayBufferView
         return false;
     }
 
+    /// <summary>The element count of a fixed-length array on a fixed-length buffer, which only detaching changes; 0 for
+    /// one whose length can change; -1 until first asked (the constructor sets the range after the object exists).</summary>
+    int fastLength = -1;
+    /// <summary>A Float64Array's <see cref="FastLength"/> once the slow path has read it, else 0: compiled code's inline
+    /// element access tests only this.</summary>
+    uint float64Length;
+
+    int FastLength
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            int n = fastLength;
+            if (n >= 0)
+                return n;
+            n = fastLength = FixedByteLength >= 0 && !Buffer.IsResizable ? FixedByteLength / ElementSize : 0;
+            if (Kind == TypedArrayKind.Float64)
+                float64Length = (uint)n;
+            return n;
+        }
+    }
+
+    /// <summary>An element of a fixed-length Float64Array on a live block, read inline by compiled code.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public bool TryGetFloat64(uint i, out double value)
+    {
+        if (i < float64Length && Buffer.Data is { } data)
+        {
+            value = Unsafe.ReadUnaligned<double>(ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(data), ByteOffset + (int)i * 8));
+            return true;
+        }
+        value = 0;
+        return false;
+    }
+
+    /// <summary>The store <see cref="TryGetFloat64"/> reads.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public bool TrySetFloat64(uint i, double value)
+    {
+        if (i < float64Length && Buffer.Data is { } data)
+        {
+            Unsafe.WriteUnaligned(ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(data), ByteOffset + (int)i * 8), value);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Compiled code's element read by a number key (a canonical numeric index, −0 being element 0): an
+    /// in-range index of a fixed-length array is read straight from the block.</summary>
+    public JsValue GetElementFast(double key)
+    {
+        uint i = (uint)key;
+        byte[] data = Buffer.Data;
+        if (i == key && i < (uint)FastLength && data is not null)
+        {
+            // In range of a fixed-length view of a live block, which is at least as long as the view's end.
+            ref byte p = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(data), ByteOffset + (int)i * ElementSize);
+            return Kind == TypedArrayKind.Float64 ? Unsafe.ReadUnaligned<double>(ref p) : Read(ref p, Kind);
+        }
+        return GetIndex(key + 0.0);
+    }
+
+    /// <summary>Compiled code's element write by a number key: a Number stored straight into an in-range element of a
+    /// fixed-length Number array; anything else converted first (TypedArraySetElement).</summary>
+    public void SetElementFast(double key, JsValue value)
+    {
+        uint i = (uint)key;
+        byte[] data = Buffer.Data;
+        if (i == key && i < (uint)FastLength && data is not null && value.O is null && !IsBigInt)
+        {
+            ref byte p = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(data), ByteOffset + (int)i * ElementSize);
+            if (Kind == TypedArrayKind.Float64)
+                Unsafe.WriteUnaligned(ref p, value.D);
+            else
+                Write(ref p, Kind, value);
+        }
+        else
+            SetIndex(key + 0.0, value);
+    }
+
     /// <summary>TypedArrayGetElement: undefined when the index is not valid.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public JsValue GetIndex(double index) =>

@@ -423,6 +423,8 @@ Benchmarks (`-t:Bench`, median of 3, HEAD and this alternated twice): within noi
 
 test262, the intl402 subset of what is built (`common/tests/test262-subsets/js8-intl.txt`, 1,316 scenarios): **944 pass, 71.7%**: Collator 94%, DateTimeFormat 81%, PluralRules 77%, NumberFormat 56% (most failures are v3's rounding options, unit and compact display), the `toLocale*` methods 79–100%. The other subsets are unchanged; richards (its first run, which makes the realm) within noise, 148 → 148–152 ms.
 
+**Tech-Debt J19, typed arrays' inline element path (2026-12-13).** An element of a Float64Array (fixed-length, on a fixed-length buffer) is read and written inline in compiled code's element access, the way an array's dense element is: a type test, one bounds compare against a length the slow path caches, and the block read at its offset; the other element types take one non-inlined call (`TypedArrayObject.GetElementFast`/`SetElementFast`) that reads the block directly. A first version that inlined the whole kind switch made spectralnorm-f64 slower (the element sites outgrew the JIT's inlining budget), and a non-inlined call alone left its first iteration 95 ms slower while the call waited to tier up. spectralnorm-f64 319 → 211 ms, now at or below spectralnorm over arrays (216–229 in the same run); the other benchmarks within the noise of a machine shared with other agents' builds (each alternated three times with HEAD).
+
 ### Web platform
 
 | Stage | What | Gate |

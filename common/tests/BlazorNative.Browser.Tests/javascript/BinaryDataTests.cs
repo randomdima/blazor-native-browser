@@ -22,6 +22,8 @@ public class BinaryDataTests
     [InlineData("var b = new ArrayBuffer(2, { maxByteLength: 8 }); var a = new Uint16Array(b); b.resize(8); a[3] = 7; a.length + ',' + a[3]", "4,7")]
     [InlineData("var b = new ArrayBuffer(4); var c = b.transfer(); b.detached + ',' + b.byteLength + ',' + c.byteLength", "true,0,4")]
     [InlineData("var a = Float64Array.of(3, NaN, -0, 0, -1).sort(); Object.is(a[1], -0) + ',' + a.join()", "true,-1,0,0,3,NaN")]
+    // Compiled code's inline element path: in range, out of range, and after the buffer is detached by a transfer.
+    [InlineData("var a = new Float64Array([1.5, 2.5]); var s = 0; for (var i = 0; i < 3; i++) s += a[i] || 0; a[5] = 1; a[1] = '4'; s += a[1]; a.buffer.transfer(); s + ',' + a[0] + ',' + a.length", "8,undefined,0")]
     public void Script(string source, string expected) => Assert.Equal(expected, Conversions.ToDisplayString(Run(source).Item2));
 
     [Fact]
