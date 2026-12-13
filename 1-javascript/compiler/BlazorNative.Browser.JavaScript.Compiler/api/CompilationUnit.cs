@@ -372,6 +372,7 @@ sealed class CompilationUnit
     int batchMethods;
     TypeBuilder batchType;
     ModuleBuilder batchModule;
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Realm, ModuleBuilder> RealmModules = [];
     /// <summary>The IL bytes of the batch in progress, for its memory pressure.</summary>
     long batchIl;
     readonly List<FunctionInfo> started = [];
@@ -383,7 +384,12 @@ sealed class CompilationUnit
     /// <summary>Whether <paramref name="info"/> starts at tier 0 (J22): not a generator or async function (a suspended
     /// one resumes in its own body method), and, unless <see cref="CompileOptions.Tier0Loops"/>, without loops, as a
     /// loop running long in a tier-0 method is promoted only at the next call.</summary>
-    bool UsesTier0(FunctionInfo info) => Options.Tier0 && promoting == 0 && !info.IsSuspending && (Options.Tier0Loops || !HasLoop(info.Node));
+    bool UsesTier0(FunctionInfo info) => Options.Tier0 && promoting == 0 && !info.IsSuspending && !IsEvalCode(info)
+        && (Options.Tier0Loops || !HasLoop(info.Node));
+
+    /// <summary>Eval code's own top level: run once, often tiny and often many (test262's files eval 65,536 scripts), it
+    /// costs less as an optimised method than as a batch of its own.</summary>
+    bool IsEvalCode(FunctionInfo info) => info.IsEval || Options.IsEval && info.Kind == FunctionKind.Script;
 
     /// <summary>A promotion is being emitted: functions it emits are optimised, and the tier-0 functions it calls
     /// directly are promoted with it, so its calls to them are direct calls of optimised code.</summary>
@@ -469,17 +475,18 @@ sealed class CompilationUnit
         long t = Stopwatch.GetTimestamp();
         batch = Interlocked.Increment(ref batches);
         batchMethods = 0;
-        if (batchModule is null)
+        // One collectible assembly per realm, a type per batch: an assembly per batch exhausted the process's memory
+        // mappings (vm.max_map_count) on test262's subsets, and one per script made each eval pay for an assembly (test262's
+        // files that eval 65,536 scripts timed out). A realm compiles on its own thread, so its module is not shared.
+        batchModule ??= RealmModules.GetValue(Realm, static _ =>
         {
-            // One collectible assembly per script, a type per batch: an assembly per batch exhausted the process's memory
-            // mappings (vm.max_map_count) on test262's subsets, each holding its own code and data regions.
-            var name = new AssemblyName("js-" + batch);
+            var name = new AssemblyName("js-" + Interlocked.Increment(ref batches));
             var assembly = AssemblyBuilder.DefineDynamicAssembly(name, AssemblyBuilderAccess.RunAndCollect);
             // A DynamicMethod skips visibility checks; a tier-0 method reaches the compiler's and the runtime's internals so.
             foreach (var friend in IgnoredAccess)
                 assembly.SetCustomAttribute(friend);
-            batchModule = assembly.DefineDynamicModule(name.Name);
-        }
+            return assembly.DefineDynamicModule(name.Name);
+        });
         batchType = batchModule.DefineType("Batch" + batch, TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
         Statistics.AssemblyMs += ScriptCompiler.Elapsed(t);
         Statistics.Batches++;
