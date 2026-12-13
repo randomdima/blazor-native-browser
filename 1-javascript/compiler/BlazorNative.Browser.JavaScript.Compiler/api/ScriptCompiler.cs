@@ -14,9 +14,8 @@ public sealed class CompileOptions
     public bool DirectCalls { get; init; } = true;
     /// <summary>Compile a function first as a tier-0 method (marked NoOptimization in a collectible assembly, so the JIT
     /// compiles it at minimal optimisation) and again optimised once hot (Tech-Debt J22).</summary>
-    /// <remarks>Off by default until its steady-state cost is settled (Tech-Debt J23: air 13% slower); the environment
-    /// variable <c>BNB_JS_TIER0=1</c> turns it on.</remarks>
-    public bool Tier0 { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_TIER0") == "1";
+    /// <remarks>The environment variable <c>BNB_JS_TIER0=0</c> turns it off, for measuring.</remarks>
+    public bool Tier0 { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_TIER0") != "0";
     /// <summary>With <see cref="Tier0"/>, functions with loops start at tier 0 too; otherwise they are compiled optimised
     /// from the start, as a long loop in tier-0 code is not promoted until the next call.</summary>
     public bool Tier0Loops { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_TIER0_LOOPS") == "1";
