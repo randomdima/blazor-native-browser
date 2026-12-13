@@ -119,6 +119,26 @@ public static partial class Op
     }
 
     /// <summary>A <c>function</c> closure: <c>length</c>, <c>name</c> and its own <c>prototype</c> object.</summary>
+    /// <summary>The heat at which a tier-0 function is compiled optimised: 32 calls, or as many loop iterations.</summary>
+    public const int PromoteAt = 1024;
+
+    /// <summary>A call's heat: <see cref="PromoteAt"/> / 32, so a function is compiled optimised at its 32nd call (the environment variable <c>BNB_JS_TIER0_CALLHEAT</c> sets it, for measuring).</summary>
+    public static readonly int CallHeat = int.TryParse(Environment.GetEnvironmentVariable("BNB_JS_TIER0_CALLHEAT"), out int h) ? h : 32;
+
+    /// <summary>A tier-0 method's entry (J22): counts the call, and promotes the function once hot.</summary>
+    public static void Tier0Call(FunctionCode code)
+    {
+        if ((code.Heat += CallHeat) >= PromoteAt)
+            code.Promoter?.Invoke(code);
+    }
+
+    /// <summary>A tier-0 method's loop back edge: the next call runs the optimised method once hot.</summary>
+    public static void Tier0BackEdge(FunctionCode code)
+    {
+        if (++code.Heat >= PromoteAt)
+            code.Promoter?.Invoke(code);
+    }
+
     /// <summary>The hoisted function declarations of a scope whose bindings sit in one environment, made in a loop: a
     /// bundle's module function declares thousands, and one call in its IL instead of each one's keeps the method
     /// small enough to compile cheaply.</summary>

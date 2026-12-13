@@ -54,6 +54,11 @@ public sealed class FunctionCode
     /// <summary>How many arguments the compiled method takes as IL arguments, or <see cref="ArraySignature"/>.</summary>
     public int Signature;
     public Delegate Delegate;
+    /// <summary>A tier-0 method's heat: calls count 32, loop back edges 1 (J22).</summary>
+    public int Heat;
+    /// <summary>Compiles a hot tier-0 function again, optimised, and replaces <see cref="Delegate"/>; null when the
+    /// function is not at tier 0.</summary>
+    public Action<FunctionCode> Promoter;
     /// <summary>Compiles the function on its first call; set by the compiler.</summary>
     public Func<FunctionCode, Delegate> Compiler;
     /// <summary>The compiler's state for a function not yet compiled; dropped once compiled.</summary>

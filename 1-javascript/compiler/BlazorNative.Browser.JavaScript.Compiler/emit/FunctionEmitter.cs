@@ -14,7 +14,7 @@ sealed partial class FunctionEmitter
     readonly CompilationUnit unit;
     readonly FunctionInfo info;
     readonly ILGenerator il;
-    readonly List<object> constants = [];
+    readonly List<object> constants;
     readonly bool strict;
     Statement completionReset;
     LocalBuilder constantsLocal, realmLocal, returnLocal, storeTemp, storeTempNumber;
@@ -22,13 +22,16 @@ sealed partial class FunctionEmitter
     Scope scope;
 
     /// <param name="bodyMode">Emit a suspending function's body method instead of the method its calls reach.</param>
-    public FunctionEmitter(CompilationUnit unit, FunctionInfo info, bool bodyMode = false)
+    /// <param name="constants">The constants to start from: a promoted method keeps its tier-0 method's (J22), so a call
+    /// still in the tier-0 method finds its own at the same indexes.</param>
+    public FunctionEmitter(CompilationUnit unit, FunctionInfo info, bool bodyMode = false, List<object> constants = null)
     {
+        this.constants = constants ?? [];
         this.unit = unit;
         this.info = info;
         this.bodyMode = bodyMode;
         runtimeAsync = bodyMode && info.UsesRuntimeAsync(unit.Options);
-        il = bodyMode ? CompilationUnit.BodyIl(info) : info.Method.GetILGenerator();
+        il = bodyMode ? CompilationUnit.BodyIl(info) : CompilationUnit.MainIl(info);
         strict = info.Strict;
     }
 
@@ -119,6 +122,8 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Ldfld, R.CodeOfFunction);
         il.Emit(OpCodes.Ldfld, bodyMode ? R.BodyConstants : R.Constants);
         il.Emit(OpCodes.Stloc, constantsLocal);
+        if (info.Tier0)
+            EmitHeat(nameof(Op.Tier0Call));
         Undefined();
         il.Emit(OpCodes.Stloc, returnLocal);
         if (bodyMode)
@@ -738,6 +743,16 @@ sealed partial class FunctionEmitter
         if (unit.Options.InterruptChecks)
             il.Emit(OpCodes.Call, R.Interrupted);
         EmitRealmInterruptCheck();
+        if (info.Tier0 && !bodyMode)
+            EmitHeat(nameof(Op.Tier0BackEdge));
+    }
+
+    /// <summary>A tier-0 method's heat count (a call or a loop back edge): the function is compiled optimised once hot.</summary>
+    void EmitHeat(string op)
+    {
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldfld, R.CodeOfFunction);
+        Call(op);
     }
 
     /// <summary>The interrupt check (<see cref="Realm.RequestInterrupt"/>): one volatile read of

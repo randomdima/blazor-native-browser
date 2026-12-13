@@ -168,7 +168,15 @@ sealed class FunctionInfo
     /// <summary>Where the closure is made: a function declaration's hoisting scope start, else the expression's start.</summary>
     public int CreationPosition;
     public FunctionCode Code;
-    public DynamicMethod Method;
+    /// <summary>The method its calls reach: an optimised <see cref="DynamicMethod"/>, or a tier-0 method.</summary>
+    public System.Reflection.MethodInfo Method;
+    /// <summary>A tier-0 method's created form, once its batch's type is made.</summary>
+    public System.Reflection.MethodInfo RuntimeMethod;
+    /// <summary>The batch (collectible assembly) of a tier-0 method; 0 for none.</summary>
+    public int Batch;
+    /// <summary><see cref="Method"/> is a tier-0 method: compiled at minimal optimisation, counting its heat until it is
+    /// compiled again as an optimised <see cref="DynamicMethod"/> (J22).</summary>
+    public bool Tier0;
     /// <summary>Analysed: scopes and bindings are final (after the lazy parse, for a skipped function).</summary>
     public bool Analyzed;
     public readonly List<FunctionInfo> Children = [];

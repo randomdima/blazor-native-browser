@@ -813,6 +813,11 @@ sealed partial class FunctionEmitter
     {
         if (target.Kind != FunctionKind.Normal || target.IsSuspending || ce.Arguments.Any(a => a is SpreadElement))
             return false;
+        if (target.Tier0 && unit.Promoting && unit.DirectCallBudget > 0)
+        {
+            unit.DirectCallBudget--;
+            unit.Promote(target.Code);
+        }
         if (target.Method is null)
         {
             if (unit.DirectCallBudget <= 0)
@@ -850,6 +855,10 @@ sealed partial class FunctionEmitter
             FreeArguments(args);
             return true;
         }
+        var cross = CrossKind(target);
+        if (cross == Cross.None)
+            return false;
+        EmitDirectPrefix(target, cross);
         LoadBinding(b);
         il.Emit(OpCodes.Ldfld, R.O);
         il.Emit(OpCodes.Castclass, typeof(ScriptFunction));
@@ -864,8 +873,35 @@ sealed partial class FunctionEmitter
         }
         for (int i = ce.Arguments.Count; i < count; i++)
             Undefined();
-        il.Emit(OpCodes.Call, target.Method);
+        EmitDirectInvoke(target, cross);
         return true;
+    }
+
+    enum Cross { Direct, Cell, None }
+
+    /// <summary>How a direct call reaches <paramref name="target"/>: a plain <c>call</c> where the method can name its
+    /// method (an optimised method an optimised one, a tier-0 method one of its own batch); otherwise through the
+    /// function's current delegate, which follows a later promotion (J22).</summary>
+    Cross CrossKind(FunctionInfo target) => info.Tier0
+        ? unit.SameBatch(target) ? Cross.Direct : Cross.Cell
+        : !target.Tier0 && target.Method is DynamicMethod ? Cross.Direct : Cross.Cell;
+
+    /// <summary>Before the callee and arguments: a cell call's delegate.</summary>
+    void EmitDirectPrefix(FunctionInfo target, Cross cross)
+    {
+        if (cross != Cross.Cell)
+            return;
+        EmitConstant(target.Code);
+        il.Emit(OpCodes.Ldfld, R.CodeDelegate);
+        il.Emit(OpCodes.Call, R.UnsafeAs.MakeGenericMethod(R.DelegateType(target.Code.Signature)));
+    }
+
+    void EmitDirectInvoke(FunctionInfo target, Cross cross)
+    {
+        if (cross == Cross.Cell)
+            il.Emit(OpCodes.Callvirt, R.DelegateType(target.Code.Signature).GetMethod("Invoke"));
+        else
+            il.Emit(OpCodes.Call, target.Method);
     }
 
     // ---- inlining small known callees (Browser-Plan §4.1: the JIT never inlines one DynamicMethod into another)
@@ -974,6 +1010,9 @@ sealed partial class FunctionEmitter
             EmitGuardedInline(ce, name, target, body);
             return true;
         }
+        var cross = CrossKind(target);
+        if (cross == Cross.None)
+            return false;
         var callee = Temp(typeof(JsValue));
         var function = Temp(typeof(ScriptFunction));
         EmitConstant(new GlobalSite(name, strict));
@@ -999,6 +1038,7 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Ldfld, R.CodeOfFunction);
         EmitConstant(target.Code);
         il.Emit(OpCodes.Bne_Un, slow);
+        EmitDirectPrefix(target, cross);
         il.Emit(OpCodes.Ldloc, function);
         Undefined();
         il.Emit(OpCodes.Ldnull);
@@ -1010,7 +1050,7 @@ sealed partial class FunctionEmitter
             else
                 Undefined();
         }
-        il.Emit(OpCodes.Call, target.Method);
+        EmitDirectInvoke(target, cross);
         il.Emit(OpCodes.Br, end);
         il.MarkLabel(slow);
         il.Emit(OpCodes.Ldloc, callee);

@@ -20,6 +20,7 @@ static class R
     public static readonly FieldInfo Hole = V.GetField(nameof(JsValue.Hole));
     public static readonly FieldInfo UninitializedTag = typeof(Tag).GetField(nameof(Tag.Uninitialized));
 
+    public static readonly FieldInfo CodeDelegate = typeof(FunctionCode).GetField(nameof(FunctionCode.Delegate));
     public static readonly FieldInfo CodeOfFunction = typeof(ScriptFunction).GetField(nameof(ScriptFunction.Code));
     public static readonly FieldInfo FunctionEnv = typeof(ScriptFunction).GetField(nameof(ScriptFunction.Env));
     public static readonly FieldInfo FunctionHome = typeof(ScriptFunction).GetField(nameof(ScriptFunction.HomeObject));

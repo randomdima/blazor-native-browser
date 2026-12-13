@@ -134,8 +134,7 @@ sealed class CompilationUnit
         lock (gate)
         {
             DirectCallBudget = 32;
-            Emit(info);
-            Flush();
+            EmitBatch(info);
         }
         Script = info;
         return info.Code;
@@ -281,8 +280,7 @@ sealed class CompilationUnit
             if (code.Delegate is null)
             {
                 DirectCallBudget = 32;
-                Emit((FunctionInfo)code.Pending);
-                Flush();
+                EmitBatch((FunctionInfo)code.Pending);
             }
             return code.Delegate;
         }
@@ -299,20 +297,43 @@ sealed class CompilationUnit
         long t = Stopwatch.GetTimestamp();
         int signature = info.UsesArgumentArray ? FunctionCode.ArraySignature : info.Parameters.Count;
         info.Code.Signature = signature;
-        info.Method = new DynamicMethod("js:" + (info.Name.Length == 0 ? "anonymous" : info.Name), typeof(JsValue), R.ParameterTypes(signature), typeof(CompilationUnit).Module, skipVisibility: true);
-        if (info.UsesRuntimeAsync(Options))
-            info.BodyMethod = AsyncType().DefineMethod("js:" + info.Name + "*" + asyncMethods++, MethodAttributes.Public | MethodAttributes.Static,
-                typeof(Task<JsValue>), R.AsyncBodyParameterTypes);
-        else if (info.IsSuspending)
-            info.BodyMethod = new DynamicMethod(info.Method.Name + "*", typeof(JsValue), R.BodyParameterTypes, typeof(CompilationUnit).Module, skipVisibility: true);
-        if (info.BodyMethod is MethodBuilder async)
+        string name = "js:" + (info.Name.Length == 0 ? "anonymous" : info.Name);
+        if (UsesTier0(info))
+        {
+            var type = BatchType();
+            info.Batch = batch;
+            info.Tier0 = true;
+            started.Add(info);
+            var method = type.DefineMethod(name + "#" + batchMethods++, MethodAttributes.Public | MethodAttributes.Static, typeof(JsValue), R.ParameterTypes(signature));
+            method.SetImplementationFlags(MethodImplAttributes.NoOptimization);
+            info.Method = method;
+            info.Code.Promoter = Promote;
+        }
+        else
+        {
+            info.Method = new DynamicMethod(name, typeof(JsValue), R.ParameterTypes(signature), typeof(CompilationUnit).Module, skipVisibility: true);
+            if (info.UsesRuntimeAsync(Options))
+                info.BodyMethod = AsyncType().DefineMethod("js:" + info.Name + "*" + asyncMethods++, MethodAttributes.Public | MethodAttributes.Static,
+                    typeof(Task<JsValue>), R.AsyncBodyParameterTypes);
+            else if (info.IsSuspending)
+                info.BodyMethod = new DynamicMethod(info.Method.Name + "*", typeof(JsValue), R.BodyParameterTypes, typeof(CompilationUnit).Module, skipVisibility: true);
+        }
+        if (info.BodyMethod is MethodBuilder async && info.UsesRuntimeAsync(Options))
             async.SetImplementationFlags(MethodImplAttributes.Async);
+        // A function with loops starts optimised and is treated as hot: the tier-0 functions it calls directly are
+        // promoted and the ones it emits optimised, so its calls to them stay direct (air ran 23% slower through cells).
+        bool hotRoot = Options.Tier0 && !info.Tier0 && !info.IsSuspending && info.Kind != FunctionKind.Script && HasLoop(info.Node);
         depth++;
+        if (hotRoot)
+            promoting++;
         try
         {
             var emitter = new FunctionEmitter(this, info);
             emitter.Emit();
-            Statistics.IlBytes += info.Method.GetILGenerator().ILOffset;
+            int il = MainIl(info).ILOffset;
+            Statistics.IlBytes += il;
+            if (info.Tier0)
+                batchIl += il;
             if (info.IsSuspending)
             {
                 new FunctionEmitter(this, info, bodyMode: true).Emit();
@@ -322,10 +343,159 @@ sealed class CompilationUnit
         finally
         {
             depth--;
+            if (hotRoot)
+                promoting--;
         }
         unfinished.Add(info);
         Statistics.FunctionsCompiled++;
         Statistics.EmitMs += ScriptCompiler.Elapsed(t);
+    }
+
+    public static ILGenerator MainIl(FunctionInfo info) => info.Method switch
+    {
+        DynamicMethod d => d.GetILGenerator(),
+        MethodBuilder b => b.GetILGenerator(),
+        _ => throw new InvalidOperationException("no method"),
+    };
+
+    // ---- SP5: assemblies instead of DynamicMethods
+
+    /// <summary>The batch being emitted (0: none).</summary>
+    public int batch;
+    static int batches;
+    int batchMethods;
+    TypeBuilder batchType;
+    /// <summary>The IL bytes of the batch in progress, for its memory pressure.</summary>
+    long batchIl;
+    readonly List<FunctionInfo> started = [];
+
+    /// <summary>Whether <paramref name="target"/> is a tier-0 method of the batch being emitted (a tier-0 method can call
+    /// it directly: neither kind of method can name the other kind's).</summary>
+    public bool SameBatch(FunctionInfo target) => target.Tier0 && target.Batch == batch && target.RuntimeMethod is null;
+
+    /// <summary>Whether <paramref name="info"/> starts at tier 0 (J22): not a generator or async function (a suspended
+    /// one resumes in its own body method), and, unless <see cref="CompileOptions.Tier0Loops"/>, without loops, as a
+    /// loop running long in a tier-0 method is promoted only at the next call.</summary>
+    bool UsesTier0(FunctionInfo info) => Options.Tier0 && promoting == 0 && !info.IsSuspending && (Options.Tier0Loops || !HasLoop(info.Node));
+
+    /// <summary>A promotion is being emitted: functions it emits are optimised, and the tier-0 functions it calls
+    /// directly are promoted with it, so its calls to them are direct calls of optimised code.</summary>
+    public bool Promoting => promoting > 0;
+    int promoting;
+    readonly List<FunctionInfo> promoted = [];
+
+    static bool HasLoop(Node node)
+    {
+        foreach (var c in node.ChildNodes)
+        {
+            if (c is IFunction or ClassDeclaration or ClassExpression)
+                continue;
+            if (c is ForStatement or ForInStatement or ForOfStatement or WhileStatement or DoWhileStatement || HasLoop(c))
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>Compiles a hot tier-0 function again as an optimised <see cref="DynamicMethod"/> and makes it the
+    /// function's entry (J22). Its constants start with the tier-0 method's, which a call still running there keeps
+    /// reading.</summary>
+    public void Promote(FunctionCode code)
+    {
+        lock (gate)
+        {
+            if (code.Promoter is null || code.Pending is not FunctionInfo info)
+                return;
+            code.Promoter = null;
+            long t = Stopwatch.GetTimestamp();
+            foreach (var s in info.AllScopes)
+            {
+                s.EnvironmentLocal = null;
+                foreach (var b in s.Bindings)
+                {
+                    b.Local = null;
+                    b.Argument = -1;
+                }
+            }
+            info.Tier0 = false;
+            info.Batch = 0;
+            info.RuntimeMethod = null;
+            var method = new DynamicMethod("js:" + (info.Name.Length == 0 ? "anonymous" : info.Name), typeof(JsValue), R.ParameterTypes(code.Signature), typeof(CompilationUnit).Module, skipVisibility: true);
+            info.Method = method;
+            depth++;
+            promoting++;
+            try
+            {
+                if (promoting == 1)
+                    DirectCallBudget = 32;
+                new FunctionEmitter(this, info, constants: [.. code.Constants]).Emit();
+            }
+            finally
+            {
+                depth--;
+                promoting--;
+            }
+            promoted.Add(info);
+            Flush();
+            Statistics.Promotions++;
+            Statistics.EmitMs += ScriptCompiler.Elapsed(t);
+        }
+    }
+
+    static readonly CustomAttributeBuilder[] IgnoredAccess =
+        [.. new[] { typeof(CompilationUnit).Assembly, typeof(JsValue).Assembly }.Select(a =>
+            new CustomAttributeBuilder(typeof(System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute).GetConstructor([typeof(string)]), [a.GetName().Name]))];
+
+    TypeBuilder BatchType()
+    {
+        if (batchType is not null)
+            return batchType;
+        long t = Stopwatch.GetTimestamp();
+        batch = Interlocked.Increment(ref batches);
+        batchMethods = 0;
+        var name = new AssemblyName("js-" + batch);
+        var assembly = AssemblyBuilder.DefineDynamicAssembly(name, AssemblyBuilderAccess.RunAndCollect);
+        // A DynamicMethod skips visibility checks; a tier-0 method reaches the compiler's and the runtime's internals so.
+        foreach (var friend in IgnoredAccess)
+            assembly.SetCustomAttribute(friend);
+        batchType = assembly.DefineDynamicModule(name.Name).DefineType("Script", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
+        Statistics.AssemblyMs += ScriptCompiler.Elapsed(t);
+        Statistics.Batches++;
+        return batchType;
+    }
+
+    /// <summary>A batch whose emission failed is dropped whole: its type is never made.</summary>
+    void Abandon()
+    {
+        foreach (var f in started)
+            if (f.RuntimeMethod is null)
+            {
+                f.Method = null;
+                f.BodyMethod = null;
+                f.Batch = 0;
+                f.Tier0 = false;
+                f.Code.Promoter = null;
+            }
+        started.Clear();
+        unfinished.Clear();
+        batchType = null;
+        batch = 0;
+        depth = 0;
+    }
+
+    /// <summary>Emits <paramref name="root"/> (and the direct callees it emits) and makes their delegates; a failed
+    /// emission drops the batch whole, as its type is never made.</summary>
+    void EmitBatch(FunctionInfo root)
+    {
+        try
+        {
+            Emit(root);
+            Flush();
+        }
+        catch (Exception)
+        {
+            Abandon();
+            throw;
+        }
     }
 
     /// <summary>Emits every function of the script, parsing skipped ones, without running anything (so without the JIT):
@@ -406,18 +576,46 @@ sealed class CompilationUnit
     {
         if (depth > 0)
             return;
+        long t = Stopwatch.GetTimestamp();
         var asyncType = asyncTypeBuilder?.CreateType();
         asyncTypeBuilder = null;
+        Dictionary<string, MethodInfo> made = null;
+        if (batchType is not null)
+        {
+            long tc = Stopwatch.GetTimestamp();
+            var type = batchType.CreateType();
+            BatchPressure.Track(type, batchIl);
+            batchIl = 0;
+            Statistics.CreateTypeMs += ScriptCompiler.Elapsed(tc);
+            made = type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).ToDictionary(m => m.Name);
+            batchType = null;
+            batch = 0;
+            started.Clear();
+        }
+        foreach (var f in promoted)
+        {
+            f.Code.Delegate = ((DynamicMethod)f.Method).CreateDelegate(R.DelegateType(f.Code.Signature));
+            f.Code.Pending = null;
+        }
+        promoted.Clear();
         foreach (var f in unfinished)
         {
+            if (f.Tier0)
+            {
+                f.RuntimeMethod = made[f.Method.Name];
+                f.Code.Delegate = f.RuntimeMethod.CreateDelegate(R.DelegateType(f.Code.Signature));
+                // Kept for its promotion: the analysis an optimised compile needs.
+                continue;
+            }
             if (f.BodyMethod is MethodBuilder builder)
                 f.Code.Body = asyncType.GetMethod(builder.Name).CreateDelegate(typeof(AsyncBody));
             else if (f.BodyMethod is not null)
                 f.Code.Body = f.BodyMethod.CreateDelegate(typeof(CodeBody));
-            f.Code.Delegate = f.Method.CreateDelegate(R.DelegateType(f.Code.Signature));
+            f.Code.Delegate = ((DynamicMethod)f.Method).CreateDelegate(R.DelegateType(f.Code.Signature));
             f.Code.Pending = null;
         }
         unfinished.Clear();
+        Statistics.FlushMs += ScriptCompiler.Elapsed(t);
     }
 
     /// <summary>Parses a function the pre-parse skipped, with its own lazy children skipped, and analyses it.</summary>
@@ -452,5 +650,28 @@ sealed class CompilationUnit
         foreach (var child in info.Children)
             if (child.Lazy is null && child.Method is null)
                 LayOutTree(child);
+    }
+}
+
+/// <summary>
+/// A collectible assembly's memory outside the managed heap, told to the GC: a page or test that makes thousands of
+/// batches would otherwise not trigger the collections that free them (test262's subsets ran out of memory). The
+/// pressure is removed when the batch's type is collected.
+/// </summary>
+static class BatchPressure
+{
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Type, Token> Tokens = [];
+
+    sealed class Token(long bytes)
+    {
+        ~Token() => GC.RemoveMemoryPressure(bytes);
+    }
+
+    public static void Track(Type type, long il)
+    {
+        // An assembly, its module, type and methods' native structures and their code: a few kilobytes and some of each IL byte.
+        long bytes = 16 * 1024 + 8 * il;
+        GC.AddMemoryPressure(bytes);
+        Tokens.Add(type, new Token(bytes));
     }
 }
