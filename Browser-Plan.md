@@ -568,7 +568,10 @@ Order:
 
 ## 8. Open decisions
 
-- How the runtime represents strings: .NET `string`, or a representation that slices without copying (SP4's `split`; JS5's offline-assembler, 80× Node, spends 40% of its time copying what `substr` cuts) and concatenates without copying (ropes).
+- ~~How the runtime represents strings~~: **.NET `string`, no ropes or slices** (the user, 2026-12-13).
+  - Why: JS strings are UTF-16 code units exactly as `string` is. The DOM, Blazor Native, `Regex`, the URL parser and the network layer take it without conversion, and the JIT already optimises it.
+  - The cost is accepted: `+=` in a loop and `substr`/`slice`/`split` copy. JS5's offline-assembler, 80× Node, spends 40% of its time copying what `substr` cuts.
+  - If a measured hot path ever needs it, use .NET's own types, not a string type of our own: `StringBuilder` (chunked), `ReadOnlySequence<char>`, `ReadOnlyMemory<char>`, `string.Create`.
 - ~~The licence of the root certificates (§4.3)~~: Mozilla's store (MPL-2.0) is accepted as data. The Public Suffix List (MPL-2.0) is accepted on the same basis (the user, 2026-12-12; Tech-Debt N2).
 - How much type inference crosses function and script boundaries (JS6), against compile time.
 - ~~The compiler's backend (SP5)~~: `DynamicMethod`s stay. JS9's code cache is a `PersistedAssemblyBuilder` image per script. A full switch to assemblies is revisited when CoreCLR tiers collectible code, or when .NET 12 makes `DynamicMethod`s async (the user, 2026-12-13).
