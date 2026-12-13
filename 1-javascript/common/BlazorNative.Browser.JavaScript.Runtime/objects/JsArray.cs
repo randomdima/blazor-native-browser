@@ -58,7 +58,7 @@ public sealed class JsArray : JsObject
             return false;
         if (i < Length && i < (uint)Items.Length && !Items[i].IsHole)
         {
-            Items[i] = value;
+            Op.Store(ref Items[i], value);
             if (Shape.IsPrototype)
                 Shape.Epoch++;
             return true;

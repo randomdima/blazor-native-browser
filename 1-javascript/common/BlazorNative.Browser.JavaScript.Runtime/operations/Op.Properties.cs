@@ -8,6 +8,16 @@ namespace BlazorNative.Browser.JavaScript;
 /// </summary>
 public static partial class Op
 {
+    /// <summary>Stores a value in a slot; a number over a number writes only the double, so no GC write barrier runs.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static void Store(ref JsValue slot, JsValue value)
+    {
+        if (value.O is null && slot.O is null)
+            Unsafe.AsRef(in slot.D) = value.D;
+        else
+            slot = value;
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     static ref JsValue SlotOf(JsObject o, Shape s, int slot)
     {
@@ -189,7 +199,7 @@ public static partial class Op
             Shape s = o.Shape;
             if (s == site.SetShape)
             {
-                SlotOf(o, s, site.SetSlot) = value;
+                Store(ref SlotOf(o, s, site.SetSlot), value);
                 return;
             }
             if (s == site.AddFrom && site.AddEpoch == Shape.Epoch)
