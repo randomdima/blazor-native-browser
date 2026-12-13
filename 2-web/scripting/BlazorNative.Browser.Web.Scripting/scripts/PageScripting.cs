@@ -153,6 +153,7 @@ public sealed class PageScripting : IDomHost, IDisposable
                 Execute(script.Element, script.Url.AbsoluteUri, Source(script));
         }
         _deferred.Clear();
+        UpgradeParsed();
         Loop.Queue(() => _window.Fire("DOMContentLoaded", atDocument: true, bubbles: true));
         Loop.RunReady();
         _parsed = true;
@@ -305,6 +306,24 @@ public sealed class PageScripting : IDomHost, IDisposable
         return true;
     }
 
+    /// <summary>
+    /// The elements the engine's parser made since the last script point, upgraded where a custom element is defined for
+    /// them (HTML §13.2.6.1 constructs them as their tags are read; here at the next script and at the parse's end, W26).
+    /// </summary>
+    private void UpgradeParsed()
+    {
+        Realm previous = Realm.CurrentOrNull;
+        Realm.Current = Realm;
+        try
+        {
+            Loop.RunScript(() => CustomElements.UpgradeTree(_window.Dom, Document));
+        }
+        finally
+        {
+            Realm.Current = previous;
+        }
+    }
+
     /// <summary>Runs a module script's graph with the realm current; the task settles when its evaluation does.</summary>
     private Task RunModuleAsync(PendingScript script)
     {
@@ -353,6 +372,7 @@ public sealed class PageScripting : IDomHost, IDisposable
     {
         if (source == null || Loop.IsDisposed || script.Document != Document)
             return;
+        UpgradeParsed();
         double compileMs = 0, runMs = 0;
         bool failed = true;
         Realm previous = Realm.CurrentOrNull;

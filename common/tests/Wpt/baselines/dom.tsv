@@ -820,11 +820,11 @@ dom/nodes/Document-URL.html	(harness)	TIMEOUT
 dom/nodes/Document-URL.html	Document.URL with redirect	TIMEOUT
 dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	(harness)	OK
 dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() plain DocumentFragment (no host): adopts and returns it	PASS
-dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() template.content: adopts fragment + children, returns it	FAIL
-dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() template.content into browsing-context document	FAIL
+dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() template.content: adopts fragment + children, returns it	PASS
+dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() template.content into browsing-context document	PASS
 dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() shadow root: throws HierarchyRequestError	FAIL
 dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() <template> element: content follows via template adopting steps	FAIL
-dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() nested <template> elements: all owner documents update	FAIL
+dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() nested <template> elements: all owner documents update	PASS
 dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	appendChild() template.content: moves children, fragment ownerDocument stays	FAIL
 dom/nodes/Document-adoptNode.html	(harness)	OK
 dom/nodes/Document-adoptNode.html	Adopting an Element called 'x<' should work.	FAIL
@@ -2793,8 +2793,8 @@ dom/nodes/DocumentFragment-getElementById.html	The method must exist	PASS
 dom/nodes/DocumentFragment-getElementById.html	It must return null when there are no matches	PASS
 dom/nodes/DocumentFragment-getElementById.html	It must return the first element when there are matches	PASS
 dom/nodes/DocumentFragment-getElementById.html	Empty string ID values	FAIL
-dom/nodes/DocumentFragment-getElementById.html	It must return the first element when there are matches, using a template	FAIL
-dom/nodes/DocumentFragment-getElementById.html	It must work when called on a ShadowRoot	FAIL
+dom/nodes/DocumentFragment-getElementById.html	It must return the first element when there are matches, using a template	PASS
+dom/nodes/DocumentFragment-getElementById.html	It must work when called on a ShadowRoot	PASS
 dom/nodes/DocumentFragment-querySelectorAll-after-modification.html	(harness)	OK
 dom/nodes/DocumentFragment-querySelectorAll-after-modification.html	querySelectorAll should still work on DocumentFragments after they are modified	PASS
 dom/nodes/DocumentType-literal.html	(harness)	OK
@@ -4636,7 +4636,7 @@ dom/nodes/Node-cloneNode.html	createElement(col)	FAIL
 dom/nodes/Node-cloneNode.html	createElement(colgroup)	FAIL
 dom/nodes/Node-cloneNode.html	createElement(data)	FAIL
 dom/nodes/Node-cloneNode.html	createElement(datalist)	FAIL
-dom/nodes/Node-cloneNode.html	createElement(dialog)	FAIL
+dom/nodes/Node-cloneNode.html	createElement(dialog)	PASS
 dom/nodes/Node-cloneNode.html	createElement(dd)	PASS
 dom/nodes/Node-cloneNode.html	createElement(del)	FAIL
 dom/nodes/Node-cloneNode.html	createElement(details)	PASS
@@ -4797,8 +4797,8 @@ dom/nodes/Node-insertBefore.html	If the context node is a DocumentFragment, inse
 dom/nodes/Node-insertBefore.html	If the context node is an element, inserting a document or a doctype should throw a HierarchyRequestError.	PASS
 dom/nodes/Node-insertBefore.html	Inserting a node before itself should not move the node	PASS
 dom/nodes/Node-isConnected-shadow-dom.html	(harness)	OK
-dom/nodes/Node-isConnected-shadow-dom.html	Node.isConnected in a closed shadow tree	FAIL
-dom/nodes/Node-isConnected-shadow-dom.html	Node.isConnected in a open shadow tree	FAIL
+dom/nodes/Node-isConnected-shadow-dom.html	Node.isConnected in a closed shadow tree	PASS
+dom/nodes/Node-isConnected-shadow-dom.html	Node.isConnected in a open shadow tree	PASS
 dom/nodes/Node-isConnected.html	(harness)	OK
 dom/nodes/Node-isConnected.html	Test with ordinary child nodes	PASS
 dom/nodes/Node-isConnected.html	Test with iframes	FAIL
@@ -5226,7 +5226,7 @@ dom/nodes/ParentNode-querySelector-external-siblings.html	Queries match external
 dom/nodes/ParentNode-querySelector-external-siblings.html	Queries find an internal sibling chain when the root does not match the parent selector	PASS
 dom/nodes/ParentNode-querySelector-external-siblings.html	Subject sibling chains only match within the query root	PASS
 dom/nodes/ParentNode-querySelector-host-pseudo-class.html	(harness)	OK
-dom/nodes/ParentNode-querySelector-host-pseudo-class.html	Using :host pseudo-class selector in shadow DOM	FAIL
+dom/nodes/ParentNode-querySelector-host-pseudo-class.html	Using :host pseudo-class selector in shadow DOM	PASS
 dom/nodes/ParentNode-querySelector-hyphen-prefix.html	(harness)	OK
 dom/nodes/ParentNode-querySelector-hyphen-prefix.html	ID selector with hyphen-prefix followed by letters	PASS
 dom/nodes/ParentNode-querySelector-hyphen-prefix.html	Class selector with hyphen-prefix followed by letters	PASS
@@ -5278,7 +5278,7 @@ dom/nodes/ParentNode-querySelector-scope.html	querySelector with id and sibling	
 dom/nodes/ParentNode-querySelector-scope.html	querySelectorAll with :scope	FAIL
 dom/nodes/ParentNode-querySelector-scope.html	querySelectorAll with id and sibling	PASS
 dom/nodes/ParentNode-querySelector-shadowroot-nth-child.html	(harness)	OK
-dom/nodes/ParentNode-querySelector-shadowroot-nth-child.html	div:nth-child(2) should select #first when preceded by a style inside shadow root	FAIL
+dom/nodes/ParentNode-querySelector-shadowroot-nth-child.html	div:nth-child(2) should select #first when preceded by a style inside shadow root	PASS
 dom/nodes/ParentNode-querySelector-svg-not-root.html	(harness)	OK
 dom/nodes/ParentNode-querySelector-svg-not-root.html	svg:not(:root) in a HTML document	PASS
 dom/nodes/ParentNode-querySelector-tag-case.html	(harness)	OK
@@ -6009,14 +6009,14 @@ dom/nodes/moveBefore/custom-element-move-reactions.html	Reactions to atomic move
 dom/nodes/moveBefore/custom-element-move-reactions.html	When connectedCallback is not defined, no crash	FAIL
 dom/nodes/moveBefore/custom-element-move-reactions.html	When disconnectedCallback is not defined, no crash	FAIL
 dom/nodes/moveBefore/custom-element-move-reactions.html	connectedMove runs when custom element is nested within a shadow root	FAIL
-dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	(harness)	ERROR
+dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	(harness)	OK
 dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore of an open non-modal dialog into a ShadowRoot updates :focus-within	FAIL
-dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore of an element containing an open non-modal dialog into a ShadowRoot updates :focus-within	NOTRUN
-dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore of an open non-modal dialog out of a ShadowRoot updates :focus-within	NOTRUN
-dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore of a slotted open non-modal dialog into its host's ShadowRoot clears :focus-within on the old slot	NOTRUN
-dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore of an open non-modal dialog into a slotted position updates :focus-within on the slot and host	NOTRUN
-dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore into a shadow host with no matching slot clears :focus-within on old ancestors	NOTRUN
-dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore of a shadow host containing an open non-modal dialog updates :focus-within	NOTRUN
+dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore of an element containing an open non-modal dialog into a ShadowRoot updates :focus-within	FAIL
+dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore of an open non-modal dialog out of a ShadowRoot updates :focus-within	FAIL
+dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore of a slotted open non-modal dialog into its host's ShadowRoot clears :focus-within on the old slot	FAIL
+dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore of an open non-modal dialog into a slotted position updates :focus-within on the slot and host	FAIL
+dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore into a shadow host with no matching slot clears :focus-within on old ancestors	FAIL
+dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html	moveBefore of a shadow host containing an open non-modal dialog updates :focus-within	FAIL
 dom/nodes/moveBefore/fieldset-child-blur-event.html	(harness)	OK
 dom/nodes/moveBefore/fieldset-child-blur-event.html	The 'blur' event is not fired on children of HTMLFieldSetElement during moveBefore()	FAIL
 dom/nodes/moveBefore/fieldset-child-date-input-blur-event.html	(harness)	OK
@@ -6039,7 +6039,11 @@ dom/nodes/moveBefore/focus-within.html	focus-within should be updated when repar
 dom/nodes/moveBefore/focus-within.html	focus-within should remain the same when moving to the same parent	FAIL
 dom/nodes/moveBefore/focus-within.html	:focus-within should be eventually up to date when moving to an inert subtree	FAIL
 dom/nodes/moveBefore/focus-within.html	:focus-within should be eventually up to date when moving to a subtree that would become inert via style	FAIL
-dom/nodes/moveBefore/form-associated-custom-element-reset.html	(harness)	ERROR
+dom/nodes/moveBefore/form-associated-custom-element-reset.html	(harness)	OK
+dom/nodes/moveBefore/form-associated-custom-element-reset.html	Moving a non-form ID match updates custom control form owners in a document	FAIL
+dom/nodes/moveBefore/form-associated-custom-element-reset.html	Moving a non-form ID match updates custom control form owners in a shadow tree	FAIL
+dom/nodes/moveBefore/form-associated-custom-element-reset.html	Moving an ancestor of an ID match across a shadow boundary updates custom control form owners in both trees	FAIL
+dom/nodes/moveBefore/form-associated-custom-element-reset.html	Moving a custom control without an ID across a shadow boundary resets its form owner	FAIL
 dom/nodes/moveBefore/form-owner-after-move.html	(harness)	OK
 dom/nodes/moveBefore/form-owner-after-move.html	Moving an input into a form associates it with the form	FAIL
 dom/nodes/moveBefore/form-owner-after-move.html	Moving an input out of a form disassociates it	FAIL
@@ -6184,7 +6188,9 @@ dom/nodes/moveBefore/moveBefore-scroll-offset-preserve.html	moveBefore() preserv
 dom/nodes/moveBefore/moveBefore-scroll-offset-preserve.html	moveBefore() preserves scroll offset of descendant scroller inside moved wrapper	FAIL
 dom/nodes/moveBefore/moveBefore-selector-matching.html	(harness)	OK
 dom/nodes/moveBefore/moveBefore-selector-matching.html	moveBefore() should invalidate target when descendant selector changes	FAIL
-dom/nodes/moveBefore/moveBefore-shadow-boundary-id-change.html	(harness)	ERROR
+dom/nodes/moveBefore/moveBefore-shadow-boundary-id-change.html	(harness)	OK
+dom/nodes/moveBefore/moveBefore-shadow-boundary-id-change.html	Changing the id of an element moved into a shadow root only updates the shadow root's id map	FAIL
+dom/nodes/moveBefore/moveBefore-shadow-boundary-id-change.html	Changing the id of an element moved out of a shadow root updates the document's id and name maps	FAIL
 dom/nodes/moveBefore/moveBefore-shadow-host-id-map.html	(harness)	OK
 dom/nodes/moveBefore/moveBefore-shadow-host-id-map.html	moveBefore() of a shadow host leaves the id map of its shadow tree alone	FAIL
 dom/nodes/moveBefore/moveBefore-shadow-host-id-map.html	moveBefore() of an ancestor of a shadow host leaves the id map of its shadow tree alone	FAIL
@@ -6200,8 +6206,8 @@ dom/nodes/moveBefore/moveBefore-shadow-root.html	moveBefore() of a subtree acros
 dom/nodes/moveBefore/moveBefore-shadow-root.html	moveBefore() of <slot> within the same shadow tree preserves state on the slot, fallback content, and assigned nodes	FAIL
 dom/nodes/moveBefore/moveBefore-size-query.html	(harness)	OK
 dom/nodes/moveBefore/moveBefore-size-query.html	moveBefore() between different size containers invalidates target	FAIL
-dom/nodes/moveBefore/moveBefore-source-in-picture.html	(harness)	OK
-dom/nodes/moveBefore/moveBefore-source-in-picture.html	moveBefore() of <source> and <img> with <picture> defers source selection until post-move	FAIL
+dom/nodes/moveBefore/moveBefore-source-in-picture.html	(harness)	TIMEOUT
+dom/nodes/moveBefore/moveBefore-source-in-picture.html	moveBefore() of <source> and <img> with <picture> defers source selection until post-move	TIMEOUT
 dom/nodes/moveBefore/moveBefore-style-roots.html	(harness)	OK
 dom/nodes/moveBefore/moveBefore-style-roots.html	moveBefore() of StyleInvalidationRoot clears old parent invalidation bits	FAIL
 dom/nodes/moveBefore/moveBefore-style-roots.html	moveBefore() of StyleRecalcRoot into visible container updates recalc root	FAIL
@@ -6232,7 +6238,11 @@ dom/nodes/moveBefore/select-option-optgroup.html	(harness)	OK
 dom/nodes/moveBefore/select-option-optgroup.html	Option selectedness is updated on option and optgroup DOM moves	FAIL
 dom/nodes/moveBefore/select-option-optgroup.html	Selected index is updated when an option moves within the same select	FAIL
 dom/nodes/moveBefore/selection-preserve.html	(harness)	ERROR
-dom/nodes/moveBefore/slotchange-events.html	(harness)	ERROR
+dom/nodes/moveBefore/slotchange-events.html	(harness)	OK
+dom/nodes/moveBefore/slotchange-events.html	Moving default content into a slot fires 'slotchange' event	FAIL
+dom/nodes/moveBefore/slotchange-events.html	Moving default content out of a slot fires 'slotchange' event	FAIL
+dom/nodes/moveBefore/slotchange-events.html	Moving a slottable into and out out of a custom element fires 'slotchange' event	FAIL
+dom/nodes/moveBefore/slotchange-events.html	Moving a slot runs the assign slottables algorithm	FAIL
 dom/nodes/moveBefore/style-applies.html	(harness)	OK
 dom/nodes/moveBefore/style-applies.html	Moving a style inside the document should not affect whether it's applied	FAIL
 dom/nodes/moveBefore/stylesheet-cascade-order.html	(harness)	TIMEOUT
@@ -7302,7 +7312,7 @@ dom/traversal/TreeWalker-currentNode.html	Test how we handle the case when the t
 dom/traversal/TreeWalker-nextNode-detached-currentNode.window.js	(harness)	OK
 dom/traversal/TreeWalker-nextNode-detached-currentNode.window.js	nextNode() returns null when currentNode is a detached element with no descendants and whatToShow does not match it	PASS
 dom/traversal/TreeWalker-nextNode-detached-currentNode.window.js	nextNode() returns null after exhausting a detached subtree	PASS
-dom/traversal/TreeWalker-nextNode-detached-currentNode.window.js	nextNode() terminates when iterating over template.content not under the walker's root	FAIL
+dom/traversal/TreeWalker-nextNode-detached-currentNode.window.js	nextNode() terminates when iterating over template.content not under the walker's root	PASS
 dom/traversal/TreeWalker-previousNodeLastChildReject.html	(harness)	OK
 dom/traversal/TreeWalker-previousNodeLastChildReject.html	Test that previousNode properly respects the filter.	PASS
 dom/traversal/TreeWalker-previousSiblingLastChildSkip.html	(harness)	OK

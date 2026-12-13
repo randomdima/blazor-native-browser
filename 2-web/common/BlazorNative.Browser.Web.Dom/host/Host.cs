@@ -215,6 +215,10 @@ public static class Host
         throw JsException.TypeError("Illegal invocation: the receiver is not a Window");
     }
 
+    /// <summary>The interface of an HTML element of <paramref name="localName"/> (webref's element table): HTMLElement for a custom element name, HTMLUnknownElement for an unknown one.</summary>
+    public static int ElementInterfaceOf(DomRealm dom, string localName)
+        => Bindings.HtmlElements.TryGetValue(localName, out int id) ? id : CustomElements.IsValidName(localName) ? InterfaceIds.HTMLElement : InterfaceIds.HTMLUnknownElement;
+
     /// <summary>Where a [Global] interface's members go: the global object of a realm whose global it is, else <paramref name="proto"/>.</summary>
     public static JsObject GlobalTarget(DomRealm dom, int id, JsObject proto)
         => id == (dom.IsWorker ? InterfaceIds.DedicatedWorkerGlobalScope : InterfaceIds.Window) ? dom.Global : proto;

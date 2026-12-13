@@ -422,13 +422,9 @@ public sealed class NativeContentAreas : IContentAreas, IDisposable
         if (!_open.Remove(native))
             return;
         native.Dispose();
+        // Blazor Native forgets a removed frame's view itself (its WE7), so a closed tab's documents go with its frames.
         foreach (Element frame in _frames.Where(f => f.Value == native).Select(f => f.Key).ToList())
-        {
             _frames.Remove(frame);
-            // The engine keeps a frame's view after its element left the page (it forgets only on Close): a closed tab's
-            // frames, the one shown and those of earlier activations, would hold its documents and realms.
-            Frames?.Close(frame);
-        }
     }
 
     /// <summary>A new source for <paramref name="area"/>'s next document.</summary>

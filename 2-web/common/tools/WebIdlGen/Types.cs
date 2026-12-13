@@ -78,9 +78,8 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             return null;
         if (t.Generic == "record")
             return Unsupported(t.Sub[1]);
-        if (t.Generic == "ObservableArray")
-            return $"{t.Generic}<>";
-        if (t.Generic is "sequence" or "FrozenArray")
+        // ObservableArray<T> (adoptedStyleSheets) as a sequence: read as a new array, set whole; in-place edits are not seen (Tech-Debt W26).
+        if (t.Generic is "sequence" or "FrozenArray" or "ObservableArray")
             return Unsupported(t.Sub[0]);
         if (t.Name is "any" or "object" or "undefined" or "boolean" or "DOMString" or "USVString" or "ByteString" or "CSSOMString" || IsNumeric(t.Name) || BufferClr(t.Name) != null)
             return null;
@@ -127,7 +126,7 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             return UnionType(t);
         if (t.Generic == "Promise")
             return "JsValue";
-        if (t.Generic is "sequence" or "FrozenArray")
+        if (t.Generic is "sequence" or "FrozenArray" or "ObservableArray")
             return ClrType(t.Sub[0]) + "[]";
         if (t.Generic == "record")
             return $"KeyValuePair<string, {ClrType(t.Sub[1])}>[]";
@@ -190,10 +189,10 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
     {
         if (t.Generic == "Promise")
             return v;
-        if (t.Generic is "sequence" or "FrozenArray")
-            return $"Idl.ToSequence(dom, {v}, static (dom, x) => {Convert(t.Sub[0], "x", where)}, \"{where}\")";
+        if (t.Generic is "sequence" or "FrozenArray" or "ObservableArray")
+            return $"Idl.ToSequence(dom, {v}, (dom, x) => {Convert(t.Sub[0], "x", where)}, \"{where}\")";
         if (t.Generic == "record")
-            return $"Idl.ToRecord(dom, {v}, static (dom, x) => {Convert(t.Sub[0], "x", where)}, static (dom, x) => {Convert(t.Sub[1], "x", where)}, \"{where}\")";
+            return $"Idl.ToRecord(dom, {v}, (dom, x) => {Convert(t.Sub[0], "x", where)}, (dom, x) => {Convert(t.Sub[1], "x", where)}, \"{where}\")";
         if (BufferClr(t.Name) is { } bufferType)
             return $"Idl.ToBuffer<{bufferType}>({v}, \"{t.Name}\", \"{where}\")";
         bool enforce = t.Has("EnforceRange"), clamp = t.Has("Clamp");
@@ -239,7 +238,7 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
             return $"{UnionType(t)}.ToJs(dom, {e})";
         if (t.Generic == "Promise")
             return e;
-        if (t.Generic is "sequence" or "FrozenArray")
+        if (t.Generic is "sequence" or "FrozenArray" or "ObservableArray")
             return $"Idl.FromSequence(dom, {e}, static (dom, x) => {ToJs(t.Sub[0], "x")})";
         if (t.Generic == "record")
             return $"Idl.FromRecord(dom, {e}, static (dom, x) => {ToJs(t.Sub[1], "x")})";

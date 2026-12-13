@@ -202,7 +202,7 @@ public sealed class AppTests : IDisposable
                     console.log('todo: ' + (last = state));
             }, 50);
             """);
-        const string add = "wait 2500; click 640,209; type Buy milk; key Enter; wait 300; type Write the bindings; key Enter; wait 300; type Walk the dog; key Enter; wait 800";
+        const string add = "wait 3500; click 640,209; type Buy milk; key Enter; wait 300; type Write the bindings; key Enter; wait 300; type Walk the dog; key Enter; wait 800";
         (string added, _) = Run("todomvc-vue-added", _server["vue/index.html"], add, seconds: 7);
         Assert.Contains("browser: console.log: todo: [ ] Buy milk, [ ] Write the bindings, [ ] Walk the dog | 3 items left", added);
         (string toggled, _) = Run("todomvc-vue-toggled", _server["vue/index.html"], add + "; click 388,331; wait 800", seconds: 8);

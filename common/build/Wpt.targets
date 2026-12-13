@@ -15,9 +15,9 @@
     <WptCommit>3d7a5a5ccb0373abe7072dab20be08072ac99753</WptCommit>
     <WptRepository>https://github.com/web-platform-tests/wpt.git</WptRepository>
     <!-- No-cone sparse patterns: testharness.js, the licence, and every subset's directories. -->
-    <WptPaths>/LICENSE.md /resources/testharness.js /html/webappapis/ /dom/ /common/ /html/semantics/forms/ /html/browsers/history/ /html/browsers/browsing-the-web/scroll-to-fragid/ /url/ /fetch/api/ /fetch/resources/ /xhr/ /encoding/ /webstorage/ /workers/ /webmessaging/</WptPaths>
+    <WptPaths>/LICENSE.md /resources/testharness.js /html/webappapis/ /dom/ /common/ /html/semantics/forms/ /html/browsers/history/ /html/browsers/browsing-the-web/scroll-to-fragid/ /url/ /fetch/api/ /fetch/resources/ /xhr/ /encoding/ /webstorage/ /workers/ /webmessaging/ /custom-elements/ /shadow-dom/</WptPaths>
     <WptDir>$(BuildDir)deps/wpt/</WptDir>
-    <WptGateSubsets>wp1;dom;events;forms;history;url;fetch;xhr;encoding;webstorage;workers;webmessaging;mutationobserver</WptGateSubsets>
+    <WptGateSubsets>wp1;dom;events;forms;history;url;fetch;xhr;encoding;webstorage;workers;webmessaging;mutationobserver;custom-elements;shadow-dom</WptGateSubsets>
     <WptSubset Condition="'$(WptSubset)' == ''">$(WptGateSubsets)</WptSubset>
     <_WptSubsets>$(MSBuildThisFileDirectory)../tests/Wpt/subsets/</_WptSubsets>
     <_WptBaselines>$(MSBuildThisFileDirectory)../tests/Wpt/baselines/</_WptBaselines>

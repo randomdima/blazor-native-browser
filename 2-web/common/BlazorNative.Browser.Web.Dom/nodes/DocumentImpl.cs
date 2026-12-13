@@ -90,7 +90,10 @@ public static partial class DocumentImpl
             throw DomError.InvalidCharacter(dom, $"'{localName}' is not a valid element name.");
         if (dom.StateOf(self).IsHtml)
             localName = Ascii.Lower(localName);
-        return self.CreateElement(localName, ElementNamespace.Html);
+        Element element = self.CreateElement(localName, ElementNamespace.Html);
+        if (options.Which == 1 && options.V1.Is is { } isValue)
+            element.SetAttribute("is", isValue);
+        return CustomElements.Created(dom, element);
     }
 
     public static Element createElementNS(DomRealm dom, Document self, string ns, string qualifiedName, Union_DOMString_or_ElementCreationOptions options)

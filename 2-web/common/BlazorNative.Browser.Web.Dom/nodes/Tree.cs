@@ -117,6 +117,17 @@ public static class Tree
     /// <summary>"Insert" (§4.2.3): <paramref name="node"/>, or a fragment's children, before <paramref name="reference"/> (null: last), its records queued.</summary>
     public static void Insert(ParentNode parent, Node node, Node reference)
     {
+        Node[] inserted = node is DocumentFragment fragment ? Children(fragment) : null;
+        InsertObserved(parent, node, reference);
+        foreach (Node n in inserted ?? [node])
+        {
+            Shadows.Changed(n);
+            CustomElements.Inserted(n);
+        }
+    }
+
+    private static void InsertObserved(ParentNode parent, Node node, Node reference)
+    {
         if (Mutations.Active)
         {
             Node[] added = Leaving(node);
@@ -168,7 +179,10 @@ public static class Tree
             Mutations.Removing(child, parent);
             Mutations.ChildList(parent, [], [child], child.PreviousSibling, child.NextSibling);
         }
+        List<Element> leaving = CustomElements.Leaving(child);
         parent.RemoveChild(child);
+        Shadows.Removed(parent, child);
+        CustomElements.Removed(leaving);
     }
 
     /// <summary>"Replace" (§4.2.3).</summary>
@@ -188,9 +202,18 @@ public static class Tree
             Node[] added = child == node ? [node] : Leaving(node);
             Mutations.ChildList(p, added, removed, previous, reference);
         }
+        List<Element> leaving = child != node ? CustomElements.Leaving(child) : null;
+        Node[] inserted = node is DocumentFragment fragment ? Children(fragment) : [node];
         if (child != node)
             p.RemoveChild(child);
         p.InsertBefore(node, reference);
+        Shadows.Removed(p, child);
+        CustomElements.Removed(leaving);
+        foreach (Node n in inserted)
+        {
+            Shadows.Changed(n);
+            CustomElements.Inserted(n);
+        }
         return child;
     }
 
@@ -215,10 +238,26 @@ public static class Tree
             Node[] added = node == null ? [] : node.Parent == parent ? [node] : Leaving(node);
             Mutations.ChildList(parent, added, removed, null, null);
         }
+        List<Element> leaving = null;
+        for (Node c = parent.FirstChild; c != null; c = c.NextSibling)
+        {
+            if (CustomElements.Leaving(c) is { } some)
+                (leaving ??= new List<Element>()).AddRange(some);
+        }
+        Node[] inserted = node is DocumentFragment fragment ? Children(fragment) : node == null ? [] : [node];
+        bool hadChildren = parent.FirstChild != null;
         while (parent.FirstChild != null)
             parent.RemoveChild(parent.FirstChild);
         if (node != null)
             parent.InsertBefore(node, null);
+        if (hadChildren)
+            Shadows.Replaced(parent);
+        CustomElements.Removed(leaving);
+        foreach (Node n in inserted)
+        {
+            Shadows.Changed(n);
+            CustomElements.Inserted(n);
+        }
     }
 
     /// <summary>"Convert nodes into a node" (§4.2.6): strings become text, several nodes a fragment.</summary>

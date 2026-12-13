@@ -542,7 +542,14 @@ html/semantics/forms/constraints/using-form-attribute.html	(harness)	OK
 html/semantics/forms/constraints/using-form-attribute.html	Forms outside the form element that use the form="" attribute still get validated	PASS
 html/semantics/forms/form-control-infrastructure/association.window.js	(harness)	OK
 html/semantics/forms/form-control-infrastructure/association.window.js	Ensure input and form get associated when not in a document	PASS
-html/semantics/forms/form-control-infrastructure/form-attribute-tree-mutations.html	(harness)	ERROR
+html/semantics/forms/form-control-infrastructure/form-attribute-tree-mutations.html	(harness)	OK
+html/semantics/forms/form-control-infrastructure/form-attribute-tree-mutations.html	Removing a form's ancestor resets form owners in both resulting trees	FAIL
+html/semantics/forms/form-control-infrastructure/form-attribute-tree-mutations.html	Removing a form's ancestor from a shadow tree resets form owners in both resulting trees	FAIL
+html/semantics/forms/form-control-infrastructure/form-attribute-tree-mutations.html	Inserting and removing a non-form ID match updates form owners in a shadow tree	FAIL
+html/semantics/forms/form-control-infrastructure/form-attribute-tree-mutations.html	A custom control's form attribute follows shadow-host connectivity and target-form insertion/removal	FAIL
+html/semantics/forms/form-control-infrastructure/form-attribute-tree-mutations.html	Disconnecting an unassociated input with a form attribute falls back to its ancestor form without an ID	FAIL
+html/semantics/forms/form-control-infrastructure/form-attribute-tree-mutations.html	Disconnecting an unassociated input with a form attribute falls back to its ancestor form with an unrelated ID	FAIL
+html/semantics/forms/form-control-infrastructure/form-attribute-tree-mutations.html	Disconnecting an unassociated custom control with a form attribute falls back to its ancestor form without an ID	FAIL
 html/semantics/forms/form-control-infrastructure/form-named-items-non-descendant.html	(harness)	OK
 html/semantics/forms/form-control-infrastructure/form-named-items-non-descendant.html	Elements the parser associates with a form that isn't their ancestor are added to the form's named items after a lookup	FAIL
 html/semantics/forms/form-control-infrastructure/form-named-items-non-descendant.html	Inserting an input associated with a form via the form attribute after a lookup adds it to the form's named items	PASS
@@ -692,14 +699,14 @@ html/semantics/forms/form-control-infrastructure/parser-reparented-open-element.
 html/semantics/forms/form-submission-0/FormDataEvent.window.js	(harness)	OK
 html/semantics/forms/form-submission-0/FormDataEvent.window.js	Failing FormDataEvent constructor	FAIL
 html/semantics/forms/form-submission-0/FormDataEvent.window.js	Successful FormDataEvent constructor	FAIL
-html/semantics/forms/form-submission-0/SubmitEvent.window.js	(harness)	OK
+html/semantics/forms/form-submission-0/SubmitEvent.window.js	(harness)	TIMEOUT
 html/semantics/forms/form-submission-0/SubmitEvent.window.js	Failing SubmitEvent constructor	PASS
 html/semantics/forms/form-submission-0/SubmitEvent.window.js	Successful SubmitEvent constructor	PASS
 html/semantics/forms/form-submission-0/SubmitEvent.window.js	Successful SubmitEvent constructor; null/undefined submitter	PASS
 html/semantics/forms/form-submission-0/SubmitEvent.window.js	Successful SubmitEvent constructor; null/undefined dictionary	PASS
 html/semantics/forms/form-submission-0/SubmitEvent.window.js	Successful SubmitEvent constructor; empty dictionary	PASS
 html/semantics/forms/form-submission-0/SubmitEvent.window.js	Successful SubmitEvent constructor; missing dictionary	PASS
-html/semantics/forms/form-submission-0/SubmitEvent.window.js	SubmitEvent.submitter remains set after dispatch in a shadow tree	FAIL
+html/semantics/forms/form-submission-0/SubmitEvent.window.js	SubmitEvent.submitter remains set after dispatch in a shadow tree	TIMEOUT
 html/semantics/forms/form-submission-0/action-encoding.html	(harness)	OK
 html/semantics/forms/form-submission-0/action-encoding.html	Encoding of form action URL	FAIL
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	(harness)	TIMEOUT
@@ -1817,7 +1824,13 @@ html/semantics/forms/the-button-element/button-type.html	a button's type should 
 html/semantics/forms/the-button-element/button-type.html	removing a button's type should make it return to auto state	PASS
 html/semantics/forms/the-button-element/button-type.html	a button in auto state with a command or commandfor attribute should return button type	FAIL
 html/semantics/forms/the-button-element/button-type.html	a button in auto state with a select element parent should return button type	FAIL
-html/semantics/forms/the-button-element/button-untrusted-key-event.html	(harness)	TIMEOUT
+html/semantics/forms/the-button-element/button-untrusted-key-event.html	(harness)	OK
+html/semantics/forms/the-button-element/button-untrusted-key-event.html	Dispatching untrusted keypress events to submit button should not cause click event	PASS
+html/semantics/forms/the-button-element/button-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to submit button should not cause click event	PASS
+html/semantics/forms/the-button-element/button-untrusted-key-event.html	Dispatching untrusted keypress events to reset button should not cause click event	PASS
+html/semantics/forms/the-button-element/button-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to reset button should not cause click event	PASS
+html/semantics/forms/the-button-element/button-untrusted-key-event.html	Dispatching untrusted keypress events to button button should not cause click event	PASS
+html/semantics/forms/the-button-element/button-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to button button should not cause click event	PASS
 html/semantics/forms/the-button-element/button-validation.html	(harness)	OK
 html/semantics/forms/the-button-element/button-validation.html	missing type attribute	PASS
 html/semantics/forms/the-button-element/button-validation.html	submit type attribute	PASS
@@ -2140,7 +2153,75 @@ html/semantics/forms/the-input-element/clone.html	Datetime (local) field must re
 html/semantics/forms/the-input-element/clone.html	Number field must retain changed value.	PASS
 html/semantics/forms/the-input-element/clone.html	Range control must retain changed value.	PASS
 html/semantics/forms/the-input-element/clone.html	Color picker must retain changed value.	PASS
-html/semantics/forms/the-input-element/cloning-steps.html	(harness)	TIMEOUT
+html/semantics/forms/the-input-element/cloning-steps.html	(harness)	OK
+html/semantics/forms/the-input-element/cloning-steps.html	input element's value should be cloned	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input element's dirty value flag should be cloned, so setAttribute doesn't affect the cloned input's value	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=button] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=button] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=button] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=checkbox] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=checkbox] element's checkedness should be cloned	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=checkbox] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=color] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=color] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=color] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=date] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=date] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=date] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=datetime-local] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=datetime-local] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=datetime-local] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=email] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=email] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=email] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=file] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=file] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=file] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=hidden] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=hidden] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=hidden] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=image] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=image] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=image] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=month] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=month] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=month] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=number] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=number] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=number] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=password] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=password] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=password] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=radio] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=radio] element's checkedness should be cloned	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=radio] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=range] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=range] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=range] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=reset] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=reset] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=reset] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=search] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=search] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=search] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=submit] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=submit] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=submit] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=tel] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=tel] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=tel] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=text] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=text] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=text] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=time] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=time] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=time] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=url] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=url] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=url] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=week] element's indeterminateness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=week] element's checkedness should be cloned	FAIL
+html/semantics/forms/the-input-element/cloning-steps.html	input[type=week] element's dirty checkedness should be cloned, so setAttribute doesn't affect the cloned input's checkedness	PASS
 html/semantics/forms/the-input-element/color-attributes.window.js	(harness)	OK
 html/semantics/forms/the-input-element/color-attributes.window.js	<input type=color>: alpha attribute	PASS
 html/semantics/forms/the-input-element/color-attributes.window.js	<input type=color>: colorspace attribute	FAIL
@@ -2327,8 +2408,89 @@ html/semantics/forms/the-input-element/files.html	files for input type=button	FA
 html/semantics/forms/the-input-element/files.html	files for input type=file	FAIL
 html/semantics/forms/the-input-element/files.html	setting <input type=file>.files	FAIL
 html/semantics/forms/the-input-element/files.html	setting <input type=file>.files from DataTransfer	FAIL
-html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	(harness)	TIMEOUT
-html/semantics/forms/the-input-element/focus-dynamic-type-change.html	(harness)	TIMEOUT
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	(harness)	OK
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	Document is loaded and focused before blur tests	PASS
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	button -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> button true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	button -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> button false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	checkbox -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> checkbox true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	checkbox -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> checkbox false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	color -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> color true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	color -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> color false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	date -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> date true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	date -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> date false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	datetime-local -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> datetime-local true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	datetime-local -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> datetime-local false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	email -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> email true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	email -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> email false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	file -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> file true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	file -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> file false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	image -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> image true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	image -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> image false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	month -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> month true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	month -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> month false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	number -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> number true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	number -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> number false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	password -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> password true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	password -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> password false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	radio -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> radio true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	radio -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> radio false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	range -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> range true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	range -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> range false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	reset -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> reset true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	reset -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> reset false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	search -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> search true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	search -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> search false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	submit -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> submit true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	submit -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> submit false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	tel -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> tel true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	tel -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> tel false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	time -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> time true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	time -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> time false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	url -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> url true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	url -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> url false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	week -> text true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> week true	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	week -> text false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> week false	FAIL
+html/semantics/forms/the-input-element/focus-dynamic-type-change.html	(harness)	ERROR
 html/semantics/forms/the-input-element/hidden-charset-case-sensitive.html	(harness)	TIMEOUT
 html/semantics/forms/the-input-element/hidden-charset-case-sensitive.html	keyword _charset_	TIMEOUT
 html/semantics/forms/the-input-element/hidden.html	(harness)	OK
@@ -2526,7 +2688,51 @@ html/semantics/forms/the-input-element/input-type-checkbox.html	a checkbox has a
 html/semantics/forms/the-input-element/input-type-checkbox.html	on setting, a checkbox's indeterminate state must be set to the new value and returns the last value it was set to	PASS
 html/semantics/forms/the-input-element/input-type-checkbox.html	default/on: on getting, if the element has a value attribute, it must return that attribute's value; otherwise, it must return the string 'on'	PASS
 html/semantics/forms/the-input-element/input-type-checkbox.html	on getting, if the element has a value attribute, it must return that attribute's value	PASS
-html/semantics/forms/the-input-element/input-untrusted-key-event.html	(harness)	TIMEOUT
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	(harness)	OK
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input button should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input button should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input checkbox should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input checkbox should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input color should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input color should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input date should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input date should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input datetime-local should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input datetime-local should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input email should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input email should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input file should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input file should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input hidden should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input hidden should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input image should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input image should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input month should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input month should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input number should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input number should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input password should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input password should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input radio should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input radio should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input range should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input range should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input reset should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input reset should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input search should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input search should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input submit should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input submit should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input tel should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input tel should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input text should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input text should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input time should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input time should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input url should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input url should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keypress events to input week should not cause submission, click, change, input, or focus events	PASS
+html/semantics/forms/the-input-element/input-untrusted-key-event.html	Dispatching untrusted keyup/keydown events to input week should not cause submission, click, change, input, or focus events	PASS
 html/semantics/forms/the-input-element/input-validationmessage.html	(harness)	OK
 html/semantics/forms/the-input-element/input-validationmessage.html	Forms	PASS
 html/semantics/forms/the-input-element/input-validity.html	(harness)	OK
@@ -2772,7 +2978,7 @@ html/semantics/forms/the-input-element/radio-disconnected-group-owner.html	(harn
 html/semantics/forms/the-input-element/radio-disconnected-group-owner.html	Removed elements are moved into separate radio groups.	FAIL
 html/semantics/forms/the-input-element/radio-disconnected-group-owner.html	Disconnected radio buttons should be contained by their tree root.	PASS
 html/semantics/forms/the-input-element/radio-disconnected-group-owner.html	Disconnected radio buttons can serve as radio group containers.	FAIL
-html/semantics/forms/the-input-element/radio-disconnected-group-owner.html	Shadow roots in disconnected trees can serve as radio group containers.	FAIL
+html/semantics/forms/the-input-element/radio-disconnected-group-owner.html	Shadow roots in disconnected trees can serve as radio group containers.	PASS
 html/semantics/forms/the-input-element/radio-disconnected-group-owner.html	Non-HTML elements in disconnected trees can serve as radio group containers.	FAIL
 html/semantics/forms/the-input-element/radio-disconnected-group-owner.html	Disconnected document fragments can serve as radio group containers.	FAIL
 html/semantics/forms/the-input-element/radio-disconnected-group-owner.html	Appending input radio input into a disconnect tree don't update the other radio inputs in the same radio group.	PASS
@@ -3920,7 +4126,8 @@ html/semantics/forms/the-select-element/customizable-select-listbox/selectedcont
 html/semantics/forms/the-select-element/customizable-select-multiple-popup/select-multiple-popup-keyboard-behavior.tentative.html	(harness)	ERROR
 html/semantics/forms/the-select-element/customizable-select-multiple-popup/select-multiple-popup-mouse-behavior.tentative.html	(harness)	ERROR
 html/semantics/forms/the-select-element/customizable-select-multiple-popup/select-multiple-validity-invalidation.tentative.html	(harness)	ERROR
-html/semantics/forms/the-select-element/customizable-select-multiple-popup/selectedcontent-multiple-custom-element-registry.html	(harness)	ERROR
+html/semantics/forms/the-select-element/customizable-select-multiple-popup/selectedcontent-multiple-custom-element-registry.html	(harness)	OK
+html/semantics/forms/the-select-element/customizable-select-multiple-popup/selectedcontent-multiple-custom-element-registry.html	Cloning options into selectedcontent keeps the null custom element registry of a descendant	FAIL
 html/semantics/forms/the-select-element/customizable-select-multiple-popup/selectedcontent-multiple-parsing.html	(harness)	ERROR
 html/semantics/forms/the-select-element/customizable-select-multiple-popup/selectedcontent-multiple-restore.optional.html	(harness)	ERROR
 html/semantics/forms/the-select-element/customizable-select-multiple-popup/selectedcontent-multiple-updates.html	(harness)	OK
@@ -4116,9 +4323,19 @@ html/semantics/forms/the-select-element/customizable-select/selectedcontent-attr
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-attribute-change.html	Removing a select's multiple attribute updates selectedcontent when selectedness does not change.	FAIL
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-cloned-option-is-not-an-option.tentative.html	(harness)	OK
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-cloned-option-is-not-an-option.tentative.html	An option cloned into a selectedcontent element is not in the select's list of options	FAIL
-html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-reactions.html	(harness)	ERROR
-html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-registry.html	(harness)	ERROR
-html/semantics/forms/the-select-element/customizable-select/selectedcontent-does-not-clone-omitted-subtrees.html	(harness)	ERROR
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-reactions.html	(harness)	OK
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-reactions.html	The parser's clone of a custom element is upgraded and connected before the next script runs	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-reactions.html	selectedIndex runs the reactions of the new and the old clone before returning	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-reactions.html	setAttribute() of selected runs the reactions of the new and the old clone before returning	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-reactions.html	reset() runs the reactions of the new and the old clone before returning	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-reactions.html	Removing the selected option updates selectedcontent and runs the clones' reactions after remove() returns	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-reactions.html	Changing the selection from a clone's connectedCallback runs the nested reactions before the nested call returns	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-registry.html	(harness)	OK
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-custom-element-registry.html	Cloning an option into selectedcontent keeps the null custom element registry of a descendant	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-does-not-clone-omitted-subtrees.html	(harness)	OK
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-does-not-clone-omitted-subtrees.html	Cloning an option into selectedcontent does not clone the contents of omitted elements	PASS
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-does-not-clone-omitted-subtrees.html	Cloning an option into selectedcontent does not clone the contents of omitted elements in a shadow tree	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-does-not-clone-omitted-subtrees.html	Selecting an option does not clone the contents of its omitted elements into selectedcontent	PASS
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-insertion-removal.html	(harness)	OK
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-insertion-removal.html	Selectedcontent element removal steps.	PASS
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-insertion-removal.html	Selectedcontent element insertion steps.	FAIL
@@ -4310,9 +4527,9 @@ html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selecte
 html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selectedIndex setter of a select sets the dirtiness of the option it selects when that option is already selected	FAIL
 html/semantics/forms/the-select-element/select-setter-dirtiness.html	The value setter of a select sets the dirtiness of the option it selects when that option is already selected	FAIL
 html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selected setter of an option in a select sets its dirtiness when the option is already selected	FAIL
-html/semantics/forms/the-select-element/select-size-reentrant-blur.tentative.html	(harness)	ERROR
+html/semantics/forms/the-select-element/select-size-reentrant-blur.tentative.html	(harness)	OK
 html/semantics/forms/the-select-element/select-size-reentrant-blur.tentative.html	Changing size of a disabled <select> in an open <dialog> does not fire blur or duplicate layout boxes	FAIL
-html/semantics/forms/the-select-element/select-size-reentrant-blur.tentative.html	Changing size of a focused <select> does not fire blur	NOTRUN
+html/semantics/forms/the-select-element/select-size-reentrant-blur.tentative.html	Changing size of a focused <select> does not fire blur	PASS
 html/semantics/forms/the-select-element/select-tab-navigation.tentative.html	(harness)	ERROR
 html/semantics/forms/the-select-element/select-user-selection-dirtiness.html	(harness)	ERROR
 html/semantics/forms/the-select-element/select-validity-attributes.html	(harness)	OK

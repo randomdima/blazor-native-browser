@@ -1,0 +1,3 @@
+# WP6's custom elements tests (Browser-Plan WP6): definition, upgrades, reactions, the HTML element constructors.
+# Form-associated elements, ElementInternals, scoped registries and customizable selects are not built (Tech-Debt W26).
+custom-elements/

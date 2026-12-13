@@ -1,0 +1,960 @@
+# web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
+# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+shadow-dom/Document-caretPositionFromPoint-input-type-change.tentative.html	(harness)	OK
+shadow-dom/Document-caretPositionFromPoint-input-type-change.tentative.html	offsetNode stays the input when the input type changes	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	(harness)	OK
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() throws when called without the correct parameters	PASS
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location pointing to an input element which is the offsetNode.	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location pointing to a textarea element which is the offsetNode.	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() for a point after a forced break should return a CaretPosition at the specified location pointing to a textarea element which is the offsetNode.	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location pointing to a closed shadow tree when the shadow tree is specified as an argument	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location when the non-intersecting shadow tree is specified as an argument	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location pointing to an input element when the shadow tree is specified as an argument.	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location pointing to the input element's shadow host's parent when the shadow tree is not specified as an argument.	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location pointing to the shadow host's parent when the shadow tree is not specified as an argument	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location pointing to the outer shadow host's parent when the point is in an inner shadow tree and no shadow tree is specified as an argument	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location pointing to the inner shadow tree when the point is in an inner shadow tree and the inner shadow tree is specified as an argument	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location pointing to the outer shadow tree when the point is in an inner shadow tree and the outer shadow tree is specified as an argument	FAIL
+shadow-dom/Document-caretPositionFromPoint.tentative.html	document.caretPositionFromPoint() should return a CaretPosition at the specified location pointing to the inner shadow tree when the point is in an inner shadow tree and the inner shadow tree and the outer shadow tree are specified as an argument	FAIL
+shadow-dom/Document-prototype-adoptNode.html	(harness)	OK
+shadow-dom/Document-prototype-adoptNode.html	adoptNode on a shadow root in open mode must throw a HierarchyRequestError	FAIL
+shadow-dom/Document-prototype-adoptNode.html	adoptNode on a shadow root in closed mode must throw a HierarchyRequestError	FAIL
+shadow-dom/Document-prototype-currentScript.html	(harness)	TIMEOUT
+shadow-dom/Document-prototype-currentScript.html	document.currentScript must not to be set to a script element in a shadow tree in open mode	PASS
+shadow-dom/Document-prototype-currentScript.html	document.currentScript must not to be set to a script element in a shadow tree in closed mode	PASS
+shadow-dom/Document-prototype-currentScript.html	document.currentScript must be set to a script element that loads an external script in a document tree	TIMEOUT
+shadow-dom/Document-prototype-currentScript.html	document.currentScript must be set to a script element that loads an external script in a document tree (2)	NOTRUN
+shadow-dom/Document-prototype-currentScript.html	document.currentScript must not be set to a script element that loads an external script in an open shadow tree	NOTRUN
+shadow-dom/Document-prototype-currentScript.html	document.currentScript must not be set to a script element that loads an external script in a closed shadow tree	NOTRUN
+shadow-dom/Document-prototype-currentScript.html	document.currentScript must be set to a script element that loads an external script that was in an open shadow tree and then removed	NOTRUN
+shadow-dom/Document-prototype-currentScript.html	document.currentScript must be set to a script element that loads an external script that was in a closed shadow tree and then removed	NOTRUN
+shadow-dom/Document-prototype-importNode.html	(harness)	OK
+shadow-dom/Document-prototype-importNode.html	importNode on a shadow root in open mode must throw a NotSupportedError	FAIL
+shadow-dom/Document-prototype-importNode.html	importNode on a shadow root in closed mode must throw a NotSupportedError	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	(harness)	OK
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint and shadow.ElementFromPoint must return the shadow host of the hit-tested text node when the hit-tested text node is a direct child of the root and the host has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint and shadow.ElementFromPoint must return the shadow host of the hit-tested text node when the hit-tested text node is a direct child of the root and the host has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint and shadow.ElementFromPoint must return the shadow host of the hit-tested text node when the hit-tested text node is a direct child of the root and the host has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint and shadowRoot.elementFromPoint must return the shadow host when the hit-tested text node is assigned to a slot and the host has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint and shadowRoot.elementFromPoint must return the shadow host when the hit-tested text node is assigned to a slot and the host has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint and shadowRoot.elementFromPoint must return the shadow host when the hit-tested text node is assigned to a slot and the host has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint and shadowRoot.elementFromPoint must return the element assigned to a slot when hit-tested text node under an element is assigned to a slot in the shadow tree and the shadow host of the slot has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint and shadowRoot.elementFromPoint must return the element assigned to a slot when hit-tested text node under an element is assigned to a slot in the shadow tree and the shadow host of the slot has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint and shadowRoot.elementFromPoint must return the element assigned to a slot when hit-tested text node under an element is assigned to a slot in the shadow tree and the shadow host of the slot has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint must return the shadow host of the hit-tested element under a shadow root and shadowRoot.elementFromPoint must return the element parent of the hit-tested text node under the point when the shadow host has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint must return the shadow host of the hit-tested element under a shadow root and shadowRoot.elementFromPoint must return the element parent of the hit-tested text node under the point when the shadow host has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint must return the shadow host of the hit-tested element under a shadow root and shadowRoot.elementFromPoint must return the element parent of the hit-tested text node under the point when the shadow host has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint must return the shadow host and shadowRoot.elementFromPoint must return the slot parent of the fallback text when the hit-tested text node is a fallback content and the host has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint must return the shadow host and shadowRoot.elementFromPoint must return the slot parent of the fallback text when the hit-tested text node is a fallback content and the host has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint must return the shadow host and shadowRoot.elementFromPoint must return the slot parent of the fallback text when the hit-tested text node is a fallback content and the host has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint, shadowRoot.elementFromPoint, innerShadow.elementFromPoint must return a child element assigned to a slot when the hit-tested text node is assigned to a slot in the shadow tree of the child element and the outer shadow host has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint, shadowRoot.elementFromPoint, innerShadow.elementFromPoint must return a child element assigned to a slot when the hit-tested text node is assigned to a slot in the shadow tree of the child element and the outer shadow host has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint, shadowRoot.elementFromPoint, innerShadow.elementFromPoint must return a child element assigned to a slot when the hit-tested text node is assigned to a slot in the shadow tree of the child element and the outer shadow host has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint, shadowRoot.elementFromPoint, innerShadow.elementFromPoint must return a child element with its own shadow tree assigned to a slot when the hit-tested text node is its direct child and the outer shadow host has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint, shadowRoot.elementFromPoint, innerShadow.elementFromPoint must return a child element with its own shadow tree assigned to a slot when the hit-tested text node is its direct child and the outer shadow host has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint, shadowRoot.elementFromPoint, innerShadow.elementFromPoint must return a child element with its own shadow tree assigned to a slot when the hit-tested text node is its direct child and the outer shadow host has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint, shadowRoot.elementFromPoint must return a child element with its own shadow tree assigned to a slot when the hit-tested text node is a child of another element and innerShadow.elementFromPoint must return the parent element of the hit-tested text node under it when the outer shadow host has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint, shadowRoot.elementFromPoint must return a child element with its own shadow tree assigned to a slot when the hit-tested text node is a child of another element and innerShadow.elementFromPoint must return the parent element of the hit-tested text node under it when the outer shadow host has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementFromPoint, shadowRoot.elementFromPoint must return a child element with its own shadow tree assigned to a slot when the hit-tested text node is a child of another element and innerShadow.elementFromPoint must return the parent element of the hit-tested text node under it when the outer shadow host has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint and shadow.elementsFromPoint must return the shadow host and its ancestors of the hit-tested text node when the hit-tested text node is a direct child of the root and the host has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint and shadow.elementsFromPoint must return the shadow host and its ancestors of the hit-tested text node when the hit-tested text node is a direct child of the root and the host has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint and shadow.elementsFromPoint must return the shadow host and its ancestors of the hit-tested text node when the hit-tested text node is a direct child of the root and the host has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint and shadowRoot.elementsFromPoint must return the shadow host and its ancestors when the hit-tested text node is assigned to a slot and the host has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint and shadowRoot.elementsFromPoint must return the shadow host and its ancestors when the hit-tested text node is assigned to a slot and the host has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint and shadowRoot.elementsFromPoint must return the shadow host and its ancestors when the hit-tested text node is assigned to a slot and the host has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint and shadowRoot.elementsFromPoint must return the element assigned to a slot and its non-shadow ancestors when hit-tested text node under an element is assigned to a slot in the shadow tree and the shadow host of the slot has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint and shadowRoot.elementsFromPoint must return the element assigned to a slot and its non-shadow ancestors when hit-tested text node under an element is assigned to a slot in the shadow tree and the shadow host of the slot has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint and shadowRoot.elementsFromPoint must return the element assigned to a slot and its non-shadow ancestors when hit-tested text node under an element is assigned to a slot in the shadow tree and the shadow host of the slot has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint must return the shadow host and its ancestors of the hit-tested element under a shadow root andshadowRoot.elementsFromPoint must return the element parent and its non-shadow ancestors of the hit-tested text node under the point when the shadow host has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint must return the shadow host and its ancestors of the hit-tested element under a shadow root andshadowRoot.elementsFromPoint must return the element parent and its non-shadow ancestors of the hit-tested text node under the point when the shadow host has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint must return the shadow host and its ancestors of the hit-tested element under a shadow root andshadowRoot.elementsFromPoint must return the element parent and its non-shadow ancestors of the hit-tested text node under the point when the shadow host has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint must return the shadow host and its ancestors and shadowRoot.elementsFromPoint must return the slot parent of the fallback text and its non-shadow ancestors when the hit-tested text node is a fallback content and the host has display: inline	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint must return the shadow host and its ancestors and shadowRoot.elementsFromPoint must return the slot parent of the fallback text and its non-shadow ancestors when the hit-tested text node is a fallback content and the host has display: block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	document.elementsFromPoint must return the shadow host and its ancestors and shadowRoot.elementsFromPoint must return the slot parent of the fallback text and its non-shadow ancestors when the hit-tested text node is a fallback content and the host has display: inline-block	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	shadowRoot.elementsFromPoint must behave the same with document.elementsFromPoint regarding HTML element	FAIL
+shadow-dom/DocumentOrShadowRoot-prototype-elementFromPoint.html	elementsFromPoint should return all elements under a point, even when context object is not connected	FAIL
+shadow-dom/Element-interface-attachShadow-custom-element.html	(harness)	OK
+shadow-dom/Element-interface-attachShadow-custom-element.html	Element.attachShadow must create an instance of ShadowRoot for autonomous custom elements	PASS
+shadow-dom/Element-interface-attachShadow-custom-element.html	Element.attachShadow must create an instance of ShadowRoot for undefined autonomous custom elements	PASS
+shadow-dom/Element-interface-attachShadow-custom-element.html	Element.attachShadow for an autonomous custom element with disabledFeatures=["shadow"] should throw a NotSupportedError	PASS
+shadow-dom/Element-interface-attachShadow-custom-element.html	Element.attachShadow for a customized built-in element with disabledFeatures=["shadow"] should throw a NotSupportedError	PASS
+shadow-dom/Element-interface-attachShadow-custom-element.html	Element.attachShadow for a custom element with disabledFeatures=["SHADOW"] should not throw a NotSupportedError	PASS
+shadow-dom/Element-interface-attachShadow-custom-element.html	Element.attachShadow must throw a NotSupportedError for customized built-in elements	PASS
+shadow-dom/Element-interface-attachShadow.html	(harness)	ERROR
+shadow-dom/Element-interface-shadowRoot-attribute.html	(harness)	OK
+shadow-dom/Element-interface-shadowRoot-attribute.html	shadowRoot must be defined on Element prototype	PASS
+shadow-dom/Element-interface-shadowRoot-attribute.html	shadowRoot attribute must return the open shadow root associated with the element	PASS
+shadow-dom/Element-interface-shadowRoot-attribute.html	shadowRoot attribute must return null if the shadow root attached to the element is closed	PASS
+shadow-dom/Extensions-to-Event-Interface.html	(harness)	OK
+shadow-dom/Extensions-to-Event-Interface.html	composedPath() must return an empty array when the event has not been dispatched	PASS
+shadow-dom/Extensions-to-Event-Interface.html	composedPath() must return an empty array when the event is no longer dispatched	PASS
+shadow-dom/Extensions-to-Event-Interface.html	composed on EventInit must default to false	PASS
+shadow-dom/Extensions-to-Event-Interface.html	composed on EventInit must set the composed flag	PASS
+shadow-dom/Extensions-to-Event-Interface.html	The event must propagate out of open mode shadow boundaries when the composed flag is set	PASS
+shadow-dom/Extensions-to-Event-Interface.html	The event must propagate out of closed mode shadow boundaries when the composed flag is set	PASS
+shadow-dom/Extensions-to-Event-Interface.html	The event must not propagate out of open mode shadow boundaries when the composed flag is unset	PASS
+shadow-dom/Extensions-to-Event-Interface.html	The event must not propagate out of closed mode shadow boundaries when the composed flag is unset	PASS
+shadow-dom/Extensions-to-Event-Interface.html	The event must not propagate out of open mode shadow boundaries when the composed flag is unset on an event with relatedTarget	PASS
+shadow-dom/Extensions-to-Event-Interface.html	The event must not propagate out of closed mode shadow boundaries when the composed flag is unset on an event with relatedTarget	PASS
+shadow-dom/Extensions-to-Event-Interface.html	The event must not propagate out of open mode shadow tree of the target but must propagate out of inner shadow trees when the scoped flag is set	FAIL
+shadow-dom/Extensions-to-Event-Interface.html	The event must not propagate out of closed mode shadow tree of the target but must propagate out of inner shadow trees when the scoped flag is set	FAIL
+shadow-dom/Extensions-to-Event-Interface.html	The event must propagate out of open mode shadow tree in which the relative target and the relative related target are the same	FAIL
+shadow-dom/Extensions-to-Event-Interface.html	The event must propagate out of closed mode shadow tree in which the relative target and the relative related target are the same	FAIL
+shadow-dom/Extensions-to-Event-Interface.html	composedPath() must contain and only contain the unclosed nodes of target in open mode shadow trees	FAIL
+shadow-dom/Extensions-to-Event-Interface.html	composedPath() must contain and only contain the unclosed nodes of target in closed mode shadow trees	FAIL
+shadow-dom/HTMLSlotElement-interface.html	(harness)	OK
+shadow-dom/HTMLSlotElement-interface.html	HTMLSlotElement must be defined on window	PASS
+shadow-dom/HTMLSlotElement-interface.html	"name" attribute on HTMLSlotElement must reflect "name" attribute	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes() on a HTMLSlotElement must return an empty array when the slot element is not in a tree or in a document tree	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes({"flattened":false}) on a HTMLSlotElement must return an empty array when the slot element is not in a tree or in a document tree	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes({"flattened":true}) on a HTMLSlotElement must return an empty array when the slot element is not in a tree or in a document tree	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes() must return the list of assigned nodes when none of the assigned nodes themselves are slots	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes({"flattened":false}) must return the list of assigned nodes when none of the assigned nodes themselves are slots	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes({"flattened":true}) must return the list of assigned nodes when none of the assigned nodes themselves are slots	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes() must update when slot and name attributes are modified	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes({"flattened":false}) must update when slot and name attributes are modified	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes({"flattened":true}) must update when slot and name attributes are modified	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes() must update when a default slot is introduced dynamically by a slot rename	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes({"flattened":false}) must update when a default slot is introduced dynamically by a slot rename	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes({"flattened":true}) must update when a default slot is introduced dynamically by a slot rename	PASS
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes() must update when slot elements are inserted or removed	FAIL
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes({"flattened":false}) must update when slot elements are inserted or removed	FAIL
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes({"flattened":true}) must update when slot elements are inserted or removed	FAIL
+shadow-dom/HTMLSlotElement-interface.html	assignedNodes({flatten: true}) must return the distributed nodes, and assignedNodes() and assignedNodes({flatten: false}) must returned the assigned nodes	PASS
+shadow-dom/HighlightRegistry-highlightsFromPoint.html	(harness)	OK
+shadow-dom/HighlightRegistry-highlightsFromPoint.html	CSS.highlights.highlightsFromPoint() should throw when called with nodes that are not ShadowRoot objects in options.	FAIL
+shadow-dom/HighlightRegistry-highlightsFromPoint.html	CSS.highlights.highlightsFromPoint() returns Highlights present at a given point inside a shadow tree in the right order.	FAIL
+shadow-dom/HighlightRegistry-highlightsFromPoint.html	CSS.highlights.highlightsFromPoint() doesn't return Highlights that are not painted at the given coordinates even when they fall inside the Highlights' ranges	FAIL
+shadow-dom/HighlightRegistry-highlightsFromPoint.html	CSS.highlights.highlightsFromPoint() handles slotted light DOM content correctly.	FAIL
+shadow-dom/MouseEvent-prototype-offsetX-offsetY.html	(harness)	OK
+shadow-dom/MouseEvent-prototype-offsetX-offsetY.html	MouseEvent's offsetX and offsetY attributes must be relative to the target.	FAIL
+shadow-dom/MouseEvent-prototype-offsetX-offsetY.html	MouseEvent's offsetX and offsetY attributes must be relative to the shadow host when an event is dispatched inside its shadow tree.	FAIL
+shadow-dom/MouseEvent-prototype-offsetX-offsetY.html	MouseEvent's offsetX and offsetY attributes must be relative to the target when an event is dispatched on a slotted content.	FAIL
+shadow-dom/Node-prototype-cloneNode.html	(harness)	OK
+shadow-dom/Node-prototype-cloneNode.html	cloneNode on a shadow root in open mode must throw a NotSupportedError	FAIL
+shadow-dom/Node-prototype-cloneNode.html	cloneNode on a shadow root in closed mode must throw a NotSupportedError	FAIL
+shadow-dom/Node-prototype-cloneNode.html	cloneNode on an element with an open shadow root should not clone its shadow root	PASS
+shadow-dom/Node-prototype-cloneNode.html	cloneNode on an element with a closed shadow root should not clone its shadow root	PASS
+shadow-dom/Range-prototype-insertNode.html	(harness)	OK
+shadow-dom/Range-prototype-insertNode.html	Test if Range.prototype.insertNode() should accept ShadowRoot input.	FAIL
+shadow-dom/ShadowRoot-interface.html	(harness)	OK
+shadow-dom/ShadowRoot-interface.html	Check the existence of ShadowRoot interface	PASS
+shadow-dom/ShadowRoot-interface.html	ShadowRoot must inherit from DocumentFragment	PASS
+shadow-dom/ShadowRoot-interface.html	ShadowRoot must not be a constructor	PASS
+shadow-dom/ShadowRoot-interface.html	ShadowRoot.activeElement must return the focused element of the context object when shadow root is open.	FAIL
+shadow-dom/ShadowRoot-interface.html	ShadowRoot.activeElement must return the focused element of the context object when shadow root is closed.	FAIL
+shadow-dom/ShadowRoot-interface.html	ShadowRoot.host must return the shadow host of the context object.	PASS
+shadow-dom/ShadowRoot-interface.html	ShadowRoot.innerHTML must return the result of the HTML fragment serialization algorithm when shadow root is open.	PASS
+shadow-dom/ShadowRoot-interface.html	ShadowRoot.innerHTML must return the result of the HTML fragment serialization algorithm when shadow root is closed.	PASS
+shadow-dom/ShadowRoot-interface.html	ShadowRoot.innerHTML must replace all with the result of invoking the fragment parsing algorithm when shadow root is open.	PASS
+shadow-dom/ShadowRoot-interface.html	ShadowRoot.innerHTML must replace all with the result of invoking the fragment parsing algorithm when shadow root is closed.	PASS
+shadow-dom/ShadowRoot-interface.html	ShadowRoot.styleSheets must return a StyleSheetList sequence containing the shadow root style sheets when shadow root is open.	FAIL
+shadow-dom/ShadowRoot-interface.html	ShadowRoot.styleSheets must return a StyleSheetList sequence containing the shadow root style sheets when shadow root is closed.	FAIL
+shadow-dom/Slottable-mixin.html	(harness)	OK
+shadow-dom/Slottable-mixin.html	assignedSlot attribute must be defined on Element and Text interfaces	FAIL
+shadow-dom/Slottable-mixin.html	assignedSlot must return null when the node does not have an assigned node	FAIL
+shadow-dom/Slottable-mixin.html	assignedSlot must return the assigned slot	FAIL
+shadow-dom/Slottable-mixin.html	assignedSlot must return null when the assigned slot element is inside a closed shadow tree	FAIL
+shadow-dom/accesskey.tentative.html	(harness)	ERROR
+shadow-dom/assign-slottables-after-removing-shadow-tree-from-document.html	(harness)	OK
+shadow-dom/assign-slottables-after-removing-shadow-tree-from-document.html	Slottables should be assigned to slots even after the shadow host has been removed from the document	PASS
+shadow-dom/attach-shadow-non-html-namespace.html	(harness)	ERROR
+shadow-dom/attachShadow-with-ShadowRoot.html	(harness)	ERROR
+shadow-dom/build-deep-detached-shadow-then-append-text.html	(harness)	OK
+shadow-dom/build-deep-detached-shadow-then-append-text.html	Build detached deeply nested shadow tree, attaching to the document, then appending a text node should not hang or crash	PASS
+shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	(harness)	OK
+shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners on the target without shadow trees	PASS
+shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched inside a shadow tree	FAIL
+shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched inside a doubly nested shadow tree	FAIL
+shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched via a slot	FAIL
+shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched inside a shadow tree which passes through another shadow tree	FAIL
+shadow-dom/declarative/declarative-after-attachshadow.html	(harness)	OK
+shadow-dom/declarative/declarative-after-attachshadow.html	Declarative Shadow DOM: declarative shadow should fail if attachShadow() already called	FAIL
+shadow-dom/declarative/declarative-parser-interaction.html	(harness)	OK
+shadow-dom/declarative/declarative-parser-interaction.html	Declarative Shadow DOM: Test for crashes and improper parsing	PASS
+shadow-dom/declarative/declarative-shadow-dom-attachment.html	(harness)	ERROR
+shadow-dom/declarative/declarative-shadow-dom-available-to-element-internals.html	(harness)	ERROR
+shadow-dom/declarative/declarative-shadow-dom-basic.html	(harness)	OK
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: Basic test	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: Feature detection	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Shadowrootmode reflection	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Shadowrootmode reflection, setter	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Shadowrootdelegatesfocus reflection	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Shadowrootdelegatesfocus reflection, setter	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Shadowrootclonable reflection	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Shadowrootclonable reflection, setter	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: Fragment parser basic test	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: Invalid shadow root attribute	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: Closed shadow root attribute	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: Missing closing tag	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: delegates focus attribute	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: clonable attribute	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: Multiple roots	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: template containing declarative shadow root (with shadowrootclonable)	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: template containing (deeply nested) declarative shadow root	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: template containing a template containing declarative shadow root	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: template containing declarative shadow root and UA shadow root	FAIL
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: template containing closed declarative shadow root and UA shadow root	PASS
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: declarative shadow roots are not supported by the template element	PASS
+shadow-dom/declarative/declarative-shadow-dom-basic.html	Declarative Shadow DOM: explicit test that exceptions are not thrown	FAIL
+shadow-dom/declarative/declarative-shadow-dom-opt-in.html	(harness)	ERROR
+shadow-dom/declarative/declarative-shadow-dom-repeats-2.html	(harness)	ERROR
+shadow-dom/declarative/declarative-shadow-dom-repeats-2.html	Repeated declarative shadow roots keep only the first	FAIL
+shadow-dom/declarative/declarative-shadow-dom-repeats-slot-assignment.html	(harness)	OK
+shadow-dom/declarative/declarative-shadow-dom-repeats-slot-assignment.html	attachShadow() on declarative shadow root with manual slotAssignment	FAIL
+shadow-dom/declarative/declarative-shadow-dom-repeats-slot-assignment.html	attachShadow() on declarative shadow root does not change slotAssignment	FAIL
+shadow-dom/declarative/declarative-shadow-dom-repeats.html	(harness)	ERROR
+shadow-dom/declarative/declarative-shadow-dom-serialization.html	(harness)	OK
+shadow-dom/declarative/declarative-shadow-dom-serialization.html	shadow root children are serialized inside template	FAIL
+shadow-dom/declarative/declarative-shadow-dom-serialization.html	nested elements inside shadow root are serialized	FAIL
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment-serialization.html	(harness)	ERROR
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment-serialization.html	shadowrootslotassignment=manual is serialized and appears before shadowrootclonable and shadowrootserializable	FAIL
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment-serialization.html	shadowrootslotassignment=named is not serialized as it's the default	NOTRUN
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment-serialization.html	shadowrootslotassignment=manual serializes between shadowrootdelegatesfocus and shadowrootclonable	NOTRUN
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment.html	(harness)	ERROR
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment.html	shadowrootslotassignment reflection	FAIL
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment.html	shadowrootslotassignment reflection, setter	FAIL
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment.html	Declarative Shadow DOM: shadowrootslotassignment=manual	FAIL
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment.html	Declarative Shadow DOM: shadowrootslotassignment=named	FAIL
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment.html	Declarative Shadow DOM: shadowrootslotassignment is case insensitive	FAIL
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment.html	Declarative Shadow DOM: shadowrootslotassignment invalid value defaults to named	FAIL
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment.html	Declarative Shadow DOM: shadowrootslotassignment on closed shadows can be set to manual	NOTRUN
+shadow-dom/declarative/declarative-shadow-dom-slot-assignment.html	Declarative Shadow DOM: missing shadowrootslotassignment defaults to named	FAIL
+shadow-dom/declarative/declarative-shadow-dom-write-to-iframe.html	(harness)	OK
+shadow-dom/declarative/declarative-shadow-dom-write-to-iframe.html	`document.write` on inner iframe handles declarative shadow DOM	FAIL
+shadow-dom/declarative/declarative-with-disabled-shadow.html	(harness)	OK
+shadow-dom/declarative/declarative-with-disabled-shadow.html	Declarative Shadow DOM: declarative shadow should fail if attachShadow() already called	PASS
+shadow-dom/declarative/gethtml-ordering.html	(harness)	ERROR
+shadow-dom/declarative/gethtml.html	(harness)	ERROR
+shadow-dom/declarative/innerhtml-before-closing-tag.html	(harness)	OK
+shadow-dom/declarative/innerhtml-before-closing-tag.html	Declarative Shadow DOM: innerHTML should work while parsing streaming declarative shadow root <template>	FAIL
+shadow-dom/declarative/innerhtml-on-ordinary-template.html	(harness)	ERROR
+shadow-dom/declarative/move-template-before-closing-tag.html	(harness)	OK
+shadow-dom/declarative/move-template-before-closing-tag.html	Moving the template node during parsing should attach to initial parent (content before observer)	FAIL
+shadow-dom/declarative/move-template-before-closing-tag.html	Moving the template node during parsing should attach to initial parent (content after observer)	FAIL
+shadow-dom/declarative/move-template-before-closing-tag.html	Moving the template node from invalid parent to valid parent should still not attach	FAIL
+shadow-dom/declarative/script-access.html	(harness)	OK
+shadow-dom/declarative/script-access.html	Streaming Declarative Shadow DOM: template .content() should be null	FAIL
+shadow-dom/declarative/script-access.html	Synchronous mutation events should not be fired during streaming declarative shadow DOM parsing	PASS
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-disconnect-iframe.html	(harness)	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-disconnect-iframe.html	Destroying iframe during async adoptedStyleSheets fetch does not crash.	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-disconnect.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-disconnect.html	Disconnecting and reconnecting host during async fetch still applies styles.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-duplicate-bare-specifier.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-duplicate-bare-specifier.html	Bare specifier and resolved URL are not deduplicated but share the same CSSStyleSheet.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-duplicate-importmap.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-duplicate-importmap.html	Duplicate bare specifiers via import map are deduplicated and applied.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-duplicate.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-duplicate.html	Duplicate specifiers in the attribute are deduplicated.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-failure.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-failure.html	Async fetch failure: 404 leaves placeholder empty, valid specifier still works.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-clear.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-clear.html	Clearing adoptedStyleSheets before fetch prevents styles from being applied.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-insertrule.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-insertrule.html	Fetched sheet replaces placeholder including manually-inserted rules.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-reinsert-same.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-reinsert-same.html	Placeholder removed and reinserted at same position is replaced by fetched sheet.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-reinsert-swap.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-reinsert-swap.html	Placeholders reinserted in swapped positions reflect new cascade order after fetch.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-remove-middle.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-remove-middle.html	Removing middle placeholder before fetch excludes it from final adoptedStyleSheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-replacesync.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-mutation-replacesync.html	Fetched sheet replaces placeholder including replaceSync content.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-ordering.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-ordering.html	Multiple async-fetched CSS modules maintain attribute order in adoptedStyleSheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-shared.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-shared.html	Shared CSS module specifier across shadow roots produces the same CSSStyleSheet.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch.html	Async-fetched CSS module replaces placeholder and applies styles.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-basic.html	(harness)	ERROR
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode-async-fetch.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode-async-fetch.html	cloneNode handles both placeholder and resolved async-fetched adoptedStyleSheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	(harness)	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) re-processes shadowrootadoptedstylesheets and the clone shares the resolved sheet.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) preserves order of multiple shadowrootadoptedstylesheets specifiers.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) with empty shadowrootadoptedstylesheets produces an empty adoptedStyleSheets on the clone.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) with absent shadowrootadoptedstylesheets does not crash and produces an empty adoptedStyleSheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) on a non-clonable host does not produce a shadow root regardless of shadowrootadoptedstylesheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) preserves resolution semantics for whitespace-padded shadowrootadoptedstylesheets values.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) reflects only the shadowrootadoptedstylesheets attribute, not script mutations to adoptedStyleSheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) followed by getHTML() round-trips the shadowrootadoptedstylesheets attribute.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	Adopted stylesheets resolved from the cloned shadow root style the cloned tree.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	document.importNode resolves shadowrootadoptedstylesheets against the destination document.	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	document.importNode does NOT inherit the source document's import map resolution.	NOTRUN
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	Cloning in an inert document preserves the attribute without resolving stylesheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	Cloning after an iframe is removed preserves the attribute without resolving stylesheets.	NOTRUN
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-fetched-module.html	(harness)	ERROR
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-absent-and-empty.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-absent-and-empty.html	Declarative shadow roots with absent or empty shadowrootadoptedstylesheets adopt no stylesheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-absent-and-empty.html	shadowRootAdoptedStyleSheets reflects absent and authored-empty content attributes correctly.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-feature-detection.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-feature-detection.html	shadowRootAdoptedStyleSheets is exposed as a configurable, enumerable accessor on HTMLTemplateElement.prototype.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-reflection.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-reflection.html	shadowRootAdoptedStyleSheets reflects the shadowrootadoptedstylesheets content attribute.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-reflection.html	Empty-string assignment and removeAttribute() are distinguishable on shadowRootAdoptedStyleSheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-invalid-specifier.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-invalid-specifier.html	Unresolvable bare specifier produces no entry and applies no styles.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-invalid-specifier.html	Mixed valid/invalid specifiers: only valid ones produce entries and apply styles.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-async.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-async.html	Modulepreload after shadow root creation resolves the placeholder.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-basic.html	(harness)	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-basic.html	Modulepreloaded CSS module is available synchronously for shadowrootadoptedstylesheets.	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-failure.html	(harness)	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-failure.html	Failed modulepreload (404) results in empty sheet for shadowrootadoptedstylesheets.	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-failure.html	Mixed valid/invalid modulepreloads: valid ones work, failed ones leave empty sheets.	NOTRUN
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-identity.html	(harness)	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-identity.html	Modulepreload, import(), and shadowrootadoptedstylesheets all share the same CSSStyleSheet.	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-nested.html	(harness)	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-nested.html	Nested shadow roots with modulepreloaded CSS independently resolve their styles.	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-ordering.html	(harness)	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-ordering.html	Modulepreloaded CSS modules maintain attribute order in adoptedStyleSheets.	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-shared.html	(harness)	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-shared.html	Modulepreloaded CSS module is shared across multiple shadow roots.	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-multiple.html	(harness)	ERROR
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-nested-async.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-nested-async.html	Nested shadow roots independently resolve async adoptedStyleSheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-nested-sync.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-nested-sync.html	Nested sync: shadow roots independently resolve specifiers and apply styles.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-placeholder-identity.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-placeholder-identity.html	Placeholder CSSStyleSheet is replaced by a different object after fetch.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-same-document.html	(harness)	ERROR
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-serialization.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-serialization.html	Element.getHTML() round-trips shadowrootadoptedstylesheets across absent, empty, basic, and whitespace values.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-serialization.html	ShadowRoot.getHTML() returns children-only markup (no wrapping template).	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-serialization.html	getHTML() ignores script-added entries in adoptedStyleSheets and emits only the authored shadowrootadoptedstylesheets value.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-serialization.html	getHTML() with an empty authored shadowrootadoptedstylesheets value is unaffected by script mutations.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-svg-use.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-svg-use.html	SVG use handles a HTML subtree containing a clonable shadow root with adopted stylesheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-svg-use.html	SVG use handles a foreignObject subtree containing a clonable shadow root with adopted stylesheets.	FAIL
+shadow-dom/dragenter-related-target.html	(harness)	ERROR
+shadow-dom/dragleave-related-target.html	(harness)	ERROR
+shadow-dom/event-composed-path-after-dom-mutation.html	(harness)	OK
+shadow-dom/event-composed-path-after-dom-mutation.html	Event.composedPath() should return the same result even if DOM is mutated (1/2)	FAIL
+shadow-dom/event-composed-path-after-dom-mutation.html	Event.composedPath() should return the same result even if DOM is mutated (2/2)	FAIL
+shadow-dom/event-composed-path-with-related-target.html	(harness)	OK
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. relatedTarget != target.	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. Event should be dispatched even when target and relatedTarget are same.	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. Event should stop at the shadow root	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget which is identical to target. Event should be dispatched and should stop at the shadow root.	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. target and relaterTarget do not share any shadow-including ancestor. target is in a shadow tree.	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. target and relaterTarget do not share any shadow-including ancestor. target is not in a shadow tree	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. target and relaterTarget share the same shadow-including ancestor. Both are in shadow trees.	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. relatedTarget is a shadow-including ancestor of target.	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. target is a shadow-including ancestor of relatedTarget.	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. target is assigned to a slot.	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. relatedTarget is assigned to a slot.	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. Event should be dispatched at every slots.	FAIL
+shadow-dom/event-composed-path-with-related-target.html	Event path for an event with a relatedTarget. Event should be dispatched at every slots. relatedTarget should be correctly retargeted.	FAIL
+shadow-dom/event-composed-path.html	(harness)	OK
+shadow-dom/event-composed-path.html	Event Path without ShadowRoots.	FAIL
+shadow-dom/event-composed-path.html	Event Path with an open ShadowRoot.	FAIL
+shadow-dom/event-composed-path.html	Event Path with a closed ShadowRoot.	FAIL
+shadow-dom/event-composed-path.html	Event Path with nested ShadowRoots: open > open.	FAIL
+shadow-dom/event-composed-path.html	Event Path with nested ShadowRoots: open > closed.	FAIL
+shadow-dom/event-composed-path.html	Event Path with nested ShadowRoots: closed > open.	FAIL
+shadow-dom/event-composed-path.html	Event Path with nested ShadowRoots: closed > closed.	FAIL
+shadow-dom/event-composed-path.html	Event Path with a slot in an open Shadow Root.	FAIL
+shadow-dom/event-composed-path.html	Event Path with a slot in a closed Shadow Root.	FAIL
+shadow-dom/event-composed-path.html	Event Path with slots in nested ShadowRoots: open > open.	FAIL
+shadow-dom/event-composed-path.html	Event Path with slots in nested ShadowRoots: closed > closed.	FAIL
+shadow-dom/event-composed.html	(harness)	OK
+shadow-dom/event-composed.html	A new events composed value should be set to false by default.	PASS
+shadow-dom/event-composed.html	Users should be able to set a composed value.	PASS
+shadow-dom/event-composed.html	An event should be scoped by default	FAIL
+shadow-dom/event-composed.html	An event should not be scoped if composed is specified	FAIL
+shadow-dom/event-composed.html	A synthetic MouseEvent should be scoped by default	FAIL
+shadow-dom/event-composed.html	A synthetic MouseEvent with composed=true should not be scoped	FAIL
+shadow-dom/event-composed.html	A synthetic FocusEvent should be scoped by default	FAIL
+shadow-dom/event-composed.html	A synthetic FocusEvent with composed=true should not be scoped	FAIL
+shadow-dom/event-composed.html	A UA click event should not be scoped	FAIL
+shadow-dom/event-dispatch-order.tentative.html	(harness)	OK
+shadow-dom/event-dispatch-order.tentative.html	Event dispatch order: capture listerns should be called in capturing phase at a shadow host	FAIL
+shadow-dom/event-inside-shadow-tree.html	(harness)	OK
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside a grand child of a detached open mode shadow tree	PASS
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside a grand child of a detached closed mode shadow tree	PASS
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside a grand child of an in-document open mode shadow tree	PASS
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside a grand child of an in-document closed mode shadow tree	PASS
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside a detached open mode shadow tree inside open mode shadow tree	PASS
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside a detached open mode shadow tree inside closed mode shadow tree	PASS
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside a detached closed mode shadow tree inside open mode shadow tree	PASS
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside a detached closed mode shadow tree inside closed mode shadow tree	PASS
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside an in-document open mode shadow tree inside open mode shadow tree	PASS
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside an in-document open mode shadow tree inside closed mode shadow tree	PASS
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside an in-document closed mode shadow tree inside open mode shadow tree	PASS
+shadow-dom/event-inside-shadow-tree.html	Firing an event inside an in-document closed mode shadow tree inside closed mode shadow tree	PASS
+shadow-dom/event-inside-slotted-node.html	(harness)	OK
+shadow-dom/event-inside-slotted-node.html	Firing an event inside a grand child of a detached open mode shadow host	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event inside a grand child of a detached closed mode shadow host	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event inside a grand child of an in-document open mode shadow host	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event inside a grand child of an in-document closed mode shadow host	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node with two ancestors with a detached open and open shadow trees with an inner open shadow tree	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node with two ancestors with a detached open and open shadow trees with an inner closed shadow tree	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node with two ancestors with a detached open and closed shadow trees with an inner open shadow tree	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node with two ancestors with a detached open and closed shadow trees with an inner closed shadow tree	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node with two ancestors with a detached closed and open shadow trees with an inner open shadow tree	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node with two ancestors with a detached closed and open shadow trees with an inner closed shadow tree	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node with two ancestors with a detached closed and closed shadow trees with an inner open shadow tree	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node with two ancestors with a detached closed and closed shadow trees with an inner closed shadow tree	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node within a open shadow tree that is itself a open shadow tree (the latter being the descendent of a host for a separate open shadow tree)	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node within a closed shadow tree that is itself a open shadow tree (the latter being the descendent of a host for a separate open shadow tree)	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node within a open shadow tree that is itself a closed shadow tree (the latter being the descendent of a host for a separate open shadow tree)	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node within a closed shadow tree that is itself a closed shadow tree (the latter being the descendent of a host for a separate open shadow tree)	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node within a open shadow tree that is itself a open shadow tree (the latter being the descendent of a host for a separate closed shadow tree)	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node within a closed shadow tree that is itself a open shadow tree (the latter being the descendent of a host for a separate closed shadow tree)	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node within a open shadow tree that is itself a closed shadow tree (the latter being the descendent of a host for a separate closed shadow tree)	PASS
+shadow-dom/event-inside-slotted-node.html	Firing an event on a node within a closed shadow tree that is itself a closed shadow tree (the latter being the descendent of a host for a separate closed shadow tree)	PASS
+shadow-dom/event-post-dispatch-listenerless.html	(harness)	OK
+shadow-dom/event-post-dispatch-listenerless.html	Non-bubbling composed event is retargeted after listenerless dispatch	PASS
+shadow-dom/event-post-dispatch-listenerless.html	relatedTarget is preserved after listenerless dispatch	PASS
+shadow-dom/event-post-dispatch-listenerless.html	relatedTarget remains retargetable after listenerless dispatch	FAIL
+shadow-dom/event-post-dispatch-no-listeners.html	(harness)	OK
+shadow-dom/event-post-dispatch-no-listeners.html	Event properties post dispatch with an open ShadowRoot and no listeners (composed: true)	FAIL
+shadow-dom/event-post-dispatch-no-listeners.html	Event properties post dispatch with an open ShadowRoot and no listeners (composed: false)	FAIL
+shadow-dom/event-post-dispatch-no-listeners.html	Event properties post dispatch with a closed ShadowRoot and no listeners (composed: true)	FAIL
+shadow-dom/event-post-dispatch-no-listeners.html	Event properties post dispatch with nested open ShadowRoots and no listeners (composed: true)	FAIL
+shadow-dom/event-post-dispatch-no-listeners.html	Event properties post dispatch with a disabled element in shadow tree and no listeners (composed: true)	FAIL
+shadow-dom/event-post-dispatch.html	(harness)	ERROR
+shadow-dom/event-with-related-target.html	(harness)	OK
+shadow-dom/event-with-related-target.html	Firing an event at B1a with relatedNode at B1 with open mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at B1a with relatedNode at B1 with closed mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at B1a with relatedNode at B1b1 with open mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at B1a with relatedNode at B1b1 with closed mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at B1b1 with relatedNode at B1a with open mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at B1b1 with relatedNode at B1a with closed mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at B1a with relatedNode at D1 with open mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at B1a with relatedNode at D1 with closed mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at D1 with relatedNode at B1a with open mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at D1 with relatedNode at B1a with closed mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at B1a with relatedNode at A1a with open mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at B1a with relatedNode at A1a with closed mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at A1a with relatedNode at B1a with open mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at A1a with relatedNode at B1a with closed mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at B1a with relatedNode at A1a (detached) with open mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at B1a with relatedNode at A1a (detached) with closed mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at A1a with relatedNode at B1a (detached) with open mode shadow trees	FAIL
+shadow-dom/event-with-related-target.html	Firing an event at A1a with relatedNode at B1a (detached) with closed mode shadow trees	FAIL
+shadow-dom/execcommand-insertList-in-shadow.html	(harness)	ERROR
+shadow-dom/focus-navigation/delegatesFocus-highlight-sibling.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-radio-group-shadow-roots.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-slot-fallback-default-tabindex.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-slot-fallback.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-slot-nested-2levels.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-slot-nested-delegatesFocus.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-slot-nested-fallback.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-slot-nested.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-slot-shadow-in-fallback.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-slot-shadow-in-slot.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-slot-with-tabindex.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-slots-in-slot.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-slots.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-web-component-radio.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation-with-delegatesFocus.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-navigation.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-negative-tabindex-at-end-of-shadow-tree.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-nested-slots.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-nested-unassignable-slots.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-reverse-unassignable-slot.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-reverse-unassigned-slot.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-unassignable-slot.html	(harness)	ERROR
+shadow-dom/focus-navigation/focus-with-negative-index.html	(harness)	ERROR
+shadow-dom/focus-navigation/menu/tentative/focus-menu-elements.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/carousel-grid-order.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/flex-flow.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/flex-visual-fragmentation.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/flex-visual-order.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/flex-visual-wrapped-fragmentation.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-auto-flow-reading-order.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-columns-fragmentation.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-columns.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-001.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-002.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-003.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-004.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-006.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-007.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-008.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-010.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-011.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-012.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-013.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-014.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-015.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-016.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-017.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-018.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-019.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-020.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-column-reading-flow-021.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-auto-placement-column-fill-reverse.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-auto-placement-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-auto-placement-row-vertical-rl-rtl.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-auto-placement-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-dense-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-dense-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-descendants-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-dynamic-absolute-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-dynamic-absolute-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-dynamic-fixed-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-dynamic-fixed-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-fragmented-absolute-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-fragmented-absolute-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-fragmented-fixed-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-fragmented-fixed-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-oof-reading-order-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-auto-placement-column-fill-reverse-track-reverse.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-auto-placement-column-fill-reverse.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-auto-placement-column-track-reverse.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-auto-placement-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-auto-placement-row-fill-reverse-track-reverse.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-auto-placement-row-fill-reverse.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-auto-placement-row-track-reverse.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-auto-placement-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-dense-column-fill-reverse.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-dense-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-dense-row-fill-reverse.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-dense-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-fragmented-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-fragmented-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-full-width-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-full-width-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-initial-column-vertical-rl-rtl.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-initial-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-initial-row-vertical-rl-rtl.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-initial-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-negative-margin-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-negative-margin-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-non-focusable-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-non-focusable-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-non-owning-seed-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-non-owning-seed-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-overlapping-column.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-cross-track-reading-flow-spanning-overlapping-row.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-row-reading-flow-001.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-row-reading-flow-002.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-row-reading-flow-003.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-row-reading-flow-004.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-row-reading-flow-005.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-row-reading-flow-006.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-row-reading-flow-007.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-row-reading-flow-008.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-row-reading-flow-009.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-row-reading-flow-010.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-lanes-row-reading-flow-011.tentative.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-order-across-scopes.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-order-on-shadow-host.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-order-pseudo-elements.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-order-with-display-contents.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-order-with-iframe.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-order-with-nested-grids.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-order-with-popover.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-order-with-position-absolute.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-order-with-position-fixed.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-order-with-slots.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-order.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/grid-rows.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/normal.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/simplified-layout.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/source-order-invalid.html	(harness)	ERROR
+shadow-dom/focus-navigation/reading-flow/source-order-valid.html	(harness)	ERROR
+shadow-dom/focus-navigation/tentative/focus-navigation-scroller-delegatesFocus.html	(harness)	ERROR
+shadow-dom/focus-navigation/tentative/focus-navigation-scroller-interactive-child.html	(harness)	ERROR
+shadow-dom/focus-navigation/tentative/focus-navigation-scroller-tabindex.html	(harness)	ERROR
+shadow-dom/focus-navigation/tentative/focus-scroller-layout-update.html	(harness)	OK
+shadow-dom/focus-navigation/tentative/focus-scroller-layout-update.html	When checking that element is a scroller, layout information should be up to date.	FAIL
+shadow-dom/focus-within-shadow.html	(harness)	OK
+shadow-dom/focus-within-shadow.html	Don't clear focus within shadow root if light DOM children are cleared	FAIL
+shadow-dom/focus/DocumentOrShadowRoot-activeElement.html	(harness)	ERROR
+shadow-dom/focus/ShadowRoot-delegatesFocus.html	(harness)	OK
+shadow-dom/focus/ShadowRoot-delegatesFocus.html	default delegatesFocus value	PASS
+shadow-dom/focus/ShadowRoot-delegatesFocus.html	delegatesFocus set to false in init dict	PASS
+shadow-dom/focus/ShadowRoot-delegatesFocus.html	delegatesFocus set to true in init dict	PASS
+shadow-dom/focus/blur-on-shadow-host-delegatesFocus.html	(harness)	ERROR
+shadow-dom/focus/click-focus-delegatesFocus-click.html	(harness)	ERROR
+shadow-dom/focus/click-focus-delegatesFocus-tabindex-varies.html	(harness)	ERROR
+shadow-dom/focus/click-focus-delegatesFocus-tabindex-zero.html	(harness)	ERROR
+shadow-dom/focus/click-focus-slot-ancestor.html	(harness)	ERROR
+shadow-dom/focus/delegatesFocus-tabindex-change.html	(harness)	OK
+shadow-dom/focus/delegatesFocus-tabindex-change.html	Setting tabindex on the shadow host of a focused element with delegatesFocus should not change focus.	PASS
+shadow-dom/focus/focus-autofocus.html	(harness)	ERROR
+shadow-dom/focus/focus-click-on-shadow-host.html	(harness)	ERROR
+shadow-dom/focus/focus-delegatesFocus-display-contents.html	(harness)	ERROR
+shadow-dom/focus/focus-method-delegatesFocus-nested-browsing-context.html	(harness)	ERROR
+shadow-dom/focus/focus-method-delegatesFocus.html	(harness)	ERROR
+shadow-dom/focus/focus-method-with-delegatesFocus.html	(harness)	ERROR
+shadow-dom/focus/focus-preserved-on-slot-reorder.html	(harness)	OK
+shadow-dom/focus/focus-preserved-on-slot-reorder.html	Reordering a slot wrapper in the shadow tree preserves focus on the slotted element	PASS
+shadow-dom/focus/focus-pseudo-matches-on-shadow-host.html	(harness)	ERROR
+shadow-dom/focus/focus-scroll-under-delegatesFocus.html	(harness)	ERROR
+shadow-dom/focus/focus-selector-delegatesFocus.html	(harness)	OK
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus applies to host with delegatesFocus=true when the shadow root's descendant has focus	FAIL
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus does not apply to host with delegatesFocus=true when slotted element has focus	FAIL
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus applies to host with delegatesFocus=true when an element in a nested shadow tree with delegatesFocus=true is focused	FAIL
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus should be removed from hosts with delegatesFocus=true when none of the elements in a nested shadow tree with delegatesFocus=true is focused	FAIL
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus applies to host with delegatesFocus=true when an element in a nested shadow tree with delegatesFocus=false is focused	FAIL
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus should be removed from hosts with delegatesFocus=true when none of the elements in a nested shadow tree with delegatesFocus=false is focused	FAIL
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus applies to host with delegatesFocus=false when the shadow root's descendant has focus	FAIL
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus does not apply to host with delegatesFocus=false when slotted element has focus	FAIL
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus applies to host with delegatesFocus=false when an element in a nested shadow tree with delegatesFocus=true is focused	FAIL
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus should be removed from hosts with delegatesFocus=false when none of the elements in a nested shadow tree with delegatesFocus=true is focused	FAIL
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus applies to host with delegatesFocus=false when an element in a nested shadow tree with delegatesFocus=false is focused	FAIL
+shadow-dom/focus/focus-selector-delegatesFocus.html	:focus should be removed from hosts with delegatesFocus=false when none of the elements in a nested shadow tree with delegatesFocus=false is focused	FAIL
+shadow-dom/focus/focus-shadowhost-display-none.html	(harness)	OK
+shadow-dom/focus/focus-shadowhost-display-none.html	when shadow host itself is focused, it should match display:none, lose focus then becomes display:block again.	FAIL
+shadow-dom/focus/focus-shadowhost-display-none.html	when shadow host with delegatesFocus=true has focused element inside the shadow, it should also match display:none, then lose focus and become display:block again.	FAIL
+shadow-dom/focus/focus-slot-box-generated-tabindex-0.html	(harness)	ERROR
+shadow-dom/focus/focus-tab-on-shadow-host.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-negative-delegatesFocus.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-negative.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-slot-one.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-varying-delegatesFocus.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-varying-tabindex-2.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-varying-tabindex-3.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-varying-tabindex.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-zero-delegatesFocus.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-zero-host-negative.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-zero-host-not-set-scrollable.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-zero-host-not-set.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-zero-host-one.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-zero-host-scrollable.html	(harness)	ERROR
+shadow-dom/focus/focus-tabindex-order-shadow-zero.html	(harness)	ERROR
+shadow-dom/focus/text-selection-with-delegatesFocus-on-slotted-content.html	(harness)	ERROR
+shadow-dom/focus/text-selection-with-delegatesFocus-text-control.html	(harness)	ERROR
+shadow-dom/focus/text-selection-with-delegatesFocus.html	(harness)	ERROR
+shadow-dom/form-control-form-attribute.html	(harness)	OK
+shadow-dom/form-control-form-attribute.html	Form control's form attribute should point to the form element.	PASS
+shadow-dom/form-control-form-attribute.html	Shadow form control's form attribute should work also in shadow DOM.	FAIL
+shadow-dom/form-control-form-attribute.html	Form element as form control's ancestor should work also in shadow DOM.	PASS
+shadow-dom/getElementById-dynamic-001.html	(harness)	OK
+shadow-dom/getElementById-dynamic-001.html	ShadowRoot.getElementById keeps working after host has been removed	PASS
+shadow-dom/getElementById-dynamic-002.html	(harness)	OK
+shadow-dom/getElementById-dynamic-002.html	ShadowRoot.getElementById works on elements whose id was modified after the root was disconnected	PASS
+shadow-dom/historical.html	(harness)	OK
+shadow-dom/historical.html	element.createShadowRoot should not exist	PASS
+shadow-dom/historical.html	element.getDestinationInsertionPoints should not exist	PASS
+shadow-dom/historical.html	text.getDestinationInsertionPoints should not exist	PASS
+shadow-dom/historical.html	event.path should not exist	PASS
+shadow-dom/historical.html	HTMLContentElement should not exist	PASS
+shadow-dom/imperative-slot-api-cross-shadow-root.html	(harness)	OK
+shadow-dom/imperative-slot-api-cross-shadow-root.html	HTMLSlotElement.assign drops DidSlotChange for previous_slot in different shadow root	FAIL
+shadow-dom/imperative-slot-api-cross-shadow-root.html	HTMLSlotElement.assign cross shadow root layout should not crash	FAIL
+shadow-dom/imperative-slot-api-disconnected.html	(harness)	OK
+shadow-dom/imperative-slot-api-disconnected.html	Assigning to disconnected slot after connected slot should not crash and should trigger slotchange on previous slot	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	(harness)	OK
+shadow-dom/imperative-slot-api-slotchange.html	slotchange event must not fire synchronously.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	slotchange event should not fire when assignments do not change assignedNodes.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	slotchange event should not fire when same node is assigned.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	Fire slotchange event when slot's assigned nodes changes.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	Fire slotchange event on previous slot and new slot when node is reassigned.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	Fire slotchange event on node assignment and when assigned node is removed.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	Fire slotchange event when order of assigned nodes changes.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	Fire slotchange event when assigned node is removed.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	Fire slotchange event when removing a slot from Shadows Root that changes its assigned nodes.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	No slotchange event when adding or removing an empty slot.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	No slotchange event when adding another slotable.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	Fire slotchange event when assign node to nested slot, ensure event bubbles ups.	FAIL
+shadow-dom/imperative-slot-api-slotchange.html	Signal a slot change should be done in tree order.	FAIL
+shadow-dom/imperative-slot-api.html	(harness)	OK
+shadow-dom/imperative-slot-api.html	attachShadow can take slotAssignment parameter.	FAIL
+shadow-dom/imperative-slot-api.html	slot.attach() should take variadic not sequence.	FAIL
+shadow-dom/imperative-slot-api.html	Imperative slot API can assign nodes in manual slot assignment.	FAIL
+shadow-dom/imperative-slot-api.html	Order of slottables is preserved in manual slot assignment.	FAIL
+shadow-dom/imperative-slot-api.html	Previously assigned slottable is moved to new slot when it's reassigned.	FAIL
+shadow-dom/imperative-slot-api.html	Order and assignment of nodes are preserved during multiple assignment in a row.	FAIL
+shadow-dom/imperative-slot-api.html	Assigning invalid nodes should be allowed.	FAIL
+shadow-dom/imperative-slot-api.html	Moving a slot to a new host, the slot loses its previously assigned slottables.	FAIL
+shadow-dom/imperative-slot-api.html	Moving a slot's tree order position within a shadow host has no impact on its assigned slottables.	FAIL
+shadow-dom/imperative-slot-api.html	Appending slottable to different host, it loses slot assignment. It can be re-assigned within a new host.	FAIL
+shadow-dom/imperative-slot-api.html	Previously assigned node should not be assigned if slot moved to a new shadow root. The node is re-assigned when moved back.	FAIL
+shadow-dom/imperative-slot-api.html	Assignment with the same node in parameters should be ignored, first one wins.	FAIL
+shadow-dom/imperative-slot-api.html	Removing a slot from DOM resets its slottable's slot assignment.	FAIL
+shadow-dom/imperative-slot-api.html	Nodes can be assigned even if slots or nodes aren't in the same tree.	FAIL
+shadow-dom/imperative-slot-api.html	Removing a node from the document does not break manually assigned slot linkage.	FAIL
+shadow-dom/imperative-slot-api.html	throw TypeError if the passed values are neither Element nor Text	PASS
+shadow-dom/imperative-slot-fallback-clear.html	(harness)	OK
+shadow-dom/imperative-slot-fallback-clear.html	Text node fallback should be cleared in a subsequently layout	FAIL
+shadow-dom/imperative-slot-fallback-clear.html	Element fallback should be cleared in a subsequent layout	FAIL
+shadow-dom/imperative-slot-initial-fallback.html	(harness)	OK
+shadow-dom/imperative-slot-initial-fallback.html	Unassigned imperative slot can render text node as the initial fallback	FAIL
+shadow-dom/imperative-slot-initial-fallback.html	Unassigned imperative slot can render element as the initial fallback	FAIL
+shadow-dom/imperative-slot-removed-slot-focused-host-removal.html	(harness)	OK
+shadow-dom/imperative-slot-removed-slot-focused-host-removal.html	Removing a manual slot, then its host (unfocused slottable, before rendering)	FAIL
+shadow-dom/imperative-slot-removed-slot-focused-host-removal.html	Removing a manual slot, then its host (unfocused slottable, after rendering)	FAIL
+shadow-dom/imperative-slot-removed-slot-focused-host-removal.html	Removing a manual slot, then its host (focused slottable, before rendering)	FAIL
+shadow-dom/imperative-slot-removed-slot-focused-host-removal.html	Removing a manual slot, then its host (focused slottable, after rendering)	FAIL
+shadow-dom/input-element-list.html	(harness)	OK
+shadow-dom/input-element-list.html	Input element's list attribute should point to the datalist element.	FAIL
+shadow-dom/input-element-list.html	Input element's list attribute should point to the datalist element in Shadow DOM.	FAIL
+shadow-dom/input-type-radio.html	(harness)	OK
+shadow-dom/input-type-radio.html	input type=radio elements should form a group inside shadow DOM.	FAIL
+shadow-dom/inserting-fragment-under-shadow-host.html	(harness)	ERROR
+shadow-dom/leaktests/get-elements.html	(harness)	OK
+shadow-dom/leaktests/get-elements.html	getElementsById() should not leak nodes in shadow tree	PASS
+shadow-dom/leaktests/get-elements.html	getElementsByClassName() should not leak nodes in shadow tree	PASS
+shadow-dom/leaktests/get-elements.html	getElementsByName() should not leak nodes in shadow tree	PASS
+shadow-dom/leaktests/get-elements.html	getElementsByTagName() should not leak nodes in shadow tree	PASS
+shadow-dom/leaktests/get-elements.html	getElementsByTagNameNS() should not leak nodes in shadow tree	PASS
+shadow-dom/leaktests/html-collection.html	(harness)	OK
+shadow-dom/leaktests/html-collection.html	document.scripts should not contain shadow nodes	FAIL
+shadow-dom/leaktests/html-collection.html	document.all should not contain shadow nodes	FAIL
+shadow-dom/leaktests/html-collection.html	document.forms should not contain shadow nodes	PASS
+shadow-dom/leaktests/html-collection.html	document.images should not contain shadow nodes	PASS
+shadow-dom/leaktests/html-collection.html	document.links should not contain shadow nodes	PASS
+shadow-dom/leaktests/html-collection.html	document.anchors should not contain shadow nodes	FAIL
+shadow-dom/leaktests/html-collection.html	document.embeds should not contain shadow nodes	FAIL
+shadow-dom/leaktests/html-collection.html	document.plugins should not contain shadow nodes	FAIL
+shadow-dom/leaktests/html-collection.html	document.applets should not contain any nodes	FAIL
+shadow-dom/leaktests/selection.html	(harness)	ERROR
+shadow-dom/leaktests/window-frames.html	(harness)	OK
+shadow-dom/leaktests/window-frames.html	window.frames should not leak frames in Shadow DOM.	FAIL
+shadow-dom/manual-slot-assignment-with-details.html	(harness)	OK
+shadow-dom/manual-slot-assignment-with-details.html	UA slot assignment on <details> (manual slotting in Chromium) does not clobber author slot.assign()	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	(harness)	OK
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return the offset parent in the same shadow tree of open mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return the offset parent in the same shadow tree of closed mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return the offset parent in the same shadow tree of open mode even when nested	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return the offset parent in the same shadow tree of closed mode even when nested	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must skip offset parents of an element when the context object is assigned to a slot in a shadow tree of open mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must skip offset parents of an element when the context object is assigned to a slot in a shadow tree of closed mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return the fixed position containing block of an element when the context object is assigned to a slot within a fixed containing block in shadow tree of open mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return the fixed position containing block of an element when the context object is assigned to a slot within a fixed containing block in shadow tree of closed mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return the fixed position containing block of a fixed element when the context object is assigned to a slot within a fixed containing block in shadow tree of open mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return the fixed position containing block of a fixed element when the context object is assigned to a slot within a fixed containing block in shadow tree of closed mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return null when the context object is assigned to a slot without a fixed containing block in shadow tree of open mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return null when the context object is assigned to a slot without a fixed containing block in shadow tree of closed mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must skip multiple offset parents of an element when the context object is assigned to a slot in a shadow tree of open mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must skip multiple offset parents of an element when the context object is assigned to a slot in a shadow tree of closed mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must skip offset parents of an element when the context object is assigned to a slot in nested shadow trees of open mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must skip offset parents of an element when the context object is assigned to a slot in nested shadow trees of closed mode	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must find the first offset parent which is a shadow-including ancestor of the context object even some shadow tree of open mode did not have any offset parent	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must find the first offset parent which is a shadow-including ancestor of the context object even some shadow tree of closed mode did not have any offset parent	FAIL
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return null on a child element of a shadow host for the shadow tree in open mode which is not assigned to any slot	PASS
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return null on a child element of a shadow host for the shadow tree in closed mode which is not assigned to any slot	PASS
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return null on a child element of a shadow host for the shadow tree in open mode which is not in the flat tree	PASS
+shadow-dom/offsetParent-across-shadow-boundaries.html	offsetParent must return null on a child element of a shadow host for the shadow tree in closed mode which is not in the flat tree	PASS
+shadow-dom/offsetTop-offsetLeft-across-shadow-boundaries.html	(harness)	OK
+shadow-dom/offsetTop-offsetLeft-across-shadow-boundaries.html	Verifies that HTMLElement.offsetTop accounts for shadow boundaries.	FAIL
+shadow-dom/offsetTop-offsetLeft-across-shadow-boundaries.html	Verifies that HTMLElement.offsetLeft accounts for shadow boundaries.	FAIL
+shadow-dom/offsetTop-offsetLeft-across-shadow-boundaries.html	Verifies that HTMLElement.offsetTop accounts for shadow boundaries when nested in multiple shadow roots.	FAIL
+shadow-dom/pointer-event-retargeting-leak.https.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/aria-labelledby.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/commandfor.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/dom-mutation.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/event-path.html	(harness)	OK
+shadow-dom/reference-target/tentative/event-path.html	Event propagates to source's shadow tree only; target in deeper shadow root	FAIL
+shadow-dom/reference-target/tentative/event-path.html	Event propagates to source's shadow tree only; source in deeper shadow root	FAIL
+shadow-dom/reference-target/tentative/event-path.html	Event path includes all shadow hosts and shadow roots up to the root of the source, but non-bubbling event fires only where currentTarget == retargeted original target	FAIL
+shadow-dom/reference-target/tentative/event-path.html	Event path skips root containing neither source nor target. Non-bubbling event fires only where currentTarget == retargeted original target	FAIL
+shadow-dom/reference-target/tentative/event-path.html	Event path should go all the way to window if source is not in a shadow, but should only fire when currentTarget == retargeted original target	FAIL
+shadow-dom/reference-target/tentative/event-path.html	Constructed events given a source don't become composed	FAIL
+shadow-dom/reference-target/tentative/event-path.html	beforetoggle event propagates to source's shadow tree only; target in deeper shadow root	FAIL
+shadow-dom/reference-target/tentative/event-path.html	beforetoggle event propagates to source's shadow tree only; target in deeper shadow root; showPopover called directly with source option	FAIL
+shadow-dom/reference-target/tentative/event-path.html	toggle event propagates to source's shadow tree only; target in deeper shadow root	FAIL
+shadow-dom/reference-target/tentative/event-path.html	submit event propagates to submitter's shadow tree only; target in deeper shadow root	FAIL
+shadow-dom/reference-target/tentative/event-path.html	interest event propagates to source's shadow tree only; target in deeper shadow root	FAIL
+shadow-dom/reference-target/tentative/event-path.html	loseinterest event propagates to source's shadow tree only; target in deeper shadow root	FAIL
+shadow-dom/reference-target/tentative/form.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/gethtml-serialization.html	(harness)	OK
+shadow-dom/reference-target/tentative/gethtml-serialization.html	shadowrootreferencetarget is serialized in the expected order	FAIL
+shadow-dom/reference-target/tentative/gethtml-serialization.html	shadowrootreferencetarget with no value is serialized as empty string	FAIL
+shadow-dom/reference-target/tentative/gethtml-serialization.html	shadowrootreferencetarget is serialized before shadowrootcustomelementregistry	FAIL
+shadow-dom/reference-target/tentative/gethtml-serialization.html	shadowrootreferencetarget value is escaped in attribute mode	FAIL
+shadow-dom/reference-target/tentative/interestfor.tentative.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/label-descendant.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/label-for.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/label-lifetime.html	(harness)	OK
+shadow-dom/reference-target/tentative/label-lifetime.html	.labels across shadow roots keeps working across GC	FAIL
+shadow-dom/reference-target/tentative/label-lifetime.html	.labels keeps working after an intermediate shadow host is removed and collected	FAIL
+shadow-dom/reference-target/tentative/label-lifetime.html	.labels keeps working after its whole tree is removed from the document and only the list is referenced	FAIL
+shadow-dom/reference-target/tentative/popovertarget.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/property-reflection-idl-setters.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/property-reflection-imperative-setup.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/property-reflection.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/reference-target-basics.html	(harness)	ERROR
+shadow-dom/reference-target/tentative/shadowrootreferencetarget-idl-reflection.html	(harness)	OK
+shadow-dom/reference-target/tentative/shadowrootreferencetarget-idl-reflection.html	shadowRootReferenceTarget is present on HTMLTemplateElement	FAIL
+shadow-dom/reference-target/tentative/shadowrootreferencetarget-idl-reflection.html	shadowRootReferenceTarget getter returns null when the content attribute is absent	FAIL
+shadow-dom/reference-target/tentative/shadowrootreferencetarget-idl-reflection.html	shadowRootReferenceTarget getter reflects the shadowrootreferencetarget content attribute	FAIL
+shadow-dom/reference-target/tentative/shadowrootreferencetarget-idl-reflection.html	Setting shadowRootReferenceTarget updates the shadowrootreferencetarget content attribute	FAIL
+shadow-dom/reference-target/tentative/shadowrootreferencetarget-idl-reflection.html	Setting shadowRootReferenceTarget to null removes the shadowrootreferencetarget content attribute	FAIL
+shadow-dom/scroll-restore-shadow.html	(harness)	OK
+shadow-dom/scroll-restore-shadow.html	Scroll position restore on shadow tree	FAIL
+shadow-dom/scroll-to-the-fragment-in-shadow-tree.html	(harness)	OK
+shadow-dom/scroll-to-the-fragment-in-shadow-tree.html	The user agent scroll to the fragment when there is an element with an ID exactly equal to the decoded fragid	FAIL
+shadow-dom/scroll-to-the-fragment-in-shadow-tree.html	The user agent scroll to the fragment when there is an anchor element with a name attribute exactly equal to the decoded fragid	FAIL
+shadow-dom/scroll-to-the-fragment-in-shadow-tree.html	The user agent should not scroll to an element with an ID exactly equal to the decoded fragid in an open shadow tree	PASS
+shadow-dom/scroll-to-the-fragment-in-shadow-tree.html	The user agent should not scroll to an element with an ID exactly equal to the decoded fragid in a closed shadow tree	PASS
+shadow-dom/scroll-to-the-fragment-in-shadow-tree.html	The user agent should not scroll to an anchor element with a name attribute exactly equal to the decoded fragid in an open shadow tree	PASS
+shadow-dom/scroll-to-the-fragment-in-shadow-tree.html	The user agent should not scroll to an anchor element with a name attribute exactly equal to the decoded fragid in a closed shadow tree	PASS
+shadow-dom/scroll-to-the-fragment-in-shadow-tree.html	The user agent should scroll to an element with an ID exactly equal to the decoded fragid in the document tree even if there was another element with the same ID inside an open shadow tree earlier in tree order	FAIL
+shadow-dom/scroll-to-the-fragment-in-shadow-tree.html	The user agent should scroll to an element with an ID exactly equal to the decoded fragid in the document tree even if there was another element with the same ID inside a closed shadow tree earlier in tree order	FAIL
+shadow-dom/scroll-to-the-fragment-in-shadow-tree.html	The user agent should scroll to an anchor element with a name attribute exactly equal to the decoded fragid in the document tree even if there was another element with the same ID inside an open shadow tree earlier in tree order	FAIL
+shadow-dom/scroll-to-the-fragment-in-shadow-tree.html	The user agent should scroll to an anchor element with a name attribute exactly equal to the decoded fragid in the document tree even if there was another element with the same ID inside a closed shadow tree earlier in tree order	FAIL
+shadow-dom/shadow-root-clonable.html	(harness)	OK
+shadow-dom/shadow-root-clonable.html	attachShadow with clonable: true	FAIL
+shadow-dom/shadow-root-clonable.html	attachShadow with clonable: false	PASS
+shadow-dom/shadow-root-clonable.html	attachShadow with clonable: undefined	PASS
+shadow-dom/shadow-root-clonable.html	declarative shadow roots do *not* get clonable: true automatically	FAIL
+shadow-dom/shadow-root-clonable.html	declarative shadow roots can opt in to clonable with shadowrootclonable	FAIL
+shadow-dom/shadow-root-clonable.html	declarative shadow roots inside templates do *not* get cloned automatically	FAIL
+shadow-dom/slot-assignment-node-moved-by-script-during-insertion.html	(harness)	OK
+shadow-dom/slot-assignment-node-moved-by-script-during-insertion.html	A node moved into a shadow host by a script that runs during insertion keeps its assigned slot	FAIL
+shadow-dom/slot-moved-across-documents-style-recalc.html	(harness)	OK
+shadow-dom/slot-moved-across-documents-style-recalc.html	Moving an active slot to another document does not cross-wire style recalc roots	FAIL
+shadow-dom/slot-moved-across-documents-style-recalc.html	Style updates still apply when a former assignee redistributes to a remaining slot	FAIL
+shadow-dom/slot-moved-across-documents-style-recalc.html	Mutating a former assignee after moving its slot to display:none in the same document preserves unrelated style updates	FAIL
+shadow-dom/slot-reconciliation-at-node-removal.html	(harness)	OK
+shadow-dom/slot-reconciliation-at-node-removal.html	Slot reconciliation: assignedNodes should be empty when slot is removed from shadow tree	FAIL
+shadow-dom/slotchange-customelements.html	(harness)	OK
+shadow-dom/slotchange-customelements.html	slotchange must fire on initialization of custom elements with slotted children	FAIL
+shadow-dom/slotchange-event.html	(harness)	OK
+shadow-dom/slotchange-event.html	slotchange event must fire on a default slot element inside an open shadow root  in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a default slot element inside a closed shadow root  in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a default slot element inside an open shadow root  not in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a default slot element inside a closed shadow root  not in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a named slot element insidean open shadow root  in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a named slot element insidea closed shadow root  in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a named slot element insidean open shadow root  not in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a named slot element insidea closed shadow root  not in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must not fire on a slot element inside an open shadow root  in a document when another slot's assigned nodes change	FAIL
+shadow-dom/slotchange-event.html	slotchange event must not fire on a slot element inside a closed shadow root  in a document when another slot's assigned nodes change	FAIL
+shadow-dom/slotchange-event.html	slotchange event must not fire on a slot element inside an open shadow root  not in a document when another slot's assigned nodes change	FAIL
+shadow-dom/slotchange-event.html	slotchange event must not fire on a slot element inside a closed shadow root  not in a document when another slot's assigned nodes change	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element when a shadow host has a slottable and the slot was inserted and must not fire when the shadow host was mutated after the slot was removed inside an open shadow root  in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element when a shadow host has a slottable and the slot was inserted and must not fire when the shadow host was mutated after the slot was removed inside a closed shadow root  in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element when a shadow host has a slottable and the slot was inserted and must not fire when the shadow host was mutated after the slot was removed inside an open shadow root  not in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element when a shadow host has a slottable and the slot was inserted and must not fire when the shadow host was mutated after the slot was removed inside a closed shadow root  not in a document	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside an open shadow root  in a document even if the slot was removed immediately after the assigned nodes were mutated	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside a closed shadow root  in a document even if the slot was removed immediately after the assigned nodes were mutated	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside an open shadow root  not in a document even if the slot was removed immediately after the assigned nodes were mutated	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside a closed shadow root  not in a document even if the slot was removed immediately after the assigned nodes were mutated	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside an open shadow root  in a document when innerHTML modifies the children of the shadow host	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside a closed shadow root  in a document when innerHTML modifies the children of the shadow host	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside an open shadow root  not in a document when innerHTML modifies the children of the shadow host	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside a closed shadow root  not in a document when innerHTML modifies the children of the shadow host	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside an open shadow root  in a document when nested slots's contents change	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside a closed shadow root  in a document when nested slots's contents change	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside an open shadow root  not in a document when nested slots's contents change	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire on a slot element inside a closed shadow root  not in a document when nested slots's contents change	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire at the end of current microtask after mutation observers are invoked inside an open shadow root  in a document when slots's contents change	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire at the end of current microtask after mutation observers are invoked inside a closed shadow root  in a document when slots's contents change	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire at the end of current microtask after mutation observers are invoked inside an open shadow root  not in a document when slots's contents change	FAIL
+shadow-dom/slotchange-event.html	slotchange event must fire at the end of current microtask after mutation observers are invoked inside a closed shadow root  not in a document when slots's contents change	FAIL
+shadow-dom/slotchange.html	(harness)	OK
+shadow-dom/slotchange.html	slotchange event: Append a child to a host (onslotchange).	FAIL
+shadow-dom/slotchange.html	slotchange event: Append a child to a host.	FAIL
+shadow-dom/slotchange.html	slotchange event: Remove a child from a host.	FAIL
+shadow-dom/slotchange.html	slotchange event: Remove a child before adding an event listener.	FAIL
+shadow-dom/slotchange.html	slotchange event: Change slot= attribute to make it un-assigned.	FAIL
+shadow-dom/slotchange.html	slotchange event: Change slot's name= attribute so that none is assigned.	FAIL
+shadow-dom/slotchange.html	slotchange event: Change slot= attribute to make it assigned.	FAIL
+shadow-dom/slotchange.html	slotchange event: Change slot's name= attribute so that a node is assigned to the slot.	FAIL
+shadow-dom/slotchange.html	slotchange event: Change fallback content - assignedNodes still empty.	FAIL
+shadow-dom/slotchange.html	slotchange event: Remove a fallback content - assignedNodes still empty.	FAIL
+shadow-dom/slotchange.html	slotchange event: Add a fallback content to nested slots - assignedNodes still empty.	FAIL
+shadow-dom/slotchange.html	slotchange event: Remove a fallback content from nested slots - assignedNodes still empty.	FAIL
+shadow-dom/slotchange.html	slotchange event: Insert a slot before an existing slot.	FAIL
+shadow-dom/slotchange.html	slotchange event: Remove a preceding slot.	FAIL
+shadow-dom/slotchange.html	slotchange event: A slot is assigned to another slot.	FAIL
+shadow-dom/slotchange.html	slotchange event: Slotchange should be fired if assigned nodes are changed.	FAIL
+shadow-dom/slotchange.html	slotchange event: Child content is added to nested slots.	FAIL
+shadow-dom/slots-fallback-in-document.html	(harness)	ERROR
+shadow-dom/slots-fallback.html	(harness)	OK
+shadow-dom/slots-fallback.html	Slots fallback: Basic.	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Basic, elements only.	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Slots in Slots.	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Slots in Slots, elements only.	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Fallback contents should not be used if a node is assigned.	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Slots in Slots: Assigned nodes should be used as fallback contents of another slot	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Complex case.	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Complex case, elements only.	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Mutation. Append fallback contents.	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Mutation. Remove fallback contents.	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Mutation. Assign a node to a slot so that fallback contens are no longer used.	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Mutation. Remove an assigned node from a slot so that fallback contens will be used.	FAIL
+shadow-dom/slots-fallback.html	Slots fallback: Mutation.  Remove a slot which is a fallback content of another slot.	FAIL
+shadow-dom/slots-outside-shadow-dom.html	(harness)	OK
+shadow-dom/slots-outside-shadow-dom.html	Light DOM slot element should be in flattened assignedNodes	PASS
+shadow-dom/slots.html	(harness)	OK
+shadow-dom/slots.html	Slots: Basic.	FAIL
+shadow-dom/slots.html	Slots: Basic, elements only.	FAIL
+shadow-dom/slots.html	Slots: Slots in closed.	FAIL
+shadow-dom/slots.html	Slots: Slots in closed, elements only.	FAIL
+shadow-dom/slots.html	Slots: Slots not in a shadow tree.	FAIL
+shadow-dom/slots.html	Slots: Slots not in a shadow tree, elements only.	FAIL
+shadow-dom/slots.html	Slots: Distributed nodes for Slots not in a shadow tree.	FAIL
+shadow-dom/slots.html	Slots: Name matching	FAIL
+shadow-dom/slots.html	Slots: No direct host child.	FAIL
+shadow-dom/slots.html	Slots: Default Slot.	FAIL
+shadow-dom/slots.html	Slots: Slot in Slot does not matter in assignment.	FAIL
+shadow-dom/slots.html	Slots: Slot is assigned to another slot	FAIL
+shadow-dom/slots.html	Slots: Open > Closed.	FAIL
+shadow-dom/slots.html	Slots: Closed > Closed.	FAIL
+shadow-dom/slots.html	Slots: Closed > Open.	FAIL
+shadow-dom/slots.html	Slots: Complex case: Basi line.	FAIL
+shadow-dom/slots.html	Slots: Mutation: appendChild.	FAIL
+shadow-dom/slots.html	Slots: Mutation: Change slot= attribute 1.	FAIL
+shadow-dom/slots.html	Slots: Mutation: Change slot= attribute 2.	FAIL
+shadow-dom/slots.html	Slots: Mutation: Change slot= attribute 3.	FAIL
+shadow-dom/slots.html	Slots: Mutation: Remove a child.	FAIL
+shadow-dom/slots.html	Slots: Mutation: Add a slot: after.	FAIL
+shadow-dom/slots.html	Slots: Mutation: Add a slot: before.	FAIL
+shadow-dom/slots.html	Slots: Mutation: Remove a slot.	FAIL
+shadow-dom/slots.html	Slots: Mutation: Change slot name= attribute.	FAIL
+shadow-dom/slots.html	Slots: Mutation: Change slot slot= attribute.	FAIL
+shadow-dom/touch-event-retargeting-leak.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/extensions-to-element-interface/attributes/test-006.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/extensions-to-element-interface/methods/test-001.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/extensions-to-element-interface/methods/test-002.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-attributes/activeElement-confirm-return-null.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-attributes/test-007.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-attributes/test-009.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-attributes/test-010.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-attributes/test-011.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-attributes/test-012.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-attributes/test-013.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-methods/test-001.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-methods/test-004.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-methods/test-006.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-methods/test-007.html	(harness)	ERROR
+shadow-dom/untriaged/elements-and-dom-objects/shadowroot-object/shadowroot-methods/test-010.html	(harness)	ERROR
+shadow-dom/untriaged/events/event-dispatch/test-002.html	(harness)	ERROR
+shadow-dom/untriaged/events/event-dispatch/test-003.html	(harness)	ERROR
+shadow-dom/untriaged/events/event-retargeting/test-001.html	(harness)	ERROR
+shadow-dom/untriaged/events/event-retargeting/test-003.html	(harness)	ERROR
+shadow-dom/untriaged/events/retargeting-focus-events/test-001.html	(harness)	ERROR
+shadow-dom/untriaged/events/retargeting-focus-events/test-002.html	(harness)	ERROR
+shadow-dom/untriaged/events/retargeting-focus-events/test-003.html	(harness)	ERROR
+shadow-dom/untriaged/events/retargeting-relatedtarget/test-001.html	(harness)	ERROR
+shadow-dom/untriaged/events/retargeting-relatedtarget/test-002.html	(harness)	ERROR
+shadow-dom/untriaged/events/retargeting-relatedtarget/test-003.html	(harness)	ERROR
+shadow-dom/untriaged/events/test-001.html	(harness)	ERROR
+shadow-dom/untriaged/html-elements-in-shadow-trees/html-forms/test-001.html	(harness)	ERROR
+shadow-dom/untriaged/html-elements-in-shadow-trees/html-forms/test-002.html	(harness)	ERROR
+shadow-dom/untriaged/html-elements-in-shadow-trees/html-forms/test-003.html	(harness)	ERROR
+shadow-dom/untriaged/html-elements-in-shadow-trees/inert-html-elements/test-001.html	(harness)	ERROR
+shadow-dom/untriaged/html-elements-in-shadow-trees/inert-html-elements/test-002.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-002.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/ownerdocument-001.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/ownerdocument-002.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/selectors-api-001.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/selectors-api-002.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/shadow-root-001.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/test-005.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/test-007.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/test-009.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/test-011.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/window-named-properties-001.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/window-named-properties-002.html	(harness)	ERROR
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/window-named-properties-003.html	(harness)	ERROR
+shadow-dom/untriaged/styles/test-001.html	(harness)	ERROR
+shadow-dom/untriaged/styles/test-003.html	(harness)	ERROR
+shadow-dom/untriaged/styles/test-005.html	(harness)	ERROR
+shadow-dom/untriaged/styles/test-008.html	(harness)	ERROR
+shadow-dom/untriaged/user-interaction/active-element/test-001.html	(harness)	ERROR
+shadow-dom/untriaged/user-interaction/active-element/test-002.html	(harness)	ERROR
+shadow-dom/untriaged/user-interaction/editing/inheritance-of-content-editable-001.html	(harness)	ERROR
+shadow-dom/untriaged/user-interaction/ranges-and-selections/test-001.html	(harness)	ERROR
+shadow-dom/untriaged/user-interaction/ranges-and-selections/test-002.html	(harness)	ERROR
+shadow-dom/wheel-event-related-target.html	(harness)	ERROR

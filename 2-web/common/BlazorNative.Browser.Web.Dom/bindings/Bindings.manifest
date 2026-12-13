@@ -17,7 +17,7 @@ mixin ParentNode native=BlazorNative.Dom.ParentNode
 mixin NonElementParentNode native=BlazorNative.Dom.ParentNode
 mixin ChildNode native=BlazorNative.Dom.Node
 mixin NonDocumentTypeChildNode native=BlazorNative.Dom.Node
-mixin DocumentOrShadowRoot native=BlazorNative.Dom.Document
+mixin DocumentOrShadowRoot native=BlazorNative.Dom.ParentNode
 mixin ElementCSSInlineStyle native=BlazorNative.Dom.Element
 mixin HTMLOrSVGOrMathMLElement native=BlazorNative.Dom.Element
 mixin HTMLHyperlinkElementUtils native=BlazorNative.Dom.Element
@@ -35,10 +35,10 @@ interface AbortSignal native=AbortSignalNative
 interface Event native=EventNative
 interface CustomEvent native=CustomEventNative
 interface Node native=BlazorNative.Dom.Node
-interface Document native=BlazorNative.Dom.Document specs=dom,html,cssom-1 members=constructor,implementation,URL,documentURI,compatMode,characterSet,charset,inputEncoding,contentType,doctype,documentElement,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,createElement,createElementNS,createDocumentFragment,createTextNode,createComment,importNode,adoptNode,createAttribute,createEvent,createNodeIterator,createTreeWalker,readyState,title,body,head,getElementsByName,currentScript,write,writeln,location,referrer,forms,links,images,cookie,defaultView,hasFocus,hidden,visibilityState,getElementById,activeElement,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,handlers
+interface Document native=BlazorNative.Dom.Document specs=dom,html,cssom-1,css-font-loading-3 members=constructor,domain,adoptedStyleSheets,fonts,implementation,URL,documentURI,compatMode,characterSet,charset,inputEncoding,contentType,doctype,documentElement,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,createElement,createElementNS,createDocumentFragment,createTextNode,createComment,importNode,adoptNode,createAttribute,createEvent,createNodeIterator,createTreeWalker,readyState,title,body,head,getElementsByName,currentScript,write,writeln,location,referrer,forms,links,images,cookie,defaultView,hasFocus,hidden,visibilityState,getElementById,activeElement,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,handlers
 interface DocumentFragment native=BlazorNative.Dom.DocumentFragment skip=moveBefore
 interface DocumentType native=BlazorNative.Dom.DocumentType
-interface Element native=BlazorNative.Dom.Element specs=dom,html,cssom-view-1 members=namespaceURI,prefix,localName,tagName,id,className,classList,slot,hasAttributes,attributes,getAttributeNames,getAttribute,getAttributeNS,setAttribute,setAttributeNS,removeAttribute,removeAttributeNS,toggleAttribute,hasAttribute,hasAttributeNS,getAttributeNode,setAttributeNode,removeAttributeNode,closest,matches,webkitMatchesSelector,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,insertAdjacentElement,insertAdjacentText,getClientRects,getBoundingClientRect,scrollIntoView,scroll,scrollTo,scrollBy,scrollTop,scrollLeft,scrollWidth,scrollHeight,clientTop,clientLeft,clientWidth,clientHeight,innerHTML,outerHTML,insertAdjacentHTML,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,previousElementSibling,nextElementSibling,before,after,replaceWith,remove
+interface Element native=BlazorNative.Dom.Element specs=dom,html,cssom-view-1 members=attachShadow,shadowRoot,assignedSlot,namespaceURI,prefix,localName,tagName,id,className,classList,slot,hasAttributes,attributes,getAttributeNames,getAttribute,getAttributeNS,setAttribute,setAttributeNS,removeAttribute,removeAttributeNS,toggleAttribute,hasAttribute,hasAttributeNS,getAttributeNode,setAttributeNode,removeAttributeNode,closest,matches,webkitMatchesSelector,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,insertAdjacentElement,insertAdjacentText,getClientRects,getBoundingClientRect,scrollIntoView,scroll,scrollTo,scrollBy,scrollTop,scrollLeft,scrollWidth,scrollHeight,clientTop,clientLeft,clientWidth,clientHeight,innerHTML,outerHTML,insertAdjacentHTML,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,previousElementSibling,nextElementSibling,before,after,replaceWith,remove
 interface CharacterData native=BlazorNative.Dom.Node members=data,length,substringData,appendData,insertData,deleteData,replaceData,previousElementSibling,nextElementSibling,before,after,replaceWith,remove
 interface Text native=BlazorNative.Dom.TextNode members=constructor,splitText,wholeText
 interface Comment native=BlazorNative.Dom.Comment
@@ -98,11 +98,10 @@ interface HTMLTableElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLTableRowElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLTableCellElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLTemplateElement native=BlazorNative.Dom.Element members=content
-interface HTMLSlotElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLCanvasElement native=BlazorNative.Dom.Element members=width,height
 interface DOMStringMap native=DOMStringMapNative
 interface DOMParser native=DomParserNative
-interface Window native=global specs=html,dom,cssom-1,cssom-view-1,pointerevents4,fetch,requestidlecallback members=document,location,history,structuredClone,fetch,localStorage,sessionStorage,postMessage,requestIdleCallback,cancelIdleCallback,getComputedStyle,innerWidth,innerHeight,scrollX,scrollY,pageXOffset,pageYOffset,devicePixelRatio,scroll,scrollTo,scrollBy,event,handlers,name,length,frameElement,opener,closed,focus,blur
+interface Window native=global specs=html,dom,cssom-1,cssom-view-1,pointerevents4,fetch,requestidlecallback members=document,matchMedia,customElements,location,history,structuredClone,atob,btoa,fetch,localStorage,sessionStorage,postMessage,requestIdleCallback,cancelIdleCallback,getComputedStyle,innerWidth,innerHeight,scrollX,scrollY,pageXOffset,pageYOffset,devicePixelRatio,scroll,scrollTo,scrollBy,event,handlers,name,length,frameElement,opener,closed,focus,blur
 interface ErrorEvent native=ErrorEventNative
 interface PromiseRejectionEvent native=PromiseRejectionEventNative
 interface HashChangeEvent native=HashChangeEventNative
@@ -166,7 +165,22 @@ interface SVGElement native=BlazorNative.Dom.Element specs=SVG2,html,cssom-1 mem
 
 # ---- WP5: dedicated workers. A worker's realm installs only what is [Exposed] to workers; its global is a
 # DedicatedWorkerGlobalScope (importScripts, navigator, the timers and console are the scripting slice's).
-interface WorkerGlobalScope native=target specs=html,fetch members=self,location,handlers,structuredClone,fetch
+interface WorkerGlobalScope native=target specs=html,fetch members=self,location,handlers,structuredClone,atob,btoa,fetch
 interface DedicatedWorkerGlobalScope native=global members=name,postMessage,close,handlers
 interface WorkerLocation native=WorkerLocationNative
 interface Worker native=WorkerNative members=constructor,terminate,postMessage,handlers
+
+# ---- WP6: shadow DOM, custom elements, constructable style sheets, document.fonts at its minimum
+interface ShadowRoot native=BlazorNative.Dom.ShadowRoot specs=dom,html,cssom-1 members=mode,host,delegatesFocus,slotAssignment,clonable,serializable,adoptedStyleSheets,activeElement,innerHTML,handlers
+interface HTMLSlotElement native=BlazorNative.Dom.Element members=reflect,assignedNodes,assignedElements
+interface CustomElementRegistry native=CustomElementRegistryNative members=define,get,getName,whenDefined,upgrade
+interface CSSStyleSheet native=CssStyleSheetNative specs=cssom-1 members=constructor,replace,replaceSync,insertRule,deleteRule
+interface FontFaceSet native=FontFaceSetNative specs=css-font-loading-3 members=ready,status,load,check,handlers
+# What MDN's and GitHub's widgets read as they start (Browser-Plan WP6's gate): media queries, intersection observers, details.
+interface MediaQueryList native=MediaQueryListNative members=media,matches,addListener,removeListener,handlers
+interface IntersectionObserver native=IntersectionObserverNative specs=intersection-observer members=constructor,root,rootMargin,thresholds,observe,unobserve,disconnect,takeRecords
+interface IntersectionObserverEntry native=IntersectionObserverEntryNative specs=intersection-observer members=time,rootBounds,boundingClientRect,intersectionRect,isIntersecting,intersectionRatio,target
+interface HTMLDetailsElement native=BlazorNative.Dom.Element members=reflect
+interface ResizeObserver native=ResizeObserverNative specs=resize-observer-1 members=constructor,observe,unobserve,disconnect
+interface ResizeObserverEntry native=ResizeObserverEntryNative specs=resize-observer-1 members=target,contentRect,borderBoxSize,contentBoxSize,devicePixelContentBoxSize
+interface ResizeObserverSize native=ResizeObserverSizeNative specs=resize-observer-1

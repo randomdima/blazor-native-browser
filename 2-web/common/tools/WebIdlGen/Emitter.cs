@@ -265,9 +265,10 @@ sealed class Emitter
             install.AppendLine("        Host.IndexedIterator(dom, proto);");
 
         List<Member> ctors = members.Where(m => m.Kind == "constructor").ToList();
-        string ctorWhy = ctors.SelectMany(c => c.Args.Select(x => _types.Unsupported(x.Type))).FirstOrDefault(x => x != null)
-            ?? (def.Has("HTMLConstructor") || ctors.Any(c => c.Has("HTMLConstructor")) ? "[HTMLConstructor]: custom elements" : null);
-        bool constructible = ctors.Count > 0 && ctorWhy == null;
+        // [HTMLConstructor] (HTML §3.2.3): the constructor is custom elements' (CustomElements.HtmlConstruct), its new.target's definition.
+        bool htmlConstructor = def.Has("HTMLConstructor") || _model.MembersOf(def, b.Specs).Any(c => c.Kind == "constructor" && c.Has("HTMLConstructor"));
+        string ctorWhy = htmlConstructor ? null : ctors.SelectMany(c => c.Args.Select(x => _types.Unsupported(x.Type))).FirstOrDefault(x => x != null);
+        bool constructible = ctors.Count > 0 && ctorWhy == null && !htmlConstructor;
         if (ctors.Count > 0 && !constructible)
             _report.AppendLine($"- {b.Name} constructor: skipped, {ctorWhy}");
         if (constructible)
@@ -283,7 +284,7 @@ sealed class Emitter
         string parent = Parent(b);
         sb.AppendLine($"        InterfaceInfo parent = {(parent != null ? $"dom.Interfaces[InterfaceIds.{parent}]" : "null")};");
         int ctorLength = constructible ? ctors.Min(c => c.Args.TakeWhile(x => !x.Optional && !x.Variadic).Count()) : 0;
-        sb.AppendLine($"        var info = Host.Interface(dom, \"{b.Name}\", Id, parent, {ctorLength}, {(constructible ? "(a, n) => Construct(dom, a, n)" : "null")});");
+        sb.AppendLine($"        var info = Host.Interface(dom, \"{b.Name}\", Id, parent, {ctorLength}, {(constructible ? "(a, n) => Construct(dom, a, n)" : htmlConstructor ? "(a, n) => CustomElements.HtmlConstruct(dom, Id, n)" : "null")});");
         sb.AppendLine("        JsObject proto = info.Prototype;\n        NativeFunction ctor = info.InterfaceObject;");
         if (unforgeable.Length > 0)
             sb.AppendLine("        JsObject unforgeable = info.Unforgeable = dom.Realm.NewObject();");

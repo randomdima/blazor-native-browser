@@ -1,0 +1,3 @@
+# WP6's shadow DOM tests (Browser-Plan WP6): attachShadow, slots and assignment, event retargeting and composedPath,
+# styling across the boundary as far as the runner's pages without views can see it, adoptedStyleSheets.
+shadow-dom/

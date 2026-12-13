@@ -1,4 +1,5 @@
 using BlazorNative.Browser.JavaScript;
+using BlazorNative.Dom;
 
 namespace BlazorNative.Browser.Web.Dom;
 
@@ -26,7 +27,14 @@ public static class EventImpl
     public static JsObject get_target(DomRealm dom, EventNative self) => self.Target;
     public static JsObject get_srcElement(DomRealm dom, EventNative self) => self.Target;
     public static JsObject get_currentTarget(DomRealm dom, EventNative self) => self.CurrentTarget;
-    public static JsObject[] composedPath(DomRealm dom, EventNative self) => self.Dispatching && self.Path != null ? [.. self.Path] : [];
+    /// <summary>composedPath (DOM §2.2): the path, less what closed shadow trees hide from the current target.</summary>
+    public static JsObject[] composedPath(DomRealm dom, EventNative self)
+    {
+        if (!self.Dispatching || self.Path == null)
+            return [];
+        Node from = (self.CurrentTarget as PlatformObject)?.Native as Node;
+        return [.. self.Path.Where(p => p is not PlatformObject { Native: Node node } || !Shadows.ClosedHidden(node, from))];
+    }
     public static ushort get_eventPhase(DomRealm dom, EventNative self) => self.Phase;
     public static void stopPropagation(DomRealm dom, EventNative self) => self.StopPropagation = true;
     public static bool get_cancelBubble(DomRealm dom, EventNative self) => self.StopPropagation;

@@ -9,7 +9,7 @@ namespace BlazorNative.Browser.Web.Dom;
 /// Element (DOM §4.9) over the engine's element. Attributes are the engine's by name, in the order set; a namespaced
 /// attribute is kept by its qualified name (the engine has no attribute namespaces: Tech-Debt W12).
 /// </summary>
-public static class ElementImpl
+public static partial class ElementImpl
 {
     private static bool HtmlInHtml(DomRealm dom, Element e) => e.Namespace == ElementNamespace.Html && dom.StateOf(e.Document).IsHtml;
 
@@ -180,13 +180,14 @@ public static class ElementImpl
 
     public static void insertAdjacentText(DomRealm dom, Element self, string where, string data) => InsertAdjacent(dom, self, where, self.Document.CreateText(data));
 
-    public static string get_innerHTML(DomRealm dom, Element self) => HtmlSerializer.SerializeChildren(self);
+    public static string get_innerHTML(DomRealm dom, Element self)
+        => HtmlSerializer.SerializeChildren(self.Tag == KnownAtoms.Template && self.Namespace == ElementNamespace.Html ? HTMLTemplateElementImpl.get_content(dom, self) : self);
 
     /// <summary>innerHTML's setter (HTML §8.5): the fragment parsed in the element as context, its nodes replacing the children (a template's contents).</summary>
     public static void set_innerHTML(DomRealm dom, Element self, string value)
     {
         Element parsed = HtmlParser.ParseFragment(value, self);
-        ParentNode target = self.Tag == KnownAtoms.Template && self.Document.TemplateContent(self) is { } content ? content : self;
+        ParentNode target = self.Tag == KnownAtoms.Template && self.Namespace == ElementNamespace.Html ? HTMLTemplateElementImpl.get_content(dom, self) : self;
         DocumentFragment fragment = self.Document.CreateDocumentFragment();
         while (parsed.FirstChild is { } child)
             fragment.InsertBefore(child, null);

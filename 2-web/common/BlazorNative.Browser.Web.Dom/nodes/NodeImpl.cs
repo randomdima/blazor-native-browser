@@ -78,6 +78,7 @@ public static class NodeImpl
                 if (parent.FirstChild is TextNode only && only.NextSibling == null && !string.IsNullOrEmpty(value) && !Mutations.Active)
                 {
                     only.Data = value;
+                    Shadows.Changed(only);
                     return;
                 }
                 Tree.ReplaceAll(string.IsNullOrEmpty(value) ? null : self.Document.CreateText(value), parent);
@@ -128,7 +129,7 @@ public static class NodeImpl
                 for (int i = 0; i < e.AttributeCount; i++)
                     element.SetAttribute(e.Document.Atoms.Name(e.AttributeName(i)), e.AttributeValue(i));
                 FormControlsImpl.CloneState(e, element);
-                copy = element;
+                copy = CustomElements.Created(dom, element);
                 break;
             case TextNode t:
                 copy = document.CreateText(t.Data);
@@ -269,6 +270,7 @@ public static class CharacterDataImpl
             t.Data = data;
         else if (n is Comment c)
             c.Data = data;
+        Shadows.Changed(n);
     }
 
     /// <summary>"Replace data" (§4.10); the caller checked the offset.</summary>

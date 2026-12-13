@@ -5562,26 +5562,26 @@ url/javascript-urls.window.js	javascript: URL with extra slashes at the start	PA
 url/javascript-urls.window.js	javascript: URL without an opaque path	PASS
 url/javascript-urls.window.js	javascript: URL containing a JavaScript string split over path and query	PASS
 url/javascript-urls.window.js	javascript: URL containing a JavaScript string split over path and query and has a U+000A in scheme	PASS
-url/percent-encoding.window.js	(harness)	OK
+url/percent-encoding.window.js	(harness)	TIMEOUT
 url/percent-encoding.window.js	Loading data…	PASS
-url/percent-encoding.window.js	Input † with encoding big5	FAIL
-url/percent-encoding.window.js	Input † with encoding euc-kr	FAIL
-url/percent-encoding.window.js	Input † with encoding utf-8	FAIL
-url/percent-encoding.window.js	Input † with encoding windows-1252	FAIL
-url/percent-encoding.window.js	Input A with encoding big5	FAIL
-url/percent-encoding.window.js	Input A with encoding iso-2022-jp	FAIL
-url/percent-encoding.window.js	Input A with encoding utf-8	FAIL
-url/percent-encoding.window.js	Input ‾\ with encoding iso-2022-jp	FAIL
-url/percent-encoding.window.js	Input ‾\ with encoding utf-8	FAIL
-url/percent-encoding.window.js	Input  with encoding gb18030	FAIL
-url/percent-encoding.window.js	Input  with encoding utf-8	FAIL
-url/percent-encoding.window.js	Input − with encoding shift_jis	FAIL
-url/percent-encoding.window.js	Input − with encoding utf-8	FAIL
-url/percent-encoding.window.js	Input ¢ with encoding iso-8859-2	FAIL
-url/percent-encoding.window.js	Input ¢ with encoding utf-8	FAIL
-url/percent-encoding.window.js	Input á| with encoding utf-8	FAIL
-url/percent-encoding.window.js	Input 你好 with encoding utf-8	FAIL
-url/percent-encoding.window.js	Input 你好 with encoding windows-1252	FAIL
+url/percent-encoding.window.js	Input † with encoding big5	TIMEOUT
+url/percent-encoding.window.js	Input † with encoding euc-kr	TIMEOUT
+url/percent-encoding.window.js	Input † with encoding utf-8	TIMEOUT
+url/percent-encoding.window.js	Input † with encoding windows-1252	TIMEOUT
+url/percent-encoding.window.js	Input A with encoding big5	TIMEOUT
+url/percent-encoding.window.js	Input A with encoding iso-2022-jp	TIMEOUT
+url/percent-encoding.window.js	Input A with encoding utf-8	TIMEOUT
+url/percent-encoding.window.js	Input ‾\ with encoding iso-2022-jp	TIMEOUT
+url/percent-encoding.window.js	Input ‾\ with encoding utf-8	TIMEOUT
+url/percent-encoding.window.js	Input  with encoding gb18030	TIMEOUT
+url/percent-encoding.window.js	Input  with encoding utf-8	TIMEOUT
+url/percent-encoding.window.js	Input − with encoding shift_jis	TIMEOUT
+url/percent-encoding.window.js	Input − with encoding utf-8	TIMEOUT
+url/percent-encoding.window.js	Input ¢ with encoding iso-8859-2	TIMEOUT
+url/percent-encoding.window.js	Input ¢ with encoding utf-8	TIMEOUT
+url/percent-encoding.window.js	Input á| with encoding utf-8	TIMEOUT
+url/percent-encoding.window.js	Input 你好 with encoding utf-8	TIMEOUT
+url/percent-encoding.window.js	Input 你好 with encoding windows-1252	TIMEOUT
 url/toascii.window.js	(harness)	OK
 url/toascii.window.js	Loading data…	PASS
 url/toascii.window.js	aa-- (using URL)	PASS

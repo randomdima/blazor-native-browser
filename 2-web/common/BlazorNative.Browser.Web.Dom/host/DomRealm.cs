@@ -141,6 +141,15 @@ public sealed class DomRealm
     /// <summary>The window's <c>localStorage</c> and <c>sessionStorage</c>, made on first use.</summary>
     internal StorageNative LocalStorage, SessionStorage;
 
+    /// <summary>The window's <c>customElements</c>, made on first use.</summary>
+    internal CustomElementRegistryNative CustomElements;
+
+    /// <summary>The document's <c>fonts</c>, made on first use.</summary>
+    internal FontFaceSetNative Fonts;
+
+    /// <summary>The document's <c>adoptedStyleSheets</c>.</summary>
+    internal CssStyleSheetNative[] AdoptedDocumentSheets = [];
+
     /// <summary>A worker's <c>location</c>, made on first use.</summary>
     internal WorkerLocationNative WorkerLocation;
 
@@ -167,6 +176,7 @@ public sealed class DomRealm
         WindowImpl.Install(dom);
         CSSStylePropertiesImpl.Install(dom);
         HTMLFormElementImpl.Install(dom);
+        CssNamespace.Install(dom);
         if (host?.Document is { } document)
         {
             dom.StateOf(document).HasBrowsingContext = true;
@@ -229,6 +239,7 @@ public sealed class DomRealm
         TextNode => InterfaceIds.Text,
         Comment => InterfaceIds.Comment,
         BlazorNative.Dom.Document => InterfaceIds.Document,
+        ShadowRoot => InterfaceIds.ShadowRoot,
         DocumentFragment => InterfaceIds.DocumentFragment,
         DocumentType => InterfaceIds.DocumentType,
         _ => InterfaceIds.Node,

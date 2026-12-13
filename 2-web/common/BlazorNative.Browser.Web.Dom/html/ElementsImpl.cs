@@ -96,8 +96,26 @@ public static class HTMLCanvasElementImpl
 
 public static class HTMLTemplateElementImpl
 {
-    /// <summary>A template's contents: the engine keeps them in a detached element, not a fragment yet (Tech-Debt E29 in Blazor Native), which is what script gets.</summary>
-    public static Node get_content(DomRealm dom, Element self) => self.Document.TemplateContent(self) ?? (Node)self.Document.CreateDocumentFragment();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Element, DocumentFragment> Contents = new System.Runtime.CompilerServices.ConditionalWeakTable<Element, DocumentFragment>();
+
+    /// <summary>
+    /// A template's contents as a <c>DocumentFragment</c> (HTML §4.12.3), the same each time. The engine keeps a parsed
+    /// template's in a detached element (Blazor Native's E29): they move into the fragment the first time script asks,
+    /// as templating libraries clone the content (<c>importNode(template.content, true)</c>) and must get its children.
+    /// </summary>
+    public static DocumentFragment get_content(DomRealm dom, Element self)
+    {
+        if (Contents.TryGetValue(self, out DocumentFragment content))
+            return content;
+        content = self.Document.CreateDocumentFragment();
+        if (self.Document.TemplateContent(self) is { } parsed)
+        {
+            while (parsed.FirstChild is { } child)
+                content.InsertBefore(child, null);
+        }
+        Contents.AddOrUpdate(self, content);
+        return content;
+    }
 }
 
 /// <summary>HTMLBaseElement (HTML §4.2.3): <c>href</c> its frozen base URL, parsed against the document's URL.</summary>

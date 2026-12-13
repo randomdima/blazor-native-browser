@@ -102,17 +102,25 @@ public static class EventTargetImpl
         return Dispatch(dom, self, e);
     }
 
-    /// <summary>The parent in the event path (DOM §2.9 "get the parent"): a node's parent, the document's window but for <c>load</c>, nothing for the window.</summary>
-    private static JsObject ParentOf(DomRealm dom, JsObject target, EventNative e)
+    /// <summary>
+    /// The parent in the event path (DOM §2.9 "get the parent", §4.8): a slotted node's slot, a shadow root's host unless
+    /// the event is not composed and started in that shadow tree, a node's parent, the document's window but for
+    /// <c>load</c>, nothing for the window.
+    /// </summary>
+    private static JsObject ParentOf(DomRealm dom, JsObject target, EventNative e, Node origin)
     {
         if (target is not PlatformObject { Native: Node node })
             return null;
         if (node is Document document)
             return e.Type != "load" && dom.Host?.Document == document ? dom.Global : null;
+        if (node is ShadowRoot root)
+            return !e.Composed && origin != null && Shadows.RootOf(origin) == root ? null : Host.WrapperOf(dom, root.Host);
+        if (node.Parent is Element { ShadowRoot: { } shadow } && shadow.SlotOf(node) is { } slot)
+            return Host.WrapperOf(dom, slot);
         return node.Parent is { } parent ? Host.WrapperOf(dom, parent) : null;
     }
 
-    /// <summary>Dispatch (DOM §2.9) without shadow trees: the path from the target up, capturing then bubbling; whether the event was not canceled.</summary>
+    /// <summary>Dispatch (DOM §2.9): the path from the target up through slots and shadow roots, capturing then bubbling, the target retargeted at each; whether the event was not canceled.</summary>
     public static bool Dispatch(DomRealm dom, JsObject target, EventNative e)
     {
         // The activation behaviour of a click script made (DOM §2.9, steps 5.9–5.11 and 11): the engine carries out its own
@@ -167,16 +175,22 @@ public static class EventTargetImpl
     {
         e.Dispatching = true;
         e.Target = target;
+        Node origin = (target as PlatformObject)?.Native as Node;
         var path = new List<JsObject>();
-        for (JsObject at = target; at != null; at = ParentOf(dom, at, e))
+        for (JsObject at = target; at != null; at = ParentOf(dom, at, e, origin))
             path.Add(at);
         e.Path = path;
+        // Each entry's target, retargeted against it (DOM §4.8 "retarget"): a node in a shadow tree the entry is outside is seen as its host.
+        var targets = new JsObject[path.Count];
+        for (int i = 0; i < path.Count; i++)
+            targets[i] = origin == null ? target : Host.WrapperOf(dom, Shadows.Retarget(origin, (path[i] as PlatformObject)?.Native as Node));
         JsValue previous = dom.CurrentEvent;
         try
         {
             for (int i = path.Count - 1; i >= 0; i--)
             {
-                e.Phase = (ushort)(i == 0 ? 2 : 1);
+                e.Target = targets[i];
+                e.Phase = (ushort)(targets[i] == path[i] ? 2 : 1);
                 Invoke(dom, path[i], e, capturing: true);
                 if (e.StopPropagation)
                     break;
@@ -185,10 +199,11 @@ public static class EventTargetImpl
             {
                 for (int i = 0; i < path.Count; i++)
                 {
-                    if (i == 0)
+                    e.Target = targets[i];
+                    if (targets[i] == path[i])
                         e.Phase = 2;
                     else if (!e.Bubbles)
-                        break;
+                        continue;
                     else
                         e.Phase = 3;
                     Invoke(dom, path[i], e, capturing: false);
@@ -196,6 +211,7 @@ public static class EventTargetImpl
                         break;
                 }
             }
+            e.Target = targets[^1];
         }
         finally
         {

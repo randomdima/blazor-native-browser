@@ -118,14 +118,14 @@ dom/events/Event-dispatch-detached-input-and-change.html	attached checkbox shoul
 dom/events/Event-dispatch-detached-input-and-change.html	attached radio should emit input and change events on click().	PASS
 dom/events/Event-dispatch-detached-input-and-change.html	attached checkbox should emit input and change events on dispatchEvent(new MouseEvent('click')).	PASS
 dom/events/Event-dispatch-detached-input-and-change.html	attached radio should emit input and change events on dispatchEvent(new MouseEvent('click')).	PASS
-dom/events/Event-dispatch-detached-input-and-change.html	attached to shadow dom checkbox should emit input and change events on click().	FAIL
-dom/events/Event-dispatch-detached-input-and-change.html	attached to shadow dom radio should emit input and change events on click().	FAIL
-dom/events/Event-dispatch-detached-input-and-change.html	attached to shadow dom checkbox should emit input and change events on dispatchEvent(new MouseEvent('click')).	FAIL
-dom/events/Event-dispatch-detached-input-and-change.html	attached to shadow dom radio should emit input and change events on dispatchEvent(new MouseEvent('click')).	FAIL
+dom/events/Event-dispatch-detached-input-and-change.html	attached to shadow dom checkbox should emit input and change events on click().	PASS
+dom/events/Event-dispatch-detached-input-and-change.html	attached to shadow dom radio should emit input and change events on click().	PASS
+dom/events/Event-dispatch-detached-input-and-change.html	attached to shadow dom checkbox should emit input and change events on dispatchEvent(new MouseEvent('click')).	PASS
+dom/events/Event-dispatch-detached-input-and-change.html	attached to shadow dom radio should emit input and change events on dispatchEvent(new MouseEvent('click')).	PASS
 dom/events/Event-dispatch-handlers-changed.html	(harness)	OK
 dom/events/Event-dispatch-handlers-changed.html	 Dispatch additional events inside an event listener 	PASS
 dom/events/Event-dispatch-listener-order.window.js	(harness)	OK
-dom/events/Event-dispatch-listener-order.window.js	Event-dispatch-listener-order	FAIL
+dom/events/Event-dispatch-listener-order.window.js	Event-dispatch-listener-order	PASS
 dom/events/Event-dispatch-multiple-cancelBubble.html	(harness)	OK
 dom/events/Event-dispatch-multiple-cancelBubble.html	Multiple dispatchEvent() and cancelBubble	PASS
 dom/events/Event-dispatch-multiple-stopPropagation.html	(harness)	OK
@@ -429,7 +429,8 @@ dom/events/EventListenerOptions-capture.html	Capture boolean should be honored c
 dom/events/EventListenerOptions-capture.html	Capture option should be honored correctly	PASS
 dom/events/EventListenerOptions-capture.html	Supports capture option	PASS
 dom/events/EventListenerOptions-capture.html	Equivalence of option values	PASS
-dom/events/EventTarget-add-listener-platform-object.html	(harness)	ERROR
+dom/events/EventTarget-add-listener-platform-object.html	(harness)	OK
+dom/events/EventTarget-add-listener-platform-object.html	addEventListener with a platform object	PASS
 dom/events/EventTarget-add-remove-listener.any.js	(harness)	OK
 dom/events/EventTarget-add-remove-listener.any.js	Removing an event listener without explicit capture arg should succeed	PASS
 dom/events/EventTarget-addEventListener.any.js	(harness)	OK
@@ -489,7 +490,7 @@ dom/events/event-global.html	event exists on window, which is initially set to u
 dom/events/event-global.html	window.event is only defined during dispatch	FAIL
 dom/events/event-global.html	window.event is undefined if the target is in a shadow tree (event dispatched outside shadow tree)	FAIL
 dom/events/event-global.html	window.event is undefined if the target is in a shadow tree (event dispatched inside shadow tree)	FAIL
-dom/events/event-global.html	window.event is undefined inside window.onerror if the target is in a shadow tree (ErrorEvent dispatched inside shadow tree)	FAIL
+dom/events/event-global.html	window.event is undefined inside window.onerror if the target is in a shadow tree (ErrorEvent dispatched inside shadow tree)	PASS
 dom/events/event-global.html	window.event is set to the current event during dispatch	FAIL
 dom/events/event-global.html	window.event is set to the current event, which is the event passed to dispatch	FAIL
 dom/events/event-global.html	window.event is set to the current event, which is the event passed to dispatch (2)	FAIL
@@ -701,7 +702,13 @@ dom/events/passive-by-default.html	touchend listener is passive with {passive:tr
 dom/events/pointer-event-document-move.html	(harness)	ERROR
 dom/events/preventDefault-during-activation-behavior.html	(harness)	OK
 dom/events/preventDefault-during-activation-behavior.html	behavior of preventDefault during activation behavior	PASS
-dom/events/relatedTarget.window.js	(harness)	ERROR
+dom/events/relatedTarget.window.js	(harness)	OK
+dom/events/relatedTarget.window.js	Reset if target pointed to a shadow tree	FAIL
+dom/events/relatedTarget.window.js	Retarget a shadow-tree relatedTarget	FAIL
+dom/events/relatedTarget.window.js	Reset if target pointed to a shadow tree pre-dispatch	FAIL
+dom/events/relatedTarget.window.js	Retarget a shadow-tree relatedTarget, part 2	FAIL
+dom/events/relatedTarget.window.js	Reset targets on early return	FAIL
+dom/events/relatedTarget.window.js	Reset targets before activation behavior	FAIL
 dom/events/remove-all-listeners.html	(harness)	OK
 dom/events/remove-all-listeners.html	Removing all listeners and then adding a new one should work.	PASS
 dom/events/remove-all-listeners.html	Nested usage of once listeners should work.	PASS

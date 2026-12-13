@@ -117,13 +117,34 @@ public static class NonDocumentTypeChildNodeImpl
 
 public static class DocumentOrShadowRootImpl
 {
-    public static Element get_activeElement(DomRealm dom, Document self)
+    /// <summary>activeElement (HTML §6.6.4): the focused element retargeted against this document or shadow root; a shadow root with none focused in it has null.</summary>
+    public static Element get_activeElement(DomRealm dom, ParentNode self)
     {
-        if (!dom.StateOf(self).HasBrowsingContext)
-            return null;
         Element focused = dom.Host?.Focused ?? dom.ScriptFocus;
-        if (focused != null && focused.IsConnected && focused.Document == self)
-            return focused;
-        return DocumentImpl.get_body(dom, self) ?? self.DocumentElement;
+        if (self is ShadowRoot root)
+            return focused != null && Shadows.IsShadowIncludingInclusiveAncestor(root, focused) ? Shadows.Retarget(focused, root) as Element : null;
+        var document = (Document)self;
+        if (!dom.StateOf(document).HasBrowsingContext)
+            return null;
+        if (focused != null && focused.IsConnected && focused.Document == document)
+            return Shadows.Retarget(focused, document) as Element;
+        return DocumentImpl.get_body(dom, document) ?? document.DocumentElement;
+    }
+
+    /// <summary>adoptedStyleSheets (CSSOM §6.2.2): a shadow root's, which style its tree after its own style elements; the document's are kept but not applied yet (Tech-Debt W26).</summary>
+    public static CssStyleSheetNative[] get_adoptedStyleSheets(DomRealm dom, ParentNode self)
+        => self is ShadowRoot root ? Shadows.StateOf(root).Adopted : dom.AdoptedDocumentSheets;
+
+    public static void set_adoptedStyleSheets(DomRealm dom, ParentNode self, CssStyleSheetNative[] value)
+    {
+        if (self is ShadowRoot root)
+        {
+            Shadows.StateOf(root).Adopted = value;
+            foreach (CssStyleSheetNative sheet in value)
+                sheet.AdoptedBy.Add(new WeakReference<ShadowRoot>(root));
+            Shadows.Refresh(root);
+        }
+        else
+            dom.AdoptedDocumentSheets = value;
     }
 }

@@ -74,30 +74,30 @@ public static class Mutations
     public static void SetAttribute(Element e, string qualifiedName, string value)
     {
         Attribute(e, qualifiedName);
+        bool observed = CustomElements.Observes(e, qualifiedName);
+        string old = observed ? e.GetAttribute(qualifiedName) : null;
         e.SetAttribute(qualifiedName, value);
+        if (observed)
+            CustomElements.AttributeChanged(e, qualifiedName, old, value);
     }
 
-    public static void SetAttribute(Element e, int atom, string value)
-    {
-        if (Active)
-            Attribute(e, e.Document.Atoms.Name(atom));
-        e.SetAttribute(atom, value);
-    }
+    public static void SetAttribute(Element e, int atom, string value) => SetAttribute(e, e.Document.Atoms.Name(atom), value);
 
     /// <summary>Removes an attribute as the bindings do, its record queued when there was one.</summary>
     public static bool RemoveAttribute(Element e, string qualifiedName)
     {
-        if (Active && e.GetAttribute(qualifiedName) != null)
+        string old = e.GetAttribute(qualifiedName);
+        if (old == null)
+            return false;
+        if (Active)
             Attribute(e, qualifiedName);
-        return e.RemoveAttribute(qualifiedName);
+        e.RemoveAttribute(qualifiedName);
+        if (CustomElements.Observes(e, qualifiedName))
+            CustomElements.AttributeChanged(e, qualifiedName, old, null);
+        return true;
     }
 
-    public static bool RemoveAttribute(Element e, int atom)
-    {
-        if (Active && e.GetAttribute(atom) != null)
-            Attribute(e, e.Document.Atoms.Name(atom));
-        return e.RemoveAttribute(atom);
-    }
+    public static bool RemoveAttribute(Element e, int atom) => RemoveAttribute(e, e.Document.Atoms.Name(atom));
 
     /// <summary>Before <paramref name="node"/>'s data is replaced: its old data read now.</summary>
     public static void CharacterData(Node node)
