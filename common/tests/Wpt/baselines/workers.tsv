@@ -1,0 +1,904 @@
+# web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
+# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+workers/SharedWorker-constructor.html	(harness)	OK
+workers/SharedWorker-constructor.html	Test toString exception propagated correctly.	FAIL
+workers/SharedWorker-constructor.html	Test recursive worker creation results in exception.	FAIL
+workers/SharedWorker-constructor.html	Test SharedWorker creation without arguments results in exception.	FAIL
+workers/SharedWorker-constructor.html	Test SharedWorker constructor without a name does not result in an exception.	FAIL
+workers/SharedWorker-constructor.html	Test SharedWorker constructor with null name does not result in an exception.	FAIL
+workers/SharedWorker-constructor.html	Test SharedWorker constructor with undefined name does not result in an exception.	FAIL
+workers/SharedWorker-constructor.html	Test SharedWorker constructor suceeds.	FAIL
+workers/SharedWorker-creator-gone-broadcastchannel.https.window.js	(harness)	OK
+workers/SharedWorker-creator-gone-broadcastchannel.https.window.js	A shared worker kept alive by another document can create a BroadcastChannel and post on it after its creator is gone	FAIL
+workers/SharedWorker-creator-gone-broadcastchannel.https.window.js	A shared worker kept alive by another document can post on a BroadcastChannel it created before its creator went away	FAIL
+workers/SharedWorker-creator-gone-storage.https.window.js	(harness)	OK
+workers/SharedWorker-creator-gone-storage.https.window.js	StorageManager works in a shared worker kept alive by another document after its creator is gone	FAIL
+workers/SharedWorker-creator-gone-storage.https.window.js	IndexedDB works in a shared worker kept alive by another document after its creator is gone	FAIL
+workers/SharedWorker-creator-gone-storage.https.window.js	Cache Storage works in a shared worker kept alive by another document after its creator is gone	FAIL
+workers/SharedWorker-detach-frame-in-error-event.html	(harness)	OK
+workers/SharedWorker-detach-frame-in-error-event.html	Test frame detach in shared worker's error handler	FAIL
+workers/SharedWorker-exception-propagation.html	(harness)	OK
+workers/SharedWorker-exception-propagation.html	Uncaught error in shared worker should not propagate to window	FAIL
+workers/SharedWorker-exception.html	(harness)	OK
+workers/SharedWorker-exception.html	This test checks whether exceptions in SharedWorkers are logged to the parent document. An exception should be logged to the error console.	FAIL
+workers/SharedWorker-extendedLifetime-blob.html	(harness)	OK
+workers/SharedWorker-extendedLifetime-blob.html	Blob URL SharedWorker should survive across navigations with extendedLifetime	FAIL
+workers/SharedWorker-extendedLifetime-data.html	(harness)	OK
+workers/SharedWorker-extendedLifetime-data.html	Data URL SharedWorker should survive across navigations with extendedLifetime	FAIL
+workers/SharedWorker-extendedLifetime-named-module.html	(harness)	OK
+workers/SharedWorker-extendedLifetime-named-module.html	Named SharedWorker should survive across navigations with extendedLifetime	FAIL
+workers/SharedWorker-extendedLifetime-named-module.html	Module SharedWorker should survive across navigations with extendedLifetime	FAIL
+workers/SharedWorker-extendedLifetime.html	(harness)	OK
+workers/SharedWorker-extendedLifetime.html	SharedWorker lifetime should be extended with extendedLifetime	FAIL
+workers/SharedWorker-script-error.html	(harness)	OK
+workers/SharedWorker-script-error.html	Test script error unhandled.	FAIL
+workers/SharedWorker-script-error.html	Test script error handled.	FAIL
+workers/SharedWorker-simple.html	(harness)	OK
+workers/SharedWorker-simple.html	Test simple shared worker construction case.	FAIL
+workers/SharedWorkerPerformanceNow.html	(harness)	OK
+workers/SharedWorkerPerformanceNow.html	performance.now() exists in shared workers and reports reasonable times	FAIL
+workers/SharedWorker_blobUrl.html	(harness)	OK
+workers/SharedWorker_blobUrl.html	Blob URL shared by document on SharedWorker	FAIL
+workers/SharedWorker_dataUrl.html	(harness)	TIMEOUT
+workers/SharedWorker_dataUrl.html	Data URL not shared by cross-origin SharedWorkers	TIMEOUT
+workers/SharedWorker_dataUrl.html	Data URLs shared by same-origin SharedWorkers	NOTRUN
+workers/Worker-constructor-proto.any.js	(harness)	OK
+workers/Worker-constructor-proto.any.js	Tests that setting the proto of a built in constructor is not reset.	FAIL
+workers/Worker-creation-happens-in-parallel.https.html	(harness)	OK
+workers/Worker-creation-happens-in-parallel.https.html	Tests that creation of a "new Worker()" will occur in parallel	FAIL
+workers/Worker-messageport.html	(harness)	OK
+workers/Worker-messageport.html	Test sending messages to workers with no port.	PASS
+workers/Worker-messageport.html	Test sending message to a worker on a port.	PASS
+workers/Worker-messageport.html	Test getting messages from a worker on a port.	PASS
+workers/Worker-messageport.html	Test sending many messages to workers using ports.	PASS
+workers/Worker-multi-port.html	(harness)	OK
+workers/Worker-multi-port.html	Test postMessage with no port.	PASS
+workers/Worker-multi-port.html	Test postMessage with no arguments.	PASS
+workers/Worker-multi-port.html	Test postMessage with no ports and empty array.	PASS
+workers/Worker-multi-port.html	Test postMessage with two ports.	PASS
+workers/Worker-multi-port.html	Test empty postMessage throws exception.	PASS
+workers/Worker-multi-port.html	Test postMessage with null ports throws exception.	PASS
+workers/Worker-multi-port.html	Test postMessage with incorrect ports throws exception	PASS
+workers/Worker-multi-port.html	Test postMessage without sequence throws exception	PASS
+workers/Worker-multi-port.html	Test postMessage on channel with previous failed postMessage calls.	PASS
+workers/Worker-nested-importScripts-error.html	(harness)	OK
+workers/Worker-nested-importScripts-error.html	Tests that errors from the import scripts come from the expected file.	FAIL
+workers/Worker-postMessage-happens-in-parallel.https.html	(harness)	ERROR
+workers/Worker-postMessage-happens-in-parallel.https.html	Tests that calling "worker.postMessage()" will occur truly in parallel to the main JS thread	TIMEOUT
+workers/Worker-simultaneous-errors.html	(harness)	OK
+workers/Worker-simultaneous-errors.html	Test simultaneous errors on workers.	PASS
+workers/Worker-structure-message.html	(harness)	OK
+workers/Worker-structure-message.html	Tests sending structure message to/from worker.	PASS
+workers/Worker-terminate-forever-during-evaluation.html	(harness)	OK
+workers/Worker-terminate-forever-during-evaluation.html	Worker is terminated during top-level script evaluation	PASS
+workers/Worker-terminate-forever-during-evaluation.html	Worker is terminated during top-level script evaluation (module)	FAIL
+workers/Worker-terminate-forever-during-evaluation.html	Worker is terminated during importScripts() call	PASS
+workers/Worker-terminate-forever-during-evaluation.html	Worker is terminated during nested importScripts() call	PASS
+workers/Worker-terminate-forever-during-evaluation.html	Worker is terminated during dynamic import()	FAIL
+workers/Worker-terminate-forever-during-evaluation.html	Worker is terminated during dynamic import() (module)	FAIL
+workers/Worker-terminate-forever-during-evaluation.html	Worker is terminated during top-level await	FAIL
+workers/Worker-terminate-forever.html	(harness)	OK
+workers/Worker-terminate-forever.html	Tests terminating a worker that is trying to run forever.	PASS
+workers/Worker-termination-with-port-messages.html	(harness)	OK
+workers/Worker-termination-with-port-messages.html	This test terminates a worker when there are many undelivered MessagePort messages still waiting to be dispatched into the Worker Context. This causes termination of JS execution and test should not try to dispatch the remaining messages. Test succeeds if it does not hang or crash (if worker thread is running in the separate process, that process could hang or crash).	PASS
+workers/Worker-timeout-cancel-order.html	(harness)	OK
+workers/Worker-timeout-cancel-order.html	Tests setting and canceling timeout in workers.	PASS
+workers/Worker-timeout-decreasing-order.html	(harness)	OK
+workers/Worker-timeout-decreasing-order.html	Tests timeouts on the worker are fired in decreasing order.	PASS
+workers/Worker-timeout-increasing-order.html	(harness)	OK
+workers/Worker-timeout-increasing-order.html	Tests timeouts on the worker are fired in increasing order.	PASS
+workers/WorkerGlobalScope-close.html	(harness)	TIMEOUT
+workers/WorkerGlobalScope-close.html	Test type of close function.	PASS
+workers/WorkerGlobalScope-close.html	Test sending a message after closing.	TIMEOUT
+workers/WorkerGlobalScope-close.html	Test errors are delivered after close.	PASS
+workers/WorkerGlobalScope-close.html	Test workers do not deliver pending events.	FAIL
+workers/WorkerGlobalScope-close.html	Test terminating a worker after close.	TIMEOUT
+workers/WorkerGlobalScope_ErrorEvent_colno.htm	(harness)	OK
+workers/WorkerGlobalScope_ErrorEvent_colno.htm	 WorkerGlobalScope onerror event handler argument: col 	PASS
+workers/WorkerGlobalScope_ErrorEvent_filename.htm	(harness)	OK
+workers/WorkerGlobalScope_ErrorEvent_filename.htm	 WorkerGlobalScope onerror event handler argument: location 	FAIL
+workers/WorkerGlobalScope_ErrorEvent_lineno.htm	(harness)	OK
+workers/WorkerGlobalScope_ErrorEvent_lineno.htm	 WorkerGlobalScope onerror event handler argument: line 	FAIL
+workers/WorkerGlobalScope_ErrorEvent_message.htm	(harness)	OK
+workers/WorkerGlobalScope_ErrorEvent_message.htm	 WorkerGlobalScope onerror event handler argument: message 	PASS
+workers/WorkerGlobalScope_importScripts.htm	(harness)	OK
+workers/WorkerGlobalScope_importScripts.htm	 WorkerGlobalScope API: importScripts() 	PASS
+workers/WorkerGlobalScope_importScripts_NetworkErr.htm	(harness)	OK
+workers/WorkerGlobalScope_importScripts_NetworkErr.htm	 importScripts() with non-existent script file 	PASS
+workers/WorkerGlobalScope_importScripts_NosniffErr.htm	(harness)	OK
+workers/WorkerGlobalScope_importScripts_NosniffErr.htm	importScripts throws on 'nosniff' violation	FAIL
+workers/WorkerGlobalScope_setInterval.htm	(harness)	OK
+workers/WorkerGlobalScope_setInterval.htm	 WorkerGlobalScope API: setInterval() 	PASS
+workers/WorkerGlobalScope_setTimeout.htm	(harness)	OK
+workers/WorkerGlobalScope_setTimeout.htm	 WorkerGlobalScope API: setTimeout() 	PASS
+workers/WorkerLocation-origin.sub.window.js	(harness)	TIMEOUT
+workers/WorkerLocation-origin.sub.window.js	workerLocation.origin must use ASCII code points	TIMEOUT
+workers/WorkerLocation.htm	(harness)	OK
+workers/WorkerLocation.htm	 WorkerLocation object 	PASS
+workers/WorkerLocation_hash.htm	(harness)	OK
+workers/WorkerLocation_hash.htm	 WorkerLocation URL decomposition IDL attribute: hash 	PASS
+workers/WorkerLocation_hash_encoding.htm	(harness)	OK
+workers/WorkerLocation_hash_encoding.htm	 WorkerLocation.hash with url encoding string 	PASS
+workers/WorkerLocation_hash_nonexist.htm	(harness)	OK
+workers/WorkerLocation_hash_nonexist.htm	 WorkerLocation.hash with no <fragment> component 	PASS
+workers/WorkerLocation_host.htm	(harness)	OK
+workers/WorkerLocation_host.htm	 WorkerLocation URL decomposition IDL attribute: host 	PASS
+workers/WorkerLocation_hostname.htm	(harness)	OK
+workers/WorkerLocation_hostname.htm	 WorkerLocation URL decomposition IDL attribute: hostname 	PASS
+workers/WorkerLocation_href.htm	(harness)	OK
+workers/WorkerLocation_href.htm	 WorkerLocation href attribute 	PASS
+workers/WorkerLocation_pathname.htm	(harness)	OK
+workers/WorkerLocation_pathname.htm	 WorkerLocation URL decomposition IDL attribute: pathname 	PASS
+workers/WorkerLocation_port.htm	(harness)	OK
+workers/WorkerLocation_port.htm	 WorkerLocation URL decomposition IDL attribute: port 	PASS
+workers/WorkerLocation_protocol.htm	(harness)	OK
+workers/WorkerLocation_protocol.htm	 WorkerLocation URL decomposition IDL attribute: protocol 	PASS
+workers/WorkerLocation_search.htm	(harness)	OK
+workers/WorkerLocation_search.htm	 WorkerLocation URL decomposition IDL attribute: search 	PASS
+workers/WorkerLocation_search_empty.htm	(harness)	OK
+workers/WorkerLocation_search_empty.htm	 WorkerLocation.search with empty <query> 	PASS
+workers/WorkerLocation_search_fragment.htm	(harness)	OK
+workers/WorkerLocation_search_fragment.htm	 WorkerLocation.search with <fragment> in <query> 	PASS
+workers/WorkerLocation_search_nonexist.htm	(harness)	OK
+workers/WorkerLocation_search_nonexist.htm	 WorkerLocation.search  with no <query> component 	PASS
+workers/WorkerNavigator_appName.htm	(harness)	OK
+workers/WorkerNavigator_appName.htm	 WorkerNavigator appName 	PASS
+workers/WorkerNavigator_appVersion.htm	(harness)	OK
+workers/WorkerNavigator_appVersion.htm	 WorkerNavigator appVersion 	PASS
+workers/WorkerNavigator_onLine.htm	(harness)	OK
+workers/WorkerNavigator_onLine.htm	 WorkerNavigator.onLine 	PASS
+workers/WorkerNavigator_platform.htm	(harness)	OK
+workers/WorkerNavigator_platform.htm	 WorkerNavigator.platform 	PASS
+workers/WorkerNavigator_userAgent.htm	(harness)	OK
+workers/WorkerNavigator_userAgent.htm	 WorkerNavigator.userAgent 	PASS
+workers/WorkerNavigator_userAgentData.http.html	(harness)	OK
+workers/WorkerNavigator_userAgentData.http.html	Test that userAgentData is not available in workers in non-secure contexts	PASS
+workers/WorkerNavigator_userAgentData.https.html	(harness)	OK
+workers/WorkerNavigator_userAgentData.https.html	Test that userAgentData is available in workers in secure contexts	FAIL
+workers/WorkerNavigator_userAgentData.https.html	Platform version and wow64-ness on Linux and Fuchsia should contain fixed values	FAIL
+workers/WorkerPerformanceNow.html	(harness)	OK
+workers/WorkerPerformanceNow.html	performance.now() exists in dedicated workers and reports reasonable times	PASS
+workers/Worker_ErrorEvent_bubbles_cancelable.htm	(harness)	OK
+workers/Worker_ErrorEvent_bubbles_cancelable.htm	ErrorEvent on worker doesn't bubble and is cancelable	PASS
+workers/Worker_ErrorEvent_error.htm	(harness)	OK
+workers/Worker_ErrorEvent_error.htm	Error handler outside the worker should not see the error value	FAIL
+workers/Worker_ErrorEvent_error.htm	Error handlers inside a worker should see the error value	PASS
+workers/Worker_ErrorEvent_error.htm	Worker_ErrorEvent_error	PASS
+workers/Worker_ErrorEvent_filename.htm	(harness)	OK
+workers/Worker_ErrorEvent_filename.htm	 AbstractWorker ErrorEvent.filename 	FAIL
+workers/Worker_ErrorEvent_lineno.htm	(harness)	OK
+workers/Worker_ErrorEvent_lineno.htm	 AbstractWorker ErrorEvent.lineno 	FAIL
+workers/Worker_ErrorEvent_message.htm	(harness)	OK
+workers/Worker_ErrorEvent_message.htm	 AbstractWorker ErrorEvent.message 	PASS
+workers/Worker_ErrorEvent_type.htm	(harness)	OK
+workers/Worker_ErrorEvent_type.htm	 AbstractWorker ErrorEvent.type 	PASS
+workers/Worker_NosniffErr.htm	(harness)	OK
+workers/Worker_NosniffErr.htm	 Worker with nosniff X-Content-Type-Options header 	PASS
+workers/Worker_basic.htm	(harness)	OK
+workers/Worker_basic.htm	Worker constructor	PASS
+workers/Worker_basic.htm	MessageEvent.data	PASS
+workers/Worker_basic.htm	MessageEvent.type	PASS
+workers/Worker_cross_origin_security_err.htm	(harness)	OK
+workers/Worker_cross_origin_security_err.htm	Cross-origin classic workers should fail to fetch	PASS
+workers/Worker_cross_origin_security_err.htm	Cross-origin module workers should fail to fetch	PASS
+workers/Worker_dispatchEvent_ErrorEvent.htm	(harness)	OK
+workers/Worker_dispatchEvent_ErrorEvent.htm	 ErrorEvent and Worker.dispatchEvent() 	PASS
+workers/Worker_dispatchEvent_ErrorEvent.htm	initErrorEvent	PASS
+workers/Worker_dispatchEvent_ErrorEvent.htm	ErrorEvent constructor called as normal function	PASS
+workers/Worker_script_mimetype.htm	(harness)	OK
+workers/Worker_script_mimetype.htm	HTTP(S) URLs which respond with text/plain MIME type must not work	FAIL
+workers/Worker_script_mimetype.htm	HTTP(S) URLs which respond with text/plain MIME type must not work on SharedWorkers	FAIL
+workers/Worker_script_mimetype.htm	blob: URLs should load, despite no MIME type for the backing Blob	FAIL
+workers/Worker_script_mimetype.htm	blob: URLs should load, despite the wrong MIME type for the backing Blob	FAIL
+workers/Worker_script_mimetype.htm	data: URLs should load, despite the wrong MIME type	FAIL
+workers/Worker_terminate_event_queue.htm	(harness)	OK
+workers/Worker_terminate_event_queue.htm	 AbstractWorker terminate(): clear event queue 	FAIL
+workers/abrupt-completion.html	(harness)	OK
+workers/abrupt-completion.html	DedicatedWorker should correctly handle abrupt completion	PASS
+workers/abrupt-completion.html	SharedWorker should correctly handle abrupt completion	FAIL
+workers/baseurl/alpha/import-in-moduleworker.html	(harness)	OK
+workers/baseurl/alpha/import-in-moduleworker.html	Base URL in module dedicated workers: import	FAIL
+workers/baseurl/alpha/importScripts-in-sharedworker.html	(harness)	ERROR
+workers/baseurl/alpha/importScripts-in-worker.html	(harness)	TIMEOUT
+workers/baseurl/alpha/worker-in-worker.html	(harness)	OK
+workers/baseurl/alpha/worker-in-worker.html	Base URL in workers: new Worker()	FAIL
+workers/baseurl/alpha/xhr-in-moduleworker.html	(harness)	OK
+workers/baseurl/alpha/xhr-in-moduleworker.html	Base URL in module dedicated workers: XHR	FAIL
+workers/baseurl/alpha/xhr-in-sharedworker.html	(harness)	ERROR
+workers/baseurl/alpha/xhr-in-worker.html	(harness)	TIMEOUT
+workers/constructors/SharedWorker/Infinity-arguments.html	(harness)	OK
+workers/constructors/SharedWorker/Infinity-arguments.html	Test constructing a shared worker with Infinity	FAIL
+workers/constructors/SharedWorker/NaN-arguments.html	(harness)	OK
+workers/constructors/SharedWorker/NaN-arguments.html	Test constructing a shared worker with NaN	FAIL
+workers/constructors/SharedWorker/SharedWorker-constructor.html	(harness)	OK
+workers/constructors/SharedWorker/SharedWorker-constructor.html	Test toString propagation exception.	FAIL
+workers/constructors/SharedWorker/SharedWorker-constructor.html	Test Sharedworker creation with no arguments	FAIL
+workers/constructors/SharedWorker/SharedWorker-constructor.html	Test invalid script URL.	FAIL
+workers/constructors/SharedWorker/URLMismatchError.htm	(harness)	ERROR
+workers/constructors/SharedWorker/connect-event.html	(harness)	OK
+workers/constructors/SharedWorker/connect-event.html	Test connect event for a shared worker	FAIL
+workers/constructors/SharedWorker/dummy-name.html	(harness)	OK
+workers/constructors/SharedWorker/dummy-name.html	creating a dummy shared worker with name "foo"	FAIL
+workers/constructors/SharedWorker/dummy-shared-worker.html	(harness)	OK
+workers/constructors/SharedWorker/dummy-shared-worker.html	creating a dummy shared worker	FAIL
+workers/constructors/SharedWorker/empty-name.html	(harness)	OK
+workers/constructors/SharedWorker/empty-name.html	creating a dummy shared worker with explicit name ""	FAIL
+workers/constructors/SharedWorker/global-members.html	(harness)	OK
+workers/constructors/SharedWorker/global-members.html	Test if global members exist in a shared worker	FAIL
+workers/constructors/SharedWorker/interface-objects.html	(harness)	OK
+workers/constructors/SharedWorker/interface-objects.html	Test if interface objects exist in a shared worker	FAIL
+workers/constructors/SharedWorker/name.html	(harness)	OK
+workers/constructors/SharedWorker/name.html	Test self.name in a shared worker	FAIL
+workers/constructors/SharedWorker/no-arguments-ctor.html	(harness)	OK
+workers/constructors/SharedWorker/no-arguments-ctor.html	no arguments	FAIL
+workers/constructors/SharedWorker/null-arguments.html	(harness)	OK
+workers/constructors/SharedWorker/null-arguments.html	Test constructing a shared worker with null	FAIL
+workers/constructors/SharedWorker/number-arguments.html	(harness)	OK
+workers/constructors/SharedWorker/number-arguments.html	Test constructing a shared worker with 1	FAIL
+workers/constructors/SharedWorker/port-onmessage.html	(harness)	OK
+workers/constructors/SharedWorker/port-onmessage.html	Test SharedWorker.port.onmessage	FAIL
+workers/constructors/SharedWorker/port-properties.html	(harness)	OK
+workers/constructors/SharedWorker/port-properties.html	worker.port	FAIL
+workers/constructors/SharedWorker/port-readonly.html	(harness)	OK
+workers/constructors/SharedWorker/port-readonly.html	setting worker.port	FAIL
+workers/constructors/SharedWorker/same-origin.html	(harness)	OK
+workers/constructors/SharedWorker/same-origin.html	non-parsable URL	FAIL
+workers/constructors/SharedWorker/same-origin.html	unsupported_scheme	FAIL
+workers/constructors/SharedWorker/same-origin.html	data_url	FAIL
+workers/constructors/SharedWorker/same-origin.html	javascript_url	FAIL
+workers/constructors/SharedWorker/same-origin.html	about_blank	FAIL
+workers/constructors/SharedWorker/same-origin.html	opera_com	FAIL
+workers/constructors/SharedWorker/same-origin.html	port_81	FAIL
+workers/constructors/SharedWorker/same-origin.html	https_port_80	FAIL
+workers/constructors/SharedWorker/same-origin.html	https_port_8000	FAIL
+workers/constructors/SharedWorker/same-origin.html	http_port_8012	FAIL
+workers/constructors/SharedWorker/setting-port-members.html	(harness)	ERROR
+workers/constructors/SharedWorker/undefined-arguments.html	(harness)	OK
+workers/constructors/SharedWorker/undefined-arguments.html	Test constructing a shared worker with undefined	FAIL
+workers/constructors/SharedWorker/unexpected-global-properties.html	(harness)	OK
+workers/constructors/SharedWorker/unexpected-global-properties.html	Test unexpected properties are not in global scope	FAIL
+workers/constructors/SharedWorker/unresolvable-url.html	(harness)	OK
+workers/constructors/SharedWorker/unresolvable-url.html	resolving broken url	FAIL
+workers/constructors/Worker/AbstractWorker.onerror.html	(harness)	OK
+workers/constructors/Worker/AbstractWorker.onerror.html	AbstractWorker.onerror	FAIL
+workers/constructors/Worker/Blob-url.html	(harness)	OK
+workers/constructors/Worker/Blob-url.html	Worker supports Blob url	FAIL
+workers/constructors/Worker/Worker-constructor.html	(harness)	ERROR
+workers/constructors/Worker/constructor-utf16-bom.html	(harness)	OK
+workers/constructors/Worker/constructor-utf16-bom.html	Worker with UTF-16BE BOM	FAIL
+workers/constructors/Worker/constructor-utf16-bom.html	Worker with UTF-16LE BOM	FAIL
+workers/constructors/Worker/ctor-1.html	(harness)	OK
+workers/constructors/Worker/ctor-1.html	1 as argument	PASS
+workers/constructors/Worker/ctor-null.html	(harness)	OK
+workers/constructors/Worker/ctor-null.html	null as argument	PASS
+workers/constructors/Worker/ctor-undefined.html	(harness)	OK
+workers/constructors/Worker/ctor-undefined.html	undefined as argument	PASS
+workers/constructors/Worker/same-origin.html	(harness)	TIMEOUT
+workers/constructors/Worker/same-origin.html	non-parsable URL	PASS
+workers/constructors/Worker/same-origin.html	unsupported_scheme	PASS
+workers/constructors/Worker/same-origin.html	data_url	TIMEOUT
+workers/constructors/Worker/same-origin.html	about_blank	PASS
+workers/constructors/Worker/same-origin.html	example_invalid	PASS
+workers/constructors/Worker/same-origin.html	port_81	PASS
+workers/constructors/Worker/same-origin.html	https_port_80	PASS
+workers/constructors/Worker/same-origin.html	https_port_8000	PASS
+workers/constructors/Worker/same-origin.html	http_post_8012	PASS
+workers/constructors/Worker/same-origin.html	javascript_url	PASS
+workers/constructors/Worker/terminate.html	(harness)	OK
+workers/constructors/Worker/terminate.html	terminate()	FAIL
+workers/constructors/Worker/use-base-url.html	(harness)	OK
+workers/constructors/Worker/use-base-url.html	Use the document base url when resolving worker URLs	PASS
+workers/data-url-shared.html	(harness)	OK
+workers/data-url-shared.html	application/javascript MIME allowed	FAIL
+workers/data-url-shared.html	text/plain MIME allowed	FAIL
+workers/data-url-shared.html	empty MIME allowed	FAIL
+workers/data-url-shared.html	communication goes both ways	FAIL
+workers/data-url-shared.html	indexedDB is present	FAIL
+workers/data-url-shared.html	indexedDB is inaccessible	FAIL
+workers/data-url-shared.html	cross-origin worker	FAIL
+workers/data-url-shared.html	worker has opaque origin	FAIL
+workers/data-url-shared.html	A data: URL shared worker should not be shared among origins.	FAIL
+workers/data-url.html	(harness)	TIMEOUT
+workers/data-url.html	application/javascript MIME allowed	TIMEOUT
+workers/data-url.html	text/plain MIME allowed	TIMEOUT
+workers/data-url.html	empty MIME allowed	TIMEOUT
+workers/data-url.html	communication goes both ways	TIMEOUT
+workers/data-url.html	indexedDB is present	TIMEOUT
+workers/data-url.html	indexedDB is inaccessible	TIMEOUT
+workers/data-url.html	cross-origin worker	TIMEOUT
+workers/data-url.html	worker has opaque origin	TIMEOUT
+workers/data-url.html	invalid javascript produces error	PASS
+workers/dedicated-worker-from-blob-url.window.js	(harness)	OK
+workers/dedicated-worker-from-blob-url.window.js	Creating a dedicated worker from a blob URL works.	FAIL
+workers/dedicated-worker-from-blob-url.window.js	Creating a dedicated worker from a blob URL works immediately before revoking.	FAIL
+workers/dedicated-worker-from-blob-url.window.js	Blob URLs should not resolve relative to document base URL.	FAIL
+workers/dedicated-worker-in-data-url-context.window.js	(harness)	ERROR
+workers/dedicated-worker-in-shared-worker-inflight.https.window.js	(harness)	TIMEOUT
+workers/dedicated-worker-in-shared-worker-inflight.https.window.js	In-flight child script fetch cancelled by child.terminate() does not execute	FAIL
+workers/dedicated-worker-in-shared-worker-inflight.https.window.js	Synchronously terminating child right after new Worker() prevents execution	FAIL
+workers/dedicated-worker-in-shared-worker-inflight.https.window.js	In-flight child script fetch cancelled by SharedWorker self.close() does not execute	FAIL
+workers/dedicated-worker-in-shared-worker-inflight.https.window.js	In-flight child script fetch cancelled when sole client disconnects	FAIL
+workers/dedicated-worker-in-shared-worker-inflight.https.window.js	In-flight child script fetch completes for surviving client after creator client disconnects	TIMEOUT
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	(harness)	TIMEOUT
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	3-level tree teardown (shared-worker-close) terminates child and grandchild and releases locks	TIMEOUT
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	3-level tree teardown (child-terminate) terminates child and grandchild and releases locks	NOTRUN
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	3-level tree teardown (last-client-disconnect) terminates child and grandchild and releases locks	NOTRUN
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	Child dedicated worker calling self.close() terminates grandchild and releases locks without terminating SharedWorker	NOTRUN
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	Busy-looping child dedicated worker is forcibly terminated on child-terminate	NOTRUN
+workers/dedicated-worker-in-shared-worker.window.js	(harness)	ERROR
+workers/dedicated-worker-parse-error-failure.html	(harness)	OK
+workers/dedicated-worker-parse-error-failure.html	Classic worker construction for script with syntax error should dispatch an event named error.	FAIL
+workers/dedicated-worker-parse-error-failure.html	Static import on classic worker should dispatch an event named error.	FAIL
+workers/dedicated-worker-runtime-error-is-not-parse-error.html	(harness)	OK
+workers/dedicated-worker-runtime-error-is-not-parse-error.html	eval() with syntax error dispatches ErrorEvent at Worker	PASS
+workers/dedicated-worker-runtime-error-is-not-parse-error.html	JSON.parse() error dispatches ErrorEvent at Worker	PASS
+workers/dedicated-worker-runtime-error-is-not-parse-error.html	Script parse error dispatches plain Event at Worker	FAIL
+workers/detach-iframe-during-postmessage-serialization.window.js	(harness)	ERROR
+workers/examples/fetch_tests_from_worker.html	(harness)	OK
+workers/examples/fetch_tests_from_worker.html	Test that should pass	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/event-ports-dedicated.html	(harness)	OK
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/event-ports-dedicated.html	e.ports in dedicated worker	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/imagedata-cloned-canvas-in-array.html	(harness)	OK
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/imagedata-cloned-canvas-in-array.html	posting an imagedata (from a cloned canvas) in an array	FAIL
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/message-event-in-worker.html	(harness)	OK
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/message-event-in-worker.html	Properties of the 'message' event in a dedicated worker	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/message-event.html	(harness)	OK
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/message-event.html	Properties of the 'message' event	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/second-argument-dictionary.html	(harness)	OK
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/second-argument-dictionary.html	Using dictionary as postMessage's second argument	FAIL
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/second-argument-null-in-array.html	(harness)	OK
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/second-argument-null-in-array.html	Using [null] in postMessage's second argument	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/second-argument-null.html	(harness)	OK
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/second-argument-null.html	Using null in postMessage's second argument	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/second-argument-undefined.html	(harness)	OK
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/second-argument-undefined.html	Using undefined in postMessage's second argument	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/setting-postMessage.html	(harness)	OK
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/setting-postMessage.html	setting postMessage	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-imagedata.html	(harness)	OK
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-imagedata.html	structured clone of ImageData	FAIL
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	(harness)	OK
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	structured clone of message	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	undefined	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	null	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	false	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	true	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	1	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	NaN	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	Infinity	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	string	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	date	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	regexp	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	self	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	array	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	object	PASS
+workers/interfaces/DedicatedWorkerGlobalScope/postMessage/structured-clone-message.html	error	PASS
+workers/interfaces/SharedWorkerGlobalScope/name/getting.html	(harness)	OK
+workers/interfaces/SharedWorkerGlobalScope/name/getting.html	getting name	FAIL
+workers/interfaces/SharedWorkerGlobalScope/name/getting.html	getting name 1	FAIL
+workers/interfaces/SharedWorkerGlobalScope/name/getting.html	getting name 2	FAIL
+workers/interfaces/SharedWorkerGlobalScope/name/setting.html	(harness)	OK
+workers/interfaces/SharedWorkerGlobalScope/name/setting.html	setting name	FAIL
+workers/interfaces/WorkerGlobalScope/close/incoming-message.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/close/incoming-message.html	close() and incoming message	PASS
+workers/interfaces/WorkerGlobalScope/close/sending-messages.html	(harness)	TIMEOUT
+workers/interfaces/WorkerGlobalScope/close/sending-messages.html	close() and sending messages	TIMEOUT
+workers/interfaces/WorkerGlobalScope/close/setInterval.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/close/setInterval.html	close() and setInterval	PASS
+workers/interfaces/WorkerGlobalScope/close/setTimeout.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/close/setTimeout.html	close() and setTimeout	PASS
+workers/interfaces/WorkerGlobalScope/location/members.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/location/members.html	members of WorkerLocation	PASS
+workers/interfaces/WorkerGlobalScope/location/redirect-module.html	(harness)	TIMEOUT
+workers/interfaces/WorkerGlobalScope/location/redirect-module.html	WorkerLocation with redirects: module dedicated workers	TIMEOUT
+workers/interfaces/WorkerGlobalScope/location/redirect-sharedworker.html	(harness)	ERROR
+workers/interfaces/WorkerGlobalScope/location/redirect.html	(harness)	TIMEOUT
+workers/interfaces/WorkerGlobalScope/location/redirect.html	WorkerLocation with redirects: classic dedicated workers	TIMEOUT
+workers/interfaces/WorkerGlobalScope/location/setting-members.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/location/setting-members.html	setting members of WorkerLocation	PASS
+workers/interfaces/WorkerGlobalScope/location/worker-separate-file.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/location/worker-separate-file.html	location with a worker in separate file	PASS
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in worker initialization: classic: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in worker initialization: classic: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(function): classic: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(function): classic: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(string): classic: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(string): classic: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in message handler: classic: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in message handler: classic: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in worker initialization: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in worker initialization: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(function): module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(function): module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(string): module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in setTimeout(string): module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in message handler: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/exception-in-onerror.html	Throw in message handler: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/handled.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/onerror/handled.html	onerror, "handled"	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in toplevel: classic: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in toplevel: classic: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-function: classic: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-function: classic: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-string: classic: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in setTimeout-string: classic: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onmessage: classic: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onmessage: classic: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onerror: classic: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-DOMException.html	Throw DOMException-TypeError in onerror: classic: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	(harness)	TIMEOUT
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in toplevel: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in toplevel: classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in setTimeout-function: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in setTimeout-function: classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in setTimeout-string: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in setTimeout-string: classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in onmessage: classic: listener	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in onmessage: classic: handler	PASS
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in onerror: classic: listener	TIMEOUT
+workers/interfaces/WorkerGlobalScope/onerror/message-classic-Error.html	Throw Error in onerror: classic: handler	TIMEOUT
+workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in toplevel: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in toplevel: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in setTimeout-function: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in setTimeout-function: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in setTimeout-string: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in setTimeout-string: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in onmessage: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in onmessage: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in onerror: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-DOMException.html	Throw DOMException-TypeError in onerror: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-Error.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/onerror/message-module-Error.html	Throw Error in toplevel: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-Error.html	Throw Error in toplevel: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-Error.html	Throw Error in setTimeout-function: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-Error.html	Throw Error in setTimeout-function: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-Error.html	Throw Error in setTimeout-string: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-Error.html	Throw Error in setTimeout-string: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-Error.html	Throw Error in onmessage: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-Error.html	Throw Error in onmessage: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-Error.html	Throw Error in onerror: module: listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/message-module-Error.html	Throw Error in onerror: module: handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/not-handled.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/onerror/not-handled.html	Not handled evaluation error => Worker.onerror handler	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/not-handled.html	Not handled evaluation error => Worker error listener	FAIL
+workers/interfaces/WorkerGlobalScope/onerror/propagate-to-window-onerror.html	(harness)	TIMEOUT
+workers/interfaces/WorkerGlobalScope/onerror/propagate-to-window-onerror.html	onerror, "not handled" with only window.onerror defined	TIMEOUT
+workers/interfaces/WorkerUtils/WindowTimers/001.html	(harness)	OK
+workers/interfaces/WorkerUtils/WindowTimers/001.html	setTimeout	PASS
+workers/interfaces/WorkerUtils/WindowTimers/002.html	(harness)	OK
+workers/interfaces/WorkerUtils/WindowTimers/002.html	clearTimeout	PASS
+workers/interfaces/WorkerUtils/WindowTimers/003.html	(harness)	OK
+workers/interfaces/WorkerUtils/WindowTimers/003.html	setInterval	PASS
+workers/interfaces/WorkerUtils/WindowTimers/004.html	(harness)	OK
+workers/interfaces/WorkerUtils/WindowTimers/004.html	clearInterval	PASS
+workers/interfaces/WorkerUtils/WindowTimers/005.html	(harness)	TIMEOUT
+workers/interfaces/WorkerUtils/WindowTimers/005.html	setInterval when closing	TIMEOUT
+workers/interfaces/WorkerUtils/importScripts/003.html	(harness)	OK
+workers/interfaces/WorkerUtils/importScripts/003.html	importScripts running scripts	FAIL
+workers/interfaces/WorkerUtils/importScripts/004.html	(harness)	OK
+workers/interfaces/WorkerUtils/importScripts/004.html	importScripts broken script	FAIL
+workers/interfaces/WorkerUtils/importScripts/005.html	(harness)	OK
+workers/interfaces/WorkerUtils/importScripts/005.html	importScripts separate scripts	PASS
+workers/interfaces/WorkerUtils/importScripts/006.html	(harness)	TIMEOUT
+workers/interfaces/WorkerUtils/importScripts/006.html	importScripts uncaught exception	TIMEOUT
+workers/interfaces/WorkerUtils/importScripts/007.html	(harness)	TIMEOUT
+workers/interfaces/WorkerUtils/importScripts/007.html	postMessage in importScripts	TIMEOUT
+workers/interfaces/WorkerUtils/importScripts/008.html	(harness)	TIMEOUT
+workers/interfaces/WorkerUtils/importScripts/008.html	variables and functions crossing importScripts boundary	TIMEOUT
+workers/interfaces/WorkerUtils/importScripts/009.html	(harness)	TIMEOUT
+workers/interfaces/WorkerUtils/importScripts/009.html	variables and functions crossing importScripts boundary, take 2	TIMEOUT
+workers/interfaces/WorkerUtils/importScripts/010.html	(harness)	OK
+workers/interfaces/WorkerUtils/importScripts/010.html	importScripts(undefined)	PASS
+workers/interfaces/WorkerUtils/importScripts/011.html	(harness)	OK
+workers/interfaces/WorkerUtils/importScripts/011.html	importScripts(null)	PASS
+workers/interfaces/WorkerUtils/importScripts/012.html	(harness)	OK
+workers/interfaces/WorkerUtils/importScripts/012.html	importScripts(1)	PASS
+workers/interfaces/WorkerUtils/navigator/002.html	(harness)	OK
+workers/interfaces/WorkerUtils/navigator/002.html	navigator.appName	PASS
+workers/interfaces/WorkerUtils/navigator/003.html	(harness)	OK
+workers/interfaces/WorkerUtils/navigator/003.html	navigator.appVersion	PASS
+workers/interfaces/WorkerUtils/navigator/004.html	(harness)	OK
+workers/interfaces/WorkerUtils/navigator/004.html	navigator.platform	PASS
+workers/interfaces/WorkerUtils/navigator/005.html	(harness)	OK
+workers/interfaces/WorkerUtils/navigator/005.html	navigator.userAgent	PASS
+workers/interfaces/WorkerUtils/navigator/006.html	(harness)	OK
+workers/interfaces/WorkerUtils/navigator/006.html	navigator.onLine	PASS
+workers/interfaces/WorkerUtils/navigator/007.html	(harness)	OK
+workers/interfaces/WorkerUtils/navigator/007.html	readonlyness of members of Navigator	FAIL
+workers/interfaces/WorkerUtils/navigator/language.html	(harness)	OK
+workers/interfaces/WorkerUtils/navigator/language.html	navigator.language	PASS
+workers/modules/dedicated-worker-blob-url-sandboxed-iframe.html	(harness)	ERROR
+workers/modules/dedicated-worker-blob-url.window.js	(harness)	OK
+workers/modules/dedicated-worker-blob-url.window.js	Creating a module worker from a blob URL works.	FAIL
+workers/modules/dedicated-worker-blob-url.window.js	Creating a module worker from a blob URL works immediately before revoking.	FAIL
+workers/modules/dedicated-worker-blob-url.window.js	A module worker created from a blob URL can import another blob URL.	FAIL
+workers/modules/dedicated-worker-blob-url.window.js	A module worker created from a blob URL revoked immediately after construction can import another blob URL.	FAIL
+workers/modules/dedicated-worker-import-blob-url.any.js	(harness)	OK
+workers/modules/dedicated-worker-import-blob-url.any.js	Static import.	FAIL
+workers/modules/dedicated-worker-import-blob-url.any.js	Static import (cross-origin).	FAIL
+workers/modules/dedicated-worker-import-blob-url.any.js	Static import (redirect).	FAIL
+workers/modules/dedicated-worker-import-blob-url.any.js	Nested static import.	FAIL
+workers/modules/dedicated-worker-import-blob-url.any.js	Static import and then dynamic import.	FAIL
+workers/modules/dedicated-worker-import-blob-url.any.js	Dynamic import.	FAIL
+workers/modules/dedicated-worker-import-blob-url.any.js	Nested dynamic import.	FAIL
+workers/modules/dedicated-worker-import-blob-url.any.js	Dynamic import and then static import.	FAIL
+workers/modules/dedicated-worker-import-blob-url.any.js	eval(import()).	FAIL
+workers/modules/dedicated-worker-import-csp.html	(harness)	OK
+workers/modules/dedicated-worker-import-csp.html	worker-src 'self' directive should disallow cross origin static import.	FAIL
+workers/modules/dedicated-worker-import-csp.html	worker-src * directive should allow cross origin static import.	FAIL
+workers/modules/dedicated-worker-import-csp.html	script-src 'self' directive should disallow cross origin static import.	FAIL
+workers/modules/dedicated-worker-import-csp.html	script-src * directive should allow cross origin static import.	FAIL
+workers/modules/dedicated-worker-import-csp.html	worker-src * directive should override script-src 'self' directive and allow cross origin static import.	FAIL
+workers/modules/dedicated-worker-import-csp.html	worker-src 'self' directive should override script-src * directive and disallow cross origin static import.	FAIL
+workers/modules/dedicated-worker-import-csp.html	script-src-elem 'self' directive should not take effect on static import.	FAIL
+workers/modules/dedicated-worker-import-csp.html	script-src 'self' directive should disallow cross origin dynamic import.	FAIL
+workers/modules/dedicated-worker-import-csp.html	script-src-elem 'self' directive should disallow cross origin dynamic import.	FAIL
+workers/modules/dedicated-worker-import-csp.html	script-src * directive should allow cross origin dynamic import.	FAIL
+workers/modules/dedicated-worker-import-csp.html	worker-src 'self' directive should not take effect on dynamic import.	FAIL
+workers/modules/dedicated-worker-import-data-url-cross-origin.html	(harness)	OK
+workers/modules/dedicated-worker-import-data-url-cross-origin.html	static import data url from data: URL should be allowed.	FAIL
+workers/modules/dedicated-worker-import-data-url-cross-origin.html	static import script from data: URL should be allowed.	FAIL
+workers/modules/dedicated-worker-import-data-url-cross-origin.html	dynamic import data url from data: URL should be allowed.	FAIL
+workers/modules/dedicated-worker-import-data-url-cross-origin.html	dynamic import script from data: URL should be blocked.	FAIL
+workers/modules/dedicated-worker-import-data-url.any.js	(harness)	OK
+workers/modules/dedicated-worker-import-data-url.any.js	Static import.	FAIL
+workers/modules/dedicated-worker-import-data-url.any.js	Static import (cross-origin).	FAIL
+workers/modules/dedicated-worker-import-data-url.any.js	Static import (redirect).	FAIL
+workers/modules/dedicated-worker-import-data-url.any.js	Nested static import.	FAIL
+workers/modules/dedicated-worker-import-data-url.any.js	Static import and then dynamic import.	FAIL
+workers/modules/dedicated-worker-import-data-url.any.js	Dynamic import.	FAIL
+workers/modules/dedicated-worker-import-data-url.any.js	Nested dynamic import.	FAIL
+workers/modules/dedicated-worker-import-data-url.any.js	Dynamic import and then static import.	FAIL
+workers/modules/dedicated-worker-import-data-url.any.js	eval(import()).	FAIL
+workers/modules/dedicated-worker-import-failure.html	(harness)	TIMEOUT
+workers/modules/dedicated-worker-import-failure.html	importScripts() on module worker should throw an exception.	TIMEOUT
+workers/modules/dedicated-worker-import-failure.html	Worker construction for non-existent script should dispatch an ErrorEvent.	NOTRUN
+workers/modules/dedicated-worker-import-failure.html	Static import for non-existent script should dispatch an ErrorEvent.	NOTRUN
+workers/modules/dedicated-worker-import-failure.html	Dynamic import for non-existent script should throw an exception.	NOTRUN
+workers/modules/dedicated-worker-import-failure.html	Worker construction for an invalid URL should throw an exception.	PASS
+workers/modules/dedicated-worker-import-failure.html	Worker construction for a file URL should fail	PASS
+workers/modules/dedicated-worker-import-meta.html	(harness)	OK
+workers/modules/dedicated-worker-import-meta.html	Test import.meta.url on the top-level module script.	FAIL
+workers/modules/dedicated-worker-import-meta.html	Test import.meta.url on the imported module script.	FAIL
+workers/modules/dedicated-worker-import-meta.html	Test import.meta.url on the imported module script with a fragment.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	(harness)	OK
+workers/modules/dedicated-worker-import-referrer.html	Same-origin top-level module script loading with "no-referrer" referrer policy	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Same-origin top-level module script loading with "origin" referrer policy	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Same-origin top-level module script loading with "same-origin" referrer policy	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Same-origin static import with "no-referrer" referrer policy.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Same-origin static import with "origin" referrer policy.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Same-origin static import with "same-origin" referrer policy.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Cross-origin static import with "no-referrer" referrer policy.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Cross-origin static import with "origin" referrer policy.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Cross-origin static import with "same-origin" referrer policy.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Same-origin dynamic import with "no-referrer" referrer policy.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Same-origin dynamic import with "origin" referrer policy.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Same-origin dynamic import with "same-origin" referrer policy.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Cross-origin dynamic import with "no-referrer" referrer policy.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Cross-origin dynamic import with "origin" referrer policy.	FAIL
+workers/modules/dedicated-worker-import-referrer.html	Cross-origin dynamic import with "same-origin" referrer policy.	FAIL
+workers/modules/dedicated-worker-import.any.js	(harness)	OK
+workers/modules/dedicated-worker-import.any.js	Static import.	FAIL
+workers/modules/dedicated-worker-import.any.js	Static import (cross-origin).	FAIL
+workers/modules/dedicated-worker-import.any.js	Static import (redirect).	FAIL
+workers/modules/dedicated-worker-import.any.js	Nested static import.	FAIL
+workers/modules/dedicated-worker-import.any.js	Static import and then dynamic import.	FAIL
+workers/modules/dedicated-worker-import.any.js	Dynamic import.	FAIL
+workers/modules/dedicated-worker-import.any.js	Nested dynamic import.	FAIL
+workers/modules/dedicated-worker-import.any.js	Dynamic import and then static import.	FAIL
+workers/modules/dedicated-worker-import.any.js	eval(import()).	FAIL
+workers/modules/dedicated-worker-options-credentials.html	(harness)	TIMEOUT
+workers/modules/dedicated-worker-options-credentials.html	Test initialization: setting up cross-origin cookie	FAIL
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and default credentials option should behave as credentials=same-origin and send the credentials	TIMEOUT
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=omit should not send the credentials	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=same-origin should send the credentials	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=include should send the credentials	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and default credentials option should behave as credentials=same-origin and send the credentials for same-origin static imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=omit should not send the credentials for same-origin static imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=same-origin should send the credentials for same-origin static imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=include should send the credentials for same-origin static imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and default credentials option should behave as credentials=same-origin and not send the credentials for cross-origin static imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type-module credentials=omit should not send the credentials for cross-origin static imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=same-origin should not send the credentials for cross-origin static imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=include should send the credentials for cross-origin static imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and default credentials option should behave as credentials=same-origin and send the credentials for same-origin dynamic imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=omit should not send the credentials for same-origin dynamic imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=same-origin should send the credentials for same-origin dynamic imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=include should send the credentials for same-origin dynamic imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and default credentials option should behave as credentials=same-origin and not send the credentials for cross-origin dynamic imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type-module credentials=omit should not send the credentials for cross-origin dynamic imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=same-origin should not send the credentials for cross-origin dynamic imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=module and credentials=include should send the credentials for cross-origin dynamic imports	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should always send the credentials regardless of the credentials option (default).	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should always send the credentials regardless of the credentials option (omit).	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should always send the credentials regardless of the credentials option (same-origin).	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should always send the credentials regardless of the credentials option (include).	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should always send the credentials for same-origin dynamic imports regardless of the credentials option (default).	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should always send the credentials for same-origin dynamic imports regardless of the credentials option (omit).	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should always send the credentials for same-origin dynamic imports regardless of the credentials option (same-origin).	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should always send the credentials for same-origin dynamic imports regardless of the credentials option (include).	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should never send the credentials for cross-origin dynamic imports regardless of the credentials option (default).	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should never send the credentials for cross-origin dynamic imports regardless of the credentials option (omit).	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should never send the credentials for cross-origin dynamic imports regardless of the credentials option (same-origin).	NOTRUN
+workers/modules/dedicated-worker-options-credentials.html	new Worker() with type=classic should never send the credentials for cross-origin dynamic imports regardless of the credentials option (include).	NOTRUN
+workers/modules/dedicated-worker-options-type.html	(harness)	TIMEOUT
+workers/modules/dedicated-worker-options-type.html	Test worker construction with the default worker type.	PASS
+workers/modules/dedicated-worker-options-type.html	Test worker construction with the "classic" worker type.	PASS
+workers/modules/dedicated-worker-options-type.html	Test worker construction with the "module" worker type.	TIMEOUT
+workers/modules/dedicated-worker-options-type.html	Test worker construction with an empty worker type.	PASS
+workers/modules/dedicated-worker-options-type.html	Test worker construction with an unknown worker type.	PASS
+workers/modules/dedicated-worker-parse-error-failure.html	(harness)	ERROR
+workers/modules/dedicated-worker-parse-error-failure.html	Module worker construction for script with syntax error should dispatch an event named error.	NOTRUN
+workers/modules/dedicated-worker-parse-error-failure.html	Static import on module worker for script with syntax error should dispatch an event named error.	NOTRUN
+workers/modules/shared-worker-import-blob-url.window.js	(harness)	OK
+workers/modules/shared-worker-import-blob-url.window.js	Static import.	FAIL
+workers/modules/shared-worker-import-blob-url.window.js	Static import (cross-origin).	FAIL
+workers/modules/shared-worker-import-blob-url.window.js	Static import (redirect).	FAIL
+workers/modules/shared-worker-import-blob-url.window.js	Nested static import.	FAIL
+workers/modules/shared-worker-import-blob-url.window.js	Static import and then dynamic import.	FAIL
+workers/modules/shared-worker-import-blob-url.window.js	Dynamic import.	FAIL
+workers/modules/shared-worker-import-blob-url.window.js	Nested dynamic import.	FAIL
+workers/modules/shared-worker-import-blob-url.window.js	Dynamic import and then static import.	FAIL
+workers/modules/shared-worker-import-blob-url.window.js	eval(import()).	FAIL
+workers/modules/shared-worker-import-csp.html	(harness)	OK
+workers/modules/shared-worker-import-csp.html	worker-src 'self' directive should disallow cross origin static import.	FAIL
+workers/modules/shared-worker-import-csp.html	worker-src * directive should allow cross origin static import.	FAIL
+workers/modules/shared-worker-import-csp.html	script-src 'self' directive should disallow cross origin static import.	FAIL
+workers/modules/shared-worker-import-csp.html	script-src * directive should allow cross origin static import.	FAIL
+workers/modules/shared-worker-import-csp.html	worker-src * directive should override script-src 'self' directive and allow cross origin static import.	FAIL
+workers/modules/shared-worker-import-csp.html	worker-src 'self' directive should override script-src * directive and disallow cross origin static import.	FAIL
+workers/modules/shared-worker-import-csp.html	script-src 'self' directive should disallow cross origin dynamic import.	FAIL
+workers/modules/shared-worker-import-csp.html	script-src * directive should allow cross origin dynamic import.	FAIL
+workers/modules/shared-worker-import-csp.html	worker-src 'self' directive should not take effect on dynamic import.	FAIL
+workers/modules/shared-worker-import-data-url-cross-origin.html	(harness)	OK
+workers/modules/shared-worker-import-data-url-cross-origin.html	static import data url from data: URL should be allowed.	FAIL
+workers/modules/shared-worker-import-data-url-cross-origin.html	static import script from data: URL should be allowed.	FAIL
+workers/modules/shared-worker-import-data-url-cross-origin.html	dynamic import data url from data: URL should be allowed.	FAIL
+workers/modules/shared-worker-import-data-url-cross-origin.html	dynamic import script from data: URL should be blocked.	FAIL
+workers/modules/shared-worker-import-data-url.window.js	(harness)	OK
+workers/modules/shared-worker-import-data-url.window.js	Static import.	FAIL
+workers/modules/shared-worker-import-data-url.window.js	Static import (cross-origin).	FAIL
+workers/modules/shared-worker-import-data-url.window.js	Static import (redirect).	FAIL
+workers/modules/shared-worker-import-data-url.window.js	Nested static import.	FAIL
+workers/modules/shared-worker-import-data-url.window.js	Static import and then dynamic import.	FAIL
+workers/modules/shared-worker-import-data-url.window.js	Dynamic import.	FAIL
+workers/modules/shared-worker-import-data-url.window.js	Nested dynamic import.	FAIL
+workers/modules/shared-worker-import-data-url.window.js	Dynamic import and then static import.	FAIL
+workers/modules/shared-worker-import-data-url.window.js	eval(import()).	FAIL
+workers/modules/shared-worker-import-failure.html	(harness)	OK
+workers/modules/shared-worker-import-failure.html	importScripts() on module worker should throw an exception.	FAIL
+workers/modules/shared-worker-import-failure.html	Worker construction for non-existent script should dispatch an ErrorEvent.	FAIL
+workers/modules/shared-worker-import-failure.html	Static import for non-existent script should dispatch an ErrorEvent.	FAIL
+workers/modules/shared-worker-import-failure.html	Dynamic import for non-existent script should throw an exception.	FAIL
+workers/modules/shared-worker-import-failure.html	SharedWorker construction for an invalid URL should throw an exception.	FAIL
+workers/modules/shared-worker-import-failure.html	SharedWorker construction for a file URL should throw an exception.	FAIL
+workers/modules/shared-worker-import-meta.html	(harness)	OK
+workers/modules/shared-worker-import-meta.html	Test import.meta.url on the top-level module script.	FAIL
+workers/modules/shared-worker-import-meta.html	Test import.meta.url on the imported module script.	FAIL
+workers/modules/shared-worker-import-meta.html	Test import.meta.url on the imported module script with a fragment.	FAIL
+workers/modules/shared-worker-import-referrer.html	(harness)	OK
+workers/modules/shared-worker-import-referrer.html	Same-origin top-level module script loading with "no-referrer" referrer policy	FAIL
+workers/modules/shared-worker-import-referrer.html	Same-origin top-level module script loading with "origin" referrer policy	FAIL
+workers/modules/shared-worker-import-referrer.html	Same-origin top-level module script loading with "same-origin" referrer policy	FAIL
+workers/modules/shared-worker-import-referrer.html	Same-origin static import with "no-referrer" referrer policy.	FAIL
+workers/modules/shared-worker-import-referrer.html	Same-origin static import with "origin" referrer policy.	FAIL
+workers/modules/shared-worker-import-referrer.html	Same-origin static import with "same-origin" referrer policy.	FAIL
+workers/modules/shared-worker-import-referrer.html	Cross-origin static import with "no-referrer" referrer policy.	FAIL
+workers/modules/shared-worker-import-referrer.html	Cross-origin static import with "origin" referrer policy.	FAIL
+workers/modules/shared-worker-import-referrer.html	Cross-origin static import with "same-origin" referrer policy.	FAIL
+workers/modules/shared-worker-import-referrer.html	Same-origin dynamic import with "no-referrer" referrer policy.	FAIL
+workers/modules/shared-worker-import-referrer.html	Same-origin dynamic import with "origin" referrer policy.	FAIL
+workers/modules/shared-worker-import-referrer.html	Same-origin dynamic import with "same-origin" referrer policy.	FAIL
+workers/modules/shared-worker-import-referrer.html	Cross-origin dynamic import with "no-referrer" referrer policy.	FAIL
+workers/modules/shared-worker-import-referrer.html	Cross-origin dynamic import with "origin" referrer policy.	FAIL
+workers/modules/shared-worker-import-referrer.html	Cross-origin dynamic import with "same-origin" referrer policy.	FAIL
+workers/modules/shared-worker-import.window.js	(harness)	OK
+workers/modules/shared-worker-import.window.js	Static import.	FAIL
+workers/modules/shared-worker-import.window.js	Static import (cross-origin).	FAIL
+workers/modules/shared-worker-import.window.js	Static import (redirect).	FAIL
+workers/modules/shared-worker-import.window.js	Nested static import.	FAIL
+workers/modules/shared-worker-import.window.js	Static import and then dynamic import.	FAIL
+workers/modules/shared-worker-import.window.js	Dynamic import.	FAIL
+workers/modules/shared-worker-import.window.js	Nested dynamic import.	FAIL
+workers/modules/shared-worker-import.window.js	Dynamic import and then static import.	FAIL
+workers/modules/shared-worker-import.window.js	eval(import()).	FAIL
+workers/modules/shared-worker-options-credentials.html	(harness)	OK
+workers/modules/shared-worker-options-credentials.html	Test initialization: setting up cross-origin cookie	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and default credentials option should behave as credentials=same-origin and send the credentials	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=omit should not send the credentials	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=same-origin should send the credentials	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=include should send the credentials	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and default credentials option should behave as credentials=same-origin and send the credentials for same-origin static imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=omit should not send the credentials for same-origin static imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=same-origin should send the credentials for same-origin static imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=include should send the credentials for same-origin static imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and default credentials option should behave as credentials=same-origin and not send the credentials for cross-origin static imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=omit should not send the credentials for cross-origin static imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=same-origin should not send the credentials for cross-origin static imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=include should send the credentials for cross-origin static imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and default credentials option should behave as credentials=same-origin and send the credentials for same-origin dynamic imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=omit should not send the credentials for same-origin dynamic imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=same-origin should send the credentials for same-origin dynamic imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=include should send the credentials for same-origin dynamic imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and default credentials option should behave as credentials=same-origin and not send the credentials for cross-origin dynamic imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=omit should not send the credentials for cross-origin dynamic imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=same-origin should not send the credentials for cross-origin dynamic imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=module and credentials=include should send the credentials for cross-origin dynamic imports	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should always send the credentials regardless of the credentials option (default).	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should always send the credentials regardless of the credentials option (omit).	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should always send the credentials regardless of the credentials option (same-origin).	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should always send the credentials regardless of the credentials option (include).	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should always send the credentials for same-origin dynamic imports regardless of the credentials option (default).	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should always send the credentials for same-origin dynamic imports regardless of the credentials option (omit).	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should always send the credentials for same-origin dynamic imports regardless of the credentials option (same-origin).	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should always send the credentials for same-origin dynamic imports regardless of the credentials option (include).	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should never send the credentials for cross-origin dynamic imports regardless of the credentials option (default).	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should never send the credentials for cross-origin dynamic imports regardless of the credentials option (omit).	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should never send the credentials for cross-origin dynamic imports regardless of the credentials option (same-origin).	FAIL
+workers/modules/shared-worker-options-credentials.html	new SharedWorker() with type=classic should never send the credentials for cross-origin dynamic imports regardless of the credentials option (include).	FAIL
+workers/modules/shared-worker-options-type.html	(harness)	OK
+workers/modules/shared-worker-options-type.html	Test worker construction with the default worker type.	FAIL
+workers/modules/shared-worker-options-type.html	Test worker construction with the "classic" worker type.	FAIL
+workers/modules/shared-worker-options-type.html	Test worker construction with the "module" worker type.	FAIL
+workers/modules/shared-worker-options-type.html	Test worker construction with an empty worker type.	FAIL
+workers/modules/shared-worker-options-type.html	Test worker construction with an unknown worker type.	FAIL
+workers/modules/shared-worker-parse-error-failure.html	(harness)	ERROR
+workers/modules/shared-worker-parse-error-failure.html	Module shared worker construction for script with syntax error should dispatch an event named error.	NOTRUN
+workers/modules/shared-worker-parse-error-failure.html	Static import on module shared worker for script with syntax error should dispatch an event named error.	NOTRUN
+workers/multi-globals/url-parsing.html	(harness)	OK
+workers/multi-globals/url-parsing.html	Multiple globals for Worker constructor: parsing scriptURL	FAIL
+workers/name-property.html	(harness)	ERROR
+workers/name-property.html	name property value for DedicatedWorkerGlobalScope	PASS
+workers/name-property.html	name property is replaceable for DedicatedWorkerGlobalScope	PASS
+workers/name-property.html	Declaring name as an accidental global must not cause a harness error for DedicatedWorkerGlobalScope	PASS
+workers/nested_worker_close_from_parent_worker.html	(harness)	OK
+workers/nested_worker_close_from_parent_worker.html	Test terminating a nested workers by calling terminate() from its parent worker	PASS
+workers/nested_worker_terminate_from_document.html	(harness)	OK
+workers/nested_worker_terminate_from_document.html	Test terminating a chain of nested workers by calling terminate() from the owning document	PASS
+workers/opaque-origin.html	(harness)	TIMEOUT
+workers/postMessage_DataCloneErr.htm	(harness)	OK
+workers/postMessage_DataCloneErr.htm	 postMessage() with WorkerNavigator 	FAIL
+workers/postMessage_block.https.html	(harness)	OK
+workers/postMessage_block.https.html	postMessage and block	FAIL
+workers/postMessage_clone_port.htm	(harness)	OK
+workers/postMessage_clone_port.htm	 postMessage(): clone a port 	PASS
+workers/postMessage_clone_port_error.htm	(harness)	OK
+workers/postMessage_clone_port_error.htm	 postMessage(): cloning source port 	PASS
+workers/postMessage_event_properties.htm	(harness)	OK
+workers/postMessage_event_properties.htm	 postMessage(): MessageEvent properties 	PASS
+workers/postMessage_ports_readonly_array.htm	(harness)	OK
+workers/postMessage_ports_readonly_array.htm	 postMessage(): read-only ports array 	FAIL
+workers/postMessage_target_source.htm	(harness)	OK
+workers/postMessage_target_source.htm	 postMessage(): target port and source port 	PASS
+workers/same-origin-check.sub.html	(harness)	OK
+workers/same-origin-check.sub.html	Worker: cross-origin (classic)	PASS
+workers/same-origin-check.sub.html	SharedWorker: cross-origin (classic)	PASS
+workers/same-origin-check.sub.html	Worker: cross-origin (module)	PASS
+workers/same-origin-check.sub.html	SharedWorker: cross-origin (module)	PASS
+workers/same-origin-check.sub.html	Worker: cross-origin-to-same-origin-redirect (classic)	PASS
+workers/same-origin-check.sub.html	SharedWorker: cross-origin-to-same-origin-redirect (classic)	PASS
+workers/same-origin-check.sub.html	Worker: cross-origin-to-same-origin-redirect (module)	PASS
+workers/same-origin-check.sub.html	SharedWorker: cross-origin-to-same-origin-redirect (module)	PASS
+workers/same-origin-check.sub.html	Worker: same-origin-to-cross-origin-redirect (classic)	PASS
+workers/same-origin-check.sub.html	SharedWorker: same-origin-to-cross-origin-redirect (classic)	PASS
+workers/same-origin-check.sub.html	Worker: same-origin-to-cross-origin-redirect (module)	PASS
+workers/same-origin-check.sub.html	SharedWorker: same-origin-to-cross-origin-redirect (module)	PASS
+workers/same-origin-check.sub.html	Worker: same-origin-to-cross-origin-to-same-origin-redirect (classic)	PASS
+workers/same-origin-check.sub.html	SharedWorker: same-origin-to-cross-origin-to-same-origin-redirect (classic)	PASS
+workers/same-origin-check.sub.html	Worker: same-origin-to-cross-origin-to-same-origin-redirect (module)	PASS
+workers/same-origin-check.sub.html	SharedWorker: same-origin-to-cross-origin-to-same-origin-redirect (module)	PASS
+workers/same-site-cookies/first-party.all.tentative.https.window.js	(harness)	ERROR
+workers/same-site-cookies/first-party.default.tentative.https.window.js	(harness)	ERROR
+workers/same-site-cookies/first-party.none.tentative.https.window.js	(harness)	ERROR
+workers/same-site-cookies/third-party.all.tentative.sub.https.window.js	(harness)	ERROR
+workers/same-site-cookies/third-party.default.tentative.sub.https.window.js	(harness)	ERROR
+workers/same-site-cookies/third-party.none.tentative.sub.https.window.js	(harness)	ERROR
+workers/semantics/encodings/001.html	(harness)	OK
+workers/semantics/encodings/001.html	encoding, dedicated worker	PASS
+workers/semantics/encodings/002.html	(harness)	OK
+workers/semantics/encodings/002.html	encoding, shared worker	FAIL
+workers/semantics/encodings/003.html	(harness)	OK
+workers/semantics/encodings/003.html	URL encoding, dedicated worker	FAIL
+workers/semantics/encodings/004.html	(harness)	OK
+workers/semantics/encodings/004.html	URL encoding, shared worker	FAIL
+workers/semantics/multiple-workers/001.html	(harness)	OK
+workers/semantics/multiple-workers/001.html	dedicated	PASS
+workers/semantics/multiple-workers/001.html	shared	FAIL
+workers/semantics/multiple-workers/002.html	(harness)	OK
+workers/semantics/multiple-workers/002.html	creating 3 sibling dedicated workers	PASS
+workers/semantics/multiple-workers/003.html	(harness)	OK
+workers/semantics/multiple-workers/003.html	creating 3 nested dedicated workers	PASS
+workers/semantics/multiple-workers/004.html	(harness)	ERROR
+workers/semantics/multiple-workers/008.html	(harness)	OK
+workers/semantics/multiple-workers/008.html	messagechannel in shared worker	FAIL
+workers/semantics/multiple-workers/exposure.any.js	(harness)	OK
+workers/semantics/multiple-workers/exposure.any.js	Worker exposure	PASS
+workers/semantics/navigation/001.html	(harness)	TIMEOUT
+workers/semantics/navigation/001.html	navigating	NOTRUN
+workers/semantics/navigation/002.html	(harness)	TIMEOUT
+workers/semantics/navigation/002.html	navigating 2	TIMEOUT
+workers/semantics/reporting-errors/001.html	(harness)	OK
+workers/semantics/reporting-errors/001.html	shared worker, not handled	FAIL
+workers/semantics/reporting-errors/002.html	(harness)	OK
+workers/semantics/reporting-errors/002.html	shared worker, addEventListener	FAIL
+workers/semantics/reporting-errors/003.html	(harness)	OK
+workers/semantics/reporting-errors/003.html	shared worker, no error event on worker or port	FAIL
+workers/semantics/reporting-errors/004.html	(harness)	OK
+workers/semantics/reporting-errors/004.html	shared worker in two documents and window.onerror	FAIL
+workers/semantics/run-a-worker/001.html	(harness)	OK
+workers/semantics/run-a-worker/001.html	worker global scope, dedicated worker	PASS
+workers/semantics/run-a-worker/002.html	(harness)	OK
+workers/semantics/run-a-worker/002.html	worker global scope, shared worker	FAIL
+workers/semantics/run-a-worker/003.html	(harness)	OK
+workers/semantics/run-a-worker/003.html	worker	PASS
+workers/semantics/run-a-worker/003.html	shared	FAIL
+workers/semantics/structured-clone/dedicated.html	(harness)	ERROR
+workers/semantics/structured-clone/shared.html	(harness)	ERROR
+workers/semantics/xhr/001.html	(harness)	TIMEOUT
+workers/semantics/xhr/001.html	async XMLHttpRequest in dedicated worker	NOTRUN
+workers/semantics/xhr/002.html	(harness)	TIMEOUT
+workers/semantics/xhr/002.html	sync XMLHttpRequest in dedicated worker	NOTRUN
+workers/semantics/xhr/003.html	(harness)	TIMEOUT
+workers/semantics/xhr/003.html	async XMLHttpRequest in shared worker	NOTRUN
+workers/semantics/xhr/004.html	(harness)	TIMEOUT
+workers/semantics/xhr/004.html	sync XMLHttpRequest in shared worker	NOTRUN
+workers/semantics/xhr/005.html	(harness)	TIMEOUT
+workers/semantics/xhr/005.html	base url, dedicated worker	NOTRUN
+workers/semantics/xhr/006.html	(harness)	TIMEOUT
+workers/semantics/xhr/006.html	base url, shared worker	NOTRUN
+workers/shared-worker-from-blob-url.window.js	(harness)	OK
+workers/shared-worker-from-blob-url.window.js	Creating a shared worker from a blob URL works.	FAIL
+workers/shared-worker-from-blob-url.window.js	Creating a shared worker from a blob URL works immediately before revoking.	FAIL
+workers/shared-worker-from-blob-url.window.js	Connecting to a shared worker on a revoked blob URL works.	FAIL
+workers/shared-worker-from-blob-url.window.js	Blob URLs should not resolve relative to document base URL.	FAIL
+workers/shared-worker-in-data-url-context.window.js	(harness)	ERROR
+workers/shared-worker-name-via-options.html	(harness)	ERROR
+workers/shared-worker-options-mismatch.html	(harness)	OK
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: default to module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: module to default	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: classic to module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: module to classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: default to omit in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: default to include in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: omit to default in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: omit to same-origin in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: omit to include in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: same-origin to omit in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: same-origin to include in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: include to default in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: include to omit in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: include to same-origin in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: default to extended in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: extended to default in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: true to false in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: false to true in classic	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: default to omit in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: default to include in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: omit to default in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: omit to same-origin in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: omit to include in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: same-origin to omit in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: same-origin to include in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: include to default in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: include to omit in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: include to same-origin in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: default to extended in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: extended to default in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: true to false in module	FAIL
+workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: false to true in module	FAIL
+workers/shared-worker-parse-error-failure.html	(harness)	OK
+workers/shared-worker-parse-error-failure.html	Classic shared worker construction for script with syntax error should dispatch an event named error.	FAIL
+workers/shared-worker-parse-error-failure.html	Static import on classic shared worker should dispatch an event named error.	FAIL
+workers/shared-worker-partitioned-cookies.tentative.https.html	(harness)	ERROR
+workers/shared-worker-partitioned.tentative.html	(harness)	OK
+workers/shared-worker-partitioned.tentative.html	Test partitioning of shared workers	FAIL
+workers/shared-worker-runtime-error-is-not-parse-error.html	(harness)	OK
+workers/shared-worker-runtime-error-is-not-parse-error.html	eval() with syntax error fires at global scope but not at SharedWorker	FAIL
+workers/shared-worker-runtime-error-is-not-parse-error.html	JSON.parse() error fires at global scope but not at SharedWorker	FAIL
+workers/shared-worker-runtime-error-is-not-parse-error.html	Script parse error dispatches plain Event at SharedWorker	FAIL
+workers/worker-request-animation-frame.html	(harness)	OK
+workers/worker-request-animation-frame.html	requestAnimationTime reports frame time relative to worker load	PASS
+workers/worker-url-encoding.html	(harness)	OK
+workers/worker-url-encoding.html	Worker URL is parsed using document encoding	FAIL

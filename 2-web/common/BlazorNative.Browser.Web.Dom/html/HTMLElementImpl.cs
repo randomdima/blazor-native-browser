@@ -24,11 +24,11 @@ public static class HTMLElementImpl
             _ => false,
         };
         if (value.Which == 2 && string.Equals(value.V2, "until-found", StringComparison.OrdinalIgnoreCase))
-            self.SetAttribute("hidden", "until-found");
+            Mutations.SetAttribute(self, "hidden", "until-found");
         else if (on)
-            self.SetAttribute("hidden", "");
+            Mutations.SetAttribute(self, "hidden", "");
         else
-            self.RemoveAttribute("hidden");
+            Mutations.RemoveAttribute(self, "hidden");
     }
 
     /// <summary>
@@ -87,7 +87,7 @@ public static class HTMLOrSVGOrMathMLElementImpl
     public static int get_tabIndex(DomRealm dom, Element self)
         => Parsing.Integer(self.GetAttribute(KnownAtoms.Tabindex)) ?? (self.IsLink || self.CanBeDisabled || self.Tag is KnownAtoms.Iframe ? 0 : -1);
 
-    public static void set_tabIndex(DomRealm dom, Element self, int value) => self.SetAttribute(KnownAtoms.Tabindex, value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    public static void set_tabIndex(DomRealm dom, Element self, int value) => Mutations.SetAttribute(self, KnownAtoms.Tabindex, value.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
     /// <summary>focus() (§6.6.6): through the page's interaction when it is shown; else the focus is kept for script and its events fired here.</summary>
     public static void focus(DomRealm dom, Element self, Dict_FocusOptions options)

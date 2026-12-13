@@ -1,0 +1,142 @@
+using BlazorNative.Browser.Tests.Web.Scripting;
+
+namespace BlazorNative.Browser.Tests.Web.Dom;
+
+/// <summary>
+/// Browser-Plan WP5: Web Storage, MessageChannel and structured clone with transfer, MutationObserver,
+/// requestIdleCallback, and dedicated workers on their own threads.
+/// </summary>
+/// <remarks>The pages share one origin's <c>localStorage</c> with every test of the process: each test uses keys of its own.</remarks>
+public sealed class StorageAndMessagingTests
+{
+    private static async Task<TestPage> LoadedAsync(Dictionary<string, (string Text, int DelayMs)> files = null)
+    {
+        TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><p id=p>a</p></body>", files);
+        await page.WaitForAsync("document.readyState === 'complete'");
+        return page;
+    }
+
+    [Fact]
+    public async Task StorageKeepsItemsAsNamedPropertiesAndBroadcastsChanges()
+    {
+        using TestPage writer = await LoadedAsync();
+        using TestPage reader = await LoadedAsync();
+        reader.Evaluate("window.seen = []; addEventListener('storage', e => seen.push(e.key + ':' + e.oldValue + '>' + e.newValue + ':' + (e.storageArea === localStorage)))");
+        Assert.Equal("1|v|true|9vv||0|QuotaExceededError", writer.Text("""
+            var r = [];
+            localStorage.clear();
+            localStorage.setItem('wp5-a', 'v'); r.push(localStorage.length, localStorage['wp5-a'], 'wp5-a' in localStorage);
+            localStorage['9'] = '9v'; r.push(localStorage.getItem('9') + localStorage.getItem('wp5-a'));
+            delete localStorage['9']; r.push(localStorage.getItem('9'));
+            sessionStorage.setItem('s', 'x'); sessionStorage.removeItem('s'); r.push(sessionStorage.length);
+            try { localStorage.setItem('big', 'x'.repeat(6 * 1024 * 1024)); } catch (e) { r.push(e.name); }
+            r.join('|')
+            """));
+        // clear() broadcasts only when the area held something, which other tests' leftovers decide.
+        await reader.WaitForAsync("seen.filter(s => !s.startsWith('null')).length >= 3");
+        Assert.Equal("wp5-a:null>v:true,9:null>9v:true,9:9v>null:true", reader.Text("seen.filter(s => !s.startsWith('null')).slice(0, 3).join()"));
+        writer.Evaluate("localStorage.clear()");
+    }
+
+    [Fact]
+    public async Task ChannelsCloneAndTransfer()
+    {
+        using TestPage page = await LoadedAsync();
+        page.Evaluate("""
+            window.log = [];
+            var c = new MessageChannel();
+            c.port1.onmessage = e => {
+                var d = e.data;
+                log.push(d.map.get('k'), d.set.has(2), d.date.getTime(), d.re.flags, d.big === 10n, d.bytes[1], d.view.getUint8(0),
+                    d.blob.size, d.self === d, e.ports.length);
+                e.ports[0].postMessage('via transferred');
+            };
+            var inner = new MessageChannel();
+            inner.port1.onmessage = e => log.push(e.data);
+            var buf = new Uint8Array([7, 8, 9]).buffer;
+            var data = { map: new Map([['k', 'v']]), set: new Set([2]), date: new Date(5), re: /x/gi, big: 10n,
+                bytes: new Uint8Array(buf), view: new DataView(buf, 2), blob: new Blob(['abc']) };
+            data.self = data;
+            c.port2.postMessage(data, [buf, inner.port2]);
+            log.push('detached ' + buf.byteLength);
+            try { c.port2.postMessage(1, [c.port2]); } catch (e) { log.push(e.name); }
+            try { structuredClone(() => 1); } catch (e) { log.push(e.name); }
+            log.push(structuredClone(new Map([[1, { a: 2 }]])).get(1).a);
+            """);
+        await page.WaitForAsync("log.length >= 15");
+        Assert.Equal("detached 0,DataCloneError,DataCloneError,2,v,true,5,gi,true,8,9,3,true,1,via transferred", page.Text("log.join()"));
+    }
+
+    [Fact]
+    public async Task MutationObserversGetRecordsAtTheMicrotask()
+    {
+        using TestPage page = await LoadedAsync();
+        page.Evaluate("""
+            window.log = [];
+            var p = document.getElementById('p');
+            var mo = new MutationObserver((records, observer) => {
+                log.push(observer === mo);
+                for (var r of records)
+                    log.push(r.type + ':' + (r.attributeName || '') + ':' + r.oldValue + ':' + r.addedNodes.length + '/' + r.removedNodes.length);
+            });
+            mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, characterData: true, characterDataOldValue: true });
+            p.id = 'q';
+            p.firstChild.data = 'b';
+            p.appendChild(document.createElement('i'));
+            p.textContent = 'c';
+            log.push('sync ' + log.length);
+            var other = new MutationObserver(() => {});
+            other.observe(p, { attributes: true });
+            p.className = 'x';
+            log.push('taken ' + other.takeRecords().length);
+            try { other.observe(p, {}); } catch (e) { log.push(e.name); }
+            setTimeout(() => {}, 0);
+            """);
+        await page.WaitForAsync("log.length >= 9");
+        Assert.Equal("sync 0,taken 1,TypeError,true,attributes:id:p:0/0,characterData::a:0/0,childList::null:1/0,childList::null:1/2,attributes:class:null:0/0",
+            page.Text("log.join()"));
+    }
+
+    [Fact]
+    public async Task IdleCallbacksRunWithADeadline()
+    {
+        using TestPage page = await LoadedAsync();
+        page.Evaluate("""
+            window.log = [];
+            var cancelled = requestIdleCallback(() => log.push('cancelled'));
+            requestIdleCallback(d => log.push(d.timeRemaining() > 0 && d.timeRemaining() <= 50, d.didTimeout));
+            cancelIdleCallback(cancelled);
+            """);
+        await page.WaitForAsync("log.length >= 2");
+        Assert.Equal("true,false", page.Text("log.join()"));
+    }
+
+    [Fact]
+    public async Task ADedicatedWorkerRunsOnItsOwnThreadAndExchangesMessages()
+    {
+        var files = new Dictionary<string, (string, int)>
+        {
+            ["worker.js"] = ("""
+                importScripts('helper.js');
+                onmessage = e => postMessage({ doubled: double(new Uint8Array(e.data)[0]), name: self.name, document: typeof document, window: typeof window, href: location.pathname });
+                """, 0),
+            ["helper.js"] = ("function double(x) { return x * 2; }", 0),
+            ["broken.js"] = ("throw new Error('broken worker');", 0),
+        };
+        using TestPage page = await LoadedAsync(files);
+        page.Evaluate("""
+            window.log = [];
+            var w = new Worker('worker.js', { name: 'wk' });
+            w.onmessage = e => { log.push(JSON.stringify(e.data)); w.terminate(); };
+            var buf = new Uint8Array([21]).buffer;
+            w.postMessage(buf, [buf]);
+            var broken = new Worker('broken.js');
+            broken.onerror = e => { log.push('error ' + /broken worker/.test(e.message)); e.preventDefault(); };
+            var missing = new Worker('missing.js');
+            missing.onerror = e => log.push('missing ' + e.type);
+            """);
+        await page.WaitForAsync("log.length >= 3");
+        string log = page.Text("log.sort().join('|')");
+        Assert.Equal("error true|missing error|{\"doubled\":42,\"name\":\"wk\",\"document\":\"undefined\",\"window\":\"undefined\",\"href\":\"/worker.js\"}", log);
+    }
+}

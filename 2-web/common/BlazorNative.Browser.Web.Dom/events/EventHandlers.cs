@@ -46,6 +46,9 @@ public static class EventHandlers
         handler.Source = null;
         handler.Compiled = true;
         handler.Seen = target is PlatformObject { Native: Element element } ? element.GetAttribute("on" + type) : null;
+        // Setting a port's onmessage starts it (HTML §9.4.4).
+        if (type == "message" && handler.Value != null && target is PlatformObject { Native: MessagePortNative port })
+            MessagePortImpl.start(dom, port);
     }
 
     /// <summary>

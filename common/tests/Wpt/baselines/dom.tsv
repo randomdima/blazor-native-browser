@@ -4404,86 +4404,86 @@ dom/nodes/Element-tagName.html	tagName should be updated when changing ownerDocu
 dom/nodes/Element-tagName.html	tagName should be updated when changing ownerDocument (createDocument with prefix)	FAIL
 dom/nodes/Element-webkitMatchesSelector.html	(harness)	TIMEOUT
 dom/nodes/Element-webkitMatchesSelector.html	Selectors-API Level 2 Test Suite: HTML with Selectors Level 3	TIMEOUT
-dom/nodes/MutationObserver-attributes.html	(harness)	OK
-dom/nodes/MutationObserver-attributes.html	attributes Element.id: update, no oldValue, mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.id: update mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.id: empty string update mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.id: same value mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.unknown: IDL attribute no mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes HTMLInputElement.type: type update mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.className: new value mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.className: empty string update mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.className: same value mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.className: same multiple values mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.add: single token addition mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.add: multiple tokens addition mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.add: syntax err/no mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.add: invalid character/no mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.add: same value mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.remove: single token removal mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.remove: multiple tokens removal mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.remove: missing token removal mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: token removal mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: token addition mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: forced token removal mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: forced missing token removal no mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: forced existing token addition no mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: forced token addition mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.attributes.value: update mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.attributes.value: same id mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.setAttribute: id mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.setAttribute: same class mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.setAttribute: classname mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.removeAttribute: removal mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.removeAttribute: removal no mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	childList HTMLInputElement.removeAttribute: type removal mutation	FAIL
+dom/nodes/MutationObserver-attributes.html	(harness)	TIMEOUT
+dom/nodes/MutationObserver-attributes.html	attributes Element.id: update, no oldValue, mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.id: update mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.id: empty string update mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.id: same value mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.unknown: IDL attribute no mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes HTMLInputElement.type: type update mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.className: new value mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.className: empty string update mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.className: same value mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.className: same multiple values mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.add: single token addition mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.add: multiple tokens addition mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.add: syntax err/no mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.add: invalid character/no mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.add: same value mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.remove: single token removal mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.remove: multiple tokens removal mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.remove: missing token removal mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: token removal mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: token addition mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: forced token removal mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: forced missing token removal no mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: forced existing token addition no mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.classList.toggle: forced token addition mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.attributes.value: update mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.attributes.value: same id mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.setAttribute: id mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.setAttribute: same class mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.setAttribute: classname mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.removeAttribute: removal mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.removeAttribute: removal no mutation	PASS
+dom/nodes/MutationObserver-attributes.html	childList HTMLInputElement.removeAttribute: type removal mutation	PASS
 dom/nodes/MutationObserver-attributes.html	attributes Element.setAttributeNS: creation mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.setAttributeNS: prefixed attribute creation mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.removeAttributeNS: removal mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.removeAttributeNS: removal no mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes Element.removeAttributeNS: prefixed attribute removal no mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes/attributeFilter Element.id/Element.className: update mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributes/attributeFilter Element.id/Element.className: multiple filter update mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributeOldValue alone Element.id: update mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	attributeFilter alone Element.id/Element.className: multiple filter update mutation	FAIL
-dom/nodes/MutationObserver-attributes.html	childList false: no childList mutation	FAIL
+dom/nodes/MutationObserver-attributes.html	attributes Element.setAttributeNS: prefixed attribute creation mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.removeAttributeNS: removal mutation	TIMEOUT
+dom/nodes/MutationObserver-attributes.html	attributes Element.removeAttributeNS: removal no mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes Element.removeAttributeNS: prefixed attribute removal no mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes/attributeFilter Element.id/Element.className: update mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributes/attributeFilter Element.id/Element.className: multiple filter update mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributeOldValue alone Element.id: update mutation	PASS
+dom/nodes/MutationObserver-attributes.html	attributeFilter alone Element.id/Element.className: multiple filter update mutation	PASS
+dom/nodes/MutationObserver-attributes.html	childList false: no childList mutation	PASS
 dom/nodes/MutationObserver-callback-arguments.html	(harness)	OK
-dom/nodes/MutationObserver-callback-arguments.html	Callback is invoked with |this| value of MutationObserver and two arguments	FAIL
+dom/nodes/MutationObserver-callback-arguments.html	Callback is invoked with |this| value of MutationObserver and two arguments	PASS
 dom/nodes/MutationObserver-callback-order.window.js	(harness)	OK
-dom/nodes/MutationObserver-callback-order.window.js	Mutation observers are notified in the order they were created	FAIL
-dom/nodes/MutationObserver-callback-order.window.js	Mutation observers are notified in the order they were created, also when one observes a removed subtree	FAIL
-dom/nodes/MutationObserver-callback-order.window.js	The mutation observer microtask is only queued once a record is queued for an observer	FAIL
+dom/nodes/MutationObserver-callback-order.window.js	Mutation observers are notified in the order they were created	PASS
+dom/nodes/MutationObserver-callback-order.window.js	Mutation observers are notified in the order they were created, also when one observes a removed subtree	PASS
+dom/nodes/MutationObserver-callback-order.window.js	The mutation observer microtask is only queued once a record is queued for an observer	PASS
 dom/nodes/MutationObserver-callback-tricky.html	(harness)	OK
-dom/nodes/MutationObserver-callback-tricky.html	Calling observe in callback should not lead to more calls	FAIL
-dom/nodes/MutationObserver-callback-tricky.html	Disconnect and re-observe in callback should not lead to more calls	FAIL
+dom/nodes/MutationObserver-callback-tricky.html	Calling observe in callback should not lead to more calls	PASS
+dom/nodes/MutationObserver-callback-tricky.html	Disconnect and re-observe in callback should not lead to more calls	PASS
 dom/nodes/MutationObserver-characterData.html	(harness)	ERROR
 dom/nodes/MutationObserver-childList.html	(harness)	OK
-dom/nodes/MutationObserver-childList.html	childList Node.nodeValue: no mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.textContent: replace content mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.textContent: no previous content mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.textContent: textContent no mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.textContent: empty string mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.normalize mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.normalize mutations	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: addition mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: removal mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: removal and addition mutations	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: fragment addition mutations	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: fragment removal mutations	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: last child addition mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.appendChild: addition mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.appendChild: removal mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.appendChild: removal and addition mutations	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.appendChild: fragment addition mutations	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.appendChild: fragment removal mutations	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.appendChild: addition outside document tree mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.replaceChild: replacement mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.replaceChild: removal mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.replaceChild: internal replacement mutation	FAIL
+dom/nodes/MutationObserver-childList.html	childList Node.nodeValue: no mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.textContent: replace content mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.textContent: no previous content mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.textContent: textContent no mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.textContent: empty string mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.normalize mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.normalize mutations	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: addition mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: removal mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: removal and addition mutations	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: fragment addition mutations	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: fragment removal mutations	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.insertBefore: last child addition mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.appendChild: addition mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.appendChild: removal mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.appendChild: removal and addition mutations	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.appendChild: fragment addition mutations	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.appendChild: fragment removal mutations	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.appendChild: addition outside document tree mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.replaceChild: replacement mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.replaceChild: removal mutation	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.replaceChild: internal replacement mutation	PASS
 dom/nodes/MutationObserver-childList.html	childList Node.replaceChild: self internal replacement mutation	FAIL
-dom/nodes/MutationObserver-childList.html	childList ParentNode.replaceChildren: move an existing child	FAIL
-dom/nodes/MutationObserver-childList.html	childList ParentNode.replaceChildren: self replacement of only child	FAIL
-dom/nodes/MutationObserver-childList.html	childList Node.removeChild: removal mutation	FAIL
+dom/nodes/MutationObserver-childList.html	childList ParentNode.replaceChildren: move an existing child	PASS
+dom/nodes/MutationObserver-childList.html	childList ParentNode.replaceChildren: self replacement of only child	PASS
+dom/nodes/MutationObserver-childList.html	childList Node.removeChild: removal mutation	PASS
 dom/nodes/MutationObserver-childList.html	Range (r70) is created	FAIL
 dom/nodes/MutationObserver-childList.html	childList Range.deleteContents: child removal mutation	FAIL
 dom/nodes/MutationObserver-childList.html	Range (r71) is created	FAIL
@@ -4500,61 +4500,61 @@ dom/nodes/MutationObserver-childList.html	Range (r100) is created	FAIL
 dom/nodes/MutationObserver-childList.html	childList Range.surroundContents: children removal and addition mutation	FAIL
 dom/nodes/MutationObserver-cross-realm-callback-report-exception.html	(harness)	ERROR
 dom/nodes/MutationObserver-disconnect.html	(harness)	OK
-dom/nodes/MutationObserver-disconnect.html	subtree mutations	FAIL
-dom/nodes/MutationObserver-disconnect.html	disconnect discarded some mutations	FAIL
+dom/nodes/MutationObserver-disconnect.html	subtree mutations	PASS
+dom/nodes/MutationObserver-disconnect.html	disconnect discarded some mutations	PASS
 dom/nodes/MutationObserver-document.html	(harness)	OK
-dom/nodes/MutationObserver-document.html	setup test	FAIL
+dom/nodes/MutationObserver-document.html	setup test	PASS
 dom/nodes/MutationObserver-document.html	parser insertion mutations	FAIL
 dom/nodes/MutationObserver-document.html	parser script insertion mutation	FAIL
 dom/nodes/MutationObserver-document.html	removal of parent during parsing	FAIL
 dom/nodes/MutationObserver-inner-outer.html	(harness)	OK
-dom/nodes/MutationObserver-inner-outer.html	innerHTML mutation	FAIL
-dom/nodes/MutationObserver-inner-outer.html	innerHTML with 2 children mutation	FAIL
-dom/nodes/MutationObserver-inner-outer.html	outerHTML mutation	FAIL
+dom/nodes/MutationObserver-inner-outer.html	innerHTML mutation	PASS
+dom/nodes/MutationObserver-inner-outer.html	innerHTML with 2 children mutation	PASS
+dom/nodes/MutationObserver-inner-outer.html	outerHTML mutation	PASS
 dom/nodes/MutationObserver-overlapping-registrations.html	(harness)	OK
-dom/nodes/MutationObserver-overlapping-registrations.html	Observers registered on separate targets do not share registrations	FAIL
-dom/nodes/MutationObserver-overlapping-registrations.html	An observer matching through multiple registrations receives one record with the requested old value	FAIL
-dom/nodes/MutationObserver-overlapping-registrations.html	Distinct observers matching the same mutation receive records using their own options	FAIL
+dom/nodes/MutationObserver-overlapping-registrations.html	Observers registered on separate targets do not share registrations	PASS
+dom/nodes/MutationObserver-overlapping-registrations.html	An observer matching through multiple registrations receives one record with the requested old value	PASS
+dom/nodes/MutationObserver-overlapping-registrations.html	Distinct observers matching the same mutation receive records using their own options	PASS
 dom/nodes/MutationObserver-sanity.html	(harness)	OK
-dom/nodes/MutationObserver-sanity.html	Should throw if none of childList, attributes, characterData are true	FAIL
-dom/nodes/MutationObserver-sanity.html	Should not throw if childList is true	FAIL
-dom/nodes/MutationObserver-sanity.html	Should not throw if attributes is true	FAIL
-dom/nodes/MutationObserver-sanity.html	Should not throw if characterData is true	FAIL
-dom/nodes/MutationObserver-sanity.html	Should not throw if attributeOldValue is true and attributes is omitted	FAIL
-dom/nodes/MutationObserver-sanity.html	Should not throw if characterDataOldValue is true and characterData is omitted	FAIL
-dom/nodes/MutationObserver-sanity.html	Should not throw if attributeFilter is present and attributes is omitted	FAIL
-dom/nodes/MutationObserver-sanity.html	Should throw if attributeOldValue is true and attributes is false	FAIL
-dom/nodes/MutationObserver-sanity.html	Should not throw if attributeOldValue and attributes are both true	FAIL
-dom/nodes/MutationObserver-sanity.html	Should throw if attributeFilter is present and attributes is false	FAIL
-dom/nodes/MutationObserver-sanity.html	Should not throw if attributeFilter is present and attributes is true	FAIL
-dom/nodes/MutationObserver-sanity.html	Should throw if characterDataOldValue is true and characterData is false	FAIL
-dom/nodes/MutationObserver-sanity.html	Should not throw if characterDataOldValue is true and characterData is true	FAIL
-dom/nodes/MutationObserver-sanity.html	Should not throw if attributeOldValue is false and attributes is omitted	FAIL
-dom/nodes/MutationObserver-sanity.html	Should not throw if characterDataOldValue is false and characterData is omitted	FAIL
-dom/nodes/MutationObserver-sanity.html	attributeOldValue:false (present) auto-enables attribute observation	FAIL
+dom/nodes/MutationObserver-sanity.html	Should throw if none of childList, attributes, characterData are true	PASS
+dom/nodes/MutationObserver-sanity.html	Should not throw if childList is true	PASS
+dom/nodes/MutationObserver-sanity.html	Should not throw if attributes is true	PASS
+dom/nodes/MutationObserver-sanity.html	Should not throw if characterData is true	PASS
+dom/nodes/MutationObserver-sanity.html	Should not throw if attributeOldValue is true and attributes is omitted	PASS
+dom/nodes/MutationObserver-sanity.html	Should not throw if characterDataOldValue is true and characterData is omitted	PASS
+dom/nodes/MutationObserver-sanity.html	Should not throw if attributeFilter is present and attributes is omitted	PASS
+dom/nodes/MutationObserver-sanity.html	Should throw if attributeOldValue is true and attributes is false	PASS
+dom/nodes/MutationObserver-sanity.html	Should not throw if attributeOldValue and attributes are both true	PASS
+dom/nodes/MutationObserver-sanity.html	Should throw if attributeFilter is present and attributes is false	PASS
+dom/nodes/MutationObserver-sanity.html	Should not throw if attributeFilter is present and attributes is true	PASS
+dom/nodes/MutationObserver-sanity.html	Should throw if characterDataOldValue is true and characterData is false	PASS
+dom/nodes/MutationObserver-sanity.html	Should not throw if characterDataOldValue is true and characterData is true	PASS
+dom/nodes/MutationObserver-sanity.html	Should not throw if attributeOldValue is false and attributes is omitted	PASS
+dom/nodes/MutationObserver-sanity.html	Should not throw if characterDataOldValue is false and characterData is omitted	PASS
+dom/nodes/MutationObserver-sanity.html	attributeOldValue:false (present) auto-enables attribute observation	PASS
 dom/nodes/MutationObserver-takeRecords.html	(harness)	OK
-dom/nodes/MutationObserver-takeRecords.html	unreachabled test	FAIL
-dom/nodes/MutationObserver-takeRecords.html	All records present	FAIL
-dom/nodes/MutationObserver-takeRecords.html	No more records present	FAIL
+dom/nodes/MutationObserver-takeRecords.html	unreachabled test	PASS
+dom/nodes/MutationObserver-takeRecords.html	All records present	PASS
+dom/nodes/MutationObserver-takeRecords.html	No more records present	PASS
 dom/nodes/MutationObserver-textContent.html	(harness)	ERROR
 dom/nodes/MutationObserver-transient-registered-observers.window.js	(harness)	OK
-dom/nodes/MutationObserver-transient-registered-observers.window.js	Mutations in a removed subtree are observed until mutation observers are notified	FAIL
-dom/nodes/MutationObserver-transient-registered-observers.window.js	Attribute mutations in a removed subtree are observed until mutation observers are notified	FAIL
-dom/nodes/MutationObserver-transient-registered-observers.window.js	Mutations in a subtree removed by replaceChildren() are observed until mutation observers are notified	FAIL
-dom/nodes/MutationObserver-transient-registered-observers.window.js	takeRecords() does not stop observing a removed subtree	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	Mutations in a removed subtree are observed until mutation observers are notified	PASS
+dom/nodes/MutationObserver-transient-registered-observers.window.js	Attribute mutations in a removed subtree are observed until mutation observers are notified	PASS
+dom/nodes/MutationObserver-transient-registered-observers.window.js	Mutations in a subtree removed by replaceChildren() are observed until mutation observers are notified	PASS
+dom/nodes/MutationObserver-transient-registered-observers.window.js	takeRecords() does not stop observing a removed subtree	PASS
 dom/nodes/MutationObserver-transient-registered-observers.window.js	A removed subtree is no longer observed after mutation observers are notified	FAIL
 dom/nodes/MutationObserver-transient-registered-observers.window.js	A removed subtree is no longer observed after mutation observers are notified, even if no record was queued	FAIL
 dom/nodes/MutationObserver-transient-registered-observers.window.js	A removed subtree is no longer observed after mutation observers are notified, even if the callback was not invoked	FAIL
 dom/nodes/MutationObserver-transient-registered-observers.window.js	A subtree removed from a removed subtree is no longer observed after mutation observers are notified	FAIL
 dom/nodes/MutationObserver-transient-registered-observers.window.js	Removing a node from an observed subtree queues the mutation observer microtask	FAIL
 dom/nodes/MutationObserver-transient-registered-observers.window.js	Removing a text node from an observed subtree queues the mutation observer microtask	FAIL
-dom/nodes/MutationObserver-transient-registered-observers.window.js	Character data mutations of a removed text node are observed until mutation observers are notified	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	Character data mutations of a removed text node are observed until mutation observers are notified	PASS
 dom/nodes/MutationObserver-transient-registered-observers.window.js	disconnect() stops observing a removed subtree	FAIL
 dom/nodes/MutationObserver-transient-registered-observers.window.js	disconnect() stops observing a subtree removed from a removed subtree	FAIL
 dom/nodes/MutationObserver-transient-registered-observers.window.js	disconnect() does not affect another observer observing a removed subtree	FAIL
 dom/nodes/MutationObserver-transient-registered-observers.window.js	observe() stops observing a removed subtree through the target, but not through other targets	FAIL
 dom/nodes/MutationObserver-transient-registered-observers.window.js	observe() stops observing subtrees removed from a removed subtree	FAIL
-dom/nodes/MutationObserver-transient-registered-observers.window.js	observe() on a node in a removed subtree keeps observing it after mutation observers are notified	FAIL
+dom/nodes/MutationObserver-transient-registered-observers.window.js	observe() on a node in a removed subtree keeps observing it after mutation observers are notified	PASS
 dom/nodes/Node-appendChild-cereactions-vs-script.window.js	(harness)	OK
 dom/nodes/Node-appendChild-cereactions-vs-script.window.js	Custom element reactions follow script execution	FAIL
 dom/nodes/Node-appendChild.html	(harness)	OK
@@ -4924,10 +4924,10 @@ dom/nodes/Node-normalize.html	Node.normalize()	PASS
 dom/nodes/Node-normalize.html	Empty text nodes separated by a non-empty text node	PASS
 dom/nodes/Node-normalize.html	Empty text nodes	PASS
 dom/nodes/Node-normalize.html	Non-text nodes with empty textContent values.	FAIL
-dom/nodes/Node-normalize.html	normalize() queues no mutation records for a single nonempty text node	FAIL
+dom/nodes/Node-normalize.html	normalize() queues no mutation records for a single nonempty text node	PASS
 dom/nodes/Node-normalize.html	normalize() removes a trailing empty text node without changing the preceding text node	FAIL
 dom/nodes/Node-normalize.html	normalize() appends each nonempty text sibling's data immediately before removing it	FAIL
-dom/nodes/Node-normalize.html	normalize() merges text inside an element before merging its following text siblings	FAIL
+dom/nodes/Node-normalize.html	normalize() merges text inside an element before merging its following text siblings	PASS
 dom/nodes/Node-parentElement.html	(harness)	OK
 dom/nodes/Node-parentElement.html	When the parent is null, parentElement should be null	PASS
 dom/nodes/Node-parentElement.html	When the parent is a document, parentElement should be null (doctype)	PASS
@@ -5333,7 +5333,7 @@ dom/nodes/ParentNode-replaceChildren.html	Element.replaceChildren() with only on
 dom/nodes/ParentNode-replaceChildren.html	Element.replaceChildren() without any argument, on a parent having a child.	PASS
 dom/nodes/ParentNode-replaceChildren.html	Element.replaceChildren() with null as an argument, on a parent having a child.	PASS
 dom/nodes/ParentNode-replaceChildren.html	Element.replaceChildren() with one element and text as argument, on a parent having a child.	PASS
-dom/nodes/ParentNode-replaceChildren.html	Element.replaceChildren() should move nodes in the right order	FAIL
+dom/nodes/ParentNode-replaceChildren.html	Element.replaceChildren() should move nodes in the right order	PASS
 dom/nodes/ParentNode-replaceChildren.html	DocumentFragment.replaceChildren() without any argument, on a parent having no child.	PASS
 dom/nodes/ParentNode-replaceChildren.html	DocumentFragment.replaceChildren() with null as an argument, on a parent having no child.	PASS
 dom/nodes/ParentNode-replaceChildren.html	DocumentFragment.replaceChildren() with undefined as an argument, on a parent having no child.	PASS
@@ -5342,15 +5342,15 @@ dom/nodes/ParentNode-replaceChildren.html	DocumentFragment.replaceChildren() wit
 dom/nodes/ParentNode-replaceChildren.html	DocumentFragment.replaceChildren() without any argument, on a parent having a child.	PASS
 dom/nodes/ParentNode-replaceChildren.html	DocumentFragment.replaceChildren() with null as an argument, on a parent having a child.	PASS
 dom/nodes/ParentNode-replaceChildren.html	DocumentFragment.replaceChildren() with one element and text as argument, on a parent having a child.	PASS
-dom/nodes/ParentNode-replaceChildren.html	DocumentFragment.replaceChildren() should move nodes in the right order	FAIL
+dom/nodes/ParentNode-replaceChildren.html	DocumentFragment.replaceChildren() should move nodes in the right order	PASS
 dom/nodes/ParentNode-replaceChildren.html	Document.replaceChildren() with an element, replacing an existing doctype and element.	FAIL
 dom/nodes/ParentNode-replaceChildren.html	Document.replaceChildren() with a DocumentFragment containing a single element, replacing an existing doctype and element.	FAIL
 dom/nodes/ParentNode-replaceChildren.html	Document.replaceChildren() with a doctype, replacing an existing doctype and element.	FAIL
 dom/nodes/ParentNode-replaceChildren.html	Document.replaceChildren() without any argument, removing an existing doctype and element.	PASS
 dom/nodes/ParentNode-replaceChildren.html	Document.replaceChildren() with two elements throws a HierarchyRequestError.	PASS
 dom/nodes/ParentNode-replaceChildren.html	Document.replaceChildren() with text throws a HierarchyRequestError.	PASS
-dom/nodes/ParentNode-replaceChildren.html	There should be a MutationRecord for the node removed from another parent node.	FAIL
-dom/nodes/ParentNode-replaceChildren.html	There should be MutationRecords for the nodes removed from another parent node.	FAIL
+dom/nodes/ParentNode-replaceChildren.html	There should be a MutationRecord for the node removed from another parent node.	PASS
+dom/nodes/ParentNode-replaceChildren.html	There should be MutationRecords for the nodes removed from another parent node.	PASS
 dom/nodes/SameObject-collections.window.js	(harness)	OK
 dom/nodes/SameObject-collections.window.js	ParentNode.children is [SameObject] (on Document)	PASS
 dom/nodes/SameObject-collections.window.js	ParentNode.children is [SameObject] (on DocumentFragment)	PASS
@@ -6247,7 +6247,31 @@ dom/nodes/name-validation.html	Valid and invalid characters in createElementNS a
 dom/nodes/name-validation.html	Valid and invalid characters in setAttribute, toggleAttribute, and createAttribute.	PASS
 dom/nodes/name-validation.html	Valid and invalid characters in setAttributeNS and createAttributeNS.	FAIL
 dom/nodes/name-validation.html	Valid and invalid characters in createDocumentType.	PASS
-dom/nodes/namespaced-attribute-mutations.html	(harness)	ERROR
+dom/nodes/namespaced-attribute-mutations.html	(harness)	OK
+dom/nodes/namespaced-attribute-mutations.html	append a namespaced style attribute preserves HTML inline style	FAIL
+dom/nodes/namespaced-attribute-mutations.html	append a namespaced event handler attribute preserves an HTML event handler	FAIL
+dom/nodes/namespaced-attribute-mutations.html	change a namespaced style attribute preserves HTML inline style	FAIL
+dom/nodes/namespaced-attribute-mutations.html	change a namespaced event handler attribute preserves an HTML event handler	FAIL
+dom/nodes/namespaced-attribute-mutations.html	remove a namespaced style attribute preserves HTML inline style	PASS
+dom/nodes/namespaced-attribute-mutations.html	remove a namespaced event handler attribute preserves an HTML event handler	PASS
+dom/nodes/namespaced-attribute-mutations.html	replace a namespaced style attribute preserves HTML inline style	FAIL
+dom/nodes/namespaced-attribute-mutations.html	replace a namespaced event handler attribute preserves an HTML event handler	FAIL
+dom/nodes/namespaced-attribute-mutations.html	append a namespaced style attribute preserves SVG inline style	FAIL
+dom/nodes/namespaced-attribute-mutations.html	append a namespaced event handler attribute preserves an SVG event handler	FAIL
+dom/nodes/namespaced-attribute-mutations.html	change a namespaced style attribute preserves SVG inline style	FAIL
+dom/nodes/namespaced-attribute-mutations.html	change a namespaced event handler attribute preserves an SVG event handler	FAIL
+dom/nodes/namespaced-attribute-mutations.html	remove a namespaced style attribute preserves SVG inline style	PASS
+dom/nodes/namespaced-attribute-mutations.html	remove a namespaced event handler attribute preserves an SVG event handler	PASS
+dom/nodes/namespaced-attribute-mutations.html	replace a namespaced style attribute preserves SVG inline style	FAIL
+dom/nodes/namespaced-attribute-mutations.html	replace a namespaced event handler attribute preserves an SVG event handler	FAIL
+dom/nodes/namespaced-attribute-mutations.html	A namespaced slot attribute does not assign a slot	FAIL
+dom/nodes/namespaced-attribute-mutations.html	A namespaced open attribute does not fire a toggle event	FAIL
+dom/nodes/namespaced-attribute-mutations.html	A namespaced src attribute does not navigate an iframe	FAIL
+dom/nodes/namespaced-attribute-mutations.html	A namespaced src attribute does not prepare a script	PASS
+dom/nodes/namespaced-attribute-mutations.html	A namespaced type attribute does not change an input's state	FAIL
+dom/nodes/namespaced-attribute-mutations.html	A namespaced selected attribute does not change an option's selectedness	FAIL
+dom/nodes/namespaced-attribute-mutations.html	A namespaced multiple attribute does not reset a select	FAIL
+dom/nodes/namespaced-attribute-mutations.html	A namespaced size attribute does not reset a select	FAIL
 dom/nodes/node-creation-realm.html	(harness)	OK
 dom/nodes/node-creation-realm.html	Document.createTextNode() creates a node in the target document's realm	FAIL
 dom/nodes/node-creation-realm.html	Document.createComment() creates a node in the target document's realm	FAIL

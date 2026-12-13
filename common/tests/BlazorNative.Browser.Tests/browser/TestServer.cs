@@ -81,6 +81,15 @@ public sealed class TestServer : IDisposable
                 context.Response.Close();
                 return;
             }
+            if (path == "/echo-cookie")
+            {
+                // The request's Cookie header, as the server saw it (Browser-Plan WP5's document.cookie).
+                byte[] cookie = Encoding.UTF8.GetBytes(context.Request.Headers["Cookie"] ?? "none");
+                context.Response.ContentType = "text/plain";
+                await context.Response.OutputStream.WriteAsync(cookie);
+                context.Response.Close();
+                return;
+            }
             if (path == "/echo")
             {
                 await EchoAsync(context);

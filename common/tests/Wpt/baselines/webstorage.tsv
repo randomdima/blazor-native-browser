@@ -1,0 +1,1345 @@
+# web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
+# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+webstorage/defineProperty.window.js	(harness)	OK
+webstorage/defineProperty.window.js	Defining data property for key 9 on localStorage	PASS
+webstorage/defineProperty.window.js	Defining data property for key 9 on localStorage twice	PASS
+webstorage/defineProperty.window.js	Defining data property with toString for key 9 on localStorage	PASS
+webstorage/defineProperty.window.js	Defining data property for key x on localStorage	PASS
+webstorage/defineProperty.window.js	Defining data property for key x on localStorage twice	PASS
+webstorage/defineProperty.window.js	Defining data property with toString for key x on localStorage	PASS
+webstorage/defineProperty.window.js	Defining data property for key 9 on sessionStorage	PASS
+webstorage/defineProperty.window.js	Defining data property for key 9 on sessionStorage twice	PASS
+webstorage/defineProperty.window.js	Defining data property with toString for key 9 on sessionStorage	PASS
+webstorage/defineProperty.window.js	Defining data property for key x on sessionStorage	PASS
+webstorage/defineProperty.window.js	Defining data property for key x on sessionStorage twice	PASS
+webstorage/defineProperty.window.js	Defining data property with toString for key x on sessionStorage	PASS
+webstorage/document-domain.html	(harness)	OK
+webstorage/document-domain.html	localStorage and document.domain	FAIL
+webstorage/event_basic.html	(harness)	TIMEOUT
+webstorage/event_basic.html	sessionStorage mutations fire StorageEvents that are caught by the event listener set via window.onstorage.	TIMEOUT
+webstorage/event_body_attribute.html	(harness)	OK
+webstorage/event_body_attribute.html	sessionStorage mutations fire StorageEvents that are caught by the event listener specified as an attribute on the body.	FAIL
+webstorage/event_body_attribute.html	localStorage mutations fire StorageEvents that are caught by the event listener specified as an attribute on the body.	FAIL
+webstorage/event_case_sensitive.html	(harness)	TIMEOUT
+webstorage/event_case_sensitive.html	sessionStorage storage events fire even when only the case of the value changes.	TIMEOUT
+webstorage/event_constructor.window.js	(harness)	OK
+webstorage/event_constructor.window.js	StorageEvent constructor called as normal function	PASS
+webstorage/event_constructor.window.js	constructor with no arguments	PASS
+webstorage/event_constructor.window.js	constructor with just type argument	PASS
+webstorage/event_constructor.window.js	constructor with sensible type argument and members	PASS
+webstorage/event_constructor.window.js	constructor with null type argument and members	PASS
+webstorage/event_constructor.window.js	constructor with undefined type argument and members	PASS
+webstorage/event_initstorageevent.window.js	(harness)	OK
+webstorage/event_initstorageevent.window.js	initStorageEvent with 0 arguments	PASS
+webstorage/event_initstorageevent.window.js	initStorageEvent with 1 argument	PASS
+webstorage/event_initstorageevent.window.js	initStorageEvent with 8 sensible arguments	PASS
+webstorage/event_initstorageevent.window.js	initStorageEvent with 8 null arguments	PASS
+webstorage/event_initstorageevent.window.js	initStorageEvent with 8 undefined arguments	PASS
+webstorage/event_local_key.html	(harness)	TIMEOUT
+webstorage/event_local_key.html	key property test of local event - Local event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
+webstorage/event_local_newvalue.html	(harness)	TIMEOUT
+webstorage/event_local_newvalue.html	newValue property test of local event - Local event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
+webstorage/event_local_oldvalue.html	(harness)	TIMEOUT
+webstorage/event_local_oldvalue.html	oldValue property test of local event - Local event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
+webstorage/event_local_removeitem.html	(harness)	TIMEOUT
+webstorage/event_local_removeitem.html	key property test of local event	TIMEOUT
+webstorage/event_local_storagearea.html	(harness)	TIMEOUT
+webstorage/event_local_storagearea.html	storageArea property test of local event - Local event is fired due to an invocation of the setItem() method.	TIMEOUT
+webstorage/event_local_url.html	(harness)	TIMEOUT
+webstorage/event_local_url.html	url property test of local event - Local event is fired due to an invocation of the setItem() method.	TIMEOUT
+webstorage/event_local_window_open_oldvalue.html	(harness)	OK
+webstorage/event_local_window_open_oldvalue.html	oldValue property test of local event from window.open() - Local event is fired due to an invocation of the setItem(), clear() methods.	FAIL
+webstorage/event_no_duplicates.html	(harness)	TIMEOUT
+webstorage/event_session_key.html	(harness)	TIMEOUT
+webstorage/event_session_key.html	key property test of session event - Session event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
+webstorage/event_session_newvalue.html	(harness)	TIMEOUT
+webstorage/event_session_newvalue.html	newvalue property test of session event - Session event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
+webstorage/event_session_oldvalue.html	(harness)	TIMEOUT
+webstorage/event_session_oldvalue.html	oldvalue property test of session event - Session event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
+webstorage/event_session_removeitem.html	(harness)	OK
+webstorage/event_session_removeitem.html	key property test of session event	FAIL
+webstorage/event_session_storagearea.html	(harness)	OK
+webstorage/event_session_storagearea.html	storageArea property test of session event - session event is fired due to an invocation of the setItem() method.	FAIL
+webstorage/event_session_url.html	(harness)	OK
+webstorage/event_session_url.html	url property test of session event - Session event is fired due to an invocation of the setItem() method.	FAIL
+webstorage/event_session_window_open_scope.html	(harness)	OK
+webstorage/event_session_window_open_scope.html	sessionStorage events from a new window opened via window.open() should not fire in the opener	FAIL
+webstorage/event_setattribute.html	(harness)	OK
+webstorage/event_setattribute.html	sessionStorage mutations fire StorageEvents that are caught by the event listener attached via setattribute.	FAIL
+webstorage/event_setattribute.html	localStorage mutations fire StorageEvents that are caught by the event listener attached via setattribute.	FAIL
+webstorage/inherited-origin.window.js	(harness)	ERROR
+webstorage/inherited-origin.window.js	localStorage set by its parent can be read in a null frame	NOTRUN
+webstorage/inherited-origin.window.js	localStorage set in a null frame can be read by its parent	NOTRUN
+webstorage/inherited-origin.window.js	sessionStorage set by its parent can be read in a null frame	NOTRUN
+webstorage/inherited-origin.window.js	sessionStorage set in a null frame can be read by its parent	NOTRUN
+webstorage/inherited-origin.window.js	A change in a null frame fires a storage event in its parent	NOTRUN
+webstorage/inherited-origin.window.js	A change in its parent fires a storage event in a null frame	NOTRUN
+webstorage/localstorage-about-blank-3P-iframe-opens-3P-window.partitioned.html	(harness)	TIMEOUT
+webstorage/localstorage-about-blank-3P-iframe-opens-3P-window.partitioned.html	StorageKey: test 3P about:blank window opened from a 3P iframe	TIMEOUT
+webstorage/localstorage-basic-partitioned.sub.html	(harness)	TIMEOUT
+webstorage/localstorage-basic-partitioned.sub.html	Simple test for partitioned localStorage	TIMEOUT
+webstorage/localstorage-cross-origin-iframe.https.window.js	(harness)	ERROR
+webstorage/localstorage-share-data-unrelated-origins.html	(harness)	TIMEOUT
+webstorage/localstorage-share-data-unrelated-origins.html	Ensure two about:srcdoc origins cannot share localstorage	TIMEOUT
+webstorage/missing_arguments.window.js	(harness)	OK
+webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { localStorage.key(); }".	PASS
+webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { localStorage.getItem(); }".	PASS
+webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { localStorage.setItem(); }".	PASS
+webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { localStorage.setItem("a"); }".	PASS
+webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { localStorage.removeItem(); }".	PASS
+webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { sessionStorage.key(); }".	PASS
+webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { sessionStorage.getItem(); }".	PASS
+webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { sessionStorage.setItem(); }".	PASS
+webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { sessionStorage.setItem("a"); }".	PASS
+webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { sessionStorage.removeItem(); }".	PASS
+webstorage/sessionStorage-basic-partitioned.sub.html	(harness)	TIMEOUT
+webstorage/sessionStorage-basic-partitioned.sub.html	Simple test for partitioned sessionStorage	TIMEOUT
+webstorage/set.window.js	(harness)	OK
+webstorage/set.window.js	Setting property for key 9 on localStorage	PASS
+webstorage/set.window.js	Setting property with toString for key 9 on localStorage	PASS
+webstorage/set.window.js	Setting property for key 9 on localStorage with data property on prototype	PASS
+webstorage/set.window.js	Setting property for key 9 on localStorage with data property on prototype and existing item	PASS
+webstorage/set.window.js	Setting property for key 9 on localStorage with accessor property on prototype	PASS
+webstorage/set.window.js	Setting property for key x on localStorage	PASS
+webstorage/set.window.js	Setting property with toString for key x on localStorage	PASS
+webstorage/set.window.js	Setting property for key x on localStorage with data property on prototype	PASS
+webstorage/set.window.js	Setting property for key x on localStorage with data property on prototype and existing item	PASS
+webstorage/set.window.js	Setting property for key x on localStorage with accessor property on prototype	PASS
+webstorage/set.window.js	Setting property for key 9 on sessionStorage	PASS
+webstorage/set.window.js	Setting property with toString for key 9 on sessionStorage	PASS
+webstorage/set.window.js	Setting property for key 9 on sessionStorage with data property on prototype	PASS
+webstorage/set.window.js	Setting property for key 9 on sessionStorage with data property on prototype and existing item	PASS
+webstorage/set.window.js	Setting property for key 9 on sessionStorage with accessor property on prototype	PASS
+webstorage/set.window.js	Setting property for key x on sessionStorage	PASS
+webstorage/set.window.js	Setting property with toString for key x on sessionStorage	PASS
+webstorage/set.window.js	Setting property for key x on sessionStorage with data property on prototype	PASS
+webstorage/set.window.js	Setting property for key x on sessionStorage with data property on prototype and existing item	PASS
+webstorage/set.window.js	Setting property for key x on sessionStorage with accessor property on prototype	PASS
+webstorage/storage_builtins.window.js	(harness)	OK
+webstorage/storage_builtins.window.js	Builtins in localStorage	FAIL
+webstorage/storage_builtins.window.js	Builtins in sessionStorage	PASS
+webstorage/storage_clear.window.js	(harness)	OK
+webstorage/storage_clear.window.js	Clear in localStorage	FAIL
+webstorage/storage_clear.window.js	Clear in sessionStorage	PASS
+webstorage/storage_enumerate.window.js	(harness)	OK
+webstorage/storage_enumerate.window.js	localStorage: enumerate a Storage object and get only the keys as a result and the built-in properties of the Storage object should be ignored	PASS
+webstorage/storage_enumerate.window.js	localStorage: test enumeration of numeric and non-numeric keys	PASS
+webstorage/storage_enumerate.window.js	localStorage: test enumeration of non-ASCII keys	PASS
+webstorage/storage_enumerate.window.js	sessionStorage: enumerate a Storage object and get only the keys as a result and the built-in properties of the Storage object should be ignored	PASS
+webstorage/storage_enumerate.window.js	sessionStorage: test enumeration of numeric and non-numeric keys	PASS
+webstorage/storage_enumerate.window.js	sessionStorage: test enumeration of non-ASCII keys	PASS
+webstorage/storage_functions_not_overwritten.window.js	(harness)	OK
+webstorage/storage_functions_not_overwritten.window.js	localStorage should be not rendered unusable by setting a key with the same name as a storage function such that the function is hidden	PASS
+webstorage/storage_functions_not_overwritten.window.js	sessionStorage should be not rendered unusable by setting a key with the same name as a storage function such that the function is hidden	PASS
+webstorage/storage_getitem.window.js	(harness)	OK
+webstorage/storage_getitem.window.js	Get value by getIten(key) and named access in localStorage.	PASS
+webstorage/storage_getitem.window.js	All items should be added to localStorage.	PASS
+webstorage/storage_getitem.window.js	Named access to localStorage should be correct	FAIL
+webstorage/storage_getitem.window.js	localStorage.getItem should be correct	FAIL
+webstorage/storage_getitem.window.js	Get value by getIten(key) and named access in sessionStorage.	PASS
+webstorage/storage_getitem.window.js	All items should be added to sessionStorage.	PASS
+webstorage/storage_getitem.window.js	Named access to sessionStorage should be correct	FAIL
+webstorage/storage_getitem.window.js	sessionStorage.getItem should be correct	PASS
+webstorage/storage_in.window.js	(harness)	OK
+webstorage/storage_in.window.js	The in operator in localStorage: property access	PASS
+webstorage/storage_in.window.js	The in operator in localStorage: method access	PASS
+webstorage/storage_in.window.js	The in operator in sessionStorage: property access	PASS
+webstorage/storage_in.window.js	The in operator in sessionStorage: method access	PASS
+webstorage/storage_indexing.window.js	(harness)	OK
+webstorage/storage_indexing.window.js	Indexed getter on localStorage	PASS
+webstorage/storage_indexing.window.js	Getting number properties on localStorage	PASS
+webstorage/storage_indexing.window.js	Getting number-valued string properties on localStorage	PASS
+webstorage/storage_indexing.window.js	Getting existing number-valued properties on localStorage	PASS
+webstorage/storage_indexing.window.js	Indexed getter on sessionStorage	PASS
+webstorage/storage_indexing.window.js	Getting number properties on sessionStorage	PASS
+webstorage/storage_indexing.window.js	Getting number-valued string properties on sessionStorage	PASS
+webstorage/storage_indexing.window.js	Getting existing number-valued properties on sessionStorage	PASS
+webstorage/storage_key.window.js	(harness)	OK
+webstorage/storage_key.window.js	localStorage.key	PASS
+webstorage/storage_key.window.js	localStorage.key(0) should return the right thing.	PASS
+webstorage/storage_key.window.js	localStorage.key(4294967296) should return the right thing.	FAIL
+webstorage/storage_key.window.js	localStorage.key(1) should return the right thing.	FAIL
+webstorage/storage_key.window.js	localStorage.key(4294967297) should return the right thing.	FAIL
+webstorage/storage_key.window.js	localStorage.key(2) should return the right thing.	FAIL
+webstorage/storage_key.window.js	localStorage.key(4294967298) should return the right thing.	FAIL
+webstorage/storage_key.window.js	localStorage.key(3) should return the right thing.	FAIL
+webstorage/storage_key.window.js	localStorage.key(4294967299) should return the right thing.	FAIL
+webstorage/storage_key.window.js	localStorage.key() should return null for out-of-range arguments.	PASS
+webstorage/storage_key.window.js	localStorage.key with value changes	PASS
+webstorage/storage_key.window.js	sessionStorage.key	PASS
+webstorage/storage_key.window.js	sessionStorage.key(0) should return the right thing.	PASS
+webstorage/storage_key.window.js	sessionStorage.key(4294967296) should return the right thing.	PASS
+webstorage/storage_key.window.js	sessionStorage.key(1) should return the right thing.	PASS
+webstorage/storage_key.window.js	sessionStorage.key(4294967297) should return the right thing.	PASS
+webstorage/storage_key.window.js	sessionStorage.key(2) should return the right thing.	PASS
+webstorage/storage_key.window.js	sessionStorage.key(4294967298) should return the right thing.	PASS
+webstorage/storage_key.window.js	sessionStorage.key(3) should return the right thing.	PASS
+webstorage/storage_key.window.js	sessionStorage.key(4294967299) should return the right thing.	PASS
+webstorage/storage_key.window.js	sessionStorage.key() should return null for out-of-range arguments.	PASS
+webstorage/storage_key.window.js	sessionStorage.key with value changes	PASS
+webstorage/storage_key_empty_string.window.js	(harness)	OK
+webstorage/storage_key_empty_string.window.js	localStorage.key with empty string	PASS
+webstorage/storage_key_empty_string.window.js	sessionStorage.key with empty string	PASS
+webstorage/storage_length.window.js	(harness)	OK
+webstorage/storage_length.window.js	localStorage.length (method access)	FAIL
+webstorage/storage_length.window.js	localStorage.length (proprty access)	PASS
+webstorage/storage_length.window.js	sessionStorage.length (method access)	PASS
+webstorage/storage_length.window.js	sessionStorage.length (proprty access)	PASS
+webstorage/storage_local_quota_independent_from_session.window.js	(harness)	OK
+webstorage/storage_local_quota_independent_from_session.window.js	localStorage retains comparable quota after sessionStorage exhaustion	FAIL
+webstorage/storage_local_setitem_quotaexceedederr.window.js	(harness)	OK
+webstorage/storage_local_setitem_quotaexceedederr.window.js	Throws QuotaExceededError when the quota has been exceeded	FAIL
+webstorage/storage_local_window_open.window.js	(harness)	OK
+webstorage/storage_local_window_open.window.js	A new window to make sure there is a copy of the previous window's localStorage, and that they do not diverge after a change	FAIL
+webstorage/storage_removeitem.window.js	(harness)	OK
+webstorage/storage_removeitem.window.js	localStorage.removeItem()	PASS
+webstorage/storage_removeitem.window.js	delete localStorage[]	PASS
+webstorage/storage_removeitem.window.js	localStorage.removeItem(null)	PASS
+webstorage/storage_removeitem.window.js	localStorage.removeItem(undefined)	PASS
+webstorage/storage_removeitem.window.js	sessionStorage.removeItem()	PASS
+webstorage/storage_removeitem.window.js	delete sessionStorage[]	PASS
+webstorage/storage_removeitem.window.js	sessionStorage.removeItem(null)	PASS
+webstorage/storage_removeitem.window.js	sessionStorage.removeItem(undefined)	PASS
+webstorage/storage_session_quota_independent_from_local.window.js	(harness)	OK
+webstorage/storage_session_quota_independent_from_local.window.js	sessionStorage retains comparable quota after localStorage exhaustion	FAIL
+webstorage/storage_session_setitem_quotaexceedederr.window.js	(harness)	OK
+webstorage/storage_session_setitem_quotaexceedederr.window.js	Throws QuotaExceededError when the quota has been exceeded	FAIL
+webstorage/storage_session_window_noopener.window.js	(harness)	OK
+webstorage/storage_session_window_noopener.window.js	A new noopener window to make sure there is a not copy of the previous window's sessionStorage	FAIL
+webstorage/storage_session_window_open.window.js	(harness)	OK
+webstorage/storage_session_window_open.window.js	A new window to make sure there is a copy of the previous window's sessionStorage, and that they diverge after a change	FAIL
+webstorage/storage_session_window_reopen.window.js	(harness)	OK
+webstorage/storage_session_window_reopen.window.js	ensure that re-opening a named window doesn't copy sessionStorage	FAIL
+webstorage/storage_set_value_enumerate.window.js	(harness)	OK
+webstorage/storage_set_value_enumerate.window.js	enumerate a localStorage object with the key and get the values	FAIL
+webstorage/storage_set_value_enumerate.window.js	enumerate a sessionStorage object with the key and get the values	PASS
+webstorage/storage_setitem.window.js	(harness)	OK
+webstorage/storage_setitem.window.js	localStorage.setItem()	PASS
+webstorage/storage_setitem.window.js	localStorage[]	PASS
+webstorage/storage_setitem.window.js	localStorage[] update	PASS
+webstorage/storage_setitem.window.js	localStorage.setItem(_, null)	PASS
+webstorage/storage_setitem.window.js	localStorage[] = null	PASS
+webstorage/storage_setitem.window.js	localStorage.setItem(_, undefined)	PASS
+webstorage/storage_setitem.window.js	localStorage[] = undefined	PASS
+webstorage/storage_setitem.window.js	localStorage.setItem({ throws })	PASS
+webstorage/storage_setitem.window.js	localStorage[] = { throws }	PASS
+webstorage/storage_setitem.window.js	localStorage.setItem(undefined, _)	PASS
+webstorage/storage_setitem.window.js	localStorage[undefined]	PASS
+webstorage/storage_setitem.window.js	localStorage.setItem(null, _)	PASS
+webstorage/storage_setitem.window.js	localStorage[null]	PASS
+webstorage/storage_setitem.window.js	localStorage key containing null	PASS
+webstorage/storage_setitem.window.js	localStorage value containing null	PASS
+webstorage/storage_setitem.window.js	localStorage["퟿"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "퟿"	PASS
+webstorage/storage_setitem.window.js	localStorage["U+d800"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "U+d800"	PASS
+webstorage/storage_setitem.window.js	localStorage["U+dbff"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "U+dbff"	PASS
+webstorage/storage_setitem.window.js	localStorage["U+dc00"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "U+dc00"	PASS
+webstorage/storage_setitem.window.js	localStorage["U+dfff"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "U+dfff"	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage["\ufffd"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\ufffd"	PASS
+webstorage/storage_setitem.window.js	localStorage["\ufffe"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\ufffe"	PASS
+webstorage/storage_setitem.window.js	localStorage["\uffff"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\uffff"	PASS
+webstorage/storage_setitem.window.js	localStorage["🍍"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "🍍"	PASS
+webstorage/storage_setitem.window.js	localStorage["U+d83ca"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "U+d83ca"	PASS
+webstorage/storage_setitem.window.js	localStorage["aU+df4d"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "aU+df4d"	PASS
+webstorage/storage_setitem.window.js	localStorage["􏿿"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "􏿿"	PASS
+webstorage/storage_setitem.window.js	localStorage["\0"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\0"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x01"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x01"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x02"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x02"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x03"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x03"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x04"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x04"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x05"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x05"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x06"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x06"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x07"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x07"	PASS
+webstorage/storage_setitem.window.js	localStorage["\b"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\b"	PASS
+webstorage/storage_setitem.window.js	localStorage["\t"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\t"	PASS
+webstorage/storage_setitem.window.js	localStorage["\n"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\n"	PASS
+webstorage/storage_setitem.window.js	localStorage["\v"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\v"	PASS
+webstorage/storage_setitem.window.js	localStorage["\f"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\f"	PASS
+webstorage/storage_setitem.window.js	localStorage["\r"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\r"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x0e"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x0e"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x0f"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x0f"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x10"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x10"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x11"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x11"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x12"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x12"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x13"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x13"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x14"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x14"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x15"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x15"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x16"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x16"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x17"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x17"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x18"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x18"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x19"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x19"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x1a"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x1a"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x1b"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x1b"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x1c"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x1c"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x1d"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x1d"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x1e"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x1e"	PASS
+webstorage/storage_setitem.window.js	localStorage["\x1f"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\x1f"	PASS
+webstorage/storage_setitem.window.js	localStorage[" "]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = " "	PASS
+webstorage/storage_setitem.window.js	localStorage["!"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "!"	PASS
+webstorage/storage_setitem.window.js	localStorage["\""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\""	PASS
+webstorage/storage_setitem.window.js	localStorage["#"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "#"	PASS
+webstorage/storage_setitem.window.js	localStorage["$"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "$"	PASS
+webstorage/storage_setitem.window.js	localStorage["%"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "%"	PASS
+webstorage/storage_setitem.window.js	localStorage["&"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "&"	PASS
+webstorage/storage_setitem.window.js	localStorage["'"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "'"	PASS
+webstorage/storage_setitem.window.js	localStorage["("]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "("	PASS
+webstorage/storage_setitem.window.js	localStorage[")"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ")"	PASS
+webstorage/storage_setitem.window.js	localStorage["*"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "*"	PASS
+webstorage/storage_setitem.window.js	localStorage["+"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "+"	FAIL
+webstorage/storage_setitem.window.js	localStorage[","]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ","	PASS
+webstorage/storage_setitem.window.js	localStorage["-"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "-"	PASS
+webstorage/storage_setitem.window.js	localStorage["."]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "."	PASS
+webstorage/storage_setitem.window.js	localStorage["/"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "/"	PASS
+webstorage/storage_setitem.window.js	localStorage["0"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "0"	PASS
+webstorage/storage_setitem.window.js	localStorage["1"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "1"	PASS
+webstorage/storage_setitem.window.js	localStorage["2"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "2"	PASS
+webstorage/storage_setitem.window.js	localStorage["3"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "3"	PASS
+webstorage/storage_setitem.window.js	localStorage["4"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "4"	PASS
+webstorage/storage_setitem.window.js	localStorage["5"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "5"	PASS
+webstorage/storage_setitem.window.js	localStorage["6"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "6"	PASS
+webstorage/storage_setitem.window.js	localStorage["7"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "7"	PASS
+webstorage/storage_setitem.window.js	localStorage["8"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "8"	PASS
+webstorage/storage_setitem.window.js	localStorage["9"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "9"	PASS
+webstorage/storage_setitem.window.js	localStorage[":"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ":"	PASS
+webstorage/storage_setitem.window.js	localStorage[";"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ";"	PASS
+webstorage/storage_setitem.window.js	localStorage["<"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "<"	PASS
+webstorage/storage_setitem.window.js	localStorage["="]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "="	PASS
+webstorage/storage_setitem.window.js	localStorage[">"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ">"	PASS
+webstorage/storage_setitem.window.js	localStorage["?"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "?"	PASS
+webstorage/storage_setitem.window.js	localStorage["@"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "@"	PASS
+webstorage/storage_setitem.window.js	localStorage["A"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "A"	PASS
+webstorage/storage_setitem.window.js	localStorage["B"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "B"	PASS
+webstorage/storage_setitem.window.js	localStorage["C"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "C"	PASS
+webstorage/storage_setitem.window.js	localStorage["D"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "D"	PASS
+webstorage/storage_setitem.window.js	localStorage["E"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "E"	PASS
+webstorage/storage_setitem.window.js	localStorage["F"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "F"	PASS
+webstorage/storage_setitem.window.js	localStorage["G"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "G"	PASS
+webstorage/storage_setitem.window.js	localStorage["H"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "H"	PASS
+webstorage/storage_setitem.window.js	localStorage["I"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "I"	PASS
+webstorage/storage_setitem.window.js	localStorage["J"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "J"	PASS
+webstorage/storage_setitem.window.js	localStorage["K"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "K"	PASS
+webstorage/storage_setitem.window.js	localStorage["L"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "L"	PASS
+webstorage/storage_setitem.window.js	localStorage["M"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "M"	PASS
+webstorage/storage_setitem.window.js	localStorage["N"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "N"	PASS
+webstorage/storage_setitem.window.js	localStorage["O"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "O"	PASS
+webstorage/storage_setitem.window.js	localStorage["P"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "P"	PASS
+webstorage/storage_setitem.window.js	localStorage["Q"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Q"	PASS
+webstorage/storage_setitem.window.js	localStorage["R"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "R"	PASS
+webstorage/storage_setitem.window.js	localStorage["S"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "S"	PASS
+webstorage/storage_setitem.window.js	localStorage["T"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "T"	PASS
+webstorage/storage_setitem.window.js	localStorage["U"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "U"	PASS
+webstorage/storage_setitem.window.js	localStorage["V"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "V"	PASS
+webstorage/storage_setitem.window.js	localStorage["W"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "W"	PASS
+webstorage/storage_setitem.window.js	localStorage["X"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "X"	PASS
+webstorage/storage_setitem.window.js	localStorage["Y"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Y"	PASS
+webstorage/storage_setitem.window.js	localStorage["Z"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Z"	PASS
+webstorage/storage_setitem.window.js	localStorage["["]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "["	PASS
+webstorage/storage_setitem.window.js	localStorage["\\"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "\\"	PASS
+webstorage/storage_setitem.window.js	localStorage["]"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "]"	PASS
+webstorage/storage_setitem.window.js	localStorage["^"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "^"	PASS
+webstorage/storage_setitem.window.js	localStorage["_"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "_"	PASS
+webstorage/storage_setitem.window.js	localStorage["`"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "`"	PASS
+webstorage/storage_setitem.window.js	localStorage["a"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "a"	PASS
+webstorage/storage_setitem.window.js	localStorage["b"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "b"	PASS
+webstorage/storage_setitem.window.js	localStorage["c"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "c"	PASS
+webstorage/storage_setitem.window.js	localStorage["d"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "d"	PASS
+webstorage/storage_setitem.window.js	localStorage["e"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "e"	PASS
+webstorage/storage_setitem.window.js	localStorage["f"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "f"	PASS
+webstorage/storage_setitem.window.js	localStorage["g"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "g"	PASS
+webstorage/storage_setitem.window.js	localStorage["h"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "h"	PASS
+webstorage/storage_setitem.window.js	localStorage["i"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "i"	PASS
+webstorage/storage_setitem.window.js	localStorage["j"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "j"	PASS
+webstorage/storage_setitem.window.js	localStorage["k"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "k"	PASS
+webstorage/storage_setitem.window.js	localStorage["l"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "l"	PASS
+webstorage/storage_setitem.window.js	localStorage["m"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "m"	PASS
+webstorage/storage_setitem.window.js	localStorage["n"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "n"	PASS
+webstorage/storage_setitem.window.js	localStorage["o"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "o"	PASS
+webstorage/storage_setitem.window.js	localStorage["p"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "p"	PASS
+webstorage/storage_setitem.window.js	localStorage["q"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "q"	PASS
+webstorage/storage_setitem.window.js	localStorage["r"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "r"	PASS
+webstorage/storage_setitem.window.js	localStorage["s"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "s"	PASS
+webstorage/storage_setitem.window.js	localStorage["t"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "t"	PASS
+webstorage/storage_setitem.window.js	localStorage["u"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "u"	PASS
+webstorage/storage_setitem.window.js	localStorage["v"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "v"	PASS
+webstorage/storage_setitem.window.js	localStorage["w"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "w"	PASS
+webstorage/storage_setitem.window.js	localStorage["x"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "x"	PASS
+webstorage/storage_setitem.window.js	localStorage["y"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "y"	PASS
+webstorage/storage_setitem.window.js	localStorage["z"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "z"	PASS
+webstorage/storage_setitem.window.js	localStorage["{"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "{"	PASS
+webstorage/storage_setitem.window.js	localStorage["|"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "|"	PASS
+webstorage/storage_setitem.window.js	localStorage["}"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "}"	PASS
+webstorage/storage_setitem.window.js	localStorage["~"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "~"	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[" "]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = " "	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[""]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	localStorage[" "]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = " "	PASS
+webstorage/storage_setitem.window.js	localStorage["¡"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¡"	PASS
+webstorage/storage_setitem.window.js	localStorage["¢"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¢"	PASS
+webstorage/storage_setitem.window.js	localStorage["£"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "£"	PASS
+webstorage/storage_setitem.window.js	localStorage["¤"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¤"	PASS
+webstorage/storage_setitem.window.js	localStorage["¥"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¥"	PASS
+webstorage/storage_setitem.window.js	localStorage["¦"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¦"	PASS
+webstorage/storage_setitem.window.js	localStorage["§"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "§"	PASS
+webstorage/storage_setitem.window.js	localStorage["¨"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¨"	PASS
+webstorage/storage_setitem.window.js	localStorage["©"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "©"	PASS
+webstorage/storage_setitem.window.js	localStorage["ª"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ª"	PASS
+webstorage/storage_setitem.window.js	localStorage["«"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "«"	PASS
+webstorage/storage_setitem.window.js	localStorage["¬"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¬"	PASS
+webstorage/storage_setitem.window.js	localStorage["­"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "­"	PASS
+webstorage/storage_setitem.window.js	localStorage["®"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "®"	PASS
+webstorage/storage_setitem.window.js	localStorage["¯"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¯"	PASS
+webstorage/storage_setitem.window.js	localStorage["°"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "°"	PASS
+webstorage/storage_setitem.window.js	localStorage["±"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "±"	PASS
+webstorage/storage_setitem.window.js	localStorage["²"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "²"	PASS
+webstorage/storage_setitem.window.js	localStorage["³"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "³"	PASS
+webstorage/storage_setitem.window.js	localStorage["´"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "´"	PASS
+webstorage/storage_setitem.window.js	localStorage["µ"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "µ"	PASS
+webstorage/storage_setitem.window.js	localStorage["¶"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¶"	PASS
+webstorage/storage_setitem.window.js	localStorage["·"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "·"	PASS
+webstorage/storage_setitem.window.js	localStorage["¸"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¸"	PASS
+webstorage/storage_setitem.window.js	localStorage["¹"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¹"	PASS
+webstorage/storage_setitem.window.js	localStorage["º"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "º"	PASS
+webstorage/storage_setitem.window.js	localStorage["»"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "»"	PASS
+webstorage/storage_setitem.window.js	localStorage["¼"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¼"	PASS
+webstorage/storage_setitem.window.js	localStorage["½"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "½"	PASS
+webstorage/storage_setitem.window.js	localStorage["¾"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¾"	PASS
+webstorage/storage_setitem.window.js	localStorage["¿"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "¿"	PASS
+webstorage/storage_setitem.window.js	localStorage["À"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "À"	PASS
+webstorage/storage_setitem.window.js	localStorage["Á"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Á"	PASS
+webstorage/storage_setitem.window.js	localStorage["Â"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Â"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ã"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ã"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ä"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ä"	PASS
+webstorage/storage_setitem.window.js	localStorage["Å"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Å"	PASS
+webstorage/storage_setitem.window.js	localStorage["Æ"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Æ"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ç"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ç"	PASS
+webstorage/storage_setitem.window.js	localStorage["È"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "È"	PASS
+webstorage/storage_setitem.window.js	localStorage["É"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "É"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ê"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ê"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ë"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ë"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ì"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ì"	PASS
+webstorage/storage_setitem.window.js	localStorage["Í"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Í"	PASS
+webstorage/storage_setitem.window.js	localStorage["Î"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Î"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ï"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ï"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ð"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ð"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ñ"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ñ"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ò"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ò"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ó"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ó"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ô"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ô"	PASS
+webstorage/storage_setitem.window.js	localStorage["Õ"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Õ"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ö"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ö"	PASS
+webstorage/storage_setitem.window.js	localStorage["×"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "×"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ø"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ø"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ù"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ù"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ú"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ú"	PASS
+webstorage/storage_setitem.window.js	localStorage["Û"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Û"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ü"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ü"	PASS
+webstorage/storage_setitem.window.js	localStorage["Ý"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Ý"	PASS
+webstorage/storage_setitem.window.js	localStorage["Þ"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "Þ"	PASS
+webstorage/storage_setitem.window.js	localStorage["ß"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ß"	PASS
+webstorage/storage_setitem.window.js	localStorage["à"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "à"	PASS
+webstorage/storage_setitem.window.js	localStorage["á"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "á"	PASS
+webstorage/storage_setitem.window.js	localStorage["â"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "â"	PASS
+webstorage/storage_setitem.window.js	localStorage["ã"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ã"	PASS
+webstorage/storage_setitem.window.js	localStorage["ä"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ä"	PASS
+webstorage/storage_setitem.window.js	localStorage["å"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "å"	PASS
+webstorage/storage_setitem.window.js	localStorage["æ"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "æ"	PASS
+webstorage/storage_setitem.window.js	localStorage["ç"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ç"	PASS
+webstorage/storage_setitem.window.js	localStorage["è"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "è"	PASS
+webstorage/storage_setitem.window.js	localStorage["é"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "é"	PASS
+webstorage/storage_setitem.window.js	localStorage["ê"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ê"	PASS
+webstorage/storage_setitem.window.js	localStorage["ë"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ë"	PASS
+webstorage/storage_setitem.window.js	localStorage["ì"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ì"	PASS
+webstorage/storage_setitem.window.js	localStorage["í"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "í"	PASS
+webstorage/storage_setitem.window.js	localStorage["î"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "î"	PASS
+webstorage/storage_setitem.window.js	localStorage["ï"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ï"	PASS
+webstorage/storage_setitem.window.js	localStorage["ð"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ð"	PASS
+webstorage/storage_setitem.window.js	localStorage["ñ"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ñ"	PASS
+webstorage/storage_setitem.window.js	localStorage["ò"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ò"	PASS
+webstorage/storage_setitem.window.js	localStorage["ó"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ó"	PASS
+webstorage/storage_setitem.window.js	localStorage["ô"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ô"	PASS
+webstorage/storage_setitem.window.js	localStorage["õ"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "õ"	PASS
+webstorage/storage_setitem.window.js	localStorage["ö"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ö"	PASS
+webstorage/storage_setitem.window.js	localStorage["÷"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "÷"	PASS
+webstorage/storage_setitem.window.js	localStorage["ø"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ø"	PASS
+webstorage/storage_setitem.window.js	localStorage["ù"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ù"	PASS
+webstorage/storage_setitem.window.js	localStorage["ú"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ú"	PASS
+webstorage/storage_setitem.window.js	localStorage["û"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "û"	PASS
+webstorage/storage_setitem.window.js	localStorage["ü"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ü"	PASS
+webstorage/storage_setitem.window.js	localStorage["ý"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ý"	PASS
+webstorage/storage_setitem.window.js	localStorage["þ"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "þ"	PASS
+webstorage/storage_setitem.window.js	localStorage["ÿ"]	PASS
+webstorage/storage_setitem.window.js	localStorage[] = "ÿ"	PASS
+webstorage/storage_setitem.window.js	sessionStorage.setItem()	PASS
+webstorage/storage_setitem.window.js	sessionStorage[]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] update	PASS
+webstorage/storage_setitem.window.js	sessionStorage.setItem(_, null)	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = null	PASS
+webstorage/storage_setitem.window.js	sessionStorage.setItem(_, undefined)	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = undefined	PASS
+webstorage/storage_setitem.window.js	sessionStorage.setItem({ throws })	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = { throws }	PASS
+webstorage/storage_setitem.window.js	sessionStorage.setItem(undefined, _)	PASS
+webstorage/storage_setitem.window.js	sessionStorage[undefined]	PASS
+webstorage/storage_setitem.window.js	sessionStorage.setItem(null, _)	PASS
+webstorage/storage_setitem.window.js	sessionStorage[null]	PASS
+webstorage/storage_setitem.window.js	sessionStorage key containing null	PASS
+webstorage/storage_setitem.window.js	sessionStorage value containing null	PASS
+webstorage/storage_setitem.window.js	sessionStorage["퟿"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "퟿"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["U+d800"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "U+d800"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["U+dbff"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "U+dbff"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["U+dc00"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "U+dc00"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["U+dfff"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "U+dfff"	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\ufffd"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\ufffd"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\ufffe"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\ufffe"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\uffff"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\uffff"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["🍍"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "🍍"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["U+d83ca"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "U+d83ca"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["aU+df4d"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "aU+df4d"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["􏿿"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "􏿿"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\0"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\0"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x01"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x01"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x02"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x02"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x03"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x03"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x04"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x04"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x05"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x05"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x06"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x06"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x07"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x07"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\b"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\b"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\t"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\t"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\n"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\n"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\v"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\v"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\f"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\f"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\r"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\r"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x0e"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x0e"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x0f"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x0f"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x10"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x10"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x11"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x11"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x12"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x12"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x13"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x13"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x14"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x14"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x15"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x15"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x16"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x16"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x17"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x17"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x18"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x18"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x19"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x19"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x1a"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x1a"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x1b"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x1b"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x1c"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x1c"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x1d"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x1d"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x1e"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x1e"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\x1f"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\x1f"	PASS
+webstorage/storage_setitem.window.js	sessionStorage[" "]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = " "	PASS
+webstorage/storage_setitem.window.js	sessionStorage["!"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "!"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\""	PASS
+webstorage/storage_setitem.window.js	sessionStorage["#"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "#"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["$"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "$"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["%"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "%"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["&"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "&"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["'"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "'"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["("]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "("	PASS
+webstorage/storage_setitem.window.js	sessionStorage[")"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ")"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["*"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "*"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["+"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "+"	PASS
+webstorage/storage_setitem.window.js	sessionStorage[","]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ","	PASS
+webstorage/storage_setitem.window.js	sessionStorage["-"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "-"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["."]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "."	PASS
+webstorage/storage_setitem.window.js	sessionStorage["/"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "/"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["0"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "0"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["1"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "1"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["2"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "2"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["3"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "3"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["4"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "4"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["5"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "5"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["6"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "6"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["7"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "7"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["8"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "8"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["9"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "9"	PASS
+webstorage/storage_setitem.window.js	sessionStorage[":"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ":"	PASS
+webstorage/storage_setitem.window.js	sessionStorage[";"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ";"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["<"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "<"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["="]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "="	PASS
+webstorage/storage_setitem.window.js	sessionStorage[">"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ">"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["?"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "?"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["@"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "@"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["A"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "A"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["B"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "B"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["C"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "C"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["D"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "D"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["E"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "E"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["F"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "F"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["G"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "G"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["H"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "H"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["I"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "I"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["J"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "J"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["K"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "K"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["L"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "L"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["M"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "M"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["N"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "N"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["O"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "O"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["P"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "P"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Q"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Q"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["R"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "R"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["S"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "S"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["T"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "T"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["U"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "U"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["V"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "V"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["W"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "W"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["X"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "X"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Y"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Y"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Z"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Z"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["["]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "["	PASS
+webstorage/storage_setitem.window.js	sessionStorage["\\"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "\\"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["]"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "]"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["^"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "^"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["_"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "_"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["`"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "`"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["a"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "a"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["b"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "b"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["c"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "c"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["d"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "d"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["e"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "e"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["f"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "f"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["g"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "g"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["h"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "h"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["i"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "i"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["j"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "j"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["k"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "k"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["l"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "l"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["m"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "m"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["n"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "n"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["o"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "o"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["p"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "p"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["q"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "q"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["r"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "r"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["s"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "s"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["t"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "t"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["u"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "u"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["v"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "v"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["w"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "w"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["x"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "x"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["y"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "y"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["z"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "z"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["{"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "{"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["|"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "|"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["}"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "}"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["~"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "~"	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[" "]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = " "	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[""]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = ""	PASS
+webstorage/storage_setitem.window.js	sessionStorage[" "]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = " "	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¡"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¡"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¢"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¢"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["£"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "£"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¤"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¤"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¥"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¥"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¦"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¦"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["§"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "§"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¨"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¨"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["©"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "©"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ª"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ª"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["«"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "«"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¬"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¬"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["­"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "­"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["®"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "®"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¯"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¯"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["°"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "°"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["±"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "±"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["²"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "²"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["³"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "³"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["´"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "´"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["µ"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "µ"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¶"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¶"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["·"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "·"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¸"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¸"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¹"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¹"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["º"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "º"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["»"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "»"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¼"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¼"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["½"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "½"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¾"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¾"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["¿"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "¿"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["À"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "À"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Á"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Á"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Â"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Â"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ã"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ã"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ä"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ä"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Å"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Å"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Æ"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Æ"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ç"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ç"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["È"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "È"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["É"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "É"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ê"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ê"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ë"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ë"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ì"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ì"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Í"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Í"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Î"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Î"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ï"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ï"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ð"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ð"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ñ"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ñ"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ò"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ò"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ó"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ó"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ô"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ô"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Õ"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Õ"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ö"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ö"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["×"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "×"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ø"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ø"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ù"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ù"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ú"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ú"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Û"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Û"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ü"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ü"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Ý"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Ý"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["Þ"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "Þ"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ß"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ß"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["à"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "à"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["á"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "á"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["â"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "â"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ã"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ã"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ä"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ä"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["å"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "å"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["æ"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "æ"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ç"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ç"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["è"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "è"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["é"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "é"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ê"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ê"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ë"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ë"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ì"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ì"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["í"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "í"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["î"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "î"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ï"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ï"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ð"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ð"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ñ"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ñ"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ò"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ò"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ó"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ó"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ô"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ô"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["õ"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "õ"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ö"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ö"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["÷"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "÷"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ø"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ø"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ù"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ù"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ú"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ú"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["û"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "û"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ü"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ü"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ý"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ý"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["þ"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "þ"	PASS
+webstorage/storage_setitem.window.js	sessionStorage["ÿ"]	PASS
+webstorage/storage_setitem.window.js	sessionStorage[] = "ÿ"	PASS
+webstorage/storage_string_conversion.window.js	(harness)	OK
+webstorage/storage_string_conversion.window.js	localStorage only stores strings	PASS
+webstorage/storage_string_conversion.window.js	sessionStorage only stores strings	PASS
+webstorage/storage_supported_property_names.window.js	(harness)	OK
+webstorage/storage_supported_property_names.window.js	Object.getOwnPropertyNames on localStorage Storage	PASS
+webstorage/storage_supported_property_names.window.js	Object.getOwnPropertyNames on localStorage storage with empty collection	PASS
+webstorage/storage_supported_property_names.window.js	Object.getOwnPropertyNames on sessionStorage Storage	PASS
+webstorage/storage_supported_property_names.window.js	Object.getOwnPropertyNames on sessionStorage storage with empty collection	PASS
+webstorage/symbol-props.window.js	(harness)	OK
+webstorage/symbol-props.window.js	localStorage: plain set + get (loose)	PASS
+webstorage/symbol-props.window.js	localStorage: plain set + get (strict)	PASS
+webstorage/symbol-props.window.js	localStorage: defineProperty + get	PASS
+webstorage/symbol-props.window.js	localStorage: defineProperty not configurable	PASS
+webstorage/symbol-props.window.js	localStorage: get with symbol on prototype	PASS
+webstorage/symbol-props.window.js	localStorage: delete existing property	PASS
+webstorage/symbol-props.window.js	localStorage: delete non-existent property	PASS
+webstorage/symbol-props.window.js	sessionStorage: plain set + get (loose)	PASS
+webstorage/symbol-props.window.js	sessionStorage: plain set + get (strict)	PASS
+webstorage/symbol-props.window.js	sessionStorage: defineProperty + get	PASS
+webstorage/symbol-props.window.js	sessionStorage: defineProperty not configurable	PASS
+webstorage/symbol-props.window.js	sessionStorage: get with symbol on prototype	PASS
+webstorage/symbol-props.window.js	sessionStorage: delete existing property	PASS
+webstorage/symbol-props.window.js	sessionStorage: delete non-existent property	PASS

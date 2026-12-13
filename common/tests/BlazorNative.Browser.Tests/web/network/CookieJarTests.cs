@@ -26,6 +26,20 @@ public sealed class CookieJarTests
         Assert.Null(Header(jar, "https://example.org/"));
     }
 
+    /// <summary>document.cookie's view (Browser-Plan WP5): HttpOnly cookies neither read nor set nor replaced by script.</summary>
+    [Fact]
+    public void ScriptSeesAndSetsNoHttpOnlyCookie()
+    {
+        CookieJar jar = Jar();
+        var url = new Uri("http://a.test/app/page.html");
+        jar.Store(url, "session=s; HttpOnly; Path=/", Top("http://a.test/"));
+        Assert.True(jar.StoreFromScript(url, "theme=dark; Path=/"));
+        Assert.False(jar.StoreFromScript(url, "sneaky=1; HttpOnly"));
+        Assert.False(jar.StoreFromScript(url, "session=forged; Path=/"));
+        Assert.Equal("theme=dark", jar.ScriptCookies(url));
+        Assert.Equal("session=s; theme=dark", Header(jar, "http://a.test/"));
+    }
+
     [Fact]
     public void PathsDefaultToTheDirectoryAndMatchBySegment()
     {

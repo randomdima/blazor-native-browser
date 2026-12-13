@@ -30,18 +30,18 @@ public static class Reflection
     private static void Set(Element e, int atom, string name, string value)
     {
         if (atom >= 0)
-            e.SetAttribute(atom, value);
+            Mutations.SetAttribute(e, atom, value);
         else
-            e.SetAttribute(name, value);
+            Mutations.SetAttribute(e, name, value);
         FormControlsImpl.AttributeChanged(e, name);
     }
 
     private static void Remove(Element e, int atom, string name)
     {
         if (atom >= 0)
-            e.RemoveAttribute(atom);
+            Mutations.RemoveAttribute(e, atom);
         else
-            e.RemoveAttribute(name);
+            Mutations.RemoveAttribute(e, name);
         FormControlsImpl.AttributeChanged(e, name);
     }
 

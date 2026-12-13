@@ -164,14 +164,7 @@ fetch/api/basic/integrity.sub.any.js	CORS SHA-512 integrity	FAIL
 fetch/api/basic/integrity.sub.any.js	CORS invalid integrity	PASS
 fetch/api/basic/integrity.sub.any.js	Empty string integrity for opaque response	FAIL
 fetch/api/basic/integrity.sub.any.js	SHA-* integrity for opaque response	PASS
-fetch/api/basic/keepalive.any.js	(harness)	OK
-fetch/api/basic/keepalive.any.js	[keepalive] simple GET request on 'load' [no payload]; setting up	FAIL
-fetch/api/basic/keepalive.any.js	[keepalive] simple GET request on 'unload' [no payload]; setting up	FAIL
-fetch/api/basic/keepalive.any.js	[keepalive] simple GET request on 'pagehide' [no payload]; setting up	FAIL
-fetch/api/basic/keepalive.any.js	[keepalive] simple POST request on 'load' [no payload]; setting up	FAIL
-fetch/api/basic/keepalive.any.js	[keepalive] simple POST request on 'unload' [no payload]; setting up	FAIL
-fetch/api/basic/keepalive.any.js	[keepalive] simple POST request on 'pagehide' [no payload]; setting up	FAIL
-fetch/api/basic/keepalive.any.js	simple keepalive test for web workers;	FAIL
+fetch/api/basic/keepalive.any.js	(harness)	TIMEOUT
 fetch/api/basic/mediasource.window.js	(harness)	OK
 fetch/api/basic/mediasource.window.js	Cannot fetch blob: URL from a MediaSource	FAIL
 fetch/api/basic/mode-no-cors.sub.any.js	(harness)	OK
@@ -325,7 +318,7 @@ fetch/api/basic/request-headers.any.js	Fetch with POST and mode "no-cors" needs 
 fetch/api/basic/request-headers.any.js	Fetch with PUT and mode "same-origin" needs an Origin header	FAIL
 fetch/api/basic/request-headers.any.js	Fetch with TacO and mode "same-origin" needs an Origin header	FAIL
 fetch/api/basic/request-headers.any.js	Fetch with TacO and mode "cors" needs an Origin header	FAIL
-fetch/api/basic/request-referrer-redirected-worker.html	(harness)	ERROR
+fetch/api/basic/request-referrer-redirected-worker.html	(harness)	TIMEOUT
 fetch/api/basic/request-referrer.any.js	(harness)	OK
 fetch/api/basic/request-referrer.any.js	about:client referrer	FAIL
 fetch/api/basic/request-referrer.any.js	url referrer	FAIL

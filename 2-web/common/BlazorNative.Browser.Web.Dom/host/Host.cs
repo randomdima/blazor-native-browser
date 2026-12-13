@@ -215,6 +215,10 @@ public static class Host
         throw JsException.TypeError("Illegal invocation: the receiver is not a Window");
     }
 
+    /// <summary>Where a [Global] interface's members go: the global object of a realm whose global it is, else <paramref name="proto"/>.</summary>
+    public static JsObject GlobalTarget(DomRealm dom, int id, JsObject proto)
+        => id == (dom.IsWorker ? InterfaceIds.DedicatedWorkerGlobalScope : InterfaceIds.Window) ? dom.Global : proto;
+
     public static bool IsTarget(DomRealm dom, JsValue v) => v.O == dom.Global || v.O is PlatformObject p && p.Info.Inherits(InterfaceIds.EventTarget);
 
     public static JsObject TargetArg(DomRealm dom, JsValue v, string where)

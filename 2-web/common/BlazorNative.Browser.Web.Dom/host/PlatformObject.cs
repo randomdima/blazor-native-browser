@@ -38,7 +38,7 @@ public sealed class PlatformObject : Preset2
 
     // ---- legacy platform objects (Web IDL §3.9): indexed and named properties
 
-    public override bool IsExoticKey(object key) => _legacy != null && key is string s && (IsIndex(s, out _) || _legacy.HasNamedProperties && _legacy.IsSupportedName(s));
+    public override bool IsExoticKey(object key) => _legacy != null && key is string s && (IsIndex(s, out _) && _legacy.HasIndexedProperties || _legacy.HasNamedProperties && _legacy.IsSupportedName(s));
 
     private static bool IsIndex(string s, out uint index) => Conversions.TryGetArrayIndex(s, out index);
 
@@ -46,18 +46,17 @@ public sealed class PlatformObject : Preset2
     {
         if (_legacy != null && key is string s)
         {
-            if (IsIndex(s, out uint index))
+            // An array index is a named property's name on an object with no indexed properties (Storage's "9").
+            if (IsIndex(s, out uint index) && _legacy.HasIndexedProperties)
             {
                 if (_legacy.TryGetIndexed(index, out value))
                 {
                     flags = PropertyFlags.Enumerable | PropertyFlags.Configurable | (_legacy.HasIndexedSetter ? PropertyFlags.Writable : 0);
                     return true;
                 }
-                if (_legacy.HasIndexedProperties)
-                {
-                    flags = 0;
-                    return false;
-                }
+                flags = 0;
+                value = default;
+                return false;
             }
             else if (_legacy.HasNamedProperties && NamedVisible(s) && _legacy.TryGetNamed(s, out value))
             {
@@ -105,7 +104,7 @@ public sealed class PlatformObject : Preset2
         {
             if (IsIndex(s, out uint index) && _legacy.HasIndexedSetter)
                 return _legacy.SetIndexed(index, value);
-            if (_legacy.HasNamedSetter && !IsIndex(s, out _) && (_legacy.OverrideBuiltIns || !OrdinaryTryGetOwnSlot(s, out _, out _)))
+            if (_legacy.HasNamedSetter && !(IsIndex(s, out _) && _legacy.HasIndexedProperties) && (_legacy.OverrideBuiltIns || !OrdinaryTryGetOwnSlot(s, out _, out _)))
             {
                 _legacy.SetNamed(s, value);
                 return true;

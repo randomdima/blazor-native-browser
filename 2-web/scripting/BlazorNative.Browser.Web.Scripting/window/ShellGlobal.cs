@@ -17,7 +17,7 @@ public sealed class ShellGlobal : IDisposable
         Loop = new EventLoop(environment.Time);
         Realm = new Realm();
         ScriptCompiler.Install(Realm);
-        var host = new ShellHost(url, Loop, environment);
+        var host = _host = new ShellHost(url, Loop, environment);
         host.Window = new WindowGlobal(Realm, Loop, url, host, environment.Console, environment.UserAgent);
     }
 
@@ -54,7 +54,13 @@ public sealed class ShellGlobal : IDisposable
         }
 
         public IFetcher Fetcher => environment.Fetcher;
+
+        public readonly WorkerAgents Workers = new WorkerAgents(environment);
+
+        public IWorkerAgent StartWorker(WorkerStart start) => loop.IsDisposed ? null : Workers.Start(start);
     }
+
+    private readonly ShellHost _host;
 
     public Realm Realm { get; private set; }
 
@@ -82,6 +88,7 @@ public sealed class ShellGlobal : IDisposable
 
     public void Dispose()
     {
+        _host.Workers.TerminateAll();
         Loop.Dispose();
         Realm = null;
     }

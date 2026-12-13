@@ -72,7 +72,7 @@ public static class AttrImpl
     {
         if (self.Owner != null)
         {
-            self.Owner.SetAttribute(self.Name, value);
+            Mutations.SetAttribute(self.Owner, self.Name, value);
             FormControlsImpl.AttributeChanged(self.Owner, self.Name);
         }
         else

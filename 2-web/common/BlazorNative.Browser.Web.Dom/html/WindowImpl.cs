@@ -8,10 +8,10 @@ namespace BlazorNative.Browser.Web.Dom;
 /// <c>getComputedStyle</c>, <c>event</c>, its event handlers. The rest of the window (timers, <c>console</c>,
 /// <c>location</c>, <c>navigator</c>) is the scripting slice's.
 /// </summary>
-public static class WindowImpl
+public static partial class WindowImpl
 {
     /// <summary>The window's prototype chain (Web IDL §3.7.2): the global object inherits Window.prototype, then EventTarget's.</summary>
-    internal static void Install(DomRealm dom) => dom.Global.SetPrototypeOf(dom.Interfaces[InterfaceIds.Window].Prototype);
+    internal static void Install(DomRealm dom) => dom.Global.SetPrototypeOf(dom.Interfaces[dom.IsWorker ? InterfaceIds.DedicatedWorkerGlobalScope : InterfaceIds.Window].Prototype);
 
     private static BlazorNative.DocumentView View(DomRealm dom) => dom.Host?.View;
 

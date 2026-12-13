@@ -24,7 +24,7 @@ public sealed class CssStyleDeclarationNative : LegacyNative
 
     public List<InlineDeclaration> Declarations() => InlineStyle.Parse(Element.GetAttribute(KnownAtoms.Style), Element.Document.Atoms);
 
-    public void Update(List<InlineDeclaration> list) => Element.SetAttribute(KnownAtoms.Style, InlineStyle.Serialize(list));
+    public void Update(List<InlineDeclaration> list) => Mutations.SetAttribute(Element, KnownAtoms.Style, InlineStyle.Serialize(list));
 
     public override int Length => Computed ? ComputedNames.Length : Declarations().Count;
 

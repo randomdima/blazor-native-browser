@@ -35,4 +35,8 @@ public sealed class NetworkFetcher(WebNetwork network) : IFetcher
         byte[] content = await response.ReadAllAsync(cancellation).ConfigureAwait(false);
         return new FetchResponse(response.Url, response.Status, response.Reason ?? "", response.Headers, content) { Redirected = response.Redirects.Count > 0 };
     }
+
+    public string ScriptCookies(Uri url) => network.Cookies.ScriptCookies(url);
+
+    public void StoreScriptCookie(Uri url, string text) => network.Cookies.StoreFromScript(url, text);
 }

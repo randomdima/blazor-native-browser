@@ -58,21 +58,21 @@ public static class ElementImpl
         if (!Names.IsValidAttributeLocalName(name))
             throw DomError.InvalidCharacter(dom, $"'{name}' is not a valid attribute name.");
         name = Lookup(dom, self, name);
-        self.SetAttribute(name, value);
+        Mutations.SetAttribute(self, name, value);
         FormControlsImpl.AttributeChanged(self, name);
     }
 
     public static void setAttributeNS(DomRealm dom, Element self, string ns, string qualifiedName, string value)
     {
         DocumentImpl.ValidateAndExtract(dom, ns, qualifiedName);
-        self.SetAttribute(qualifiedName, value);
+        Mutations.SetAttribute(self, qualifiedName, value);
         FormControlsImpl.AttributeChanged(self, qualifiedName);
     }
 
     public static void removeAttribute(DomRealm dom, Element self, string name)
     {
         name = Lookup(dom, self, name);
-        if (self.RemoveAttribute(name))
+        if (Mutations.RemoveAttribute(self, name))
             FormControlsImpl.AttributeChanged(self, name);
     }
 
@@ -83,7 +83,7 @@ public static class ElementImpl
             string name = self.Document.Atoms.Name(self.AttributeName(i));
             if (AttrNative.LocalOf(name) == localName && AttrNative.NamespaceOf(name) == (ns == "" ? null : ns))
             {
-                self.RemoveAttribute(self.AttributeName(i));
+                Mutations.RemoveAttribute(self, self.AttributeName(i));
                 return;
             }
         }
@@ -98,13 +98,13 @@ public static class ElementImpl
         {
             if (force == false)
                 return false;
-            self.SetAttribute(name, "");
+            Mutations.SetAttribute(self, name, "");
             FormControlsImpl.AttributeChanged(self, name);
             return true;
         }
         if (force == true)
             return true;
-        self.RemoveAttribute(name);
+        Mutations.RemoveAttribute(self, name);
         FormControlsImpl.AttributeChanged(self, name);
         return false;
     }
@@ -128,7 +128,7 @@ public static class ElementImpl
             return attr;
         if (old != null)
             old.Detach(self.GetAttribute(attr.Name));
-        self.SetAttribute(attr.Name, attr.DetachedValue);
+        Mutations.SetAttribute(self, attr.Name, attr.DetachedValue);
         attr.Attach(dom, self);
         FormControlsImpl.AttributeChanged(self, attr.Name);
         return old;
@@ -139,7 +139,7 @@ public static class ElementImpl
         if (attr.Owner != self)
             throw DomError.NotFound(dom, "The attribute is not one of this element's.");
         string value = self.GetAttribute(attr.Name);
-        self.RemoveAttribute(attr.Name);
+        Mutations.RemoveAttribute(self, attr.Name);
         attr.Detach(value);
         FormControlsImpl.AttributeChanged(self, attr.Name);
         return attr;

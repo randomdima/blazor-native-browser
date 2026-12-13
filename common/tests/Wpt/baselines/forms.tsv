@@ -717,7 +717,7 @@ html/semantics/forms/form-submission-0/constructing-form-data-set.html	Entries a
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	The constructed FormData object should not contain an entry for the submit button that was used to submit the form.	PASS
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	The constructed FormData object should not contain an entry for the image submit button that was used to submit the form.	PASS
 html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> is still added to the form's entry list	FAIL
+html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> is still added to the form's entry list	PASS
 html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the urlencoded serialization	TIMEOUT
 html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the multipart/form-data serialization	TIMEOUT
 html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the text/plain serialization	TIMEOUT
@@ -849,7 +849,69 @@ html/semantics/forms/form-submission-0/jsurl-form-submit.tentative.html	(harness
 html/semantics/forms/form-submission-0/jsurl-form-submit.tentative.html	Verifies that form submissions scheduled inside javascript: urls take precedence over the javascript: url's return value.	FAIL
 html/semantics/forms/form-submission-0/jsurl-navigation-then-form-submit.html	(harness)	TIMEOUT
 html/semantics/forms/form-submission-0/jsurl-navigation-then-form-submit.html	Verifies that form submissions cancel javascript navigations to prevent duplicate load events.	TIMEOUT
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	(harness)	ERROR
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	(harness)	TIMEOUT
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic test (normal form)	TIMEOUT
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic test (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic File test (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic File test (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in name and value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in name and value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: characters not in encoding in name and value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: characters not in encoding in name and value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: character not in encoding in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: character not in encoding in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: lone surrogate in name and value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: lone surrogate in name and value (formdata event)	NOTRUN
 html/semantics/forms/form-submission-0/newline-normalization.html	(harness)	OK
 html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n in the value	PASS
 html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r in the value	PASS
@@ -896,12 +958,136 @@ html/semantics/forms/form-submission-0/submit-event.html	Requesting submit with 
 html/semantics/forms/form-submission-0/submit-event.html	Requesting submit without a submitter does not set the submitter	PASS
 html/semantics/forms/form-submission-0/submit-file.sub.html	(harness)	OK
 html/semantics/forms/form-submission-0/submit-file.sub.html	Posting a File	FAIL
-html/semantics/forms/form-submission-0/text-plain.window.js	(harness)	ERROR
+html/semantics/forms/form-submission-0/text-plain.window.js	(harness)	TIMEOUT
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic test (normal form)	TIMEOUT
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic test (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic File test (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic File test (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in name and value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in name and value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: characters not in encoding in name and value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: characters not in encoding in name and value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: character not in encoding in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: character not in encoding in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: lone surrogate in name and value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: lone surrogate in name and value (formdata event)	NOTRUN
 html/semantics/forms/form-submission-0/url-encoded.html	(harness)	TIMEOUT
 html/semantics/forms/form-submission-0/url-encoded.html	text.simple	NOTRUN
 html/semantics/forms/form-submission-0/url-encoded.html	textarea.simple	NOTRUN
 html/semantics/forms/form-submission-0/url-encoded.html	nokeygen.simple	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	(harness)	ERROR
+html/semantics/forms/form-submission-0/urlencoded2.window.js	(harness)	TIMEOUT
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic test (normal form)	TIMEOUT
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic test (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic File test (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic File test (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in name (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in name (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in name and value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in name and value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: characters not in encoding in name and value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: characters not in encoding in name and value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: character not in encoding in filename (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: character not in encoding in filename (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: lone surrogate in name and value (normal form)	NOTRUN
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: lone surrogate in name and value (formdata event)	NOTRUN
 html/semantics/forms/form-submission-target/form-target-blank-useractivation-multi-globals.html	(harness)	ERROR
 html/semantics/forms/form-submission-target/form-target-blank-useractivation.html	(harness)	ERROR
 html/semantics/forms/form-submission-target/form-target-iframe.html	(harness)	TIMEOUT
@@ -3941,7 +4127,15 @@ html/semantics/forms/the-select-element/customizable-select/selectedcontent-inse
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-list-box-pick.html	(harness)	ERROR
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-movebefore.html	(harness)	OK
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-movebefore.html	Selectedcontent behavior with moving steps.	FAIL
-html/semantics/forms/the-select-element/customizable-select/selectedcontent-mutations.html	(harness)	ERROR
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-mutations.html	(harness)	OK
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-mutations.html	MutationObserver records during parsing of <select> with <selectedcontent>: test1	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-mutations.html	MutationObserver records during parsing of <select> with <selectedcontent>: test2	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-mutations.html	MutationObserver records during parsing of <select> with <selectedcontent>: test3	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-mutations.html	MutationObserver records during parsing of <select> with <selectedcontent>: test4	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-mutations.html	MutationObserver records during parsing of <select> with <selectedcontent>: test5	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-mutations.html	MutationObserver records during parsing of <select> with <selectedcontent>: test6	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-mutations.html	MutationObserver records during parsing of <select> with <selectedcontent>: test7	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-mutations.html	MutationObserver records during parsing of <select> with <selectedcontent>: test8	FAIL
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-nested-select.html	(harness)	OK
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-nested-select.html	A selectedcontent element inside a nested select is disabled and never updated.	FAIL
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-nested-select.html	Removing an ancestor of a nested select enables its selectedcontent element.	FAIL
@@ -3952,7 +4146,7 @@ html/semantics/forms/the-select-element/customizable-select/selectedcontent-omit
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-omits-scripts-frames-and-plugins.html	Selecting an option does not clone its frame and iframe elements into selectedcontent	FAIL
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-option-insertion.html	(harness)	OK
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-option-insertion.html	Inserting a non-selected option does not replace selectedcontent children.	FAIL
-html/semantics/forms/the-select-element/customizable-select/selectedcontent-option-insertion.html	Inserting many non-selected options does not repeatedly replace selectedcontent children.	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-option-insertion.html	Inserting many non-selected options does not repeatedly replace selectedcontent children.	PASS
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-option-insertion.html	Inserting an option that causes another option to be selected updates selectedcontent.	FAIL
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-option-insertion.html	Inserting multiple options together updates selectedcontent once.	FAIL
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-option-insertion.html	Inserting selectedcontent followed by an option updates selectedcontent once.	FAIL

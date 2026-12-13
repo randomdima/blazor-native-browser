@@ -15,7 +15,7 @@ public static class HTMLHyperlinkElementUtilsImpl
     internal static Uri Url(DomRealm dom, Element e) => WebUrlOf(dom, e)?.ToUri();
 
     public static string get_href(DomRealm dom, Element self) => WebUrlOf(dom, self)?.Href ?? self.GetAttribute(KnownAtoms.Href) ?? "";
-    public static void set_href(DomRealm dom, Element self, string value) => self.SetAttribute(KnownAtoms.Href, value);
+    public static void set_href(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, KnownAtoms.Href, value);
 }
 
 public static class HyperlinkElementUtilsImpl
@@ -27,7 +27,7 @@ public static class HyperlinkElementUtilsImpl
         if (HTMLHyperlinkElementUtilsImpl.WebUrlOf(dom, e) is not { } url || applies != null && !applies(url))
             return;
         change(url);
-        e.SetAttribute(KnownAtoms.Href, url.Href);
+        Mutations.SetAttribute(e, KnownAtoms.Href, url.Href);
     }
 
     public static string get_origin(DomRealm dom, Element self) => Part(dom, self, u => u.Origin) is { Length: > 0 } o ? o : "";
@@ -66,7 +66,7 @@ public static class HTMLTitleElementImpl
 public static class HTMLScriptElementImpl
 {
     public static string get_src(DomRealm dom, Element self) => Reflection.GetUrl(dom, self, KnownAtoms.Src, "src");
-    public static void set_src(DomRealm dom, Element self, string value) => self.SetAttribute(KnownAtoms.Src, value);
+    public static void set_src(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, KnownAtoms.Src, value);
     public static string get_text(DomRealm dom, Element self) => Tree.DescendantText(self);
     public static void set_text(DomRealm dom, Element self, string value) => NodeImpl.set_textContent(dom, self, value);
 }
@@ -110,5 +110,5 @@ public static class HTMLBaseElementImpl
         return WebUrl.Parse(href, documentUrl)?.Href ?? href;
     }
 
-    public static void set_href(DomRealm dom, Element self, string value) => self.SetAttribute(KnownAtoms.Href, value);
+    public static void set_href(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, KnownAtoms.Href, value);
 }

@@ -130,9 +130,15 @@ public sealed class EventLoopThread : EventLoopHost, IDisposable
 
     public void Dispose()
     {
-        _frames.Dispose();
-        _work.CompleteAdding();
+        Stop();
         if (!IsCurrent)
             _thread.Join();
+    }
+
+    /// <summary>No more work is taken; the thread ends once the work running now returns, not waited for.</summary>
+    public void Stop()
+    {
+        _frames.Dispose();
+        _work.CompleteAdding();
     }
 }

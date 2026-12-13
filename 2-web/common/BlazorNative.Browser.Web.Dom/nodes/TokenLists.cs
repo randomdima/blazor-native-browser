@@ -182,13 +182,13 @@ public sealed class DOMStringMapNative(Element element) : LegacyNative
         string attribute = AttributeOf(name);
         if (!Names.IsValidAttributeLocalName(attribute))
             throw DomError.InvalidCharacter(Wrapper.Info.Dom, $"'{attribute}' is not a valid attribute name.");
-        element.SetAttribute(attribute, Idl.ToDomString(value));
+        Mutations.SetAttribute(element, attribute, Idl.ToDomString(value));
     }
 
     public override bool DeleteNamed(string name)
     {
         if (AttributeOf(name) is { } a)
-            element.RemoveAttribute(a);
+            Mutations.RemoveAttribute(element, a);
         return true;
     }
 

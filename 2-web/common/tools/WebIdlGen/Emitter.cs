@@ -163,7 +163,8 @@ sealed class Emitter
         var unscopables = new List<string>();
         var unforgeable = new StringBuilder();
         string self = Self(b);
-        string target = b.IsGlobal ? "dom.Global" : "proto";
+        // A [Global] interface's members are on the global object when it is the realm's global, else on an unused prototype.
+        string target = b.IsGlobal ? "Host.GlobalTarget(dom, Id, proto)" : "proto";
 
         foreach (Member c in members.Where(m => m.Kind == "const"))
         {
@@ -290,9 +291,8 @@ sealed class Emitter
         sb.Append(install);
         if (unscopables.Count > 0)
             sb.AppendLine($"        Host.Unscopables(dom, proto, [{string.Join(", ", unscopables.Select(u => "\"" + u + "\""))}]);");
-        bool exposed = def.Get("Exposed") is { } ex && ((ex.Rhs is "Window" or "*") || ex.RhsList.Contains("Window"));
-        if (exposed && !def.Has("LegacyNoInterfaceObject"))
-            sb.AppendLine($"        dom.Global.FastSet(\"{b.Name}\", ctor, PropertyFlags.Hidden);");
+        if (Exposure(def) is { } exposed && !def.Has("LegacyNoInterfaceObject"))
+            sb.AppendLine($"        {exposed}dom.Global.FastSet(\"{b.Name}\", ctor, PropertyFlags.Hidden);");
         sb.AppendLine("        return info;\n    }\n");
         foreach (string atom in _atoms)
             sb.AppendLine($"    private static readonly int A_{Id(atom)} = Reflection.Constant(\"{atom}\");");
@@ -315,8 +315,21 @@ sealed class Emitter
             sb.AppendLine($"        Host.Constant(info.InterfaceObject, null, \"{c.Name}\", {Types.ConstValue(c.Value.Value)});");
             _members++;
         }
-        sb.AppendLine($"        dom.Global.FastSet(\"{b.Name}\", info.InterfaceObject, PropertyFlags.Hidden);\n        return info;\n    }}\n}}");
+        sb.AppendLine($"        {Exposure(def)}dom.Global.FastSet(\"{b.Name}\", info.InterfaceObject, PropertyFlags.Hidden);\n        return info;\n    }}\n}}");
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// The guard of an interface object's install by [Exposed] (Web IDL §3.3.6): "" in windows and dedicated workers both,
+    /// a condition on the realm's global for one of them, null for neither.
+    /// </summary>
+    private static string Exposure(Definition def)
+    {
+        if (def.Get("Exposed") is not { } ex)
+            return null;
+        bool Has(string name) => ex.Rhs == name || ex.RhsList.Contains(name);
+        bool window = Has("Window") || Has("*"), worker = Has("Worker") || Has("DedicatedWorker") || Has("*");
+        return window && worker ? "" : window ? "if (!dom.IsWorker) " : worker ? "if (dom.IsWorker) " : null;
     }
 
     private static string Key(string name) => "\"" + name + "\"";

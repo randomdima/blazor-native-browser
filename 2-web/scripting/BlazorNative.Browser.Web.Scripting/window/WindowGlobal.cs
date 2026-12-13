@@ -21,15 +21,19 @@ internal sealed class WindowGlobal
     private bool _reporting;
 
     /// <param name="page">The page's hooks for its document; null for a window with no document.</param>
-    public WindowGlobal(Realm realm, EventLoop loop, Uri url, IDomHost page, Action<ConsoleLevel, string> console, string userAgent)
+    /// <param name="worker">A dedicated worker's global instead (HTML §10.2.1): only what workers see, and no <c>window</c>.</param>
+    public WindowGlobal(Realm realm, EventLoop loop, Uri url, IDomHost page, Action<ConsoleLevel, string> console, string userAgent, bool worker = false)
     {
         (_realm, _loop, _console) = (realm, loop, console);
         JsObject window = realm.GlobalObject;
         Window = window;
-        Dom = DomRealm.Install(realm, page);
+        Dom = DomRealm.Install(realm, page, worker);
         Dom.WindowUrl = url;
-        foreach (string name in (string[])["window", "self", "top", "parent", "frames"])
-            realm.Getter(window, name, (_, _) => window, flags: PropertyFlags.Configurable | PropertyFlags.Enumerable);
+        if (!worker)
+        {
+            foreach (string name in (string[])["window", "self", "top", "parent", "frames"])
+                realm.Getter(window, name, (_, _) => window, flags: PropertyFlags.Configurable | PropertyFlags.Enumerable);
+        }
         window.FastSet("console", ConsoleBinding.Install(realm, console));
         InstallTimers(window);
         InstallFrames(window);
@@ -48,10 +52,18 @@ internal sealed class WindowGlobal
         loop.ReportException = ReportException;
         loop.AfterCheckpoint = NotifyRejections;
         realm.Jobs = loop.Microtasks;
+        // Jobs from other threads (FinalizationRegistry cleanups, Atomics.waitAsync timeouts) become tasks, which wake the loop.
+        realm.HostEnqueueTask = (_, job) => loop.Queue(job);
         realm.PromiseRejectionTracker = TrackRejection;
     }
 
     public JsObject Window { get; }
+
+    /// <summary>
+    /// An error no handler canceled: to the console by default; a worker's goes to its <c>Worker</c> object instead
+    /// (HTML §10.2.5), with the message, file, line and column.
+    /// </summary>
+    public Action<string, string> Unhandled { get; set; }
 
     /// <summary>The DOM's bindings in this realm.</summary>
     public DomRealm Dom { get; }
@@ -184,7 +196,12 @@ internal sealed class WindowGlobal
             _reporting = false;
         }
         if (notCancelled)
-            _console(ConsoleLevel.Error, "Uncaught " + message);
+        {
+            if (Unhandled != null)
+                Unhandled(message, filename);
+            else
+                _console(ConsoleLevel.Error, "Uncaught " + message);
+        }
     }
 
     private void TrackRejection(JsObject promise, PromiseRejectionOperation operation)
@@ -226,7 +243,7 @@ internal sealed class WindowGlobal
         navigator.CreateDataProperty("userAgent", userAgent);
         navigator.CreateDataProperty("language", System.Globalization.CultureInfo.CurrentUICulture.Name is { Length: > 0 } n ? n : "en-US");
         navigator.CreateDataProperty("onLine", true);
-        navigator.CreateDataProperty("cookieEnabled", false);
+        navigator.CreateDataProperty("cookieEnabled", true);
         return navigator;
     }
 }

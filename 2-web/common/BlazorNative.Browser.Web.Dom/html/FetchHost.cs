@@ -37,6 +37,14 @@ public sealed record FetchResponse(Uri Url, int Status, string StatusText, IRead
 public interface IFetcher
 {
     Task<FetchResponse> FetchAsync(FetchRequest request, CancellationToken cancellation);
+
+    /// <summary>What <c>document.cookie</c> reads for <paramref name="url"/>: the cookie jar's, less <c>HttpOnly</c> ones (RFC 6265bis' non-HTTP API).</summary>
+    string ScriptCookies(Uri url) => "";
+
+    /// <summary>A <c>document.cookie</c> assignment: <paramref name="text"/> stored as a <c>Set-Cookie</c> from a non-HTTP API.</summary>
+    void StoreScriptCookie(Uri url, string text)
+    {
+    }
 }
 
 /// <summary>A <c>Headers</c> object (Fetch §5.1): a header list in order, its guard, combined and sorted when iterated.</summary>

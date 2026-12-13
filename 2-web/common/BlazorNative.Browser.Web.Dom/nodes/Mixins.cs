@@ -106,7 +106,7 @@ public static class ChildNodeImpl
             Tree.PreInsert(dom, node, parent, next);
     }
 
-    public static void remove(DomRealm dom, Node self) => self.Parent?.RemoveChild(self);
+    public static void remove(DomRealm dom, Node self) => Tree.Remove(self);
 }
 
 public static class NonDocumentTypeChildNodeImpl

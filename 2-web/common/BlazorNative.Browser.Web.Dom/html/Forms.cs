@@ -297,15 +297,15 @@ public static class HTMLFormElementImpl
 
     /// <summary>action (§4.10.18.6): the attribute resolved against the base URL; the document's URL when it is missing or empty.</summary>
     public static string get_action(DomRealm dom, Element self) => FormSubmission.Url(dom, self, self.GetAttribute("action"))?.AbsoluteUri ?? self.GetAttribute("action") ?? "";
-    public static void set_action(DomRealm dom, Element self, string value) => self.SetAttribute("action", value);
+    public static void set_action(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "action", value);
     public static string get_autocomplete(DomRealm dom, Element self) => Ascii.Lower(self.GetAttribute("autocomplete") ?? "") == "off" ? "off" : "on";
-    public static void set_autocomplete(DomRealm dom, Element self, string value) => self.SetAttribute("autocomplete", value);
+    public static void set_autocomplete(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "autocomplete", value);
     public static string get_enctype(DomRealm dom, Element self) => FormSubmission.Enctype(self.GetAttribute("enctype")) ?? FormSubmission.UrlEncoded;
-    public static void set_enctype(DomRealm dom, Element self, string value) => self.SetAttribute("enctype", value);
+    public static void set_enctype(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "enctype", value);
     public static string get_encoding(DomRealm dom, Element self) => get_enctype(dom, self);
     public static void set_encoding(DomRealm dom, Element self, string value) => set_enctype(dom, self, value);
     public static string get_method(DomRealm dom, Element self) => FormSubmission.Method(self.GetAttribute("method")) ?? "get";
-    public static void set_method(DomRealm dom, Element self, string value) => self.SetAttribute("method", value);
+    public static void set_method(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "method", value);
     public static void submit(DomRealm dom, Element self) => FormSubmission.Submit(dom, self, self, fromSubmitMethod: true);
 
     /// <summary>requestSubmit (§4.10.3): as a submit button would, validation and the submit event included.</summary>

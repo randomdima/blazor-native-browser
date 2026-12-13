@@ -47,6 +47,9 @@ public interface IDomHost
     /// <summary>What fetches for the page's <c>fetch</c> and <c>XMLHttpRequest</c>; null for none (they fail as network errors).</summary>
     IFetcher Fetcher => null;
 
+    /// <summary>Starts a dedicated worker (HTML §10.2.6's "run a worker") on a thread of its own; null when the page has no scripting to run one.</summary>
+    IWorkerAgent StartWorker(WorkerStart start) => null;
+
     /// <summary>A warning for the page's console (a control that failed validation).</summary>
     void Warn(string message)
     {
@@ -85,8 +88,9 @@ public sealed class DomRealm
     private readonly int[] _knownTags = new int[KnownAtoms.Count];
     private readonly ConditionalWeakTable<AtomTable, Dictionary<int, int>> _tags = new ConditionalWeakTable<AtomTable, Dictionary<int, int>>();
 
-    private DomRealm(Realm realm, IDomHost host)
+    private DomRealm(Realm realm, IDomHost host, bool worker)
     {
+        IsWorker = worker;
         Realm = realm;
         Host = host;
         Global = realm.GlobalObject;
@@ -96,6 +100,12 @@ public sealed class DomRealm
     public Realm Realm { get; }
     public JsObject Global { get; }
     public IDomHost Host { get; }
+
+    /// <summary>A dedicated worker's realm (HTML §10.2): its global a DedicatedWorkerGlobalScope, only what is exposed to workers installed.</summary>
+    public bool IsWorker { get; }
+
+    /// <summary>A worker realm's own: its name, its end of the worker's port, how it closes; null in a window.</summary>
+    public WorkerScope Worker;
     public InterfaceInfo[] Interfaces { get; } = new InterfaceInfo[InterfaceIds.Count];
 
     /// <summary>The window's listeners and handlers.</summary>
@@ -125,6 +135,19 @@ public sealed class DomRealm
     /// <summary>Wrappers made, for the measurements (Browser-Plan WP2's results).</summary>
     public long WrappersMade;
 
+    /// <summary>The window's <c>localStorage</c> and <c>sessionStorage</c>, made on first use.</summary>
+    internal StorageNative LocalStorage, SessionStorage;
+
+    /// <summary>A worker's <c>location</c>, made on first use.</summary>
+    internal WorkerLocationNative WorkerLocation;
+
+    /// <summary>The window's idle request callbacks, made on first use.</summary>
+    internal IdleCallbacks Idle;
+
+    /// <summary>The mutation observers with records to deliver, and whether their microtask is queued (DOM §4.3.2).</summary>
+    internal readonly HashSet<MutationObserverNative> PendingObservers = new HashSet<MutationObserverNative>();
+    internal bool MutationMicrotaskQueued;
+
     /// <summary>The window's <c>location</c> and <c>history</c>, made on first use.</summary>
     internal LocationNative Location;
     internal HistoryNative History;
@@ -133,9 +156,9 @@ public sealed class DomRealm
     public PlatformObject Document { get; private set; }
 
     /// <summary>Installs every interface on <paramref name="realm"/>'s global object, the window's prototype chain with them.</summary>
-    public static DomRealm Install(Realm realm, IDomHost host)
+    public static DomRealm Install(Realm realm, IDomHost host, bool worker = false)
     {
-        var dom = new DomRealm(realm, host);
+        var dom = new DomRealm(realm, host, worker);
         Bindings.InstallAll(dom);
         DOMExceptionImpl.Install(dom);
         WindowImpl.Install(dom);
@@ -146,6 +169,7 @@ public sealed class DomRealm
             dom.StateOf(document).HasBrowsingContext = true;
             dom.StateOf(document).Url = host.Url;
             dom.Document = (PlatformObject)BlazorNative.Browser.Web.Dom.Host.Wrap(dom, document).O;
+            StorageAreas.Register(dom);
         }
         return dom;
     }
@@ -209,6 +233,8 @@ public sealed class DomRealm
 
     private int ElementInterface(Element e)
     {
+        if (e.Namespace == ElementNamespace.Svg)
+            return InterfaceIds.SVGElement;
         if (e.Namespace != ElementNamespace.Html)
             return InterfaceIds.Element;
         int tag = e.Tag;

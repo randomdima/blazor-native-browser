@@ -110,8 +110,65 @@ public static class Tree
     {
         EnsureValid(dom, node, parent, child, replacing: false);
         Node reference = child == node ? node.NextSibling : child;
-        ((ParentNode)parent).InsertBefore(node, reference);
+        Insert((ParentNode)parent, node, reference);
         return node;
+    }
+
+    /// <summary>"Insert" (§4.2.3): <paramref name="node"/>, or a fragment's children, before <paramref name="reference"/> (null: last), its records queued.</summary>
+    public static void Insert(ParentNode parent, Node node, Node reference)
+    {
+        if (Mutations.Active)
+        {
+            Node[] added = Leaving(node);
+            Node previous = reference != null ? reference.PreviousSibling : parent.LastChild;
+            if (previous == node)
+                previous = node.PreviousSibling;
+            Mutations.ChildList(parent, added, [], previous, reference);
+        }
+        parent.InsertBefore(node, reference);
+    }
+
+    /// <summary>
+    /// The nodes an insertion of <paramref name="node"/> adds, the records of where they leave queued first: a fragment's
+    /// children leave it (§4.2.3 insert step 4), a node in a tree leaves its parent (adopt's remove).
+    /// </summary>
+    private static Node[] Leaving(Node node)
+    {
+        if (node is DocumentFragment fragment)
+        {
+            Node[] children = Children(fragment);
+            foreach (Node c in children)
+                Mutations.Removing(c, fragment);
+            Mutations.ChildList(fragment, [], children, null, null);
+            return children;
+        }
+        if (node.Parent is { } old)
+        {
+            Mutations.Removing(node, old);
+            Mutations.ChildList(old, [], [node], node.PreviousSibling, node.NextSibling);
+        }
+        return [node];
+    }
+
+    private static Node[] Children(ParentNode parent)
+    {
+        var list = new List<Node>();
+        for (Node c = parent.FirstChild; c != null; c = c.NextSibling)
+            list.Add(c);
+        return [.. list];
+    }
+
+    /// <summary>"Remove" (§4.2.3): <paramref name="child"/> out of its parent, its record queued.</summary>
+    public static void Remove(Node child)
+    {
+        if (child.Parent is not { } parent)
+            return;
+        if (Mutations.Active)
+        {
+            Mutations.Removing(child, parent);
+            Mutations.ChildList(parent, [], [child], child.PreviousSibling, child.NextSibling);
+        }
+        parent.RemoveChild(child);
     }
 
     /// <summary>"Replace" (§4.2.3).</summary>
@@ -122,6 +179,15 @@ public static class Tree
         if (reference == node)
             reference = node.NextSibling;
         var p = (ParentNode)parent;
+        if (Mutations.Active)
+        {
+            Node previous = child.PreviousSibling == node ? node.PreviousSibling : child.PreviousSibling;
+            Mutations.Removing(child, p);
+            Node[] removed = [child];
+            // A node replacing itself was removed as the child: its insertion adopts it from no parent.
+            Node[] added = child == node ? [node] : Leaving(node);
+            Mutations.ChildList(p, added, removed, previous, reference);
+        }
         if (child != node)
             p.RemoveChild(child);
         p.InsertBefore(node, reference);
@@ -133,13 +199,22 @@ public static class Tree
     {
         if (child.Parent != parent)
             throw DomError.NotFound(dom, "The node to be removed is not a child of this node.");
-        ((ParentNode)parent).RemoveChild(child);
+        Remove(child);
         return child;
     }
 
-    /// <summary>"Replace all" (§4.2.3) with <paramref name="node"/> (null: none).</summary>
+    /// <summary>"Replace all" (§4.2.3) with <paramref name="node"/> (null: none): one record of what left and what came.</summary>
     public static void ReplaceAll(Node node, ParentNode parent)
     {
+        if (Mutations.Active)
+        {
+            Node[] removed = Children(parent);
+            foreach (Node c in removed)
+                Mutations.Removing(c, parent);
+            // A child of the parent itself was removed with the rest: its insertion adopts it from no parent.
+            Node[] added = node == null ? [] : node.Parent == parent ? [node] : Leaving(node);
+            Mutations.ChildList(parent, added, removed, null, null);
+        }
         while (parent.FirstChild != null)
             parent.RemoveChild(parent.FirstChild);
         if (node != null)
@@ -153,7 +228,7 @@ public static class Tree
             return nodes[0].Which == 0 ? nodes[0].V0 : document.CreateText(nodes[0].V1);
         DocumentFragment fragment = document.CreateDocumentFragment();
         foreach (Union_Node_or_DOMString n in nodes)
-            fragment.InsertBefore(n.Which == 0 ? n.V0 : document.CreateText(n.V1), null);
+            Insert(fragment, n.Which == 0 ? n.V0 : document.CreateText(n.V1), null);
         return fragment;
     }
 

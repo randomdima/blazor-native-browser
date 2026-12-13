@@ -42,10 +42,22 @@ public sealed class CookieJar
     /// <paramref name="url"/> (a redirect's hop, say); whether it stored or removed a cookie. A header that sets
     /// nothing is ignored, as browsers ignore it.
     /// </summary>
-    public bool Store(Uri url, string header, WebRequest request)
+    public bool Store(Uri url, string header, WebRequest request) => Store(url, header, request, http: true);
+
+    /// <summary>
+    /// Stores what a <c>document.cookie</c> assignment sets on a page at <paramref name="url"/> (§5.7 with a non-HTTP API):
+    /// no <c>HttpOnly</c> cookie set, none replaced.
+    /// </summary>
+    public bool StoreFromScript(Uri url, string text) => Store(url, text, null, http: false);
+
+    /// <summary>What <c>document.cookie</c> reads on a page at <paramref name="url"/>: the cookies sent to it, less <c>HttpOnly</c> ones; empty for none.</summary>
+    public string ScriptCookies(Uri url) => HeaderFor(url, null, http: false) ?? "";
+
+    /// <param name="request">The request whose response set it; null for a page's script, same-site with its document.</param>
+    private bool Store(Uri url, string header, WebRequest request, bool http)
     {
         DateTimeOffset now = _now();
-        if (SetCookie.Parse(header, now) is not { } set)
+        if (SetCookie.Parse(header, now) is not { } set || set.HttpOnly && !http)
             return false;
         string host = url.IdnHost.ToLowerInvariant();
         bool secureOrigin = IsSecure(url);
@@ -71,12 +83,14 @@ public sealed class CookieJar
         // §5.7 step 16: SameSite=None needs Secure (§4.1.2.7); a SameSite cookie from a cross-site response is refused unless it navigates the top level.
         if (set.SameSite == SameSite.None && !set.Secure)
             return false;
-        if (set.SameSite != SameSite.None && !IsSameSite(url, request) && !IsTopLevelNavigation(request))
+        if (set.SameSite != SameSite.None && request != null && !IsSameSite(url, request) && !IsTopLevelNavigation(request))
             return false;
         lock (_lock)
         {
             RemoveExpired(now);
             int existing = _cookies.FindIndex(c => c.Name == set.Name && c.Domain == domain && c.HostOnly == hostOnly && c.Path == path);
+            if (existing >= 0 && _cookies[existing].HttpOnly && !http)
+                return false;
             // §5.7 step 19: an insecure origin cannot replace or shadow a Secure cookie of the same name and domain.
             if (!secureOrigin && _cookies.Exists(c => c.Secure && c.Name == set.Name && (DomainMatches(c.Domain, domain) || DomainMatches(domain, c.Domain)) && PathMatches(path, c.Path)))
                 return false;
@@ -101,11 +115,13 @@ public sealed class CookieJar
     }
 
     /// <summary>The <c>Cookie</c> header for <paramref name="request"/> to <paramref name="url"/>; null when no cookie is sent.</summary>
-    public string HeaderFor(Uri url, WebRequest request)
+    public string HeaderFor(Uri url, WebRequest request) => HeaderFor(url, request, http: true);
+
+    private string HeaderFor(Uri url, WebRequest request, bool http)
     {
         DateTimeOffset now = _now();
         string host = url.IdnHost.ToLowerInvariant();
-        bool secure = IsSecure(url), sameSite = IsSameSite(url, request), laxAllowed = sameSite || IsTopLevelNavigation(request) && IsSafe(request.Method);
+        bool secure = IsSecure(url), sameSite = request == null || IsSameSite(url, request), laxAllowed = sameSite || IsTopLevelNavigation(request) && IsSafe(request.Method);
         string path = url.AbsolutePath.Length > 0 ? url.AbsolutePath : "/";
         lock (_lock)
         {
@@ -115,7 +131,7 @@ public sealed class CookieJar
             {
                 if (cookie.HostOnly ? cookie.Domain != host : !DomainMatches(host, cookie.Domain))
                     continue;
-                if (!PathMatches(path, cookie.Path) || cookie.Secure && !secure)
+                if (!PathMatches(path, cookie.Path) || cookie.Secure && !secure || cookie.HttpOnly && !http)
                     continue;
                 if (cookie.SameSite == SameSite.Strict && !sameSite || cookie.SameSite is SameSite.Lax or SameSite.Default && !laxAllowed)
                     continue;

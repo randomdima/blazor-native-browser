@@ -379,6 +379,10 @@ public sealed class PageScripting : IDomHost, IDisposable
 
     void IDomHost.Warn(string message) => _environment.Console(ConsoleLevel.Warn, message);
 
+    IWorkerAgent IDomHost.StartWorker(WorkerStart start) => _unloaded ? null : (_workers ??= new WorkerAgents(_environment)).Start(start);
+
+    private WorkerAgents _workers;
+
     /// <summary>The fragment's target scrolled to the top of the view and made the <c>:target</c> through the page's interaction; nothing before it is shown.</summary>
     void IDomHost.RevealFragment(Element target)
     {
@@ -485,6 +489,7 @@ public sealed class PageScripting : IDomHost, IDisposable
         if (Document.EventHost is UiEvents)
             Document.EventHost = null;
         DomRealm.Detach(Document);
+        _workers?.TerminateAll();
         Loop.Dispose();
         _fetches.Cancel();
         _deferred.Clear();

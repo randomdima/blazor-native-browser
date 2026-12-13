@@ -250,18 +250,18 @@ public static class HTMLInputElementImpl
     }
 
     public static string get_autocomplete(DomRealm dom, Element self) => Ascii.Lower(self.GetAttribute("autocomplete") ?? "");
-    public static void set_autocomplete(DomRealm dom, Element self, string value) => self.SetAttribute("autocomplete", value);
+    public static void set_autocomplete(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "autocomplete", value);
     public static Element get_form(DomRealm dom, Element self) => Forms.Owner(self);
     public static string get_formAction(DomRealm dom, Element self) => FormSubmission.Url(dom, self, self.GetAttribute("formaction"))?.AbsoluteUri ?? "";
-    public static void set_formAction(DomRealm dom, Element self, string value) => self.SetAttribute("formaction", value);
+    public static void set_formAction(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "formaction", value);
     public static string get_formEnctype(DomRealm dom, Element self) => self.GetAttribute("formenctype") == null ? "" : FormSubmission.Enctype(self.GetAttribute("formenctype")) ?? FormSubmission.UrlEncoded;
-    public static void set_formEnctype(DomRealm dom, Element self, string value) => self.SetAttribute("formenctype", value);
+    public static void set_formEnctype(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "formenctype", value);
     public static string get_formMethod(DomRealm dom, Element self) => self.GetAttribute("formmethod") == null ? "" : FormSubmission.Method(self.GetAttribute("formmethod")) ?? "get";
-    public static void set_formMethod(DomRealm dom, Element self, string value) => self.SetAttribute("formmethod", value);
+    public static void set_formMethod(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "formmethod", value);
     public static uint get_height(DomRealm dom, Element self) => (uint)Math.Max(0, Parsing.Integer(self.GetAttribute(KnownAtoms.Height)) ?? 0);
-    public static void set_height(DomRealm dom, Element self, uint value) => self.SetAttribute(KnownAtoms.Height, value.ToString(CultureInfo.InvariantCulture));
+    public static void set_height(DomRealm dom, Element self, uint value) => Mutations.SetAttribute(self, KnownAtoms.Height, value.ToString(CultureInfo.InvariantCulture));
     public static uint get_width(DomRealm dom, Element self) => (uint)Math.Max(0, Parsing.Integer(self.GetAttribute(KnownAtoms.Width)) ?? 0);
-    public static void set_width(DomRealm dom, Element self, uint value) => self.SetAttribute(KnownAtoms.Width, value.ToString(CultureInfo.InvariantCulture));
+    public static void set_width(DomRealm dom, Element self, uint value) => Mutations.SetAttribute(self, KnownAtoms.Width, value.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>valueAsNumber (§4.10.5.4) for number and range; NaN for the other types.</summary>
     public static double get_valueAsNumber(DomRealm dom, Element self)
@@ -379,7 +379,7 @@ public static class HTMLTextAreaElementImpl
     }
 
     public static string get_autocomplete(DomRealm dom, Element self) => Ascii.Lower(self.GetAttribute("autocomplete") ?? "");
-    public static void set_autocomplete(DomRealm dom, Element self, string value) => self.SetAttribute("autocomplete", value);
+    public static void set_autocomplete(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "autocomplete", value);
     public static Element get_form(DomRealm dom, Element self) => Forms.Owner(self);
     public static bool get_willValidate(DomRealm dom, Element self) => Validation.WillValidate(self);
     public static ValidityStateNative get_validity(DomRealm dom, Element self) => Validation.State(dom, self);
@@ -402,14 +402,14 @@ public static class HTMLTextAreaElementImpl
 public static class HTMLButtonElementImpl
 {
     public static string get_type(DomRealm dom, Element self) => Ascii.Lower(self.GetAttribute(KnownAtoms.Type) ?? "") is "reset" or "button" ? Ascii.Lower(self.GetAttribute(KnownAtoms.Type)) : "submit";
-    public static void set_type(DomRealm dom, Element self, string value) => self.SetAttribute(KnownAtoms.Type, value);
+    public static void set_type(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, KnownAtoms.Type, value);
     public static Element get_form(DomRealm dom, Element self) => Forms.Owner(self);
     public static string get_formAction(DomRealm dom, Element self) => FormSubmission.Url(dom, self, self.GetAttribute("formaction"))?.AbsoluteUri ?? "";
-    public static void set_formAction(DomRealm dom, Element self, string value) => self.SetAttribute("formaction", value);
+    public static void set_formAction(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "formaction", value);
     public static string get_formEnctype(DomRealm dom, Element self) => self.GetAttribute("formenctype") == null ? "" : FormSubmission.Enctype(self.GetAttribute("formenctype")) ?? FormSubmission.UrlEncoded;
-    public static void set_formEnctype(DomRealm dom, Element self, string value) => self.SetAttribute("formenctype", value);
+    public static void set_formEnctype(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "formenctype", value);
     public static string get_formMethod(DomRealm dom, Element self) => self.GetAttribute("formmethod") == null ? "" : FormSubmission.Method(self.GetAttribute("formmethod")) ?? "get";
-    public static void set_formMethod(DomRealm dom, Element self, string value) => self.SetAttribute("formmethod", value);
+    public static void set_formMethod(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "formmethod", value);
     public static bool get_willValidate(DomRealm dom, Element self) => Validation.WillValidate(self);
     public static ValidityStateNative get_validity(DomRealm dom, Element self) => Validation.State(dom, self);
     public static string get_validationMessage(DomRealm dom, Element self) => Validation.Message(dom, self);
@@ -477,13 +477,12 @@ public static class HTMLSelectElementImpl
 
     public static void remove(DomRealm dom, Element self)
     {
-        if (self.Parent is ParentNode parent)
-            parent.RemoveChild(self);
+        Tree.Remove(self);
     }
 
     public static void remove(DomRealm dom, Element self, int index) => HTMLOptionsCollectionImpl.RemoveAt(self, index);
     public static string get_autocomplete(DomRealm dom, Element self) => Ascii.Lower(self.GetAttribute("autocomplete") ?? "");
-    public static void set_autocomplete(DomRealm dom, Element self, string value) => self.SetAttribute("autocomplete", value);
+    public static void set_autocomplete(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "autocomplete", value);
     public static Element get_form(DomRealm dom, Element self) => Forms.Owner(self);
     public static bool get_willValidate(DomRealm dom, Element self) => Validation.WillValidate(self);
     public static ValidityStateNative get_validity(DomRealm dom, Element self) => Validation.State(dom, self);
@@ -508,12 +507,12 @@ public static class HTMLOptionsCollectionImpl
         if (value > options.Count)
         {
             for (uint i = (uint)options.Count; i < Math.Min(value, 100_000u); i++)
-                select.AppendChild(select.Document.CreateElement(KnownAtoms.Option));
+                Tree.Insert(select, select.Document.CreateElement(KnownAtoms.Option), null);
         }
         else
         {
             for (int i = options.Count - 1; i >= value; i--)
-                options[i].Parent?.RemoveChild(options[i]);
+                Tree.Remove(options[i]);
         }
     }
 
@@ -546,7 +545,7 @@ public static class HTMLOptionsCollectionImpl
     internal static void RemoveAt(Element select, int index)
     {
         if (index >= 0 && FormControl.Of(select)?.Options().ElementAtOrDefault(index) is { } option)
-            option.Parent?.RemoveChild(option);
+            Tree.Remove(option);
     }
 }
 
@@ -573,7 +572,7 @@ public static class HTMLOptionElementImpl
     }
 
     public static string get_value(DomRealm dom, Element self) => FormControl.ValueOf(self);
-    public static void set_value(DomRealm dom, Element self, string value) => self.SetAttribute(KnownAtoms.Value, value);
+    public static void set_value(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, KnownAtoms.Value, value);
     public static string get_text(DomRealm dom, Element self) => string.Join(' ', Tree.DescendantText(self).Split(Ascii.WhiteSpace, StringSplitOptions.RemoveEmptyEntries));
     public static void set_text(DomRealm dom, Element self, string value) => NodeImpl.set_textContent(dom, self, value);
 
@@ -593,5 +592,5 @@ public static class HTMLOptionElementImpl
 
     public static Element get_form(DomRealm dom, Element self) => Select(self) is { } s ? Forms.Owner(s) : null;
     public static string get_label(DomRealm dom, Element self) => self.GetAttribute("label") ?? get_text(dom, self);
-    public static void set_label(DomRealm dom, Element self, string value) => self.SetAttribute("label", value);
+    public static void set_label(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, "label", value);
 }

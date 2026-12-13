@@ -1,0 +1,3 @@
+# WP5's Web Storage tests (Browser-Plan WP5): localStorage, sessionStorage, the Storage interface and its storage
+# events. A directory per line; the events between windows need frames, which the runner's pages do not have.
+webstorage/

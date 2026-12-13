@@ -1,0 +1,3 @@
+# WP5's MutationObserver tests (Browser-Plan WP5): DOM §4.3's records for child lists, attributes and character data,
+# observed by the bindings' mutations; also in the dom subset, kept apart to show the stage's own figure.
+dom/nodes/MutationObserver-

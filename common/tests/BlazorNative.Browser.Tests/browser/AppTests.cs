@@ -172,6 +172,85 @@ public sealed class AppTests : IDisposable
     }
 
     /// <summary>
+    /// Browser-Plan WP5's gate on a framework SPA: TodoMVC's Vue 3 production build (Speedometer's, in
+    /// <c>sites/todomvc-vue</c>) served locally and driven headless: three items typed and added by Enter, the second
+    /// toggled. Vue needed <c>SVGElement</c>; its <c>noscript</c> shows above the app (Browser-Plan §4.2). The frames are kept
+    /// to be looked at (build/test-results/browser/todomvc-vue-*.png).
+    /// </summary>
+    [Fact]
+    public void TodoMvcVueAddsAndTogglesItems()
+    {
+        string site = Path.Combine(Repository, "common", "tests", "BlazorNative.Browser.Tests", "sites", "todomvc-vue");
+        foreach (string file in Directory.EnumerateFiles(site))
+        {
+            string name = Path.GetFileName(file);
+            string type = Path.GetExtension(file) switch { ".html" => "text/html", ".css" => "text/css", ".js" => "text/javascript", _ => "text/plain" };
+            string text = File.ReadAllText(file);
+            if (name == "index.html")
+                text = text.Replace("</body>", "<script src=\"probe.js\"></script></body>");
+            _server.Add("vue/" + name, type, text);
+        }
+        _server.Add("vue/probe.js", "text/javascript", """
+            var last = '';
+            setInterval(function () {
+                var items = Array.prototype.map.call(document.querySelectorAll('.todo-list li'), function (li) {
+                    return (li.querySelector('.toggle').checked ? '[x] ' : '[ ] ') + li.querySelector('label').textContent;
+                });
+                var count = document.querySelector('.todo-count');
+                var state = items.join(', ') + ' | ' + (count ? count.textContent.trim() : '');
+                if (state !== last)
+                    console.log('todo: ' + (last = state));
+            }, 50);
+            """);
+        const string add = "wait 2500; click 640,248; type Buy milk; key Enter; wait 300; type Write the bindings; key Enter; wait 300; type Walk the dog; key Enter; wait 800";
+        (string added, _) = Run("todomvc-vue-added", _server["vue/index.html"], add, seconds: 7);
+        Assert.Contains("browser: console.log: todo: [ ] Buy milk, [ ] Write the bindings, [ ] Walk the dog | 3 items left", added);
+        (string toggled, _) = Run("todomvc-vue-toggled", _server["vue/index.html"], add + "; click 388,371; wait 800", seconds: 8);
+        Assert.Contains("browser: console.log: todo: [ ] Buy milk, [x] Write the bindings, [ ] Walk the dog | 2 items left", toggled);
+        Assert.DoesNotContain("Uncaught", toggled);
+    }
+
+    /// <summary>
+    /// Browser-Plan WP5's platform in the app: a dedicated worker fetched over HTTP echoes a transferred buffer, a cookie
+    /// set by <c>document.cookie</c> reaches the server and reads back, <c>localStorage</c> holds a value, and a
+    /// <c>MutationObserver</c> sees the page's change.
+    /// </summary>
+    [Fact]
+    public void WorkersCookiesStorageAndObserversRunInTheApp()
+    {
+        _server.Add("platform.html", "text/html", """
+            <!DOCTYPE html><title>Platform</title><p id="p"></p>
+            <script>
+            document.cookie = 'flavour=plain; path=/';
+            localStorage.setItem('kept', 'yes');
+            new MutationObserver(function (records) { console.log('platform: observed ' + records[0].type + ' ' + records[0].addedNodes.length); })
+                .observe(document.body, { childList: true });
+            document.body.appendChild(document.createElement('div'));
+            var worker = new Worker('worker.js');
+            worker.onmessage = function (e) {
+                console.log('platform: worker ' + e.data.sum + ' ' + e.data.length + ', cookie ' + document.cookie + ', stored ' + localStorage.getItem('kept'));
+                fetch('echo-cookie').then(function (r) { return r.text(); }).then(function (t) { console.log('platform: server saw ' + t); });
+            };
+            var bytes = new Uint8Array([1, 2, 3, 4]);
+            worker.postMessage(bytes.buffer, [bytes.buffer]);
+            console.log('platform: sent, left ' + bytes.byteLength);
+            </script>
+            """)
+            .Add("worker.js", "text/javascript", """
+            onmessage = function (e) {
+                var view = new Uint8Array(e.data), sum = 0;
+                for (var i = 0; i < view.length; i++) sum += view[i];
+                postMessage({ sum: sum, length: view.length });
+            };
+            """);
+        (string output, _) = Run("platform", _server["platform.html"], input: null, seconds: 4);
+        Assert.Contains("browser: console.log: platform: observed childList 1", output);
+        Assert.Contains("browser: console.log: platform: sent, left 0", output);
+        Assert.Contains("browser: console.log: platform: worker 10 4, cookie flavour=plain, stored yes", output);
+        Assert.Contains("browser: console.log: platform: server saw flavour=plain", output);
+    }
+
+    /// <summary>
     /// Browser-Plan WP3's gate on a target site: TodoMVC's filters are links to fragments that its router follows on
     /// <c>hashchange</c>; following one stays in the document, adds an entry, and the toolbar's Back returns to the last.
     /// </summary>

@@ -74,7 +74,8 @@ public static class NodeImpl
         {
             case Element or DocumentFragment:
                 var parent = (ParentNode)self;
-                if (parent.FirstChild is TextNode only && only.NextSibling == null && !string.IsNullOrEmpty(value))
+                // One text child takes the new text in place, unless an observer must see the replacement's record.
+                if (parent.FirstChild is TextNode only && only.NextSibling == null && !string.IsNullOrEmpty(value) && !Mutations.Active)
                 {
                     only.Data = value;
                     return;
@@ -96,18 +97,18 @@ public static class NodeImpl
                 continue;
             if (text.Data.Length == 0)
             {
-                text.Parent.RemoveChild(text);
+                Tree.Remove(text);
                 continue;
             }
             if (text.NextSibling is not TextNode)
                 continue;
             var merged = new System.Text.StringBuilder(text.Data);
-            while (text.NextSibling is TextNode sibling)
-            {
+            for (Node n = text.NextSibling; n is TextNode sibling; n = n.NextSibling)
                 merged.Append(sibling.Data);
-                text.Parent.RemoveChild(sibling);
-            }
+            Mutations.CharacterData(text);
             text.Data = merged.ToString();
+            while (text.NextSibling is TextNode sibling)
+                Tree.Remove(sibling);
         }
     }
 
@@ -263,6 +264,7 @@ public static class CharacterDataImpl
 
     private static void SetData(Node n, string data)
     {
+        Mutations.CharacterData(n);
         if (n is TextNode t)
             t.Data = data;
         else if (n is Comment c)
@@ -325,7 +327,9 @@ public static class TextImpl
             throw DomError.IndexSize(dom, "The offset is greater than the text's length.");
         string data = self.Data;
         TextNode rest = self.Document.CreateText(data[(int)offset..]);
-        self.Parent?.InsertBefore(rest, self.NextSibling);
+        if (self.Parent is { } parent)
+            Tree.Insert(parent, rest, self.NextSibling);
+        Mutations.CharacterData(self);
         self.Data = data[..(int)offset];
         return rest;
     }

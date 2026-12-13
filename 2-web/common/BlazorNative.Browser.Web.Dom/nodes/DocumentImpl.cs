@@ -41,7 +41,7 @@ public static class Names
     };
 }
 
-public static class DocumentImpl
+public static partial class DocumentImpl
 {
     public static Document Construct(DomRealm dom)
     {
@@ -199,7 +199,7 @@ public static class DocumentImpl
         {
             if (get_head(dom, self) is not { } head)
                 return;
-            head.InsertBefore(title = self.CreateElement(KnownAtoms.Title), null);
+            Tree.Insert(head, title = self.CreateElement(KnownAtoms.Title), null);
         }
         Tree.ReplaceAll(value.Length == 0 ? null : self.CreateText(value), title);
     }

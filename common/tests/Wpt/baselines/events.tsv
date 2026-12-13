@@ -137,7 +137,7 @@ dom/events/Event-dispatch-order-at-target.html	(harness)	OK
 dom/events/Event-dispatch-order-at-target.html	Listeners are invoked in correct order (AT_TARGET phase) on Element	PASS
 dom/events/Event-dispatch-order-at-target.html	Listeners are invoked in correct order (AT_TARGET phase) on EventTarget	PASS
 dom/events/Event-dispatch-order-at-target.html	Listeners are invoked in correct order (AT_TARGET phase) on Window	PASS
-dom/events/Event-dispatch-order-at-target.html	Listeners are invoked in correct order (AT_TARGET phase) on MessagePort	FAIL
+dom/events/Event-dispatch-order-at-target.html	Listeners are invoked in correct order (AT_TARGET phase) on MessagePort	PASS
 dom/events/Event-dispatch-order-at-target.html	Listeners are invoked in correct order (AT_TARGET phase) on Document	PASS
 dom/events/Event-dispatch-order.html	(harness)	OK
 dom/events/Event-dispatch-order.html	Event phases order	PASS
@@ -332,9 +332,9 @@ dom/events/Event-stopPropagation-cancel-bubbling.html	(harness)	OK
 dom/events/Event-stopPropagation-cancel-bubbling.html	stopPropagation in a capture handler on Element cancels bubble handlers on the same target	PASS
 dom/events/Event-stopPropagation-cancel-bubbling.html	stopPropagation in a capture handler on EventTarget cancels bubble handlers on the same target	PASS
 dom/events/Event-stopPropagation-cancel-bubbling.html	stopPropagation in a capture handler on Window cancels bubble handlers on the same target	PASS
-dom/events/Event-stopPropagation-cancel-bubbling.html	stopPropagation in a capture handler on MessagePort cancels bubble handlers on the same target	FAIL
+dom/events/Event-stopPropagation-cancel-bubbling.html	stopPropagation in a capture handler on MessagePort cancels bubble handlers on the same target	PASS
 dom/events/Event-stopPropagation-cancel-bubbling.html	stopPropagation in a capture handler on Document cancels bubble handlers on the same target	PASS
-dom/events/Event-stopPropagation-cancel-bubbling.html	stopPropagation in a capture message handler on Window cancels bubble message handlers for postMessage()	FAIL
+dom/events/Event-stopPropagation-cancel-bubbling.html	stopPropagation in a capture message handler on Window cancels bubble message handlers for postMessage()	PASS
 dom/events/Event-subclasses-constructors.html	(harness)	OK
 dom/events/Event-subclasses-constructors.html	Event constructor (no argument)	PASS
 dom/events/Event-subclasses-constructors.html	Event constructor (undefined argument)	PASS

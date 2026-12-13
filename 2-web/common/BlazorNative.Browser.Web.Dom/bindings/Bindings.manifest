@@ -35,7 +35,7 @@ interface AbortSignal native=AbortSignalNative
 interface Event native=EventNative
 interface CustomEvent native=CustomEventNative
 interface Node native=BlazorNative.Dom.Node
-interface Document native=BlazorNative.Dom.Document specs=dom,html,cssom-1 members=constructor,implementation,URL,documentURI,compatMode,characterSet,charset,inputEncoding,contentType,doctype,documentElement,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,createElement,createElementNS,createDocumentFragment,createTextNode,createComment,importNode,adoptNode,createAttribute,createEvent,createNodeIterator,createTreeWalker,readyState,title,body,head,getElementsByName,currentScript,write,writeln,location,referrer,forms,links,images,defaultView,hasFocus,hidden,visibilityState,getElementById,activeElement,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,handlers
+interface Document native=BlazorNative.Dom.Document specs=dom,html,cssom-1 members=constructor,implementation,URL,documentURI,compatMode,characterSet,charset,inputEncoding,contentType,doctype,documentElement,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,createElement,createElementNS,createDocumentFragment,createTextNode,createComment,importNode,adoptNode,createAttribute,createEvent,createNodeIterator,createTreeWalker,readyState,title,body,head,getElementsByName,currentScript,write,writeln,location,referrer,forms,links,images,cookie,defaultView,hasFocus,hidden,visibilityState,getElementById,activeElement,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,handlers
 interface DocumentFragment native=BlazorNative.Dom.DocumentFragment skip=moveBefore
 interface DocumentType native=BlazorNative.Dom.DocumentType
 interface Element native=BlazorNative.Dom.Element specs=dom,html,cssom-view-1 members=namespaceURI,prefix,localName,tagName,id,className,classList,slot,hasAttributes,attributes,getAttributeNames,getAttribute,getAttributeNS,setAttribute,setAttributeNS,removeAttribute,removeAttributeNS,toggleAttribute,hasAttribute,hasAttributeNS,getAttributeNode,setAttributeNode,removeAttributeNode,closest,matches,webkitMatchesSelector,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,insertAdjacentElement,insertAdjacentText,getClientRects,getBoundingClientRect,scrollIntoView,scroll,scrollTo,scrollBy,scrollTop,scrollLeft,scrollWidth,scrollHeight,clientTop,clientLeft,clientWidth,clientHeight,innerHTML,outerHTML,insertAdjacentHTML,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,previousElementSibling,nextElementSibling,before,after,replaceWith,remove
@@ -101,7 +101,7 @@ interface HTMLSlotElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLCanvasElement native=BlazorNative.Dom.Element members=width,height
 interface DOMStringMap native=DOMStringMapNative
 interface DOMParser native=DomParserNative
-interface Window native=global specs=html,dom,cssom-1,cssom-view-1,pointerevents4,fetch members=document,location,history,structuredClone,fetch,getComputedStyle,innerWidth,innerHeight,scrollX,scrollY,pageXOffset,pageYOffset,devicePixelRatio,scroll,scrollTo,scrollBy,event,handlers,name,length,frameElement,opener,closed,focus,blur
+interface Window native=global specs=html,dom,cssom-1,cssom-view-1,pointerevents4,fetch,requestidlecallback members=document,location,history,structuredClone,fetch,localStorage,sessionStorage,postMessage,requestIdleCallback,cancelIdleCallback,getComputedStyle,innerWidth,innerHeight,scrollX,scrollY,pageXOffset,pageYOffset,devicePixelRatio,scroll,scrollTo,scrollBy,event,handlers,name,length,frameElement,opener,closed,focus,blur
 interface ErrorEvent native=ErrorEventNative
 interface PromiseRejectionEvent native=PromiseRejectionEventNative
 interface HashChangeEvent native=HashChangeEventNative
@@ -151,3 +151,21 @@ interface FileReader native=FileReaderNative
 interface ReadableStream native=ReadableStreamNative skip=pipeTo,pipeThrough
 interface ReadableStreamDefaultReader native=ReaderNative
 interface ReadableStreamDefaultController native=StreamControllerNative
+
+# ---- WP5: storage, messaging, idle callbacks, mutation observers, SVG elements' interface
+interface Storage native=StorageNative
+interface StorageEvent native=StorageEventNative
+interface MessageEvent native=MessageEventNative
+interface MessageChannel native=MessageChannelNative
+interface MessagePort native=MessagePortNative
+interface IdleDeadline native=IdleDeadlineNative
+interface MutationObserver native=MutationObserverNative
+interface MutationRecord native=MutationRecordNative
+interface SVGElement native=BlazorNative.Dom.Element specs=SVG2,html,cssom-1 members=handlers,dataset,tabIndex,focus,blur,style
+
+# ---- WP5: dedicated workers. A worker's realm installs only what is [Exposed] to workers; its global is a
+# DedicatedWorkerGlobalScope (importScripts, navigator, the timers and console are the scripting slice's).
+interface WorkerGlobalScope native=target specs=html,fetch members=self,location,handlers,structuredClone,fetch
+interface DedicatedWorkerGlobalScope native=global members=name,postMessage,close,handlers
+interface WorkerLocation native=WorkerLocationNative
+interface Worker native=WorkerNative members=constructor,terminate,postMessage,handlers
