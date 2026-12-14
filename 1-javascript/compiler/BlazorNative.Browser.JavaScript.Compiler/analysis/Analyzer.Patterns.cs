@@ -92,28 +92,33 @@ sealed partial class Analyzer
     /// one, <c>%i</c>, for a pattern), the names a pattern binds are parameter bindings too. With parameter expressions,
     /// a parameter read before its own position (by an earlier default) is in its temporal dead zone.
     /// </summary>
+    /// <summary>ExpectedArgumentCount: the parameters before the first with a default or the rest element.</summary>
+    static int FormalLength(IFunction f)
+    {
+        int length = 0;
+        foreach (var p in f.Params)
+        {
+            if (p is AssignmentPattern or RestElement)
+                break;
+            length++;
+        }
+        return length;
+    }
+
     void DeclareParameters(FunctionInfo info, IFunction f)
     {
         bool expressions = HasParameterExpressions(f);
-        int length = 0;
-        bool counting = true;
         for (int i = 0; i < f.Params.Count; i++)
         {
             var p = f.Params[i];
             Node target = p;
             if (p is AssignmentPattern ap)
-            {
                 target = ap.Left;
-                counting = false;
-            }
             else if (p is RestElement re)
             {
                 target = re.Argument;
-                counting = false;
                 info.HasRest = true;
             }
-            if (counting)
-                length++;
             int end = expressions ? p.End : 0;
             Binding b;
             if (target is Identifier pid)
@@ -131,7 +136,7 @@ sealed partial class Analyzer
                 b.DeclarationEnd = end;
             info.Parameters.Add(b);
         }
-        info.Code.Length = length;
+        info.Code.Length = FormalLength(f);
         info.HasParameterExpressions = expressions;
         for (int i = 0; i < f.Params.Count; i++)
         {
