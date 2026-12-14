@@ -5134,7 +5134,7 @@ dom/nodes/ParentNode-querySelector-attribute-change.html	readonly attribute	PASS
 dom/nodes/ParentNode-querySelector-attribute-change.html	width attribute	PASS
 dom/nodes/ParentNode-querySelector-attribute-change.html	height attribute	PASS
 dom/nodes/ParentNode-querySelector-basic-has.html	(harness)	OK
-dom/nodes/ParentNode-querySelector-basic-has.html	Basic :has() support in querySelector	FAIL
+dom/nodes/ParentNode-querySelector-basic-has.html	Basic :has() support in querySelector	PASS
 dom/nodes/ParentNode-querySelector-case-insensitive.html	(harness)	OK
 dom/nodes/ParentNode-querySelector-case-insensitive.html	querySelector	PASS
 dom/nodes/ParentNode-querySelector-case-insensitive.html	querySelectorAll	PASS
@@ -5298,7 +5298,7 @@ dom/nodes/ParentNode-querySelectorAll-case-insensitive-attribute-flag.html	Case-
 dom/nodes/ParentNode-querySelectorAll-namespace.html	(harness)	OK
 dom/nodes/ParentNode-querySelectorAll-namespace.html	querySelectorAll with namespaced XML elements	FAIL
 dom/nodes/ParentNode-querySelectorAll-nested-not-has.html	(harness)	OK
-dom/nodes/ParentNode-querySelectorAll-nested-not-has.html	querySelectorAll with :not(:has(..))	FAIL
+dom/nodes/ParentNode-querySelectorAll-nested-not-has.html	querySelectorAll with :not(:has(..))	PASS
 dom/nodes/ParentNode-querySelectorAll-not-descendant.html	(harness)	OK
 dom/nodes/ParentNode-querySelectorAll-not-descendant.html	querySelectorAll with :not() pseudo-class and descendant selector	PASS
 dom/nodes/ParentNode-querySelectorAll-removed-elements.html	(harness)	OK
