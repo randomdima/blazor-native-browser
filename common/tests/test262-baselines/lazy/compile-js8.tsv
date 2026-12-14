@@ -1,0 +1,298 @@
+# test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
+# engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
+dir	built-ins	6844	7072
+dir	built-ins/ArrayBuffer	384	384
+dir	built-ins/Atomics	522	750
+dir	built-ins/BigInt	154	154
+dir	built-ins/DataView	1098	1098
+dir	built-ins/FinalizationRegistry	94	94
+dir	built-ins/Math	10	10
+dir	built-ins/SharedArrayBuffer	208	208
+dir	built-ins/TypedArray	2874	2874
+dir	built-ins/TypedArrayConstructors	1442	1442
+dir	built-ins/WeakRef	58	58
+dir	language	118	118
+dir	language/literals	118	118
+feature	(none)	480	480
+feature	Array.prototype.includes	14	14
+feature	Array.prototype.values	6	6
+feature	ArrayBuffer	524	524
+feature	Atomics	522	750
+feature	Atomics.waitAsync	96	202
+feature	BigInt	2117	2205
+feature	DataView	354	354
+feature	DataView.prototype.getFloat32	14	14
+feature	DataView.prototype.getFloat64	10	10
+feature	DataView.prototype.getInt16	14	14
+feature	DataView.prototype.getInt32	14	14
+feature	DataView.prototype.getInt8	10	10
+feature	DataView.prototype.getUint16	14	14
+feature	DataView.prototype.getUint32	14	14
+feature	DataView.prototype.setUint8	112	112
+feature	FinalizationRegistry	96	96
+feature	Float16Array	98	98
+feature	Float32Array	8	8
+feature	Float64Array	8	8
+feature	Int8Array	66	66
+feature	Proxy	12	12
+feature	Reflect	288	288
+feature	Reflect.construct	250	250
+feature	Reflect.set	36	36
+feature	SharedArrayBuffer	688	910
+feature	Symbol	792	814
+feature	Symbol.iterator	68	68
+feature	Symbol.species	286	286
+feature	Symbol.toPrimitive	104	126
+feature	Symbol.toStringTag	54	54
+feature	TypedArray	4478	4700
+feature	TypedArray.prototype.at	26	26
+feature	Uint16Array	8	8
+feature	Uint8Array	18	18
+feature	Uint8ClampedArray	8	8
+feature	WeakMap	6	6
+feature	WeakRef	64	64
+feature	WeakSet	6	6
+feature	align-detached-buffer-semantics-with-web-reality	290	290
+feature	array-find-from-last	128	128
+feature	arraybuffer-transfer	114	114
+feature	arrow-function	304	406
+feature	async-functions	0	96
+feature	change-array-by-copy	94	94
+feature	class	4	4
+feature	computed-property-names	74	78
+feature	cross-realm	58	58
+feature	destructuring-binding	10	12
+feature	for-of	2	2
+feature	generators	2	2
+feature	numeric-separator-literal	92	92
+feature	resizable-arraybuffer	740	740
+feature	stable-typedarray-sort	2	2
+feature	symbols-as-weakmap-keys	8	8
+fail	built-ins/Atomics/notify/bigint/notify-all-on-loc.js	sloppy
+fail	built-ins/Atomics/notify/bigint/notify-all-on-loc.js	strict
+fail	built-ins/Atomics/notify/count-defaults-to-infinity-missing.js	sloppy
+fail	built-ins/Atomics/notify/count-defaults-to-infinity-missing.js	strict
+fail	built-ins/Atomics/notify/count-defaults-to-infinity-undefined.js	sloppy
+fail	built-ins/Atomics/notify/count-defaults-to-infinity-undefined.js	strict
+fail	built-ins/Atomics/notify/negative-count.js	sloppy
+fail	built-ins/Atomics/notify/negative-count.js	strict
+fail	built-ins/Atomics/notify/notify-all-on-loc.js	sloppy
+fail	built-ins/Atomics/notify/notify-all-on-loc.js	strict
+fail	built-ins/Atomics/notify/notify-all.js	sloppy
+fail	built-ins/Atomics/notify/notify-all.js	strict
+fail	built-ins/Atomics/notify/notify-in-order-one-time.js	sloppy
+fail	built-ins/Atomics/notify/notify-in-order-one-time.js	strict
+fail	built-ins/Atomics/notify/notify-in-order.js	sloppy
+fail	built-ins/Atomics/notify/notify-in-order.js	strict
+fail	built-ins/Atomics/notify/notify-nan.js	sloppy
+fail	built-ins/Atomics/notify/notify-nan.js	strict
+fail	built-ins/Atomics/notify/notify-one.js	sloppy
+fail	built-ins/Atomics/notify/notify-one.js	strict
+fail	built-ins/Atomics/notify/notify-renotify-noop.js	sloppy
+fail	built-ins/Atomics/notify/notify-renotify-noop.js	strict
+fail	built-ins/Atomics/notify/notify-two.js	sloppy
+fail	built-ins/Atomics/notify/notify-two.js	strict
+fail	built-ins/Atomics/notify/notify-with-no-agents-waiting.js	sloppy
+fail	built-ins/Atomics/notify/notify-with-no-agents-waiting.js	strict
+fail	built-ins/Atomics/notify/notify-with-no-matching-agents-waiting.js	sloppy
+fail	built-ins/Atomics/notify/notify-with-no-matching-agents-waiting.js	strict
+fail	built-ins/Atomics/notify/notify-zero.js	sloppy
+fail	built-ins/Atomics/notify/notify-zero.js	strict
+fail	built-ins/Atomics/notify/undefined-index-defaults-to-zero.js	sloppy
+fail	built-ins/Atomics/notify/undefined-index-defaults-to-zero.js	strict
+fail	built-ins/Atomics/wait/bigint/cannot-suspend-throws.js	sloppy
+fail	built-ins/Atomics/wait/bigint/cannot-suspend-throws.js	strict
+fail	built-ins/Atomics/wait/bigint/false-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/wait/bigint/false-for-timeout-agent.js	strict
+fail	built-ins/Atomics/wait/bigint/nan-for-timeout.js	sloppy
+fail	built-ins/Atomics/wait/bigint/nan-for-timeout.js	strict
+fail	built-ins/Atomics/wait/bigint/negative-timeout-agent.js	sloppy
+fail	built-ins/Atomics/wait/bigint/negative-timeout-agent.js	strict
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-no-operation.js	sloppy
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-no-operation.js	strict
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-add.js	sloppy
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-add.js	strict
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-and.js	sloppy
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-and.js	strict
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-compareExchange.js	sloppy
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-compareExchange.js	strict
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-exchange.js	sloppy
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-exchange.js	strict
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-or.js	sloppy
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-or.js	strict
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-store.js	sloppy
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-store.js	strict
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-sub.js	sloppy
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-sub.js	strict
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-xor.js	sloppy
+fail	built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-xor.js	strict
+fail	built-ins/Atomics/wait/bigint/value-not-equal.js	sloppy
+fail	built-ins/Atomics/wait/bigint/value-not-equal.js	strict
+fail	built-ins/Atomics/wait/bigint/waiterlist-block-indexedposition-wake.js	sloppy
+fail	built-ins/Atomics/wait/bigint/waiterlist-block-indexedposition-wake.js	strict
+fail	built-ins/Atomics/wait/bigint/waiterlist-order-of-operations-is-fifo.js	sloppy
+fail	built-ins/Atomics/wait/bigint/waiterlist-order-of-operations-is-fifo.js	strict
+fail	built-ins/Atomics/wait/bigint/was-woken-before-timeout.js	sloppy
+fail	built-ins/Atomics/wait/bigint/was-woken-before-timeout.js	strict
+fail	built-ins/Atomics/wait/cannot-suspend-throws.js	sloppy
+fail	built-ins/Atomics/wait/cannot-suspend-throws.js	strict
+fail	built-ins/Atomics/wait/false-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/wait/false-for-timeout-agent.js	strict
+fail	built-ins/Atomics/wait/good-views.js	sloppy
+fail	built-ins/Atomics/wait/good-views.js	strict
+fail	built-ins/Atomics/wait/nan-for-timeout.js	sloppy
+fail	built-ins/Atomics/wait/nan-for-timeout.js	strict
+fail	built-ins/Atomics/wait/negative-timeout-agent.js	sloppy
+fail	built-ins/Atomics/wait/negative-timeout-agent.js	strict
+fail	built-ins/Atomics/wait/no-spurious-wakeup-no-operation.js	sloppy
+fail	built-ins/Atomics/wait/no-spurious-wakeup-no-operation.js	strict
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-add.js	sloppy
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-add.js	strict
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-and.js	sloppy
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-and.js	strict
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-compareExchange.js	sloppy
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-compareExchange.js	strict
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-exchange.js	sloppy
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-exchange.js	strict
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-or.js	sloppy
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-or.js	strict
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-store.js	sloppy
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-store.js	strict
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-sub.js	sloppy
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-sub.js	strict
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-xor.js	sloppy
+fail	built-ins/Atomics/wait/no-spurious-wakeup-on-xor.js	strict
+fail	built-ins/Atomics/wait/null-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/wait/null-for-timeout-agent.js	strict
+fail	built-ins/Atomics/wait/object-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/wait/object-for-timeout-agent.js	strict
+fail	built-ins/Atomics/wait/poisoned-object-for-timeout-throws-agent.js	sloppy
+fail	built-ins/Atomics/wait/poisoned-object-for-timeout-throws-agent.js	strict
+fail	built-ins/Atomics/wait/symbol-for-index-throws-agent.js	sloppy
+fail	built-ins/Atomics/wait/symbol-for-index-throws-agent.js	strict
+fail	built-ins/Atomics/wait/symbol-for-timeout-throws-agent.js	sloppy
+fail	built-ins/Atomics/wait/symbol-for-timeout-throws-agent.js	strict
+fail	built-ins/Atomics/wait/symbol-for-value-throws-agent.js	sloppy
+fail	built-ins/Atomics/wait/symbol-for-value-throws-agent.js	strict
+fail	built-ins/Atomics/wait/true-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/wait/true-for-timeout-agent.js	strict
+fail	built-ins/Atomics/wait/undefined-for-timeout.js	sloppy
+fail	built-ins/Atomics/wait/undefined-for-timeout.js	strict
+fail	built-ins/Atomics/wait/undefined-index-defaults-to-zero.js	sloppy
+fail	built-ins/Atomics/wait/undefined-index-defaults-to-zero.js	strict
+fail	built-ins/Atomics/wait/value-not-equal.js	sloppy
+fail	built-ins/Atomics/wait/value-not-equal.js	strict
+fail	built-ins/Atomics/wait/wait-index-value-not-equal.js	sloppy
+fail	built-ins/Atomics/wait/wait-index-value-not-equal.js	strict
+fail	built-ins/Atomics/wait/waiterlist-block-indexedposition-wake.js	sloppy
+fail	built-ins/Atomics/wait/waiterlist-block-indexedposition-wake.js	strict
+fail	built-ins/Atomics/wait/waiterlist-order-of-operations-is-fifo.js	sloppy
+fail	built-ins/Atomics/wait/waiterlist-order-of-operations-is-fifo.js	strict
+fail	built-ins/Atomics/wait/was-woken-before-timeout.js	sloppy
+fail	built-ins/Atomics/wait/was-woken-before-timeout.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/false-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/false-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/good-views.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/good-views.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/nan-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/nan-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/negative-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/negative-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-no-operation.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-no-operation.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-add.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-add.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-and.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-and.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-compareExchange.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-compareExchange.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-exchange.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-exchange.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-or.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-or.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-store.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-store.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-sub.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-sub.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-xor.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-xor.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/null-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/null-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/object-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/object-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/poisoned-object-for-timeout-throws-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/poisoned-object-for-timeout-throws-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/symbol-for-index-throws-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/symbol-for-index-throws-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/symbol-for-timeout-throws-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/symbol-for-timeout-throws-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/symbol-for-value-throws-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/symbol-for-value-throws-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/true-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/true-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/true-for-timeout.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/true-for-timeout.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/undefined-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/undefined-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/undefined-index-defaults-to-zero-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/undefined-index-defaults-to-zero-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/value-not-equal-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/value-not-equal-agent.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/waiterlist-block-indexedposition-wake.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/waiterlist-block-indexedposition-wake.js	strict
+fail	built-ins/Atomics/waitAsync/bigint/was-woken-before-timeout.js	sloppy
+fail	built-ins/Atomics/waitAsync/bigint/was-woken-before-timeout.js	strict
+fail	built-ins/Atomics/waitAsync/false-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/false-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/good-views.js	sloppy
+fail	built-ins/Atomics/waitAsync/good-views.js	strict
+fail	built-ins/Atomics/waitAsync/nan-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/nan-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/negative-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/negative-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-no-operation.js	sloppy
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-no-operation.js	strict
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-add.js	sloppy
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-add.js	strict
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-and.js	sloppy
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-and.js	strict
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-compareExchange.js	sloppy
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-compareExchange.js	strict
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-exchange.js	sloppy
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-exchange.js	strict
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-or.js	sloppy
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-or.js	strict
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-store.js	sloppy
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-store.js	strict
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-sub.js	sloppy
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-sub.js	strict
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-xor.js	sloppy
+fail	built-ins/Atomics/waitAsync/no-spurious-wakeup-on-xor.js	strict
+fail	built-ins/Atomics/waitAsync/null-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/null-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/object-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/object-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/poisoned-object-for-timeout-throws-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/poisoned-object-for-timeout-throws-agent.js	strict
+fail	built-ins/Atomics/waitAsync/returns-result-object-value-is-promise-resolves-to-timed-out.js	sloppy
+fail	built-ins/Atomics/waitAsync/returns-result-object-value-is-promise-resolves-to-timed-out.js	strict
+fail	built-ins/Atomics/waitAsync/symbol-for-index-throws-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/symbol-for-index-throws-agent.js	strict
+fail	built-ins/Atomics/waitAsync/symbol-for-timeout-throws-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/symbol-for-timeout-throws-agent.js	strict
+fail	built-ins/Atomics/waitAsync/symbol-for-value-throws-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/symbol-for-value-throws-agent.js	strict
+fail	built-ins/Atomics/waitAsync/true-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/true-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/true-for-timeout.js	sloppy
+fail	built-ins/Atomics/waitAsync/true-for-timeout.js	strict
+fail	built-ins/Atomics/waitAsync/undefined-for-timeout-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/undefined-for-timeout-agent.js	strict
+fail	built-ins/Atomics/waitAsync/undefined-index-defaults-to-zero-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/undefined-index-defaults-to-zero-agent.js	strict
+fail	built-ins/Atomics/waitAsync/value-not-equal-agent.js	sloppy
+fail	built-ins/Atomics/waitAsync/value-not-equal-agent.js	strict
+fail	built-ins/Atomics/waitAsync/waiterlist-block-indexedposition-wake.js	sloppy
+fail	built-ins/Atomics/waitAsync/waiterlist-block-indexedposition-wake.js	strict
+fail	built-ins/Atomics/waitAsync/was-woken-before-timeout.js	sloppy
+fail	built-ins/Atomics/waitAsync/was-woken-before-timeout.js	strict

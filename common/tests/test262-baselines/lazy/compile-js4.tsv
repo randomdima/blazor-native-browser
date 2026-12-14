@@ -1,0 +1,127 @@
+# test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
+# engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
+dir	built-ins	1	1
+dir	built-ins/Proxy	1	1
+dir	language	1750	1832
+dir	language/comments	1	1
+dir	language/eval-code	4	4
+dir	language/export	3	3
+dir	language/expressions	1130	1202
+dir	language/import	16	16
+dir	language/module-code	587	597
+dir	language/reserved-words	1	1
+dir	language/statements	8	8
+feature	(none)	250	256
+feature	BigInt	8	8
+feature	Proxy	7	7
+feature	Reflect	19	19
+feature	Symbol	42	42
+feature	Symbol.iterator	10	10
+feature	Symbol.toStringTag	41	41
+feature	arbitrary-module-namespace-names	16	16
+feature	async-functions	6	6
+feature	async-iteration	79	91
+feature	class	43	43
+feature	class-fields-private	12	13
+feature	class-fields-public	5	5
+feature	class-static-fields-private	1	1
+feature	class-static-fields-public	5	5
+feature	computed-property-names	9	9
+feature	const	1	1
+feature	destructuring-assignment	4	4
+feature	dynamic-import	1104	1176
+feature	exponentiation	2	2
+feature	export-star-as-namespace-from-module	23	23
+feature	generators	27	29
+feature	globalThis	11	11
+feature	hashbang	1	1
+feature	import-attributes	147	147
+feature	import.meta	28	28
+feature	json-modules	14	14
+feature	let	10	10
+feature	new.target	3	3
+feature	object-rest	1	1
+feature	promise-with-resolvers	3	3
+feature	top-level-await	261	262
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-assignment-expr-not-optional.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-assignment-expr-not-optional.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-assignment-expr-not-optional.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-assignment-expr-not-optional.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-no-new-call-expression-prop-access.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-no-new-call-expression-prop-access.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-no-new-call-expression.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-no-new-call-expression.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-no-rest-param.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-no-rest-param.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-not-extensible-args.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-not-extensible-args.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-typeof-import.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-await-typeof-import.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-no-new-call-expression-prop-access.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-no-new-call-expression-prop-access.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-no-new-call-expression.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-no-new-call-expression.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-no-rest-param.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-no-rest-param.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-not-extensible-args.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-not-extensible-args.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-assignment-expr-not-optional.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-assignment-expr-not-optional.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-no-new-call-expression-prop-access.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-no-new-call-expression-prop-access.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-no-new-call-expression.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-no-new-call-expression.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-no-rest-param.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-no-rest-param.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-not-extensible-args.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-not-extensible-args.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-typeof-import.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-typeof-import.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-typeof-import.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-function-typeof-import.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-assignment-expr-not-optional.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-assignment-expr-not-optional.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-new-call-expression-prop-access.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-new-call-expression-prop-access.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-new-call-expression.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-new-call-expression.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-rest-param.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-rest-param.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-not-extensible-args.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-not-extensible-args.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-typeof-import.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-typeof-import.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-assignment-expr-not-optional.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-assignment-expr-not-optional.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-no-new-call-expression-prop-access.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-no-new-call-expression-prop-access.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-no-new-call-expression.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-no-new-call-expression.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-no-rest-param.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-no-rest-param.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-not-extensible-args.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-not-extensible-args.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-assignment-expr-not-optional.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-assignment-expr-not-optional.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-no-new-call-expression-prop-access.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-no-new-call-expression-prop-access.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-no-new-call-expression.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-no-new-call-expression.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-no-rest-param.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-no-rest-param.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-not-extensible-args.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-not-extensible-args.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-typeof-import.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-return-typeof-import.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-typeof-import.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-function-typeof-import.js	strict
+fail	language/module-code/parse-err-decl-pos-export-function-decl.js	module
+fail	language/module-code/parse-err-decl-pos-export-function-expr.js	module
+fail	language/module-code/parse-err-decl-pos-export-generator-decl.js	module
+fail	language/module-code/parse-err-decl-pos-export-generator-expr.js	module
+fail	language/module-code/parse-err-decl-pos-import-function-decl.js	module
+fail	language/module-code/parse-err-decl-pos-import-function-expr.js	module
+fail	language/module-code/parse-err-decl-pos-import-generator-decl.js	module
+fail	language/module-code/parse-err-decl-pos-import-generator-expr.js	module
+fail	language/module-code/privatename-not-valid-earlyerr-module-8.js	module
+fail	language/module-code/top-level-await/syntax/early-does-not-propagate-to-fn-declaration-body.js	module

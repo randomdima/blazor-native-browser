@@ -1,0 +1,524 @@
+# test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
+# engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
+dir	built-ins	1710	1710
+dir	built-ins/AsyncFromSyncIteratorPrototype	76	76
+dir	built-ins/AsyncFunction	36	36
+dir	built-ins/AsyncGeneratorFunction	46	46
+dir	built-ins/AsyncGeneratorPrototype	96	96
+dir	built-ins/AsyncIteratorPrototype	8	8
+dir	built-ins/GeneratorFunction	46	46
+dir	built-ins/GeneratorPrototype	122	122
+dir	built-ins/Promise	1280	1280
+dir	language	24585	25038
+dir	language/arguments-object	232	232
+dir	language/block-scope	96	102
+dir	language/destructuring	36	37
+dir	language/expressions	11549	11704
+dir	language/rest-parameters	42	42
+dir	language/statements	12630	12921
+feature	(none)	919	941
+feature	AggregateError	6	6
+feature	BigInt	2	2
+feature	Map	10	10
+feature	Promise	6	6
+feature	Promise.allSettled	204	204
+feature	Promise.any	184	184
+feature	Promise.prototype.finally	58	58
+feature	Proxy	20	21
+feature	Reflect	20	20
+feature	Reflect.construct	54	54
+feature	Set	10	10
+feature	Symbol	180	180
+feature	Symbol.asyncIterator	1072	1072
+feature	Symbol.iterator	3352	3354
+feature	Symbol.species	22	22
+feature	Symbol.toStringTag	16	16
+feature	Symbol.unscopables	18	18
+feature	TypedArray	36	36
+feature	__proto__	2	2
+feature	arrow-function	317	317
+feature	async-functions	1168	1206
+feature	async-iteration	9510	9782
+feature	class	5092	5092
+feature	class-fields-private	592	592
+feature	class-fields-public	1384	1384
+feature	class-methods-private	2512	2520
+feature	class-static-block	4	4
+feature	class-static-fields-private	288	288
+feature	class-static-fields-public	22	22
+feature	class-static-methods-private	2404	2412
+feature	computed-property-names	89	89
+feature	const	20	20
+feature	cross-realm	16	16
+feature	default-parameters	4574	4578
+feature	destructuring-assignment	213	213
+feature	destructuring-binding	13045	13201
+feature	dynamic-import	74	86
+feature	for-of	8	8
+feature	generators	7909	8021
+feature	globalThis	18	18
+feature	import-attributes	8	8
+feature	import.meta	6	6
+feature	let	45	45
+feature	new.target	2	2
+feature	object-rest	712	712
+feature	object-spread	214	238
+feature	optional-chaining	112	112
+feature	promise-try	30	30
+feature	promise-with-resolvers	12	12
+feature	resizable-arraybuffer	12	12
+feature	rest-parameters	348	384
+feature	super	2	2
+fail	language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-async-function.js	sloppy
+fail	language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-async-function.js	strict
+fail	language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-async-generator.js	sloppy
+fail	language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-async-generator.js	strict
+fail	language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-generator.js	sloppy
+fail	language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-generator.js	strict
+fail	language/destructuring/binding/keyed-destructuring-property-reference-target-evaluation-order-with-bindings.js	sloppy
+fail	language/expressions/arrow-function/param-dflt-yield-expr.js	sloppy
+fail	language/expressions/arrow-function/param-dflt-yield-expr.js	strict
+fail	language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js	sloppy
+fail	language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js	strict
+fail	language/expressions/assignment/dstr/obj-id-identifier-yield-expr.js	sloppy
+fail	language/expressions/assignment/target-cover-yieldexpr.js	sloppy
+fail	language/expressions/assignment/target-cover-yieldexpr.js	strict
+fail	language/expressions/async-function/early-errors-expression-body-contains-super-call.js	sloppy
+fail	language/expressions/async-function/early-errors-expression-body-contains-super-call.js	strict
+fail	language/expressions/async-function/early-errors-expression-body-contains-super-property.js	sloppy
+fail	language/expressions/async-function/early-errors-expression-body-contains-super-property.js	strict
+fail	language/expressions/async-function/early-errors-expression-formals-body-duplicate.js	sloppy
+fail	language/expressions/async-function/early-errors-expression-formals-body-duplicate.js	strict
+fail	language/expressions/async-function/named-array-destructuring-param-strict-body.js	sloppy
+fail	language/expressions/async-function/named-array-destructuring-param-strict-body.js	strict
+fail	language/expressions/async-function/named-await-as-binding-identifier-escaped.js	sloppy
+fail	language/expressions/async-function/named-await-as-binding-identifier-escaped.js	strict
+fail	language/expressions/async-function/named-await-as-binding-identifier.js	sloppy
+fail	language/expressions/async-function/named-await-as-binding-identifier.js	strict
+fail	language/expressions/async-function/named-await-as-identifier-reference-escaped.js	sloppy
+fail	language/expressions/async-function/named-await-as-identifier-reference-escaped.js	strict
+fail	language/expressions/async-function/named-await-as-identifier-reference.js	sloppy
+fail	language/expressions/async-function/named-await-as-identifier-reference.js	strict
+fail	language/expressions/async-function/named-await-as-label-identifier-escaped.js	sloppy
+fail	language/expressions/async-function/named-await-as-label-identifier-escaped.js	strict
+fail	language/expressions/async-function/named-await-as-label-identifier.js	sloppy
+fail	language/expressions/async-function/named-await-as-label-identifier.js	strict
+fail	language/expressions/async-function/named-object-destructuring-param-strict-body.js	sloppy
+fail	language/expressions/async-function/named-object-destructuring-param-strict-body.js	strict
+fail	language/expressions/async-function/named-rest-param-strict-body.js	sloppy
+fail	language/expressions/async-function/named-rest-param-strict-body.js	strict
+fail	language/expressions/async-generator/named-array-destructuring-param-strict-body.js	sloppy
+fail	language/expressions/async-generator/named-array-destructuring-param-strict-body.js	strict
+fail	language/expressions/async-generator/named-await-as-binding-identifier-escaped.js	sloppy
+fail	language/expressions/async-generator/named-await-as-binding-identifier-escaped.js	strict
+fail	language/expressions/async-generator/named-await-as-binding-identifier.js	sloppy
+fail	language/expressions/async-generator/named-await-as-binding-identifier.js	strict
+fail	language/expressions/async-generator/named-await-as-identifier-reference-escaped.js	sloppy
+fail	language/expressions/async-generator/named-await-as-identifier-reference-escaped.js	strict
+fail	language/expressions/async-generator/named-await-as-identifier-reference.js	sloppy
+fail	language/expressions/async-generator/named-await-as-identifier-reference.js	strict
+fail	language/expressions/async-generator/named-await-as-label-identifier-escaped.js	sloppy
+fail	language/expressions/async-generator/named-await-as-label-identifier-escaped.js	strict
+fail	language/expressions/async-generator/named-await-as-label-identifier.js	sloppy
+fail	language/expressions/async-generator/named-await-as-label-identifier.js	strict
+fail	language/expressions/async-generator/named-object-destructuring-param-strict-body.js	sloppy
+fail	language/expressions/async-generator/named-object-destructuring-param-strict-body.js	strict
+fail	language/expressions/async-generator/named-rest-param-strict-body.js	sloppy
+fail	language/expressions/async-generator/named-rest-param-strict-body.js	strict
+fail	language/expressions/async-generator/named-yield-as-binding-identifier-escaped.js	sloppy
+fail	language/expressions/async-generator/named-yield-as-binding-identifier-escaped.js	strict
+fail	language/expressions/async-generator/named-yield-as-binding-identifier.js	sloppy
+fail	language/expressions/async-generator/named-yield-as-binding-identifier.js	strict
+fail	language/expressions/async-generator/named-yield-as-identifier-reference-escaped.js	sloppy
+fail	language/expressions/async-generator/named-yield-as-identifier-reference-escaped.js	strict
+fail	language/expressions/async-generator/named-yield-as-identifier-reference.js	sloppy
+fail	language/expressions/async-generator/named-yield-as-identifier-reference.js	strict
+fail	language/expressions/async-generator/named-yield-as-label-identifier-escaped.js	sloppy
+fail	language/expressions/async-generator/named-yield-as-label-identifier-escaped.js	strict
+fail	language/expressions/async-generator/named-yield-as-label-identifier.js	sloppy
+fail	language/expressions/async-generator/named-yield-as-label-identifier.js	strict
+fail	language/expressions/async-generator/named-yield-identifier-spread-strict.js	strict
+fail	language/expressions/async-generator/named-yield-identifier-strict.js	strict
+fail	language/expressions/async-generator/yield-identifier-spread-strict.js	strict
+fail	language/expressions/async-generator/yield-identifier-strict.js	strict
+fail	language/expressions/await/await-BindingIdentifier-nested.js	sloppy
+fail	language/expressions/await/await-BindingIdentifier-nested.js	strict
+fail	language/expressions/await/early-errors-await-not-simple-assignment-target.js	sloppy
+fail	language/expressions/await/early-errors-await-not-simple-assignment-target.js	strict
+fail	language/expressions/await/no-operand.js	sloppy
+fail	language/expressions/await/no-operand.js	strict
+fail	language/expressions/class/async-gen-method-static/yield-identifier-spread-strict.js	strict
+fail	language/expressions/class/async-gen-method-static/yield-identifier-strict.js	strict
+fail	language/expressions/class/async-gen-method/yield-identifier-spread-strict.js	strict
+fail	language/expressions/class/async-gen-method/yield-identifier-strict.js	strict
+fail	language/expressions/class/elements/async-gen-private-method-static/yield-identifier-spread-strict.js	strict
+fail	language/expressions/class/elements/async-gen-private-method-static/yield-identifier-strict.js	strict
+fail	language/expressions/class/elements/async-gen-private-method/yield-identifier-spread-strict.js	strict
+fail	language/expressions/class/elements/async-gen-private-method/yield-identifier-strict.js	strict
+fail	language/expressions/class/elements/gen-private-method-static/yield-identifier-spread-strict.js	strict
+fail	language/expressions/class/elements/gen-private-method-static/yield-identifier-strict.js	strict
+fail	language/expressions/class/elements/gen-private-method/yield-identifier-spread-strict.js	strict
+fail	language/expressions/class/elements/gen-private-method/yield-identifier-strict.js	strict
+fail	language/expressions/class/gen-method-static/yield-identifier-spread-strict.js	strict
+fail	language/expressions/class/gen-method-static/yield-identifier-strict.js	strict
+fail	language/expressions/class/gen-method/yield-identifier-spread-strict.js	strict
+fail	language/expressions/class/gen-method/yield-identifier-strict.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-assignment-expr-not-optional.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-assignment-expr-not-optional.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-new-call-expression-prop-access.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-new-call-expression-prop-access.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-new-call-expression.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-new-call-expression.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-rest-param.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-no-rest-param.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-not-extensible-args.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-not-extensible-args.js	strict
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-typeof-import.js	sloppy
+fail	language/expressions/dynamic-import/syntax/invalid/nested-async-gen-await-typeof-import.js	strict
+fail	language/expressions/function/param-dflt-yield-strict.js	strict
+fail	language/expressions/generators/named-yield-as-binding-identifier-escaped.js	sloppy
+fail	language/expressions/generators/named-yield-as-binding-identifier-escaped.js	strict
+fail	language/expressions/generators/named-yield-as-binding-identifier.js	sloppy
+fail	language/expressions/generators/named-yield-as-binding-identifier.js	strict
+fail	language/expressions/generators/named-yield-as-identifier-reference-escaped.js	sloppy
+fail	language/expressions/generators/named-yield-as-identifier-reference-escaped.js	strict
+fail	language/expressions/generators/named-yield-as-identifier-reference.js	sloppy
+fail	language/expressions/generators/named-yield-as-identifier-reference.js	strict
+fail	language/expressions/generators/named-yield-as-label-identifier-escaped.js	sloppy
+fail	language/expressions/generators/named-yield-as-label-identifier-escaped.js	strict
+fail	language/expressions/generators/named-yield-as-label-identifier.js	sloppy
+fail	language/expressions/generators/named-yield-as-label-identifier.js	strict
+fail	language/expressions/generators/named-yield-identifier-spread-strict.js	strict
+fail	language/expressions/generators/named-yield-identifier-strict.js	strict
+fail	language/expressions/generators/use-strict-with-non-simple-param.js	sloppy
+fail	language/expressions/generators/use-strict-with-non-simple-param.js	strict
+fail	language/expressions/generators/yield-as-binding-identifier-escaped.js	sloppy
+fail	language/expressions/generators/yield-as-binding-identifier-escaped.js	strict
+fail	language/expressions/generators/yield-as-binding-identifier.js	sloppy
+fail	language/expressions/generators/yield-as-binding-identifier.js	strict
+fail	language/expressions/generators/yield-as-identifier-reference-escaped.js	sloppy
+fail	language/expressions/generators/yield-as-identifier-reference-escaped.js	strict
+fail	language/expressions/generators/yield-as-identifier-reference.js	sloppy
+fail	language/expressions/generators/yield-as-identifier-reference.js	strict
+fail	language/expressions/generators/yield-as-label-identifier-escaped.js	sloppy
+fail	language/expressions/generators/yield-as-label-identifier-escaped.js	strict
+fail	language/expressions/generators/yield-as-label-identifier.js	sloppy
+fail	language/expressions/generators/yield-as-label-identifier.js	strict
+fail	language/expressions/generators/yield-as-logical-or-expression.js	sloppy
+fail	language/expressions/generators/yield-as-logical-or-expression.js	strict
+fail	language/expressions/generators/yield-identifier-spread-strict.js	strict
+fail	language/expressions/generators/yield-identifier-strict.js	strict
+fail	language/expressions/generators/yield-star-after-newline.js	sloppy
+fail	language/expressions/generators/yield-star-after-newline.js	strict
+fail	language/expressions/generators/yield-weak-binding.js	sloppy
+fail	language/expressions/generators/yield-weak-binding.js	strict
+fail	language/expressions/object/method-definition/async-gen-yield-identifier-spread-strict.js	strict
+fail	language/expressions/object/method-definition/async-gen-yield-identifier-strict.js	strict
+fail	language/expressions/object/method-definition/gen-yield-identifier-spread-strict.js	strict
+fail	language/expressions/object/method-definition/gen-yield-identifier-strict.js	strict
+fail	language/expressions/object/method-definition/generator-param-init-yield.js	sloppy
+fail	language/expressions/postfix-decrement/target-cover-yieldexpr.js	sloppy
+fail	language/expressions/postfix-decrement/target-cover-yieldexpr.js	strict
+fail	language/expressions/postfix-increment/target-cover-yieldexpr.js	sloppy
+fail	language/expressions/postfix-increment/target-cover-yieldexpr.js	strict
+fail	language/expressions/prefix-decrement/target-cover-yieldexpr.js	sloppy
+fail	language/expressions/prefix-decrement/target-cover-yieldexpr.js	strict
+fail	language/expressions/prefix-increment/target-cover-yieldexpr.js	sloppy
+fail	language/expressions/prefix-increment/target-cover-yieldexpr.js	strict
+fail	language/expressions/yield/in-iteration-stmt.js	sloppy
+fail	language/expressions/yield/in-iteration-stmt.js	strict
+fail	language/expressions/yield/invalid-left-hand-side.js	sloppy
+fail	language/expressions/yield/invalid-left-hand-side.js	strict
+fail	language/expressions/yield/star-in-iteration-stmt.js	sloppy
+fail	language/expressions/yield/star-in-iteration-stmt.js	strict
+fail	language/statements/async-function/array-destructuring-param-strict-body.js	sloppy
+fail	language/statements/async-function/array-destructuring-param-strict-body.js	strict
+fail	language/statements/async-function/await-as-binding-identifier-escaped.js	sloppy
+fail	language/statements/async-function/await-as-binding-identifier-escaped.js	strict
+fail	language/statements/async-function/await-as-binding-identifier.js	sloppy
+fail	language/statements/async-function/await-as-binding-identifier.js	strict
+fail	language/statements/async-function/await-as-identifier-reference-escaped.js	sloppy
+fail	language/statements/async-function/await-as-identifier-reference-escaped.js	strict
+fail	language/statements/async-function/await-as-identifier-reference.js	sloppy
+fail	language/statements/async-function/await-as-identifier-reference.js	strict
+fail	language/statements/async-function/await-as-label-identifier-escaped.js	sloppy
+fail	language/statements/async-function/await-as-label-identifier-escaped.js	strict
+fail	language/statements/async-function/await-as-label-identifier.js	sloppy
+fail	language/statements/async-function/await-as-label-identifier.js	strict
+fail	language/statements/async-function/early-errors-declaration-NSPL-with-USD.js	sloppy
+fail	language/statements/async-function/early-errors-declaration-NSPL-with-USD.js	strict
+fail	language/statements/async-function/early-errors-declaration-body-contains-super-call.js	sloppy
+fail	language/statements/async-function/early-errors-declaration-body-contains-super-call.js	strict
+fail	language/statements/async-function/early-errors-declaration-body-contains-super-property.js	sloppy
+fail	language/statements/async-function/early-errors-declaration-body-contains-super-property.js	strict
+fail	language/statements/async-function/early-errors-declaration-formals-body-duplicate.js	sloppy
+fail	language/statements/async-function/early-errors-declaration-formals-body-duplicate.js	strict
+fail	language/statements/async-function/let-newline-await-in-async-function.js	sloppy
+fail	language/statements/async-function/let-newline-await-in-async-function.js	strict
+fail	language/statements/async-function/object-destructuring-param-strict-body.js	sloppy
+fail	language/statements/async-function/object-destructuring-param-strict-body.js	strict
+fail	language/statements/async-function/rest-param-strict-body.js	sloppy
+fail	language/statements/async-function/rest-param-strict-body.js	strict
+fail	language/statements/async-generator/array-destructuring-param-strict-body.js	sloppy
+fail	language/statements/async-generator/array-destructuring-param-strict-body.js	strict
+fail	language/statements/async-generator/await-as-binding-identifier-escaped.js	sloppy
+fail	language/statements/async-generator/await-as-binding-identifier-escaped.js	strict
+fail	language/statements/async-generator/await-as-binding-identifier.js	sloppy
+fail	language/statements/async-generator/await-as-binding-identifier.js	strict
+fail	language/statements/async-generator/await-as-identifier-reference-escaped.js	sloppy
+fail	language/statements/async-generator/await-as-identifier-reference-escaped.js	strict
+fail	language/statements/async-generator/await-as-identifier-reference.js	sloppy
+fail	language/statements/async-generator/await-as-identifier-reference.js	strict
+fail	language/statements/async-generator/await-as-label-identifier-escaped.js	sloppy
+fail	language/statements/async-generator/await-as-label-identifier-escaped.js	strict
+fail	language/statements/async-generator/await-as-label-identifier.js	sloppy
+fail	language/statements/async-generator/await-as-label-identifier.js	strict
+fail	language/statements/async-generator/object-destructuring-param-strict-body.js	sloppy
+fail	language/statements/async-generator/object-destructuring-param-strict-body.js	strict
+fail	language/statements/async-generator/rest-param-strict-body.js	sloppy
+fail	language/statements/async-generator/rest-param-strict-body.js	strict
+fail	language/statements/async-generator/yield-as-binding-identifier-escaped.js	sloppy
+fail	language/statements/async-generator/yield-as-binding-identifier-escaped.js	strict
+fail	language/statements/async-generator/yield-as-binding-identifier.js	sloppy
+fail	language/statements/async-generator/yield-as-binding-identifier.js	strict
+fail	language/statements/async-generator/yield-as-identifier-reference-escaped.js	sloppy
+fail	language/statements/async-generator/yield-as-identifier-reference-escaped.js	strict
+fail	language/statements/async-generator/yield-as-identifier-reference.js	sloppy
+fail	language/statements/async-generator/yield-as-identifier-reference.js	strict
+fail	language/statements/async-generator/yield-as-label-identifier-escaped.js	sloppy
+fail	language/statements/async-generator/yield-as-label-identifier-escaped.js	strict
+fail	language/statements/async-generator/yield-as-label-identifier.js	sloppy
+fail	language/statements/async-generator/yield-as-label-identifier.js	strict
+fail	language/statements/async-generator/yield-identifier-spread-strict.js	strict
+fail	language/statements/async-generator/yield-identifier-strict.js	strict
+fail	language/statements/class/async-gen-method-static/yield-identifier-spread-strict.js	strict
+fail	language/statements/class/async-gen-method-static/yield-identifier-strict.js	strict
+fail	language/statements/class/async-gen-method/yield-identifier-spread-strict.js	strict
+fail	language/statements/class/async-gen-method/yield-identifier-strict.js	strict
+fail	language/statements/class/definition/methods-gen-yield-as-identifier-in-nested-function.js	sloppy
+fail	language/statements/class/definition/methods-gen-yield-as-identifier-in-nested-function.js	strict
+fail	language/statements/class/elements/async-gen-private-method-static/yield-identifier-spread-strict.js	strict
+fail	language/statements/class/elements/async-gen-private-method-static/yield-identifier-strict.js	strict
+fail	language/statements/class/elements/async-gen-private-method/yield-identifier-spread-strict.js	strict
+fail	language/statements/class/elements/async-gen-private-method/yield-identifier-strict.js	strict
+fail	language/statements/class/elements/gen-private-method-static/yield-identifier-spread-strict.js	strict
+fail	language/statements/class/elements/gen-private-method-static/yield-identifier-strict.js	strict
+fail	language/statements/class/elements/gen-private-method/yield-identifier-spread-strict.js	strict
+fail	language/statements/class/elements/gen-private-method/yield-identifier-strict.js	strict
+fail	language/statements/class/gen-method-static/yield-identifier-spread-strict.js	strict
+fail	language/statements/class/gen-method-static/yield-identifier-strict.js	strict
+fail	language/statements/class/gen-method/yield-identifier-spread-strict.js	strict
+fail	language/statements/class/gen-method/yield-identifier-strict.js	strict
+fail	language/statements/for-await-of/async-func-decl-dstr-array-elem-init-yield-ident-invalid.js	strict
+fail	language/statements/for-await-of/async-func-decl-dstr-array-elem-nested-array-invalid.js	sloppy
+fail	language/statements/for-await-of/async-func-decl-dstr-array-elem-nested-array-invalid.js	strict
+fail	language/statements/for-await-of/async-func-decl-dstr-array-elem-nested-array-yield-ident-invalid.js	strict
+fail	language/statements/for-await-of/async-func-decl-dstr-array-elem-nested-obj-invalid.js	sloppy
+fail	language/statements/for-await-of/async-func-decl-dstr-array-elem-nested-obj-invalid.js	strict
+fail	language/statements/for-await-of/async-func-decl-dstr-array-elem-nested-obj-yield-ident-invalid.js	strict
+fail	language/statements/for-await-of/async-func-decl-dstr-array-elem-target-simple-strict.js	strict
+fail	language/statements/for-await-of/async-func-decl-dstr-array-elem-target-yield-invalid.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-const-async-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-let-async-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-func-dstr-var-async-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-init-err.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-init-err.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-async-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-const-obj-ptrn-init-err.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-const-obj-ptrn-init-err.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-init-err.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-init-err.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-async-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-let-obj-ptrn-init-err.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-let-obj-ptrn-init-err.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-init-err.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-init-err.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-init-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-init-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-init-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-init-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-init-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-init-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-not-final-ary.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-not-final-ary.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-not-final-id.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-not-final-id.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-not-final-obj.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-async-ary-ptrn-rest-not-final-obj.js	strict
+fail	language/statements/for-await-of/async-gen-dstr-var-obj-ptrn-init-err.js	sloppy
+fail	language/statements/for-await-of/async-gen-dstr-var-obj-ptrn-init-err.js	strict
+fail	language/statements/for-await-of/escaped-of.js	sloppy
+fail	language/statements/for-await-of/escaped-of.js	strict
+fail	language/statements/for-await-of/head-const-init.js	sloppy
+fail	language/statements/for-await-of/head-const-init.js	strict
+fail	language/statements/for-await-of/head-let-init.js	sloppy
+fail	language/statements/for-await-of/head-let-init.js	strict
+fail	language/statements/for-await-of/head-var-init.js	sloppy
+fail	language/statements/for-await-of/head-var-init.js	strict
+fail	language/statements/for-await-of/let-array-with-newline.js	sloppy
+fail	language/statements/for-in/dstr/obj-id-identifier-yield-expr.js	sloppy
+fail	language/statements/for-of/dstr/obj-id-identifier-yield-expr.js	sloppy
+fail	language/statements/function/array-destructuring-param-strict-body.js	sloppy
+fail	language/statements/function/array-destructuring-param-strict-body.js	strict
+fail	language/statements/function/object-destructuring-param-strict-body.js	sloppy
+fail	language/statements/function/object-destructuring-param-strict-body.js	strict
+fail	language/statements/function/param-dflt-yield-strict.js	strict
+fail	language/statements/function/rest-param-strict-body.js	sloppy
+fail	language/statements/function/rest-param-strict-body.js	strict
+fail	language/statements/generators/array-destructuring-param-strict-body.js	sloppy
+fail	language/statements/generators/array-destructuring-param-strict-body.js	strict
+fail	language/statements/generators/object-destructuring-param-strict-body.js	sloppy
+fail	language/statements/generators/object-destructuring-param-strict-body.js	strict
+fail	language/statements/generators/rest-param-strict-body.js	sloppy
+fail	language/statements/generators/rest-param-strict-body.js	strict
+fail	language/statements/generators/use-strict-with-non-simple-param.js	sloppy
+fail	language/statements/generators/use-strict-with-non-simple-param.js	strict
+fail	language/statements/generators/yield-as-binding-identifier-escaped.js	sloppy
+fail	language/statements/generators/yield-as-binding-identifier-escaped.js	strict
+fail	language/statements/generators/yield-as-binding-identifier.js	sloppy
+fail	language/statements/generators/yield-as-binding-identifier.js	strict
+fail	language/statements/generators/yield-as-identifier-reference-escaped.js	sloppy
+fail	language/statements/generators/yield-as-identifier-reference-escaped.js	strict
+fail	language/statements/generators/yield-as-identifier-reference.js	sloppy
+fail	language/statements/generators/yield-as-identifier-reference.js	strict
+fail	language/statements/generators/yield-as-label-identifier-escaped.js	sloppy
+fail	language/statements/generators/yield-as-label-identifier-escaped.js	strict
+fail	language/statements/generators/yield-as-label-identifier.js	sloppy
+fail	language/statements/generators/yield-as-label-identifier.js	strict
+fail	language/statements/generators/yield-as-logical-or-expression.js	sloppy
+fail	language/statements/generators/yield-as-logical-or-expression.js	strict
+fail	language/statements/generators/yield-identifier-spread-strict.js	strict
+fail	language/statements/generators/yield-identifier-strict.js	strict
+fail	language/statements/generators/yield-star-after-newline.js	sloppy
+fail	language/statements/generators/yield-star-after-newline.js	strict
+fail	language/statements/generators/yield-weak-binding.js	sloppy
+fail	language/statements/generators/yield-weak-binding.js	strict
+fail	language/statements/let/syntax/let-newline-yield-in-generator-function.js	sloppy
+fail	language/statements/let/syntax/let-newline-yield-in-generator-function.js	strict

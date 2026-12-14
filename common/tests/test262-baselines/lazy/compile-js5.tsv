@@ -1,0 +1,55 @@
+# test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
+# engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
+dir	annexB	84	88
+dir	annexB/built-ins	68	72
+dir	annexB/language	16	16
+dir	built-ins	4474	4474
+dir	built-ins/RegExp	3764	3764
+dir	built-ins/RegExpStringIteratorPrototype	34	34
+dir	built-ins/String	676	676
+dir	language	472	480
+dir	language/literals	472	480
+feature	(none)	1860	1872
+feature	Reflect	2	2
+feature	Reflect.construct	36	36
+feature	RegExp.escape	40	40
+feature	String.fromCodePoint	24	24
+feature	String.prototype.matchAll	30	30
+feature	String.prototype.replaceAll	80	80
+feature	Symbol	82	82
+feature	Symbol.iterator	4	4
+feature	Symbol.match	162	162
+feature	Symbol.matchAll	120	120
+feature	Symbol.replace	184	184
+feature	Symbol.search	68	68
+feature	Symbol.species	64	64
+feature	Symbol.split	108	108
+feature	Symbol.toPrimitive	10	10
+feature	Symbol.toStringTag	2	2
+feature	arrow-function	30	30
+feature	class	4	4
+feature	cross-realm	24	24
+feature	exponentiation	2	2
+feature	generators	4	4
+feature	numeric-separator-literal	2	2
+feature	regexp-dotall	34	34
+feature	regexp-duplicate-named-groups	32	32
+feature	regexp-lookbehind	38	38
+feature	regexp-match-indices	62	62
+feature	regexp-modifiers	460	460
+feature	regexp-named-groups	200	200
+feature	regexp-unicode-property-escapes	1362	1362
+feature	regexp-v-flag	382	382
+feature	u180e	16	16
+fail	annexB/built-ins/RegExp/RegExp-leading-escape-BMP.js	sloppy
+fail	annexB/built-ins/RegExp/RegExp-leading-escape-BMP.js	strict
+fail	annexB/built-ins/RegExp/RegExp-trailing-escape-BMP.js	sloppy
+fail	annexB/built-ins/RegExp/RegExp-trailing-escape-BMP.js	strict
+fail	language/literals/regexp/S7.8.5_A1.1_T2.js	sloppy
+fail	language/literals/regexp/S7.8.5_A1.1_T2.js	strict
+fail	language/literals/regexp/S7.8.5_A1.4_T2.js	sloppy
+fail	language/literals/regexp/S7.8.5_A1.4_T2.js	strict
+fail	language/literals/regexp/S7.8.5_A2.1_T2.js	sloppy
+fail	language/literals/regexp/S7.8.5_A2.1_T2.js	strict
+fail	language/literals/regexp/S7.8.5_A2.4_T2.js	sloppy
+fail	language/literals/regexp/S7.8.5_A2.4_T2.js	strict

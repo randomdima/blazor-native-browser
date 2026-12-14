@@ -1,0 +1,158 @@
+# test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
+# engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
+dir	language	7094	7212
+dir	language/arguments-object	90	91
+dir	language/asi	102	102
+dir	language/block-scope	89	94
+dir	language/comments	18	20
+dir	language/computed-property-names	43	43
+dir	language/expressions	3438	3484
+dir	language/function-code	108	108
+dir	language/future-reserved-words	48	48
+dir	language/global-code	36	36
+dir	language/identifier-resolution	7	8
+dir	language/identifiers	267	267
+dir	language/keywords	25	25
+dir	language/line-terminators	41	41
+dir	language/literals	245	250
+dir	language/punctuators	11	11
+dir	language/reserved-words	26	26
+dir	language/rest-parameters	11	11
+dir	language/source-text	1	1
+dir	language/statementList	80	80
+dir	language/statements	2243	2301
+dir	language/types	100	100
+dir	language/white-space	65	65
+feature	(none)	4665	4738
+feature	arrow-function	52	52
+feature	class	2009	2032
+feature	class-fields-private	754	783
+feature	class-fields-public	1315	1330
+feature	class-methods-private	427	427
+feature	class-static-block	61	64
+feature	class-static-fields-private	197	197
+feature	class-static-fields-public	259	259
+feature	class-static-methods-private	218	218
+feature	computed-property-names	277	277
+feature	let	29	29
+feature	new.target	37	47
+feature	super	6	6
+feature	template	1	1
+fail	language/arguments-object/10.5-1gs.js	strict
+fail	language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-class.js	strict
+fail	language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-const.js	strict
+fail	language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-function.js	strict
+fail	language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-let.js	strict
+fail	language/block-scope/syntax/redeclaration/function-declaration-attempt-to-redeclare-with-var-declaration-nested-in-function.js	strict
+fail	language/comments/S7.4_A5.js	strict
+fail	language/comments/S7.4_A6.js	strict
+fail	language/expressions/assignment/destructuring/keyed-destructuring-property-reference-target-evaluation-order.js	strict
+fail	language/expressions/assignment/fn-name-lhs-cover.js	strict
+fail	language/expressions/assignment/target-assignment-inside-function.js	strict
+fail	language/expressions/assignment/target-cover-newtarget.js	strict
+fail	language/expressions/assignment/target-newtarget.js	strict
+fail	language/expressions/assignment/target-super-computed-reference.js	strict
+fail	language/expressions/async-function/early-errors-expression-body-contains-super-call.js	strict
+fail	language/expressions/async-function/early-errors-expression-body-contains-super-property.js	strict
+fail	language/expressions/async-function/early-errors-expression-formals-body-duplicate.js	strict
+fail	language/expressions/await/await-BindingIdentifier-nested.js	strict
+fail	language/expressions/await/early-errors-await-not-simple-assignment-target.js	strict
+fail	language/expressions/await/no-operand.js	strict
+fail	language/expressions/class/constructor-this-tdz-during-initializers.js	strict
+fail	language/expressions/class/elements/arrow-body-direct-eval-err-contains-arguments.js	strict
+fail	language/expressions/class/elements/arrow-body-private-direct-eval-err-contains-arguments.js	strict
+fail	language/expressions/class/elements/syntax/early-errors/grammar-private-environment-on-class-heritage-function-expression.js	strict
+fail	language/expressions/class/elements/syntax/early-errors/invalid-names/field-init-fn-call-expression-bad-reference.js	strict
+fail	language/expressions/class/elements/syntax/early-errors/invalid-names/field-init-fn-call-expression-this.js	strict
+fail	language/expressions/class/elements/syntax/early-errors/invalid-names/field-init-fn-member-expression-bad-reference.js	strict
+fail	language/expressions/class/elements/syntax/early-errors/invalid-names/field-init-fn-member-expression-this.js	strict
+fail	language/expressions/class/elements/syntax/early-errors/invalid-names/method-fn-call-expression-bad-reference.js	strict
+fail	language/expressions/class/elements/syntax/early-errors/invalid-names/method-fn-call-expression-this.js	strict
+fail	language/expressions/class/elements/syntax/early-errors/invalid-names/method-fn-member-expression-bad-reference.js	strict
+fail	language/expressions/class/elements/syntax/early-errors/invalid-names/method-fn-member-expression-this.js	strict
+fail	language/expressions/function/early-errors/invalid-names-call-expression-bad-reference.js	strict
+fail	language/expressions/function/early-errors/invalid-names-call-expression-this.js	strict
+fail	language/expressions/function/early-errors/invalid-names-member-expression-bad-reference.js	strict
+fail	language/expressions/function/early-errors/invalid-names-member-expression-this.js	strict
+fail	language/expressions/function/use-strict-with-non-simple-param.js	strict
+fail	language/expressions/new.target/escaped-new.js	strict
+fail	language/expressions/new.target/escaped-target.js	strict
+fail	language/expressions/postfix-decrement/target-cover-newtarget.js	strict
+fail	language/expressions/postfix-decrement/target-newtarget.js	strict
+fail	language/expressions/postfix-increment/target-cover-newtarget.js	strict
+fail	language/expressions/postfix-increment/target-newtarget.js	strict
+fail	language/expressions/prefix-decrement/target-cover-newtarget.js	strict
+fail	language/expressions/prefix-decrement/target-newtarget.js	strict
+fail	language/expressions/prefix-increment/target-cover-newtarget.js	strict
+fail	language/expressions/prefix-increment/target-newtarget.js	strict
+fail	language/expressions/super/prop-expr-getsuperbase-before-topropertykey-getvalue.js	strict
+fail	language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue-compound-assign.js	strict
+fail	language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue-increment.js	strict
+fail	language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue.js	strict
+fail	language/expressions/super/prop-expr-uninitialized-this-putvalue-compound-assign.js	strict
+fail	language/expressions/super/prop-expr-uninitialized-this-putvalue-increment.js	strict
+fail	language/expressions/super/prop-expr-uninitialized-this-putvalue.js	strict
+fail	language/identifier-resolution/assign-to-global-undefined.js	strict
+fail	language/literals/regexp/S7.8.5_A1.1_T2.js	strict
+fail	language/literals/regexp/S7.8.5_A1.4_T2.js	strict
+fail	language/literals/regexp/S7.8.5_A2.1_T2.js	strict
+fail	language/literals/regexp/S7.8.5_A2.4_T2.js	strict
+fail	language/literals/string/legacy-octal-escape-sequence-prologue-strict.js	strict
+fail	language/statements/async-function/early-errors-declaration-NSPL-with-USD.js	strict
+fail	language/statements/async-function/early-errors-declaration-body-contains-super-call.js	strict
+fail	language/statements/async-function/early-errors-declaration-body-contains-super-property.js	strict
+fail	language/statements/async-function/early-errors-declaration-formals-body-duplicate.js	strict
+fail	language/statements/async-function/let-newline-await-in-async-function.js	strict
+fail	language/statements/break/S12.8_A5_T1.js	strict
+fail	language/statements/break/S12.8_A5_T2.js	strict
+fail	language/statements/break/S12.8_A5_T3.js	strict
+fail	language/statements/break/S12.8_A6.js	strict
+fail	language/statements/class/definition/this-access-restriction.js	strict
+fail	language/statements/class/elements/arrow-body-direct-eval-err-contains-arguments.js	strict
+fail	language/statements/class/elements/arrow-body-private-direct-eval-err-contains-arguments.js	strict
+fail	language/statements/class/elements/privatename-not-valid-earlyerr-script-8.js	strict
+fail	language/statements/class/elements/syntax/early-errors/grammar-private-environment-on-class-heritage-function-expression.js	strict
+fail	language/statements/class/elements/syntax/early-errors/invalid-names/field-init-fn-call-expression-bad-reference.js	strict
+fail	language/statements/class/elements/syntax/early-errors/invalid-names/field-init-fn-call-expression-this.js	strict
+fail	language/statements/class/elements/syntax/early-errors/invalid-names/field-init-fn-member-expression-bad-reference.js	strict
+fail	language/statements/class/elements/syntax/early-errors/invalid-names/field-init-fn-member-expression-this.js	strict
+fail	language/statements/class/elements/syntax/early-errors/invalid-names/method-fn-call-expression-bad-reference.js	strict
+fail	language/statements/class/elements/syntax/early-errors/invalid-names/method-fn-call-expression-this.js	strict
+fail	language/statements/class/elements/syntax/early-errors/invalid-names/method-fn-member-expression-bad-reference.js	strict
+fail	language/statements/class/elements/syntax/early-errors/invalid-names/method-fn-member-expression-this.js	strict
+fail	language/statements/class/static-init-invalid-await.js	strict
+fail	language/statements/class/static-init-invalid-return.js	strict
+fail	language/statements/class/static-init-invalid-yield.js	strict
+fail	language/statements/class/strict-mode/with.js	strict
+fail	language/statements/continue/S12.7_A6.js	strict
+fail	language/statements/for-in/var-arguments-fn-strict-init.js	strict
+fail	language/statements/for-in/var-arguments-fn-strict.js	strict
+fail	language/statements/function/13.0_4-5gs.js	strict
+fail	language/statements/function/early-body-super-call.js	strict
+fail	language/statements/function/early-body-super-prop.js	strict
+fail	language/statements/function/early-errors/invalid-names-call-expression-bad-reference.js	strict
+fail	language/statements/function/early-errors/invalid-names-call-expression-this.js	strict
+fail	language/statements/function/early-errors/invalid-names-member-expression-bad-reference.js	strict
+fail	language/statements/function/early-errors/invalid-names-member-expression-this.js	strict
+fail	language/statements/function/enable-strict-via-outer-script.js	strict
+fail	language/statements/function/invalid-function-body-2.js	strict
+fail	language/statements/function/use-strict-with-non-simple-param.js	strict
+fail	language/statements/let/syntax/let-newline-await-in-normal-function.js	strict
+fail	language/statements/let/syntax/let-newline-yield-in-normal-function.js	strict
+fail	language/statements/switch/S12.11_A2_T1.js	strict
+fail	language/statements/switch/S12.11_A3_T1.js	strict
+fail	language/statements/switch/S12.11_A3_T2.js	strict
+fail	language/statements/switch/S12.11_A3_T4.js	strict
+fail	language/statements/switch/S12.11_A3_T5.js	strict
+fail	language/statements/try/completion-values.js	strict
+fail	language/statements/try/early-catch-function.js	strict
+fail	language/statements/variable/arguments-fn-strict-list-final-init.js	strict
+fail	language/statements/variable/arguments-fn-strict-list-final.js	strict
+fail	language/statements/variable/arguments-fn-strict-list-first-init.js	strict
+fail	language/statements/variable/arguments-fn-strict-list-first.js	strict
+fail	language/statements/variable/arguments-fn-strict-list-middle-init.js	strict
+fail	language/statements/variable/arguments-fn-strict-list-middle.js	strict
+fail	language/statements/variable/arguments-fn-strict-list-repeated.js	strict
+fail	language/statements/variable/arguments-fn-strict-single-init.js	strict
+fail	language/statements/variable/arguments-fn-strict-single.js	strict
+fail	language/statements/with/strict-fn-expr.js	strict

@@ -25,7 +25,11 @@ sealed class CompileEngine : IEngine
     /// </summary>
     static readonly string CacheMode = Environment.GetEnvironmentVariable("BNB_TEST262_CODE_CACHE");
     static readonly MemoryCodeCache CodeCache = CacheMode is "before" or "after" ? new MemoryCodeCache() : null;
-    static readonly CompileOptions Options = new() { Lazy = false, InterruptChecks = true, CodeCache = CodeCache };
+    /// <summary><c>BNB_TEST262_LAZY=1</c> compiles with the lazy pre-parse, as pages are (Tech-Debt J24): its own paths are
+    /// tested, at the cost of early errors inside skipped functions, found only at their first call (J1); such a run has
+    /// baselines of its own.</summary>
+    public static readonly bool LazyParse = Environment.GetEnvironmentVariable("BNB_TEST262_LAZY") == "1";
+    static readonly CompileOptions Options = new() { Lazy = LazyParse, InterruptChecks = true, CodeCache = CodeCache };
 
     static CompileEngine()
     {
@@ -34,7 +38,7 @@ sealed class CompileEngine : IEngine
     }
 
     static CompileOptions TestOptions(string baseUrl = null, string sourceName = null) =>
-        new() { Lazy = false, InterruptChecks = true, BaseUrl = baseUrl, SourceName = sourceName ?? "script", CodeCache = CodeCache };
+        new() { Lazy = LazyParse, InterruptChecks = true, BaseUrl = baseUrl, SourceName = sourceName ?? "script", CodeCache = CodeCache };
 
     public CompileEngine(string suite)
     {

@@ -613,10 +613,18 @@ sealed partial class Analyzer
         var info = NewFunction(node, name, kind);
         info.IsGenerator = f.Generator;
         info.IsAsync = f.Async;
-        if (f.Body is FunctionBody body && body.Strict)
-            info.Strict = true;
         info.Lazy = skeleton?.LazyOf(f);
+        // A skipped body's directive prologue is not in the skeleton: its closures are made before its parse, strict or not.
+        if (f.Body is FunctionBody body && body.Strict || info.Lazy is not null && PreParser.HasUseStrict(unit.Source, info.Lazy.BodyOpen))
+            info.Strict = true;
         info.Code = unit.NewCode(info);
+        if (info.Lazy is not null && parameterExpressions > 0)
+        {
+            // In a parameter list it must see the bindings of that moment, not the body's vars declared after it
+            // (test262's scope-*-paramsbody-var-open): parsed and analysed now.
+            unit.Prepare(info);
+            return info;
+        }
         if (info.Lazy is not null)
         {
             // Its closures exist before its parse: their length is read from the skeleton's parameter list.

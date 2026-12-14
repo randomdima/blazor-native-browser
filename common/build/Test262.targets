@@ -13,9 +13,11 @@
        baseline instead of comparing with it), Test262PromoteAt (the engine tiers' promotion heat, for the gate's tier
        pass: 1 compiles every tier-0 function again optimised at its first call or loop back edge, so promotion runs in
        every test; compared with the same baselines), Test262CodeCache (before or after: the code cache forced on every
-       script, as common/tests/Test262/CompileEngine.cs describes; compared with the same baselines).
+       script, as common/tests/Test262/CompileEngine.cs describes; compared with the same baselines), Test262Lazy (true:
+       compile with the lazy pre-parse, as pages are, against baselines of its own, lazy/ENGINE-SUBSET.tsv: early errors
+       inside skipped functions surface only at their first call, Tech-Debt J1).
 
-       Each run is compared with its baseline, common/tests/test262-baselines/ENGINE-SUBSET.tsv (ENGINE-all.tsv for the
+       Each run is compared with its baseline, common/tests/test262-baselines/eager/ENGINE-SUBSET.tsv (ENGINE-all.tsv for the
        whole suite), and fails when a directory's or feature's pass rate drops (Tech-Debt C1 closed at JS1). A run
        narrowed by Test262Filter is not compared. -->
   <PropertyGroup>
@@ -31,6 +33,9 @@
     <_Test262Compare Condition="'$(Test262Filter)' == ''">true</_Test262Compare>
     <_Test262Accept Condition="'$(Test262Accept)' == 'true'"> --accept</_Test262Accept>
     <_Test262Environment Condition="'$(Test262PromoteAt)' != ''">BNB_JS_TIER0_PROMOTE_AT=$(Test262PromoteAt)</_Test262Environment>
+    <_Test262Environment Condition="'$(Test262Lazy)' == 'true'">$(_Test262Environment);BNB_TEST262_LAZY=1</_Test262Environment>
+    <_Test262BaselineDir>eager/</_Test262BaselineDir>
+    <_Test262BaselineDir Condition="'$(Test262Lazy)' == 'true'">lazy/</_Test262BaselineDir>
     <_Test262Environment Condition="'$(Test262CodeCache)' != ''">$(_Test262Environment);BNB_TEST262_CODE_CACHE=$(Test262CodeCache)</_Test262Environment>
   </PropertyGroup>
 
@@ -68,7 +73,7 @@
         <Arguments Condition="'%(Identity)' != 'all'">--subset &quot;$(_Test262Subsets)%(Identity).txt&quot;</Arguments>
       </_Test262Run>
       <_Test262Run Condition="'$(_Test262Compare)' == 'true'">
-        <Arguments>%(Arguments) --baseline &quot;$(_Test262Baselines)%(Name).tsv&quot;$(_Test262Accept)</Arguments>
+        <Arguments>%(Arguments) --baseline &quot;$(_Test262Baselines)$(_Test262BaselineDir)%(Name).tsv&quot;$(_Test262Accept)</Arguments>
       </_Test262Run>
     </ItemGroup>
     <Exec Command="&quot;$(Dotnet)&quot; build common/tests/Test262 -c $(Configuration) -v:q -nologo" />

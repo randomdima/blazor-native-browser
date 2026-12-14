@@ -138,6 +138,7 @@ sealed partial class Analyzer
         }
         info.Code.Length = FormalLength(f);
         info.HasParameterExpressions = expressions;
+        parameterExpressions++;
         for (int i = 0; i < f.Params.Count; i++)
         {
             var p = f.Params[i];
@@ -147,5 +148,9 @@ sealed partial class Analyzer
             if (target is not Identifier)
                 VisitPattern(target, declaration: true);
         }
+        parameterExpressions--;
     }
+
+    /// <summary>Inside a parameter list's expressions (defaults, computed keys of patterns).</summary>
+    int parameterExpressions;
 }

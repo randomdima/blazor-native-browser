@@ -37,6 +37,24 @@ sealed class CompilationUnit
     /// the script's: the hook replaces Acornima's validation.</summary>
     static readonly ParserOptions ParserOptions = new() { EcmaVersion = EcmaVersion.Latest, OnRegExp = ValidateRegExp };
 
+    /// <summary>A skipped function's own parse: its enclosing classes' private names are not in its text, so the
+    /// analysis checks them (as for eval code).</summary>
+    static readonly ParserOptions LazyParserOptions = new() { EcmaVersion = EcmaVersion.Latest, OnRegExp = ValidateRegExp, CheckPrivateFields = false };
+    Parser lazyParser;
+    Parser LazyParser => lazyParser ??= new Parser(LazyParserOptions);
+
+    FunctionDeclaration ParseDeclaration(string text, bool strict)
+    {
+        try
+        {
+            return LazyParser.ParseScript(text, Options.SourceName, strict).Body is [FunctionDeclaration d] ? d : null;
+        }
+        catch (ParseErrorException)
+        {
+            return null;
+        }
+    }
+
     static RegExpParseResult ValidateRegExp(in RegExpParsingContext context)
     {
         try
@@ -235,7 +253,7 @@ sealed class CompilationUnit
     FunctionInfo AnalyzeModule(out ModuleAnalysis analysis)
     {
         long t0 = Stopwatch.GetTimestamp();
-        var skeleton = PreParser.Build(Source, 0, Source.Length, Options.Lazy ? PreParser.Scan(Source) : []);
+        var skeleton = PreParser.Build(Source, 0, Source.Length, Options.Lazy ? PreParser.ForModule(PreParser.Scan(Source)) : []);
         Statistics.PreParseMs += ScriptCompiler.Elapsed(t0);
         long t1 = Stopwatch.GetTimestamp();
         Acornima.Ast.Module module;
@@ -799,10 +817,15 @@ sealed class CompilationUnit
         var lazy = info.Lazy;
         long t0 = Stopwatch.GetTimestamp();
         var skeleton = PreParser.Build(Source, lazy.Start, lazy.End, lazy.Children);
-        Expression node;
+        IFunction node;
         try
         {
-            node = parser.ParseExpression(skeleton.Text, Options.SourceName, info.Strict);
+            node = (IFunction)LazyParser.ParseExpression(skeleton.Text, Options.SourceName, info.Strict);
+        }
+        catch (ParseErrorException) when (info.IsDeclaration && ParseDeclaration(skeleton.Text, info.Strict) is { } declaration)
+        {
+            // A declaration may be what its expression form may not: a sloppy `function* yield() {}`.
+            node = declaration;
         }
         catch (ParseErrorException e)
         {
@@ -813,7 +836,7 @@ sealed class CompilationUnit
         var saved = currentSkeleton;
         currentSkeleton = skeleton;
         info.Skeleton = skeleton;
-        new Analyzer(this, skeleton).AnalyzeLazy(info, (IFunction)node);
+        new Analyzer(this, skeleton).AnalyzeLazy(info, node);
         LayOutTree(info);
         currentSkeleton = saved;
         Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t1);

@@ -61,7 +61,7 @@ clock.Stop();
 results = results.Where(r => r is not null).ToArray();
 var run = new Run(engineName, commit, results, clock.Elapsed, Environment.ProcessorCount);
 Directory.CreateDirectory(output);
-string runName = subset is null ? engineName : engineName + "-" + Path.GetFileNameWithoutExtension(subsetPath);
+string runName = (subset is null ? engineName : engineName + "-" + Path.GetFileNameWithoutExtension(subsetPath)) + (CompileEngine.LazyParse ? "-lazy" : "");
 string reportPath = Path.Combine(output, runName + ".md");
 File.WriteAllText(reportPath, Report.Markdown(run));
 Console.Write(Report.Summary(run));

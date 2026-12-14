@@ -18,6 +18,9 @@ sealed class LazyFunction
     /// <summary>Names its tokens may assign (before an assignment operator, beside <c>++</c>/<c>--</c>, before
     /// <c>in</c>/<c>of</c>): a function declaration named here is not called directly.</summary>
     public HashSet<string> Assigned = new(StringComparer.Ordinal);
+    /// <summary>Its body holds <c>import.meta</c>, or a lazy child's does: parsed alone (an expression, a script's
+    /// goal) it would not parse, so in a module it is not skipped.</summary>
+    public bool UsesImportMeta;
 
     public int End => BodyClose + 1;
     public override string ToString() => $"lazy [{Start}, {End})";
@@ -102,12 +105,18 @@ static class PreParser
             string punct = t.Kind == TokenKind.Punctuator ? (string)t.Value : null;
             bool isName = t.Kind is TokenKind.Identifier or TokenKind.Keyword;
             var owner = candidate ?? (open.Count > 0 ? open.Peek() : null);
+            // A private name a skipped body uses is captured from its class like any name (the class scope declares `#m`).
+            // (Acornima gives `#m` as an identifier token starting at its `#`.)
+            if (t.Kind == TokenKind.Identifier && source[t.Start] == '#')
+                owner?.Names.Add("#" + (string)t.Value);
             if (t.Kind == TokenKind.Identifier)
             {
                 owner?.Names.Add((string)t.Value);
                 if (prevIsUpdate)
                     owner?.Assigned.Add((string)t.Value);
             }
+            if (punct == "." && prev == "import" && open.Count > 0)
+                open.Peek().UsesImportMeta = true;
             if (prevIdentifier is not null && (punct is not null && IsAssignment(punct) || t.Kind is TokenKind.Keyword or TokenKind.Identifier && (string)t.Value is "in" or "of"))
                 owner?.Assigned.Add(prevIdentifier);
             prevIdentifier = t.Kind == TokenKind.Identifier ? (string)t.Value : null;
@@ -181,6 +190,7 @@ static class PreParser
                 {
                     open.Peek().Names.UnionWith(closed.Names);
                     open.Peek().Assigned.UnionWith(closed.Assigned);
+                    open.Peek().UsesImportMeta |= closed.UsesImportMeta;
                 }
             }
         Next:
@@ -190,6 +200,70 @@ static class PreParser
             prevEnd = t.End;
         }
         return open.Count == 0 && braces.Count == 0 ? top : [];
+    }
+
+    /// <summary>For a module: <paramref name="lazy"/> without the functions that use <c>import.meta</c>, their own lazy
+    /// children skipped in their place.</summary>
+    public static List<LazyFunction> ForModule(List<LazyFunction> lazy)
+    {
+        if (!lazy.Exists(f => f.UsesImportMeta))
+            return lazy;
+        var kept = new List<LazyFunction>();
+        foreach (var f in lazy)
+        {
+            if (f.UsesImportMeta)
+                kept.AddRange(ForModule(f.Children));
+            else
+                kept.Add(f);
+        }
+        return kept;
+    }
+
+    /// <summary>Whether the body opening at <paramref name="bodyOpen"/> starts with a directive prologue holding
+    /// <c>"use strict"</c> (a string literal statement, before any other statement; escapes make it no directive).</summary>
+    public static bool HasUseStrict(string source, int bodyOpen)
+    {
+        int i = SkipTrivia(source, bodyOpen + 1);
+        while (i < source.Length && source[i] is '"' or '\'')
+        {
+            char quote = source[i];
+            int end = i + 1;
+            while (end < source.Length && source[end] != quote && source[end] != '\\' && source[end] != '\n')
+                end++;
+            if (end >= source.Length || source[end] != quote)
+                return false;
+            bool strict = source.AsSpan(i + 1, end - i - 1) is "use strict";
+            int next = SkipTrivia(source, end + 1);
+            bool lineBreak = source.AsSpan(end + 1, next - end - 1).IndexOfAny('\n', '\r') >= 0;
+            if (next < source.Length && source[next] == ';')
+                next = SkipTrivia(source, next + 1);
+            else if (!lineBreak && (next >= source.Length || source[next] != '}'))
+                return false;
+            if (strict)
+                return true;
+            i = next;
+        }
+        return false;
+    }
+
+    static int SkipTrivia(string source, int i)
+    {
+        while (i < source.Length)
+        {
+            if (char.IsWhiteSpace(source[i]))
+                i++;
+            else if (source[i] == '/' && i + 1 < source.Length && source[i + 1] == '/')
+                while (i < source.Length && source[i] != '\n')
+                    i++;
+            else if (source[i] == '/' && i + 1 < source.Length && source[i + 1] == '*')
+            {
+                int close = source.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                i = close < 0 ? source.Length : close + 2;
+            }
+            else
+                break;
+        }
+        return i;
     }
 
     static bool IsAssignment(string punct) => punct is "=" or "+=" or "-=" or "*=" or "/=" or "%=" or "**=" or "<<=" or ">>=" or ">>>="

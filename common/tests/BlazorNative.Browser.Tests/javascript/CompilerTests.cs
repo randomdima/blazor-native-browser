@@ -49,6 +49,12 @@ public class CompilerTests
     [InlineData("[(1234.5).toLocaleString('en-US'), new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(1.005), new Intl.PluralRules('en', { type: 'ordinal' }).select(23), new Date(0).toLocaleDateString('en-US', { timeZone: 'UTC' })].join(' ')", "1,234.5 1 few 1/1/1970")]
     // A skipped function's closures are made before its parse: their length comes from the skeleton's parameters.
     [InlineData("function o() { return function (a, b = 1, c) {}; } [o().length, (function (x, y) {}).length, ((p, ...q) => p).length].join()", "1,2,1")]
+    // Lazy parsing's own paths (Tech-Debt J24): a skipped function in a parameter list sees the bindings of that moment,
+    // a skipped body's "use strict", a sloppy generator declaration named yield, a private name used only in a skipped function.
+    [InlineData("var x = 'o'; var p, b; ((_ = p = function () { return x; }) => { var x = 'i'; b = function () { return x; }; })(); p() + b()", "oi")]
+    [InlineData("function s() { /* c */ 'use strict'; return this; } String(s()) + (function () { return typeof this; })()", "undefinedobject")]
+    [InlineData("function* yield() { yield 3; } yield().next().value", "3")]
+    [InlineData("class C { get #m() { return 'g'; } m() { let self = this; function inner() { return self.#m; } return inner(); } } new C().m()", "g")]
     // A tagged template's object is its site's: the function promoted at its 32nd call (engine tiers) keeps the site.
     [InlineData("var objs = []; function tag(t) { objs.push(t); } function factory() { return function () { tag`a${1}b`; }; } for (var i = 0; i < 40; i++) factory()(); objs.every(o => o === objs[0])", "true")]
     public void Runs(string source, string expected)
