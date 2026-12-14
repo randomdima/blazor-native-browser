@@ -15,6 +15,8 @@ sealed partial class FunctionEmitter
     readonly FunctionInfo info;
     readonly ILGenerator il;
     readonly List<object> constants;
+    /// <summary>How many of <see cref="constants"/> an earlier method of the function made.</summary>
+    readonly int inherited;
     readonly bool strict;
     Statement completionReset;
     LocalBuilder constantsLocal, realmLocal, returnLocal, storeTemp, storeTempNumber;
@@ -27,6 +29,7 @@ sealed partial class FunctionEmitter
     public FunctionEmitter(CompilationUnit unit, FunctionInfo info, bool bodyMode = false, List<object> constants = null)
     {
         this.constants = constants ?? [];
+        inherited = this.constants.Count;
         this.unit = unit;
         this.info = info;
         this.bodyMode = bodyMode;

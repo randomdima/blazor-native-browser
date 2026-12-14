@@ -49,10 +49,77 @@ public class CompilerTests
     [InlineData("[(1234.5).toLocaleString('en-US'), new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(1.005), new Intl.PluralRules('en', { type: 'ordinal' }).select(23), new Date(0).toLocaleDateString('en-US', { timeZone: 'UTC' })].join(' ')", "1,234.5 1 few 1/1/1970")]
     // A skipped function's closures are made before its parse: their length comes from the skeleton's parameters.
     [InlineData("function o() { return function (a, b = 1, c) {}; } [o().length, (function (x, y) {}).length, ((p, ...q) => p).length].join()", "1,2,1")]
+    // A tagged template's object is its site's: the function promoted at its 32nd call (engine tiers) keeps the site.
+    [InlineData("var objs = []; function tag(t) { objs.push(t); } function factory() { return function () { tag`a${1}b`; }; } for (var i = 0; i < 40; i++) factory()(); objs.every(o => o === objs[0])", "true")]
     public void Runs(string source, string expected)
     {
         Assert.Equal(expected, Run(source, lazy: false));
         Assert.Equal(expected, Run(source, lazy: true));
+    }
+
+    /// <summary>A tier-0 function whose first compile emits a hot root (a function with a loop, compiled optimised)
+    /// that calls it back directly: the hot root's promotion of its tier-0 callees must skip the one still being emitted
+    /// (GitHub's load threw ArgumentNullException in <c>Promote</c>, then InvalidProgramException from the batch left
+    /// half promoted).</summary>
+    [Fact]
+    public void HotRootCallingBackIntoTheBatchEmittingIt()
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        var options = new CompileOptions { Lazy = true, Tier0 = true };
+        Assert.Equal("6", Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, """
+            function a(n) { if (n > 0) return n; return b(); }
+            function b() { let s = 0; for (let i = 1; i <= 3; i++) s += a(i); return s; }
+            a(0);
+            """, options)));
+        // Called again, from code compiled later: the batch's methods are valid IL.
+        Assert.Equal("12", Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, "a(0) + b()", options)));
+    }
+
+    /// <summary>The batch around a failed promotion stays usable: GitHub's four InvalidProgramExceptions were tier-0
+    /// methods of a batch emitted while a callee in it had been half promoted (the case above, then the caller called
+    /// again by the next event).</summary>
+    [Fact]
+    public void BatchAroundAHotRootCompilesValidIl()
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        var options = new CompileOptions { Lazy = true, Tier0 = true };
+        ScriptCompiler.Evaluate(realm, """
+            function c(n) { return n > 0 ? n : a(n); }
+            function a(n) { if (n > 0) return n; return b(); }
+            function b() { let s = 0; for (let i = 1; i <= 3; i++) s += a(i); return s; }
+            var first;
+            """, options);
+        try
+        {
+            ScriptCompiler.Evaluate(realm, "first = c(0)", options);
+        }
+        catch (Exception e) when (e is not JsException)
+        {
+        }
+        Assert.Equal("6,6", Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, "[c(0), a(0)].join()", options)));
+    }
+
+    /// <summary>A direct callee whose skipped body has an early error leaves its caller's compile alone: the error is
+    /// thrown when the callee is called. It used to fail the caller's batch, whose optimised methods stayed half
+    /// emitted for later direct calls ("Bad label content in ILGenerator", the InvalidProgramExceptions' kin).</summary>
+    [Fact]
+    public void DirectCalleeWithAnEarlyErrorFailsOnlyWhenCalled()
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        var result = ScriptCompiler.Evaluate(realm, """
+            var r1, r2;
+            function a() { return b(); }
+            function b() { let s = 0; for (let i = 0; i < 3; i++) s += i; if (s < 0) c(); return s; }
+            function c() { let x = 1; let x = 2; }
+            try { globalThis.a(); } catch (e) { r1 = e.name; }
+            function d() { let t = 0; for (let j = 0; j < 2; j++) t += b(); return t; }
+            try { c(); } catch (e) { r2 = e.name; }
+            [r1, globalThis.d(), r2].join();
+            """, new CompileOptions { Lazy = true, Tier0 = true });
+        Assert.Equal(",6,SyntaxError", Conversions.ToDisplayString(result));
     }
 
     [Fact]

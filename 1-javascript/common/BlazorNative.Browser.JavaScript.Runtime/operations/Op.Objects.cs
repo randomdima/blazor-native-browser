@@ -120,7 +120,9 @@ public static partial class Op
 
     /// <summary>A <c>function</c> closure: <c>length</c>, <c>name</c> and its own <c>prototype</c> object.</summary>
     /// <summary>The heat at which a tier-0 function is compiled optimised: 32 calls, or as many loop iterations.</summary>
-    public const int PromoteAt = 1024;
+    /// <remarks>The environment variable <c>BNB_JS_TIER0_PROMOTE_AT</c> sets it: 1 promotes at the first call or back
+    /// edge, which the gate's tier pass over test262 uses (<c>-t:Test262 -p:Test262PromoteAt=1</c>).</remarks>
+    public static readonly int PromoteAt = int.TryParse(Environment.GetEnvironmentVariable("BNB_JS_TIER0_PROMOTE_AT"), out int p) && p > 0 ? p : 1024;
 
     /// <summary>A call's heat: <see cref="PromoteAt"/> / 32, so a function is compiled optimised at its 32nd call (the environment variable <c>BNB_JS_TIER0_CALLHEAT</c> sets it, for measuring).</summary>
     public static readonly int CallHeat = int.TryParse(Environment.GetEnvironmentVariable("BNB_JS_TIER0_CALLHEAT"), out int h) ? h : 32;

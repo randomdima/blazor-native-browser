@@ -10,7 +10,9 @@
        subsets by default, Test262GateSubsets: lists in common/tests/test262-subsets, each run and compared in turn; one
        name, or several separated by semicolons; none for the whole suite), Test262Filter (path prefixes under test/,
        space-separated, e.g. "language/expressions built-ins/Array"), Test262Accept (true: record this run as the
-       baseline instead of comparing with it).
+       baseline instead of comparing with it), Test262PromoteAt (the engine tiers' promotion heat, for the gate's tier
+       pass: 1 compiles every tier-0 function again optimised at its first call or loop back edge, so promotion runs in
+       every test; compared with the same baselines).
 
        Each run is compared with its baseline, common/tests/test262-baselines/ENGINE-SUBSET.tsv (ENGINE-all.tsv for the
        whole suite), and fails when a directory's or feature's pass rate drops (Tech-Debt C1 closed at JS1). A run
@@ -27,6 +29,7 @@
     <_Test262Baselines>$(MSBuildThisFileDirectory)../tests/test262-baselines/</_Test262Baselines>
     <_Test262Compare Condition="'$(Test262Filter)' == ''">true</_Test262Compare>
     <_Test262Accept Condition="'$(Test262Accept)' == 'true'"> --accept</_Test262Accept>
+    <_Test262Environment Condition="'$(Test262PromoteAt)' != ''">BNB_JS_TIER0_PROMOTE_AT=$(Test262PromoteAt)</_Test262Environment>
   </PropertyGroup>
 
   <Target Name="FetchTest262">
@@ -68,6 +71,6 @@
     </ItemGroup>
     <Exec Command="&quot;$(Dotnet)&quot; build common/tests/Test262 -c $(Configuration) -v:q -nologo" />
     <Exec Command="&quot;$(Dotnet)&quot; &quot;$(BuildDir)host/Test262/$(Configuration)/net11.0/Test262.dll&quot; --suite &quot;$(Test262Dir)&quot; --commit $(Test262Commit) --engine $(Test262Engine) --out &quot;$(BuildDir)test262&quot; %(_Test262Run.Arguments) $(Test262Filter)"
-          StandardOutputImportance="high" ContinueOnError="ErrorAndContinue" />
+          EnvironmentVariables="$(_Test262Environment)" StandardOutputImportance="high" ContinueOnError="ErrorAndContinue" />
   </Target>
 </Project>

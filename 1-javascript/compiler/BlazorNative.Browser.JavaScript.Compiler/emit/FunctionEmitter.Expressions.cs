@@ -314,10 +314,26 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Newobj, R.ObjectValue);
     }
 
+    int templateSites;
+
+    /// <summary>The site an earlier method of this function made for the tagged template being emitted, when this one
+    /// starts from its constants (a promotion, a cached method's fallback): the template object is the site's, so a
+    /// new site would give the same source location a second object (test262's
+    /// <c>cache-different-functions-same-site.js</c> under early promotion). Sites are matched by their order of
+    /// emission, which the same function's emissions share.</summary>
+    TemplateSite InheritedTemplateSite()
+    {
+        int wanted = templateSites++;
+        for (int i = 0; i < inherited; i++)
+            if (constants[i] is TemplateSite t && wanted-- == 0)
+                return t;
+        return null;
+    }
+
     void EmitTaggedTemplate(TaggedTemplateExpression tt)
     {
         var quasi = tt.Quasi;
-        var site = new TemplateSite(quasi.Quasis.Select(q => q.Value.Cooked).ToArray(), quasi.Quasis.Select(q => q.Value.Raw).ToArray());
+        var site = InheritedTemplateSite() ?? new TemplateSite(quasi.Quasis.Select(q => q.Value.Cooked).ToArray(), quasi.Quasis.Select(q => q.Value.Raw).ToArray());
         EmitCallee(tt.Tag, out var thisValue);
         il.Emit(OpCodes.Ldloc, thisValue);
         Free(thisValue);
@@ -813,7 +829,9 @@ sealed partial class FunctionEmitter
     {
         if (target.Kind != FunctionKind.Normal || target.IsSuspending || ce.Arguments.Any(a => a is SpreadElement))
             return false;
-        if (target.Tier0 && unit.Promoting && unit.PromotionBudget > 0)
+        // Only a tier-0 method already made: one still being emitted (a hot root's direct call back into the batch
+        // that emits it) has no constants yet, and promoting it would reset the bindings its emission is using.
+        if (target.Tier0 && target.RuntimeMethod is not null && unit.Promoting && unit.PromotionBudget > 0)
         {
             unit.PromotionBudget--;
             unit.Promote(target.Code);
@@ -823,8 +841,8 @@ sealed partial class FunctionEmitter
             if (unit.DirectCallBudget <= 0)
                 return false;
             unit.DirectCallBudget--;
-            if (target.Lazy is not null)
-                unit.Prepare(target);
+            if (target.Lazy is not null && !unit.TryPrepare(target))
+                return false;
             if (target.UsesArgumentArray)
                 return false;
             unit.Emit(target);

@@ -298,12 +298,12 @@ sealed class CompilationUnit
         int signature = info.UsesArgumentArray ? FunctionCode.ArraySignature : info.Parameters.Count;
         info.Code.Signature = signature;
         string name = "js:" + (info.Name.Length == 0 ? "anonymous" : info.Name);
+        started.Add(info);
         if (UsesTier0(info))
         {
             var type = BatchType();
             info.Batch = batch;
             info.Tier0 = true;
-            started.Add(info);
             var method = type.DefineMethod(name + "#" + batchMethods++, MethodAttributes.Public | MethodAttributes.Static, typeof(JsValue), R.ParameterTypes(signature));
             method.SetImplementationFlags(MethodImplAttributes.NoOptimization);
             info.Method = method;
@@ -328,8 +328,10 @@ sealed class CompilationUnit
             PromotionBudget = 64;
         try
         {
-            var emitter = new FunctionEmitter(this, info);
-            emitter.Emit();
+            // Emitting a function again (one whose batch failed): its earlier method may still run, reading the
+            // constants it was made with, so the new ones follow them.
+            bool again = info.Code.Constants is not null;
+            new FunctionEmitter(this, info, constants: again ? [.. info.Code.Constants] : null).Emit();
             int il = MainIl(info).ILOffset;
             Statistics.IlBytes += il;
             if (info.Tier0)
@@ -342,7 +344,7 @@ sealed class CompilationUnit
             }
             if (info.IsSuspending)
             {
-                new FunctionEmitter(this, info, bodyMode: true).Emit();
+                new FunctionEmitter(this, info, bodyMode: true, constants: again && info.Code.BodyConstants is { } bc ? [.. bc] : null).Emit();
                 Statistics.IlBytes += BodyIl(info).ILOffset;
             }
         }
@@ -423,45 +425,66 @@ sealed class CompilationUnit
     {
         lock (gate)
         {
-            if (code.Promoter is null || code.Pending is not FunctionInfo info)
+            if (code.Promoter is null || code.Pending is not FunctionInfo info || code.Constants is null)
                 return;
             code.Promoter = null;
-            long t = Stopwatch.GetTimestamp();
-            foreach (var s in info.AllScopes)
-            {
-                s.EnvironmentLocal = null;
-                foreach (var b in s.Bindings)
-                {
-                    b.Local = null;
-                    b.Argument = -1;
-                }
-            }
-            info.Tier0 = false;
-            info.Batch = 0;
-            info.RuntimeMethod = null;
-            var method = new DynamicMethod("js:" + (info.Name.Length == 0 ? "anonymous" : info.Name), typeof(JsValue), R.ParameterTypes(code.Signature), typeof(CompilationUnit).Module, skipVisibility: true);
-            info.Method = method;
-            depth++;
-            promoting++;
             try
             {
-                if (promoting == 1)
-                {
-                    DirectCallBudget = 32;
-                    PromotionBudget = 64;
-                }
-                new FunctionEmitter(this, info, constants: [.. code.Constants]).Emit();
+                PromoteNow(code, info);
             }
-            finally
+            catch
             {
-                depth--;
-                promoting--;
+                if (depth == 0)
+                    Abandon();
+                throw;
             }
-            promoted.Add(info);
-            Flush();
-            Statistics.Promotions++;
-            Statistics.EmitMs += ScriptCompiler.Elapsed(t);
         }
+    }
+
+    /// <summary>Drops the IL locals an emission gave the function's bindings, before another emission of it.</summary>
+    static void ForgetLocals(FunctionInfo info)
+    {
+        foreach (var s in info.AllScopes)
+        {
+            s.EnvironmentLocal = null;
+            foreach (var b in s.Bindings)
+            {
+                b.Local = null;
+                b.Argument = -1;
+            }
+        }
+    }
+
+    void PromoteNow(FunctionCode code, FunctionInfo info)
+    {
+        started.Add(info);
+        long t = Stopwatch.GetTimestamp();
+        ForgetLocals(info);
+        info.Tier0 = false;
+        info.Batch = 0;
+        info.RuntimeMethod = null;
+        var method = new DynamicMethod("js:" + (info.Name.Length == 0 ? "anonymous" : info.Name), typeof(JsValue), R.ParameterTypes(code.Signature), typeof(CompilationUnit).Module, skipVisibility: true);
+        info.Method = method;
+        depth++;
+        promoting++;
+        try
+        {
+            if (promoting == 1)
+            {
+                DirectCallBudget = 32;
+                PromotionBudget = 64;
+            }
+            new FunctionEmitter(this, info, constants: [.. code.Constants]).Emit();
+        }
+        finally
+        {
+            depth--;
+            promoting--;
+        }
+        promoted.Add(info);
+        Flush();
+        Statistics.Promotions++;
+        Statistics.EmitMs += ScriptCompiler.Elapsed(t);
     }
 
     static readonly CustomAttributeBuilder[] IgnoredAccess =
@@ -493,18 +516,29 @@ sealed class CompilationUnit
         return batchType;
     }
 
-    /// <summary>A batch whose emission failed is dropped whole: its type is never made.</summary>
+    /// <summary>A batch whose emission failed is dropped whole: its type is never made, and no method emitted in it is
+    /// kept, optimised ones included, since a later direct call would name a half-emitted method (GitHub's
+    /// InvalidProgramExceptions). Promotions made in it are dropped too, as they may call those methods directly; their
+    /// functions keep running their earlier delegates.</summary>
     void Abandon()
     {
         foreach (var f in started)
-            if (f.RuntimeMethod is null)
-            {
-                f.Method = null;
-                f.BodyMethod = null;
-                f.Batch = 0;
-                f.Tier0 = false;
+        {
+            ForgetLocals(f);
+            f.Method = null;
+            f.BodyMethod = null;
+            f.Batch = 0;
+            f.Tier0 = false;
+            if (f.Code.Delegate is null)
                 f.Code.Promoter = null;
-            }
+        }
+        foreach (var f in promoted)
+        {
+            f.Method = null;
+            f.Tier0 = false;
+        }
+        promoted.Clear();
+        asyncTypeBuilder = null;
         started.Clear();
         unfinished.Clear();
         batchType = null;
@@ -576,6 +610,20 @@ sealed class CompilationUnit
         return true;
     }
 
+    /// <summary><see cref="Prepare"/> for a direct call's target: false when its body has an early error, which is
+    /// thrown when it is called, not when its caller compiles (and fails the caller's whole batch).</summary>
+    public bool TryPrepare(FunctionInfo info)
+    {
+        try
+        {
+            return Prepare(info);
+        }
+        catch (JsException e) when (e.Kind == ErrorKind.SyntaxError)
+        {
+            return false;
+        }
+    }
+
     /// <summary>The ILGenerator of a suspending function's body method.</summary>
     public static ILGenerator BodyIl(FunctionInfo info) => info.BodyMethod switch
     {
@@ -620,8 +668,8 @@ sealed class CompilationUnit
             made = type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).ToDictionary(m => m.Name);
             batchType = null;
             batch = 0;
-            started.Clear();
         }
+        started.Clear();
         foreach (var f in promoted)
         {
             f.Code.Delegate = ((DynamicMethod)f.Method).CreateDelegate(R.DelegateType(f.Code.Signature));

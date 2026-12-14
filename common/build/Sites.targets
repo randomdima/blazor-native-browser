@@ -1,0 +1,41 @@
+<Project>
+  <!-- Live target sites loaded by the built browser, headless (Browser-Plan.md §6): each page is loaded for SitesSeconds
+       and fails the target when the engine logged an error of its own, a .NET exception reaching the page as
+       "console.error: Uncaught (browser) ..." (a compiler or runtime fault, not the page's script). Needs the network.
+
+       Properties: SitesUrls (semicolon-separated; GitHub's /dotnet/runtime by default), SitesSeconds (25),
+       SitesPromoteAt (the engine tiers' promotion heat, as Test262PromoteAt). -->
+  <PropertyGroup>
+    <SitesUrls Condition="'$(SitesUrls)' == ''">https://github.com/dotnet/runtime</SitesUrls>
+    <SitesSeconds Condition="'$(SitesSeconds)' == ''">25</SitesSeconds>
+    <_SitesApp>$(BuildDir)bin/BlazorNative.Browser.App/$(Configuration)/net11.0/</_SitesApp>
+    <_SitesEnvironment>BLAZOR_NATIVE_PLATFORM=Headless</_SitesEnvironment>
+    <_SitesEnvironment Condition="'$(SitesPromoteAt)' != ''">$(_SitesEnvironment);BNB_JS_TIER0_PROMOTE_AT=$(SitesPromoteAt)</_SitesEnvironment>
+  </PropertyGroup>
+
+  <Target Name="Sites" DependsOnTargets="Build">
+    <ItemGroup>
+      <_SitesUrl Include="$([MSBuild]::Unescape($(SitesUrls)))" />
+    </ItemGroup>
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="_SitesLoad" Properties="Configuration=$(Configuration);_SitesOne=%(_SitesUrl.Identity)" />
+  </Target>
+
+  <Target Name="_SitesLoad">
+    <Exec Command="&quot;$(Dotnet)&quot; browser.dll &quot;--Browser:Url=$(_SitesOne)&quot; --Seconds=$(SitesSeconds)" WorkingDirectory="$(_SitesApp)"
+          Timeout="$([MSBuild]::Add($([MSBuild]::Multiply($(SitesSeconds), 1000)), 120000))"
+          EnvironmentVariables="$(_SitesEnvironment)" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" ItemName="_SitesLine" />
+    </Exec>
+    <ItemGroup>
+      <_SitesShown Include="@(_SitesLine)" Condition="$([System.String]::Copy('%(Identity)').Contains('browser: shown '))" />
+      <_SitesFault Include="@(_SitesLine)" Condition="$([System.String]::Copy('%(Identity)').Contains('Uncaught (browser)'))" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_SitesFaults>@(_SitesFault->Count())</_SitesFaults>
+    </PropertyGroup>
+    <Message Importance="high" Text="  $(_SitesOne): @(_SitesShown->Count()) shown, $(_SitesFaults) engine errors" />
+    <Message Importance="high" Text="    %(_SitesFault.Identity)" Condition="'$(_SitesFaults)' != '0'" />
+    <Error Condition="'@(_SitesShown->Count())' == '0'" Text="$(_SitesOne) was not shown in $(SitesSeconds) s" />
+    <Error Condition="'$(_SitesFaults)' != '0'" Text="$(_SitesOne): $(_SitesFaults) engine errors (Uncaught (browser))" />
+  </Target>
+</Project>
