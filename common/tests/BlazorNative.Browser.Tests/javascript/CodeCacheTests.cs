@@ -87,6 +87,53 @@ public class CodeCacheTests
         Assert.Equal(expected, Run(third, again));
     }
 
+    /// <summary>A function the image lacks, compiled by the fallback, calling directly a cached function that the
+    /// fallback's lazy analysis had not parsed: the call was emitted with no parameters for two arguments, invalid IL
+    /// (Tech-Debt J27: TodoMVC Vue's toggle on its second run).</summary>
+    [Fact]
+    public void FallbackCallsACachedFunctionNotParsedYet()
+    {
+        var cache = new MemoryCodeCache();
+        var options = new CompileOptions { CodeCache = cache, Lazy = true };
+        string source = Padded("""
+            function q(a, b) { var t = a + b; return t * 2; }
+            function caller() { return q(1, 2) + q(3, 4); }
+            var first = q(5, 6);
+            typeof second !== 'undefined' ? globalThis.caller() : first;
+            """);
+        var one = NewRealm(cache);
+        Assert.Equal(22.0, ScriptCompiler.Compile(one, source, options).Run().D);
+        ScriptCompiler.PersistCodeCache(one);
+        var two = NewRealm(cache);
+        two.GlobalObject.FastSet("second", JsValue.True);
+        var cached = ScriptCompiler.Compile(two, source, options);
+        Assert.True(cached.FromCache);
+        Assert.Equal(20.0, cached.Run().D);
+    }
+
+    /// <summary>A cached tier-0 function promoted on the second run, its promotion not recorded: the fallback had not
+    /// parsed it (Tech-Debt J27, the NullReferenceException that followed the first fix on TodoMVC Vue).</summary>
+    [Fact]
+    public void FallbackPromotesACachedFunctionNotParsedYet()
+    {
+        var cache = new MemoryCodeCache();
+        var options = new CompileOptions { CodeCache = cache, Lazy = true, Tier0 = true };
+        string source = Padded("""
+            function hot(x) { var y = x + 1; return y * 2; }
+            var s = 0, n = typeof second !== 'undefined' ? 200 : 3;
+            for (var i = 0; i < n; i++) s += hot(i);
+            s;
+            """);
+        var one = NewRealm(cache);
+        Assert.Equal(12.0, ScriptCompiler.Compile(one, source, options).Run().D);
+        ScriptCompiler.PersistCodeCache(one);
+        var two = NewRealm(cache);
+        two.GlobalObject.FastSet("second", JsValue.True);
+        var cached = ScriptCompiler.Compile(two, source, options);
+        Assert.True(cached.FromCache);
+        Assert.Equal(40200.0, cached.Run().D);
+    }
+
     [Fact]
     public void DamagedImageCompilesAgain()
     {

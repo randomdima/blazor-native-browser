@@ -175,11 +175,16 @@ public sealed class AppTests : IDisposable
     /// Browser-Plan WP5's gate on a framework SPA: TodoMVC's Vue 3 production build (Speedometer's, in
     /// <c>sites/todomvc-vue</c>) served locally and driven headless: three items typed and added by Enter, the second
     /// toggled. Vue needed <c>SVGElement</c>, and its <c>noscript</c> stays hidden (Blazor Native's WE6). The frames are kept
-    /// to be looked at (build/test-results/browser/todomvc-vue-*.png).
+    /// to be looked at (build/test-results/browser/todomvc-vue-*.png). The code cache is on and emptied first: the first
+    /// run records the bundle's images and saves them when the page is left, the second loads them and compiles the
+    /// toggle's handler, which the first never ran, through the cached script's fallback (Tech-Debt J27's case).
     /// </summary>
     [Fact]
     public void TodoMvcVueAddsAndTogglesItems()
     {
+        string codeCache = Path.Combine(Repository, "build", "test-results", "browser", "profile", "code-cache");
+        if (Directory.Exists(codeCache))
+            Directory.Delete(codeCache, recursive: true);
         string site = Path.Combine(Repository, "common", "tests", "BlazorNative.Browser.Tests", "sites", "todomvc-vue");
         foreach (string file in Directory.EnumerateFiles(site))
         {
@@ -203,9 +208,10 @@ public sealed class AppTests : IDisposable
             }, 50);
             """);
         const string add = "wait 3500; click 640,209; type Buy milk; key Enter; wait 300; type Write the bindings; key Enter; wait 300; type Walk the dog; key Enter; wait 800";
-        (string added, _) = Run("todomvc-vue-added", _server["vue/index.html"], add, seconds: 7);
+        (string added, _) = Run("todomvc-vue-added", _server["vue/index.html"], add, seconds: 7, "--Browser:CodeCache=true");
         Assert.Contains("browser: console.log: todo: [ ] Buy milk, [ ] Write the bindings, [ ] Walk the dog | 3 items left", added);
-        (string toggled, _) = Run("todomvc-vue-toggled", _server["vue/index.html"], add + "; click 388,331; wait 800", seconds: 8);
+        Assert.True(Directory.Exists(codeCache) && Directory.EnumerateFiles(codeCache).Any(), "the first run saved no code cache images");
+        (string toggled, _) = Run("todomvc-vue-toggled", _server["vue/index.html"], add + "; click 388,331; wait 800", seconds: 8, "--Browser:CodeCache=true");
         Assert.Contains("browser: console.log: todo: [ ] Buy milk, [x] Write the bindings, [ ] Walk the dog | 2 items left", toggled);
         Assert.DoesNotContain("Uncaught", toggled);
     }

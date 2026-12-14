@@ -512,6 +512,9 @@ sealed class CompilationUnit
             if (code.Promoter is null || code.Pending is not FunctionInfo info || code.Constants is null)
                 return;
             code.Promoter = null;
+            // A cached function promoted by the fallback may not be parsed there yet (J27).
+            if (info.Lazy is not null && !TryPrepare(info))
+                return;
             try
             {
                 PromoteNow(code, info);

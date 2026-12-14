@@ -829,8 +829,10 @@ sealed partial class FunctionEmitter
     {
         if (target.Kind != FunctionKind.Normal || target.IsSuspending || ce.Arguments.Any(a => a is SpreadElement))
             return false;
+        // A cached method is called through its delegate, never emitted again, but its call is still emitted from the
+        // callee's analysis: a function the fallback has not parsed yet has no parameters until it is (J27).
         if (unit.HasCachedMethod(target))
-            return !target.UsesArgumentArray;
+            return (target.Lazy is null || unit.TryPrepare(target)) && !target.UsesArgumentArray;
         // Only a tier-0 method already made: one still being emitted (a hot root's direct call back into the batch
         // that emits it) has no constants yet, and promoting it would reset the bindings its emission is using.
         if (target.Tier0 && target.RuntimeMethod is not null && unit.Promoting && unit.PromotionBudget > 0)
