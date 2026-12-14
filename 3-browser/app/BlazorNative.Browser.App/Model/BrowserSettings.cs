@@ -17,6 +17,31 @@ public sealed class BrowserSettings
 
     /// <summary>Where files the browser does not show are saved (<c>--Browser:Downloads</c>); the user's Downloads folder by default.</summary>
     public string Downloads { get; init; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+
+    /// <summary>
+    /// Where the browser keeps what it caches between runs (<c>--Browser:Profile</c>), the JavaScript code cache in its
+    /// <c>code-cache</c> folder: by default <c>$XDG_CACHE_HOME/blazor-native/browser</c> (<c>~/.cache</c> when unset), on
+    /// Windows <c>%LOCALAPPDATA%\BlazorNative\browser</c>; null where there is no such folder (os.net), the cache then in memory only.
+    /// </summary>
+    public string Profile { get; init; } = DefaultProfile();
+
+    private static string DefaultProfile()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            return local is { Length: > 0 } ? Path.Combine(local, "BlazorNative", "browser") : null;
+        }
+        string cache = Environment.GetEnvironmentVariable("XDG_CACHE_HOME");
+        if (cache is not { Length: > 0 } || !Path.IsPathRooted(cache))
+        {
+            string home = Environment.GetEnvironmentVariable("HOME");
+            if (home is not { Length: > 0 } || !Path.IsPathRooted(home))
+                return null;
+            cache = Path.Combine(home, ".cache");
+        }
+        return Path.Combine(cache, "blazor-native", "browser");
+    }
 }
 
 /// <summary>Told of each navigation's end (the native startup writes it to stdout).</summary>

@@ -159,7 +159,7 @@ public sealed class BrowsingData(BrowserSettings settings)
                     <dt>Home page</dt><dd>{Encode(settings.Home.AbsoluteUri)}</dd>
                     <dt>Downloads folder</dt><dd>{Encode(settings.Downloads)}</dd>
                     </dl>
-                    <p><a href="about:settings?clear">Clear browsing data</a>: cookies, the cache, sites' storage and the history.</p>
+                    <p><a href="about:settings?clear">Clear browsing data</a>: cookies, the cache, compiled scripts, sites' storage and the history.</p>
                     {(query == "?clear" ? "<p>Browsing data cleared.</p>" : "")}
                     """);
             default:

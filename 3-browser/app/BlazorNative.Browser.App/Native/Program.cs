@@ -6,7 +6,7 @@ using BlazorNative.Components;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-// browser [--Browser:Url=URL] [--Browser:Home=URL] [--Browser:Downloads=DIR] [--Browser:Scripts=false] [--Seconds=N]: the browser's native startup
+// browser [--Browser:Url=URL] [--Browser:Home=URL] [--Browser:Downloads=DIR] [--Browser:Profile=DIR] [--Browser:CodeCache=true] [--Browser:Scripts=false] [--Seconds=N]: the browser's native startup
 // (Browser-Plan BR0). It opens URL, else the home page (about:home); --Seconds ends it after N seconds (headless runs).
 BlazorNativeHostBuilder builder = BlazorNativeHostBuilder.CreateDefault(args);
 BrowserStartup.Configure(builder);
@@ -31,8 +31,16 @@ public static class BrowserStartup
             Start = settings.Start,
             Downloads = configuration["Browser:Downloads"] is { Length: > 0 } downloads ? downloads : settings.Downloads,
             TabCycles = configuration.GetValue("Browser:TabCycles", 0),
+            Profile = configuration["Browser:Profile"] is { Length: > 0 } profile ? profile : settings.Profile,
         };
         builder.Services.AddSingleton(settings);
+        // Compiled scripts kept between visits and runs (Browser-Plan B9): with --Browser:CodeCache=true every realm's
+        // compilations in the process use it. Off by default while a cached image can compile invalid IL (Tech-Debt J27).
+        bool cacheCode = configuration.GetValue("Browser:CodeCache", false);
+        var codeCache = new BrowserCodeCache(cacheCode && settings.Profile is { } folder ? Path.Combine(folder, "code-cache") : null);
+        if (cacheCode)
+            BlazorNative.Browser.JavaScript.Compiler.ScriptCompiler.DefaultCodeCache = codeCache;
+        builder.Services.AddSingleton(codeCache);
         builder.Services.AddSingleton(_ => new WebNetwork());
         builder.Services.AddSingleton(services =>
         {
@@ -43,6 +51,7 @@ public static class BrowserStartup
                 network.Cookies.Clear();
                 network.Cache.Clear();
                 BlazorNative.Browser.Web.Dom.StorageAreas.ClearLocal();
+                codeCache.Clear();
             };
             return data;
         });

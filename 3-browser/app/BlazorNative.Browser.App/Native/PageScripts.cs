@@ -106,6 +106,9 @@ public sealed class PageScripts : IPageScripts
         if (_pages.TryGetValue(page.Document, out PageScripting scripting))
         {
             _pages.Remove(page.Document);
+            // The page's compiled scripts saved now, not after the cache's idle delay that a page left early never reaches (B9).
+            if (scripting.Realm is { } realm)
+                BlazorNative.Browser.JavaScript.Compiler.ScriptCompiler.PersistCodeCache(realm);
             scripting.Unload();
             scripting.Dispose();
         }

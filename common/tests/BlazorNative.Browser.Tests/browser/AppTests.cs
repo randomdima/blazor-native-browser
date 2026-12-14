@@ -404,6 +404,7 @@ public sealed class AppTests : IDisposable
         start.ArgumentList.Add($"--Browser:Url={url}");
         start.ArgumentList.Add($"--Seconds={seconds}");
         start.ArgumentList.Add($"--Browser:Downloads={Path.Combine(results, "downloads")}");
+        start.ArgumentList.Add($"--Browser:Profile={Path.Combine(results, "profile")}");
         foreach (string argument in arguments)
             start.ArgumentList.Add(argument);
         start.Environment["BLAZOR_NATIVE_PLATFORM"] = "Headless";
