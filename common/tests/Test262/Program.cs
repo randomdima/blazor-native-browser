@@ -66,6 +66,8 @@ string reportPath = Path.Combine(output, runName + ".md");
 File.WriteAllText(reportPath, Report.Markdown(run));
 Console.Write(Report.Summary(run));
 Console.WriteLine($"report: {Path.GetFullPath(reportPath)}");
+if (Environment.GetEnvironmentVariable("BNB_TEST262_CODE_CACHE") is not null)
+    Console.WriteLine("  scenarios pass with the " + BlazorNative.Browser.JavaScript.Compiler.ScriptCompiler.CodeCacheStatistics);
 if (baselinePath is null)
     return 0;
 if (accept || !File.Exists(baselinePath))

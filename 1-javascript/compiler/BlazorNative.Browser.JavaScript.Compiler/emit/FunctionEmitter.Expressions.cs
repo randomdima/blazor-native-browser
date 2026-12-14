@@ -829,6 +829,8 @@ sealed partial class FunctionEmitter
     {
         if (target.Kind != FunctionKind.Normal || target.IsSuspending || ce.Arguments.Any(a => a is SpreadElement))
             return false;
+        if (unit.HasCachedMethod(target))
+            return !target.UsesArgumentArray;
         // Only a tier-0 method already made: one still being emitted (a hot root's direct call back into the batch
         // that emits it) has no constants yet, and promoting it would reset the bindings its emission is using.
         if (target.Tier0 && target.RuntimeMethod is not null && unit.Promoting && unit.PromotionBudget > 0)

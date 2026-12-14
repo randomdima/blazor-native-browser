@@ -26,7 +26,7 @@ sealed class CompilationUnit
     public readonly Realm Realm;
     public readonly string Source;
     public readonly CompileOptions Options;
-    public readonly CompilerStatistics Statistics = new();
+    public readonly CompilerStatistics Statistics;
     GlobalDeclarations globals;
     readonly Parser parser;
     readonly List<FunctionInfo> unfinished = [];
@@ -51,8 +51,9 @@ sealed class CompilationUnit
         return default;
     }
 
-    public CompilationUnit(Realm realm, string source, CompileOptions options)
+    public CompilationUnit(Realm realm, string source, CompileOptions options, CompilerStatistics statistics = null)
     {
+        Statistics = statistics ?? new();
         Realm = realm;
         Source = source;
         Options = options;
@@ -81,6 +82,26 @@ sealed class CompilationUnit
     public FunctionCode NewCode(FunctionInfo info)
     {
         Statistics.FunctionsSeen++;
+        var range = info.Class?.Node is Node classNode ? classNode : info.Node;
+        int start = 0, end = 0;
+        if (info.Lazy is not null)
+            (start, end) = (info.Lazy.Start, info.Lazy.End);
+        else if (range is not null && info.Skeleton is { } sk)
+            (start, end) = (sk.ToOriginal(range.Start), sk.ToOriginal(range.End));
+        int duplicate = 0;
+        if (Recorder is not null || CachedCodes is not null)
+        {
+            var shared = (start, end, info.Kind, info.Name);
+            keyCounts ??= [];
+            duplicate = keyCounts.GetValueOrDefault(shared);
+            keyCounts[shared] = duplicate + 1;
+            // The cached script's code of this function: the one its cached methods' constants already refer to.
+            if (CachedCodes is not null && CachedCodes.TryGetValue(new FunctionKey(start, end, info.Kind, info.Name, duplicate), out var cached))
+            {
+                cached.Pending = info;
+                return cached;
+            }
+        }
         var code = new FunctionCode
         {
             Name = info.Name,
@@ -91,17 +112,77 @@ sealed class CompilationUnit
             Compiler = Compile,
             Pending = info,
             Source = Source,
+            SourceStart = start,
+            SourceEnd = end,
         };
-        var range = info.Class?.Node is Node classNode ? classNode : info.Node;
-        if (info.Lazy is not null)
-            (code.SourceStart, code.SourceEnd) = (info.Lazy.Start, info.Lazy.End);
-        else if (range is not null && info.Skeleton is { } sk)
-            (code.SourceStart, code.SourceEnd) = (sk.ToOriginal(range.Start), sk.ToOriginal(range.End));
+        if (duplicate > 0)
+            (duplicates ??= new(ReferenceEqualityComparer.Instance))[code] = duplicate;
         return code;
+    }
+
+    // ---- JS9: the code cache
+
+    /// <summary>The image this unit's emission is also recorded into, until saved; null when not caching.</summary>
+    internal CodeRecorder Recorder;
+    /// <summary>For the unit compiling what a cached script's image lacks: the cached codes its analysis takes over.</summary>
+    internal Dictionary<FunctionKey, FunctionCode> CachedCodes;
+    Dictionary<(int, int, FunctionKind, string), int> keyCounts;
+    Dictionary<FunctionCode, int> duplicates;
+
+    /// <summary>A code's rank among the unit's codes of the same range, kind and name (<see cref="FunctionKey"/>).</summary>
+    public int DuplicateOf(FunctionCode code) => duplicates?.GetValueOrDefault(code) ?? 0;
+
+    /// <summary>Whether a call can reach <paramref name="target"/>'s cached method through its delegate: it is the
+    /// image's, not this unit's to emit.</summary>
+    public bool HasCachedMethod(FunctionInfo target) => CachedCodes is not null && target.Method is null && target.Code.Delegate is not null;
+
+    /// <summary>Analyses the cached script again, emitting nothing: its import bindings read the cached record's cells.</summary>
+    public void AnalyzeForCache(ModuleCode module)
+    {
+        if (module is null)
+        {
+            Script = AnalyzeScript();
+            return;
+        }
+        Script = AnalyzeModule(out var analysis);
+        for (int i = 0; i < analysis.Imports.Count; i++)
+            analysis.Imports[i].Binding.ImportCell = module.Imports[i].Cell;
+    }
+
+    public Delegate CompileCode(FunctionCode code) => Compile(code);
+
+    /// <summary>Saves the recorded image to its cache, and stops recording.</summary>
+    internal void Persist()
+    {
+        CodeRecorder recorder;
+        lock (gate)
+        {
+            recorder = Recorder;
+            Recorder = null;
+        }
+        if (recorder?.Root is null)
+            return;
+        CodeCaching.Store(recorder, () =>
+        {
+            lock (gate)
+                return recorder.Save(this);
+        });
     }
 
     /// <summary>Parses the script (its skeleton when lazy), analyses it and emits its top level.</summary>
     public FunctionCode CompileScript()
+    {
+        var info = AnalyzeScript();
+        lock (gate)
+        {
+            DirectCallBudget = 32;
+            EmitBatch(info);
+        }
+        Script = info;
+        return info.Code;
+    }
+
+    FunctionInfo AnalyzeScript()
     {
         long t0 = Stopwatch.GetTimestamp();
         Skeleton skeleton;
@@ -131,17 +212,27 @@ sealed class CompilationUnit
         var info = analyzer.AnalyzeScript(script);
         LayOutTree(info);
         Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t2);
+        return info;
+    }
+
+    /// <summary>Parses the module (its skeleton when lazy), analyses it, emits its top level and lays out its record's code.</summary>
+    public ModuleCode CompileModule()
+    {
+        var info = AnalyzeModule(out var analysis);
+        long t2 = Stopwatch.GetTimestamp();
+        var code = ModuleCodeOf(info, analysis);
+        Referrer = code;
+        Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t2);
         lock (gate)
         {
             DirectCallBudget = 32;
             EmitBatch(info);
         }
         Script = info;
-        return info.Code;
+        return code;
     }
 
-    /// <summary>Parses the module (its skeleton when lazy), analyses it, emits its top level and lays out its record's code.</summary>
-    public ModuleCode CompileModule()
+    FunctionInfo AnalyzeModule(out ModuleAnalysis analysis)
     {
         long t0 = Stopwatch.GetTimestamp();
         var skeleton = PreParser.Build(Source, 0, Source.Length, Options.Lazy ? PreParser.Scan(Source) : []);
@@ -158,22 +249,13 @@ sealed class CompilationUnit
         }
         Statistics.ParseMs += ScriptCompiler.Elapsed(t1);
         long t2 = Stopwatch.GetTimestamp();
-        var analysis = new ModuleAnalysis();
+        analysis = new ModuleAnalysis();
         currentSkeleton = skeleton;
         var info = new Analyzer(this, skeleton).AnalyzeModule(module, analysis);
         info.Module = analysis;
         LayOutTree(info);
-        var code = ModuleCodeOf(info, analysis);
-        Referrer = code;
         Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t2);
-        lock (gate)
-        {
-            DirectCallBudget = 32;
-            Emit(info);
-            Flush();
-        }
-        Script = info;
-        return code;
+        return info;
     }
 
     /// <summary>The module's record code from its analysis, the module scope's bindings now in their slots.</summary>
@@ -320,6 +402,7 @@ sealed class CompilationUnit
         }
         if (info.BodyMethod is MethodBuilder async && info.UsesRuntimeAsync(Options))
             async.SetImplementationFlags(MethodImplAttributes.Async);
+        Recorder?.Define(info);
         // A function with loops starts optimised and is treated as hot: the tier-0 functions it calls directly are
         // promoted and the ones it emits optimised, so its calls to them stay direct (air ran 23% slower through cells).
         bool hotRoot = Options.Tier0 && !info.Tier0 && !info.IsSuspending && info.Kind != FunctionKind.Script && HasLoop(info.Node);
@@ -328,8 +411,8 @@ sealed class CompilationUnit
             PromotionBudget = 64;
         try
         {
-            // Emitting a function again (one whose batch failed): its earlier method may still run, reading the
-            // constants it was made with, so the new ones follow them.
+            // Emitting a function again (a cached one from a fallback's direct call, one whose batch failed): its earlier
+            // method may still run, reading the constants it was made with, so the new ones follow them.
             bool again = info.Code.Constants is not null;
             new FunctionEmitter(this, info, constants: again ? [.. info.Code.Constants] : null).Emit();
             int il = MainIl(info).ILOffset;
@@ -355,6 +438,7 @@ sealed class CompilationUnit
                 promoting--;
         }
         unfinished.Add(info);
+        CodeCaching.LastEmit = Stopwatch.GetTimestamp();
         Statistics.FunctionsCompiled++;
         Statistics.EmitMs += ScriptCompiler.Elapsed(t);
     }
@@ -465,6 +549,7 @@ sealed class CompilationUnit
         info.RuntimeMethod = null;
         var method = new DynamicMethod("js:" + (info.Name.Length == 0 ? "anonymous" : info.Name), typeof(JsValue), R.ParameterTypes(code.Signature), typeof(CompilationUnit).Module, skipVisibility: true);
         info.Method = method;
+        Recorder?.DefinePromoted(info, method);
         depth++;
         promoting++;
         try
@@ -476,6 +561,12 @@ sealed class CompilationUnit
             }
             new FunctionEmitter(this, info, constants: [.. code.Constants]).Emit();
         }
+        catch
+        {
+            // Its image method is half emitted.
+            Recorder = null;
+            throw;
+        }
         finally
         {
             depth--;
@@ -483,11 +574,12 @@ sealed class CompilationUnit
         }
         promoted.Add(info);
         Flush();
+        CodeCaching.LastEmit = Stopwatch.GetTimestamp();
         Statistics.Promotions++;
         Statistics.EmitMs += ScriptCompiler.Elapsed(t);
     }
 
-    static readonly CustomAttributeBuilder[] IgnoredAccess =
+    internal static readonly CustomAttributeBuilder[] IgnoredAccess =
         [.. new[] { typeof(CompilationUnit).Assembly, typeof(JsValue).Assembly }.Select(a =>
             new CustomAttributeBuilder(typeof(System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute).GetConstructor([typeof(string)]), [a.GetName().Name]))];
 
@@ -541,6 +633,8 @@ sealed class CompilationUnit
         asyncTypeBuilder = null;
         started.Clear();
         unfinished.Clear();
+        // Its image methods are half emitted.
+        Recorder = null;
         batchType = null;
         batch = 0;
         depth = 0;

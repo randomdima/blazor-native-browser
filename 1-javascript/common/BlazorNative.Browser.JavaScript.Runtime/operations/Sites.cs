@@ -118,8 +118,14 @@ public sealed class GlobalSite
 public sealed class AllocationSite
 {
     public readonly Shape Root;
+    /// <summary>The literal's property count the site was made for (what a code cache rebuilds it from).</summary>
+    public readonly int Properties;
 
-    public AllocationSite(Realm realm, int properties) => Root = Shape.Root(realm.ObjectPrototype, PresetObjects.CapacityFor(properties));
+    public AllocationSite(Realm realm, int properties)
+    {
+        Properties = properties;
+        Root = Shape.Root(realm.ObjectPrototype, PresetObjects.CapacityFor(properties));
+    }
 }
 
 /// <summary>A tagged template's call site: its template object, made once per realm (GetTemplateObject).</summary>

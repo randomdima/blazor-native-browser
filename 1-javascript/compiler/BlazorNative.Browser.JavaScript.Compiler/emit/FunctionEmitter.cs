@@ -34,7 +34,8 @@ sealed partial class FunctionEmitter
         this.info = info;
         this.bodyMode = bodyMode;
         runtimeAsync = bodyMode && info.UsesRuntimeAsync(unit.Options);
-        il = bodyMode ? CompilationUnit.BodyIl(info) : CompilationUnit.MainIl(info);
+        var live = bodyMode ? CompilationUnit.BodyIl(info) : CompilationUnit.MainIl(info);
+        il = unit.Recorder?.Tee(info, bodyMode ? info.BodyMethod : info.Method, live) ?? live;
         strict = info.Strict;
     }
 

@@ -16,7 +16,25 @@ sealed class CompileEngine : IEngine
     const int TimeoutMs = 10_000;
     readonly string harnessDirectory, testDirectory;
     readonly ConcurrentDictionary<string, string> harness = new();
-    static readonly CompileOptions Options = new() { Lazy = false, InterruptChecks = true };
+
+    /// <summary>
+    /// <c>BNB_TEST262_CODE_CACHE</c> forces the code cache (Browser-Plan JS9) on every script and module: <c>before</c>
+    /// saves each one's image right after its compilation and runs the scenario from it (most functions then compiled
+    /// by the cached script's fallback), <c>after</c> runs the scenario, saves the images and runs it again in a new
+    /// realm from them; the second run's outcome counts.
+    /// </summary>
+    static readonly string CacheMode = Environment.GetEnvironmentVariable("BNB_TEST262_CODE_CACHE");
+    static readonly MemoryCodeCache CodeCache = CacheMode is "before" or "after" ? new MemoryCodeCache() : null;
+    static readonly CompileOptions Options = new() { Lazy = false, InterruptChecks = true, CodeCache = CodeCache };
+
+    static CompileEngine()
+    {
+        if (CodeCache is not null)
+            ScriptCompiler.CodeCacheMinChars = 0;
+    }
+
+    static CompileOptions TestOptions(string baseUrl = null, string sourceName = null) =>
+        new() { Lazy = false, InterruptChecks = true, BaseUrl = baseUrl, SourceName = sourceName ?? "script", CodeCache = CodeCache };
 
     public CompileEngine(string suite)
     {
@@ -28,12 +46,24 @@ sealed class CompileEngine : IEngine
 
     public Outcome Run(TestFile test, Scenario scenario)
     {
+        if (CacheMode == "after")
+        {
+            var (first, firstRealm) = RunOnce(test, scenario);
+            ScriptCompiler.PersistCodeCache(firstRealm);
+            if (!first.Passed)
+                return first;
+        }
+        return RunOnce(test, scenario).Outcome;
+    }
+
+    (Outcome Outcome, Realm Realm) RunOnce(TestFile test, Scenario scenario)
+    {
         var host = new Host();
         var realm = NewRealm(host);
         ScriptCompiler.Deadline = Environment.TickCount64 + TimeoutMs;
         try
         {
-            return Run(test, scenario, realm, host);
+            return (Run(test, scenario, realm, host), realm);
         }
         finally
         {
@@ -51,6 +81,8 @@ sealed class CompileEngine : IEngine
                 IEnumerable<string> asyncHarness = isAsync ? ["doneprintHandle.js"] : [];
                 foreach (string include in (IEnumerable<string>)["assert.js", "sta.js", .. asyncHarness, .. test.Includes])
                     ScriptCompiler.Evaluate(realm, Harness(include), Options);
+                if (CacheMode == "before")
+                    ScriptCompiler.PersistCodeCache(realm);
             }
         }
         catch (Exception e)
@@ -64,7 +96,13 @@ sealed class CompileEngine : IEngine
         CompiledScript script;
         try
         {
-            script = ScriptCompiler.Compile(realm, test.SourceFor(scenario), new CompileOptions { Lazy = false, InterruptChecks = true, BaseUrl = path });
+            string source = test.SourceFor(scenario);
+            script = ScriptCompiler.Compile(realm, source, TestOptions(baseUrl: path));
+            if (CacheMode == "before")
+            {
+                ScriptCompiler.PersistCodeCache(realm);
+                script = ScriptCompiler.Compile(realm, source, TestOptions(baseUrl: path));
+            }
         }
         catch (JsException e) when (e.Kind == ErrorKind.SyntaxError && e.IsPending)
         {
@@ -104,7 +142,12 @@ sealed class CompileEngine : IEngine
         ModuleRecord module;
         try
         {
-            module = ScriptCompiler.CompileModule(realm, path, test.Source, new CompileOptions { Lazy = false, InterruptChecks = true, SourceName = path });
+            module = ScriptCompiler.CompileModule(realm, path, test.Source, TestOptions(sourceName: path));
+            if (CacheMode == "before")
+            {
+                ScriptCompiler.PersistCodeCache(realm);
+                module = ScriptCompiler.CompileModule(realm, path, test.Source, TestOptions(sourceName: path));
+            }
         }
         catch (JsException e) when (e.Kind == ErrorKind.SyntaxError && e.IsPending)
         {

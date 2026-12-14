@@ -1,0 +1,196 @@
+using BlazorNative.Browser.JavaScript;
+using BlazorNative.Browser.JavaScript.Compiler;
+
+namespace BlazorNative.Browser.Tests.JavaScript;
+
+/// <summary>The code cache (Browser-Plan JS9): a script compiled, its image saved and loaded into a fresh realm, run there
+/// with the same results, whether the image holds every function that ran or only the top level.</summary>
+public class CodeCacheTests
+{
+    /// <summary>Past <see cref="ScriptCompiler.CodeCacheMinChars"/>, so the cache takes the source.</summary>
+    static string Padded(string source) => "/*" + new string('-', ScriptCompiler.CodeCacheMinChars) + "*/\n" + source;
+
+    const string Program = """
+        var log = [];
+        function fib(n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); }
+        function makeCounter() { let c = 0; return { inc: () => ++c, get value() { return c; } }; }
+        class Point {
+            #x;
+            constructor(x, y) { this.#x = x; this.y = y; }
+            get x() { return this.#x; }
+            static origin() { return new Point(0, 0); }
+            norm() { return Math.hypot(this.#x, this.y); }
+        }
+        class Point3 extends Point { z = 3; static count = 1; static { Point3.count++; } }
+        function* range(n) { for (let i = 0; i < n; i++) yield i; }
+        async function later(v) { await null; log.push(v); return v * 2; }
+        function tag(strings, ...values) { return strings.raw.join('|') + values.join(','); }
+        function sum(arr) { let s = 0; for (const x of arr) s += x; return s; }
+        function lazyOuter(a) { function inner(b) { return function deepest(c) { return a + b + c; }; } return inner(a * 2); }
+        function loop() { let s = 0; for (let i = 0; i < 2000; i++) s += helper(i); return s; }
+        function helper(i) { return i % 7; }
+        function withArgs() { return arguments.length + [...arguments].join(''); }
+        function evalUser(x) { return eval('x + 1'); }
+        function run(k) {
+            const c = makeCounter();
+            for (let i = 0; i < 50; i++) c.inc();
+            later(k);
+            return [fib(12), c.value, new Point3(3, 4).norm(), Point3.count, Point.origin().x, new Point3(1, 1).z, [...range(5)].join(''),
+                tag`a${1}b${2}c`, sum([1, 2, 3]), lazyOuter(1)(10), loop(), /a(b+)c/.exec('xabbbc')[1], String(10n ** 20n),
+                JSON.stringify({ a: 1, b: [2] }), withArgs(1, 2, 3), evalUser(k)].join(';');
+        }
+        var r = '';
+        for (let k = 0; k < 40; k++) r = run(k);
+        r;
+        """;
+
+    static Realm NewRealm(ICodeCache cache)
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm, new CompileOptions { CodeCache = cache });
+        return realm;
+    }
+
+    static string Run(Realm realm, CompiledScript script)
+    {
+        var result = script.Run().ToString();
+        ((MicrotaskQueue)realm.Jobs).RunJobs();
+        return result + "|" + ScriptCompiler.Evaluate(realm, "log.join(',')", new CompileOptions { CodeCache = null });
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ScriptRunsTheSameFromItsImage(bool persistAfterRunning)
+    {
+        var cache = new MemoryCodeCache();
+        var options = new CompileOptions { CodeCache = cache };
+        string source = Padded(Program);
+        var first = NewRealm(cache);
+        var compiled = ScriptCompiler.Compile(first, source, options);
+        Assert.False(compiled.FromCache);
+        string expected = null;
+        if (persistAfterRunning)
+            expected = Run(first, compiled);
+        ScriptCompiler.PersistCodeCache(first);
+        expected ??= Run(first, compiled);
+
+        var second = NewRealm(cache);
+        var cached = ScriptCompiler.Compile(second, source, options);
+        Assert.True(cached.FromCache);
+        Assert.Equal(expected, Run(second, cached));
+
+        // A third realm shares the loaded image with the second.
+        var third = NewRealm(cache);
+        var again = ScriptCompiler.Compile(third, source, options);
+        Assert.True(again.FromCache);
+        Assert.Equal(expected, Run(third, again));
+    }
+
+    [Fact]
+    public void DamagedImageCompilesAgain()
+    {
+        var cache = new MemoryCodeCache();
+        var options = new CompileOptions { CodeCache = cache };
+        string source = Padded("function f(x) { return x * 3; } f(14);");
+        var first = NewRealm(cache);
+        Assert.Equal(42.0, ScriptCompiler.Compile(first, source, options).Run().D);
+        ScriptCompiler.PersistCodeCache(first);
+        string key = Assert.Single(KeysOf(cache));
+        var data = cache.Load(key);
+        cache.Store(key, data[..(data.Length / 2)]);
+        var second = NewRealm(cache);
+        var script = ScriptCompiler.Compile(second, source, options);
+        Assert.False(script.FromCache);
+        Assert.Equal(42.0, script.Run().D);
+    }
+
+    static IEnumerable<string> KeysOf(MemoryCodeCache cache)
+    {
+        var field = typeof(MemoryCodeCache).GetField("entries", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        return ((Dictionary<string, LinkedListNode<(string, byte[])>>)field.GetValue(cache)).Keys.ToList();
+    }
+
+    sealed class MemoryLoader(Dictionary<string, string> files) : IModuleLoader
+    {
+        public string Resolve(string specifier, string referrerUrl) => specifier.TrimStart('.', '/');
+
+        public void Fetch(string url, ModuleType type, Action<string> loaded, Action<JsValue> failed) => loaded(files[url]);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ModuleRunsTheSameFromItsImage(bool persistAfterRunning)
+    {
+        var files = new Dictionary<string, string>
+        {
+            ["main.js"] = Padded("""
+                import { count, increment } from './counter.js';
+                import * as ns from './counter.js';
+                export function twice() { increment(); increment(); return count; }
+                export const meta = typeof import.meta.url;
+                let total = 0;
+                for (let i = 0; i < 40; i++) total += twice();
+                export default total + ns.count;
+                """),
+            ["counter.js"] = Padded("""
+                export let count = 0;
+                export function increment() { count++; }
+                """),
+        };
+        var cache = new MemoryCodeCache();
+        string Load(bool persist)
+        {
+            var realm = new Realm { ModuleLoader = new MemoryLoader(files) };
+            ScriptCompiler.Install(realm, new CompileOptions { CodeCache = cache });
+            var promise = (PromiseObject)ScriptCompiler.ImportModule(realm, "main.js").O;
+            ((MicrotaskQueue)realm.Jobs).RunJobs();
+            Assert.Equal(PromiseState.Fulfilled, promise.State);
+            var ns = (JsObject)promise.Result.O;
+            string result = $"{ns.Get("default")};{ns.Get("meta")};{((JsFunction)ns.Get("twice").O).Call(JsValue.Undefined, [])}";
+            if (persist)
+                ScriptCompiler.PersistCodeCache(realm);
+            return result;
+        }
+        string expected;
+        if (persistAfterRunning)
+            expected = Load(persist: true);
+        else
+        {
+            // Saved with only the top levels compiled.
+            var realm = new Realm { ModuleLoader = new MemoryLoader(files) };
+            foreach (var (url, text) in files)
+                ScriptCompiler.CompileModule(realm, url, text, new CompileOptions { CodeCache = cache, SourceName = url });
+            ScriptCompiler.PersistCodeCache(realm);
+            expected = Load(persist: false);
+        }
+        int hits = ScriptCompiler.CodeCacheStatistics.Hits;
+        Assert.Equal(expected, Load(persist: false));
+        Assert.True(ScriptCompiler.CodeCacheStatistics.Hits >= hits + 2);
+    }
+
+    [Fact]
+    public void DiskCacheKeepsItsBound()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "bnb-code-cache-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var disk = new DiskCodeCache(directory, maxBytes: 3000);
+            for (int i = 0; i < 5; i++)
+                disk.Store("k" + i, new byte[1000]);
+            Assert.True(Directory.GetFiles(directory).Sum(f => new FileInfo(f).Length) <= 3000);
+            Assert.NotNull(disk.Load("k4"));
+            Assert.Null(disk.Load("k0"));
+            var memory = new MemoryCodeCache(disk, maxBytes: 1500);
+            memory.Store("a", new byte[1000]);
+            memory.Store("b", new byte[1000]);
+            Assert.True(memory.Bytes <= 1500);
+            Assert.NotNull(memory.Load("a"));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+}

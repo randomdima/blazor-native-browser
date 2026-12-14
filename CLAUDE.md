@@ -30,6 +30,7 @@ The project-wide docs sit at the root (Browser-Plan §4.5); a doc about one laye
   - the web platform's scripting or DOM bindings (`2-web/scripting`, `2-web/common`) or the WPT runner changed: `-t:Wpt` too. It fails when a subtest that passed in a subset's stored baseline (`common/tests/Wpt/baselines/`) does not; a run that only gains is recorded with `-p:WptAccept=true` in the same commit;
   - the compiler, the runtime or the test262 runner changed: `-t:Test262` too. It fails when a directory's or feature's pass rate drops below the stored baseline (`common/tests/test262-baselines/`); a run that only improves is recorded with `-p:Test262Accept=true` in the same commit;
   - the compiler or the runtime changed: also `-t:Test262 -p:Test262PromoteAt=1` (the engine tiers promoting at every first call, against the same baselines) and `-t:Sites` (GitHub loaded headless, failing on any engine error the page logs as `Uncaught (browser)`; it needs the network);
+  - the code cache changed (`1-javascript/compiler/…/cache/`): also `-t:Test262 -p:Test262CodeCache=before` and `=after` (every script and module through the cache, against the same baselines);
   - a change meant to make the engine faster: `-t:Bench`, its numbers against Node in the commit body (Engineering-Notes, "Benchmarks": the machine is shared, so compare within one session).
 
   Conformance only moves forward: a stage's test262 and web-platform-tests pass rates are reported per feature and never allowed to drop (Browser-Plan §6).

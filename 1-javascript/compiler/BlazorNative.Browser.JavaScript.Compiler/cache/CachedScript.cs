@@ -1,0 +1,137 @@
+namespace BlazorNative.Browser.JavaScript.Compiler;
+
+/// <summary>
+/// A script loaded from the code cache (JS9): its functions' codes rebuilt from the table, the ones the image holds bound
+/// to its methods. They start as they started when recorded (a tier-0 method where there was one) and promote to the
+/// image's optimised method, or else through a compilation unit analysing the script only when first needed: for a
+/// function the image does not hold, or a promotion it did not record.
+/// </summary>
+sealed class CachedScript
+{
+    readonly Realm realm;
+    readonly string source;
+    readonly CompileOptions options;
+    readonly CodeImage image;
+    readonly ModuleCode referrer;
+    readonly Dictionary<FunctionKey, FunctionCode> codes = [];
+    readonly Dictionary<FunctionCode, CodeTable.Function> functions = new(ReferenceEqualityComparer.Instance);
+    readonly Lock gate = new();
+    CompilationUnit fallback;
+
+    public readonly CompilerStatistics Statistics = new();
+    /// <summary>The script's top-level code, or the module's record code.</summary>
+    public readonly object Root;
+
+    CachedScript(Realm realm, string source, CompileOptions options, CodeImage image, byte[] table)
+    {
+        this.realm = realm;
+        this.source = source;
+        this.options = options;
+        this.image = image;
+        var scriptReferrer = new ModuleCode { BaseUrl = options.BaseUrl };
+        var reader = new CodeTable.Reader(table, realm, source, scriptReferrer);
+        Root = reader.Read();
+        referrer = Root as ModuleCode ?? scriptReferrer;
+        foreach (var f in reader.Functions)
+            Bind(f);
+        Statistics.SourceChars = source.Length;
+    }
+
+    public static CachedScript Load(Realm realm, string source, CompileOptions options, byte[] data)
+    {
+        var (table, image) = CodeImage.Open(data);
+        return new CachedScript(realm, source, options, image, table);
+    }
+
+    void Bind(CodeTable.Function f)
+    {
+        var code = f.Code;
+        codes[new FunctionKey(code.SourceStart, code.SourceEnd, code.Kind, code.Name, f.Duplicate)] = code;
+        functions[code] = f;
+        code.Compiler = CompileFallback;
+        if (!f.Kept)
+            return;
+        // Delegates now, not at first calls: a cell call reads the callee's delegate without compiling it.
+        code.Delegate = image.Method(f.Tier0 >= 0 ? f.Tier0 : f.Optimized).CreateDelegate(R.DelegateType(code.Signature));
+        if (f.Body >= 0)
+            code.Body = image.Method(f.Body).CreateDelegate(typeof(CodeBody));
+        if (f.Tier0 >= 0 && f.Optimized >= 0)
+            code.Promoter = PromoteCached;
+        else if (f.Tier0 >= 0 && f.Promotable)
+            code.Promoter = PromoteFallback;
+    }
+
+    void PromoteCached(FunctionCode code)
+    {
+        code.Promoter = null;
+        code.Delegate = image.Method(functions[code].Optimized).CreateDelegate(R.DelegateType(code.Signature));
+    }
+
+    void PromoteFallback(FunctionCode code)
+    {
+        var unit = Prepare(code);
+        Interlocked.Increment(ref ScriptCompiler.CodeCacheStatistics.Fallbacks);
+        unit.Promote(code);
+    }
+
+    Delegate CompileFallback(FunctionCode code)
+    {
+        var unit = Prepare(code);
+        Interlocked.Increment(ref ScriptCompiler.CodeCacheStatistics.Fallbacks);
+        return unit.CompileCode(code);
+    }
+
+    /// <summary>The unit that compiles what the image does not hold, with <paramref name="code"/>'s function analysed:
+    /// the script analysed once, then the lazily parsed functions around it, outermost first.</summary>
+    CompilationUnit Prepare(FunctionCode code)
+    {
+        lock (gate)
+        {
+            if (fallback is null)
+            {
+                var unit = new CompilationUnit(realm, source, options, Statistics) { CachedCodes = codes, Referrer = referrer };
+                unit.AnalyzeForCache(Root as ModuleCode);
+                fallback = unit;
+            }
+            while (code.Pending is not FunctionInfo)
+            {
+                var outer = Enclosing(fallback.Script, code) ?? throw new InvalidOperationException($"code cache: no function encloses {code.Name} at {code.SourceStart}");
+                fallback.Prepare(outer);
+            }
+            return fallback;
+        }
+    }
+
+    /// <summary>The innermost function not parsed yet whose source holds <paramref name="code"/>'s.</summary>
+    static FunctionInfo Enclosing(FunctionInfo info, FunctionCode code)
+    {
+        foreach (var child in Nested(info))
+        {
+            var c = child.Code;
+            if (c.SourceStart > code.SourceStart || c.SourceEnd < code.SourceEnd || c == code)
+                continue;
+            if (child.Lazy is not null)
+                return child;
+            if (Enclosing(child, code) is { } inner)
+                return inner;
+        }
+        return null;
+    }
+
+    static IEnumerable<FunctionInfo> Nested(FunctionInfo info)
+    {
+        foreach (var child in info.Children)
+            yield return child;
+        if (info.Class is { } c && info.IsClassConstructor)
+        {
+            if (c.InstanceInitializer is { } ii)
+                yield return ii;
+            foreach (var s in c.StaticInitializers)
+                yield return s;
+        }
+    }
+}
+
+/// <summary>What finds a function of a cached script again in its later analysis: its source range, kind and name, and
+/// its rank among functions with all of those (a class's initializers share the class's range).</summary>
+readonly record struct FunctionKey(int Start, int End, FunctionKind Kind, string Name, int Duplicate);

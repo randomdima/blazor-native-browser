@@ -12,7 +12,8 @@
        space-separated, e.g. "language/expressions built-ins/Array"), Test262Accept (true: record this run as the
        baseline instead of comparing with it), Test262PromoteAt (the engine tiers' promotion heat, for the gate's tier
        pass: 1 compiles every tier-0 function again optimised at its first call or loop back edge, so promotion runs in
-       every test; compared with the same baselines).
+       every test; compared with the same baselines), Test262CodeCache (before or after: the code cache forced on every
+       script, as common/tests/Test262/CompileEngine.cs describes; compared with the same baselines).
 
        Each run is compared with its baseline, common/tests/test262-baselines/ENGINE-SUBSET.tsv (ENGINE-all.tsv for the
        whole suite), and fails when a directory's or feature's pass rate drops (Tech-Debt C1 closed at JS1). A run
@@ -30,6 +31,7 @@
     <_Test262Compare Condition="'$(Test262Filter)' == ''">true</_Test262Compare>
     <_Test262Accept Condition="'$(Test262Accept)' == 'true'"> --accept</_Test262Accept>
     <_Test262Environment Condition="'$(Test262PromoteAt)' != ''">BNB_JS_TIER0_PROMOTE_AT=$(Test262PromoteAt)</_Test262Environment>
+    <_Test262Environment Condition="'$(Test262CodeCache)' != ''">$(_Test262Environment);BNB_TEST262_CODE_CACHE=$(Test262CodeCache)</_Test262Environment>
   </PropertyGroup>
 
   <Target Name="FetchTest262">

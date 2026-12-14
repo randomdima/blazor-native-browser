@@ -18,7 +18,8 @@ From JS1: strict-mode ES5 with `let`/`const`, arrows, template literals and clas
 | `common/…Runtime/realm/` | the realm and its intrinsics, the job queue, modules (records, the host's `IModuleLoader`, namespaces) |
 | `common/…Runtime/builtins/` | the ECMAScript built-ins by area: `core/` (Object, Function, Symbol, Error, Reflect, Proxy, the globals), `indexed/` (Array; the typed arrays, their ArrayBuffer and SharedArrayBuffer, DataView, Atomics), `text/` (String, JSON, RegExp, Intl), `numbers/` (Number, BigInt, Math, Date), `collections/` (Map, Set, WeakMap, WeakSet), `control/` (iterators; from JS3 generators, Promise, async) |
 | `common/…RegExp/` | `pattern/` (the pattern parser, the validator of every pattern: the tree, its sets final), `emit/` (the tree as a .NET pattern), `matching/` (`RegExpProgram`: the shared, tiered matcher; exact case-insensitive backreferences), `unicode/` (the generated tables, loaded at first use) |
-| `compiler/…Compiler/api/` | `ScriptCompiler` (compile, evaluate, install on a realm), a script's compilation unit |
+| `compiler/…Compiler/api/` | `ScriptCompiler` (compile, evaluate, install on a realm), a script's compilation unit, the code cache's seam (`ICodeCache` and the engine's memory and disk caches) |
 | `compiler/…Compiler/parsing/` | the lazy pre-parse over Acornima's tokenizer, skeletons |
 | `compiler/…Compiler/analysis/` | scopes and bindings, captures, TDZ, the numeric-local inference |
-| `compiler/…Compiler/emit/` | IL emission, one `DynamicMethod` per function |
+| `compiler/…Compiler/emit/` | IL emission, one `DynamicMethod` per function (a tier-0 method first) |
+| `compiler/…Compiler/cache/` | the code cache (Browser-Plan JS9): recording a script's image as it compiles, its constants' table, loading it on a repeat visit and the fallback for what it lacks |

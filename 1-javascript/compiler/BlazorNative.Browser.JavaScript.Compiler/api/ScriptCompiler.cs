@@ -33,6 +33,9 @@ public sealed class CompileOptions
     public bool IsEval { get; init; }
     /// <summary>Strict eval code: parsed as strict code, its top-level declarations its own, not the global object's.</summary>
     public bool StrictEval { get; init; }
+    /// <summary>Where compiled scripts and modules are kept for a repeat visit (JS9); null compiles every time. Eval code
+    /// and sources under <see cref="ScriptCompiler.CodeCacheMinChars"/> are never cached.</summary>
+    public ICodeCache CodeCache { get; init; } = ScriptCompiler.DefaultCodeCache;
 }
 
 /// <summary>What one script's compilation cost, the compiler's own work only (the JIT's is not in it).</summary>
@@ -81,6 +84,9 @@ public sealed class CompiledScript
     readonly Realm realm;
     readonly FunctionCode code;
 
+    /// <summary>Loaded from the code cache rather than compiled.</summary>
+    public bool FromCache { get; init; }
+
     internal CompiledScript(Realm realm, FunctionCode code, CompilerStatistics statistics)
     {
         this.realm = realm;
@@ -126,10 +132,38 @@ public static class ScriptCompiler
     public static CompiledScript Compile(Realm realm, string source, CompileOptions options = null)
     {
         options ??= new CompileOptions();
+        if (CodeCaching.TryLoad(realm, source, options, module: false, out string key) is { } cached)
+            return new CompiledScript(realm, (FunctionCode)cached.Root, cached.Statistics) { FromCache = true };
         var unit = new CompilationUnit(realm, source, options);
+        CodeCaching.Record(unit, key);
         var code = unit.CompileScript();
+        if (unit.Recorder is { } recorder)
+            recorder.Root = code;
         return new CompiledScript(realm, code, unit.Statistics);
     }
+
+    /// <summary>The cache <see cref="CompileOptions.CodeCache"/> starts with: from the environment variable
+    /// <c>BNB_JS_CODE_CACHE</c>, <c>memory</c> for memory only or a directory for files behind memory; none when unset.</summary>
+    public static ICodeCache DefaultCodeCache { get; set; } = Environment.GetEnvironmentVariable("BNB_JS_CODE_CACHE") switch
+    {
+        null or "" => null,
+        "memory" => new MemoryCodeCache(),
+        string directory => new MemoryCodeCache(new DiskCodeCache(directory)),
+    };
+
+    /// <summary>How long a script compiles nothing before its code cache image is saved: its page's load and first calls
+    /// over, so the image holds the functions they ran.</summary>
+    public static TimeSpan CodeCacheDelay { get; set; } = TimeSpan.FromSeconds(3);
+
+    /// <summary>Sources shorter than this are compiled every time: their image's load would cost about what their
+    /// compilation does.</summary>
+    public static int CodeCacheMinChars { get; set; } = 4096;
+
+    public static readonly CodeCacheStatistics CodeCacheStatistics = new();
+
+    /// <summary>Saves the code cache images of <paramref name="realm"/>'s scripts now, without waiting for
+    /// <see cref="CodeCacheDelay"/> (every realm's when null): for a page being left, or a test.</summary>
+    public static void PersistCodeCache(Realm realm = null) => CodeCaching.PersistAll(realm);
 
     public static JsValue Evaluate(Realm realm, string source, CompileOptions options = null) => Compile(realm, source, options).Run();
 
@@ -137,8 +171,15 @@ public static class ScriptCompiler
     /// map's terms; a syntax error is thrown as a JavaScript SyntaxError.</summary>
     public static ModuleRecord CompileModule(Realm realm, string url, string source, CompileOptions options = null)
     {
-        var unit = new CompilationUnit(realm, source, options ?? new CompileOptions { SourceName = url });
-        return ModuleRecord.FromSource(realm, url, unit.CompileModule());
+        options ??= new CompileOptions { SourceName = url };
+        if (CodeCaching.TryLoad(realm, source, options, module: true, out string key) is { } cached)
+            return ModuleRecord.FromSource(realm, url, (ModuleCode)cached.Root);
+        var unit = new CompilationUnit(realm, source, options);
+        CodeCaching.Record(unit, key);
+        var code = unit.CompileModule();
+        if (unit.Recorder is { } recorder)
+            recorder.Root = code;
+        return ModuleRecord.FromSource(realm, url, code);
     }
 
     /// <summary>Loads, links and evaluates the module graph at <paramref name="specifier"/> through the realm's module
@@ -187,6 +228,7 @@ public static class ScriptCompiler
         realm.ModuleCompiler = (r, url, text) => CompileModule(r, url, text, new CompileOptions
         {
             SourceName = url,
+            CodeCache = options is null ? DefaultCodeCache : options.CodeCache,
             Lazy = options?.Lazy ?? true,
             InterruptChecks = options?.InterruptChecks ?? false,
         });
@@ -197,6 +239,7 @@ public static class ScriptCompiler
             {
                 IsEval = true,
                 BaseUrl = baseUrl,
+                CodeCache = null,
                 Lazy = false,
                 InterruptChecks = options?.InterruptChecks ?? false,
                 StrictEval = strict || HasUseStrict(text),
@@ -216,7 +259,7 @@ public static class ScriptCompiler
         realm.DynamicFunction = (r, kind, parameters, body) =>
         {
             string text = "(" + kind + " anonymous(" + string.Join(",", parameters) + "\n) {\n" + body + "\n})";
-            var result = Compile(r, text, new CompileOptions { Lazy = false, InterruptChecks = options?.InterruptChecks ?? false }).Run();
+            var result = Compile(r, text, new CompileOptions { Lazy = false, InterruptChecks = options?.InterruptChecks ?? false, CodeCache = null }).Run();
             return (JsFunction)result.O;
         };
     }
