@@ -488,7 +488,7 @@ sealed class CompilationUnit
     /// <summary>Whether <paramref name="info"/> starts at tier 0 (J22): not a generator or async function (a suspended
     /// one resumes in its own body method), and, unless <see cref="CompileOptions.Tier0Loops"/>, without loops, as a
     /// loop running long in a tier-0 method is promoted only at the next call.</summary>
-    bool UsesTier0(FunctionInfo info) => Options.Tier0 && promoting == 0 && !info.IsSuspending && !IsEvalCode(info)
+    bool UsesTier0(FunctionInfo info) => Options.Tier0 && promoting == 0 && EmittedAssembliesSupported && !info.IsSuspending && !IsEvalCode(info)
         && (Options.Tier0Loops || !HasLoop(info.Node));
 
     /// <summary>Eval code's own top level: run once, often tiny and often many (test262's files eval 65,536 scripts), it
@@ -600,9 +600,52 @@ sealed class CompilationUnit
         Statistics.EmitMs += ScriptCompiler.Elapsed(t);
     }
 
-    internal static readonly CustomAttributeBuilder[] IgnoredAccess =
-        [.. new[] { typeof(CompilationUnit).Assembly, typeof(JsValue).Assembly }.Select(a =>
-            new CustomAttributeBuilder(typeof(System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute).GetConstructor([typeof(string)]), [a.GetName().Name]))];
+    static CustomAttributeBuilder[] ignoredAccess;
+    static bool emittedAssembliesUnsupported;
+
+    /// <summary>The <c>IgnoresAccessChecksTo</c> attributes an emitted assembly carries, built at the first one: never in
+    /// the type's initializer, as a runtime without <see cref="CustomAttributeBuilder"/> (os.net, its E58) would then fail
+    /// every compile, plain scripts' included.</summary>
+    /// <exception cref="PlatformNotSupportedException">The runtime cannot build them; <see cref="EmittedAssembliesSupported"/>
+    /// is false from then on.</exception>
+    internal static CustomAttributeBuilder[] IgnoredAccess
+    {
+        get
+        {
+            if (ignoredAccess is { } built)
+                return built;
+            try
+            {
+                return ignoredAccess = [.. new[] { typeof(CompilationUnit).Assembly, typeof(JsValue).Assembly }.Select(a =>
+                    new CustomAttributeBuilder(typeof(System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute).GetConstructor([typeof(string)]), [a.GetName().Name]))];
+            }
+            catch (PlatformNotSupportedException)
+            {
+                emittedAssembliesUnsupported = true;
+                throw;
+            }
+        }
+    }
+
+    /// <summary>Whether this runtime can make the emitted assemblies tier-0 methods live in; without them every function is
+    /// a <c>DynamicMethod</c> (chosen by capability, at the first use).</summary>
+    static bool EmittedAssembliesSupported
+    {
+        get
+        {
+            if (ignoredAccess is null && !emittedAssembliesUnsupported)
+            {
+                try
+                {
+                    _ = IgnoredAccess;
+                }
+                catch (PlatformNotSupportedException)
+                {
+                }
+            }
+            return !emittedAssembliesUnsupported;
+        }
+    }
 
     TypeBuilder BatchType()
     {

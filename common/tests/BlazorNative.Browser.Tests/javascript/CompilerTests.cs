@@ -128,6 +128,19 @@ public class CompilerTests
         Assert.Equal(",6,SyntaxError", Conversions.ToDisplayString(result));
     }
 
+    /// <summary>The compilation unit's type initializer builds no <see cref="System.Reflection.Emit.CustomAttributeBuilder"/>:
+    /// on a runtime that cannot make one (os.net's E58) every compile failed with a TypeInitializationException. The
+    /// attributes are built at the first emitted assembly, and a runtime without them compiles every function as a
+    /// DynamicMethod.</summary>
+    [Fact]
+    public void CompilationUnitsTypeInitializerBuildsNoAttributes()
+    {
+        var builders = typeof(CompilationUnit).GetFields(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)
+            .Where(f => f.IsInitOnly && (f.FieldType == typeof(System.Reflection.Emit.CustomAttributeBuilder) || f.FieldType.GetElementType() == typeof(System.Reflection.Emit.CustomAttributeBuilder)));
+        Assert.Empty(builders);
+        Assert.Null(typeof(CompilationUnit).GetProperty("IgnoredAccess", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetMethod!.ReturnType == typeof(System.Reflection.Emit.CustomAttributeBuilder[]) ? null : "IgnoredAccess is no longer the lazy property");
+    }
+
     [Fact]
     public void SyntaxErrorsAreJavaScriptErrors()
     {
