@@ -188,6 +188,9 @@ Planned in os.net, each verified on the device:
 4. **Brotli** (MIT) through D91, behind `System.IO.Compression.Native`'s Brotli exports. Until then the browser does not advertise `br`.
 5. **A correct wall clock:** NTP, or confirmation that the CMOS clock is good enough for certificate validity.
 6. Later: AAAA records and IPv6; OSR (E46) and background GC (R45), if the benchmarks show they matter.
+7. **Found at BR3 (2026-12-16):**
+   - an app's threads get 256 KiB of stack (its `Scheduler.DefaultStackBytes`) where Linux gives 8 MiB to the main thread, so GitHub's scripts reach the engine's stack check (`RuntimeHelpers.TryEnsureSufficientExecutionStack`) and throw `RangeError: Maximum call stack size exceeded` there five times, never on the development machine; a larger stack for the thread a page's scripts run on is needed;
+   - an app run again in one boot: the browser's seventh run faulted in its startup code (its C40), and an uploaded app's third run panicked the machine (its C41).
 
 On the development machine (Linux), all of these exist already, so browser work is not blocked by them.
 
@@ -677,6 +680,50 @@ Order:
 - BR1 as soon as WP1 and NET1 allow.
 - os.net's E49 and NET0 run in parallel in os.net, ahead of the first gates on the device.
 - JS6 (typed IL) once JS1–JS3 give a correct baseline to measure against.
+
+**BR3 on the device (2026-12-16).** The target sites and the benchmarks on the Ryzen 7 255 mini PC through `osnet-remote`, os.net's `browser-device` image (build `645186808662f6a1`, its `77cb6aa`, with C39, E56 and E58 fixed) over a browser package packed at `f10ea91`; each site by `run browser --Browser:Url=URL --Seconds=N` at 2560 × 1440 on the virtual display (ratio 2), a screenshot through `osnet-remote screen` near its end, looked at. **The device's link ran at 100 Mb/s** (a cable or switch fault; downloads capped at about 11 MiB/s). Beside each, the same build headless on the development machine (1280 × 800, a load average of 5–7 from other agents' work, the HTTP cache cold for neither):
+
+| Site | Device: shown in | Development machine | Console errors on the device |
+|---|---:|---:|---|
+| example.com (HTTPS, a boot's first page) | 1,233 ms | 395 ms | none |
+| danluu.com | 456 ms | 866 ms | none |
+| info.cern.ch (HTTP) | 165 ms | 306 ms | none |
+| Hacker News | 3,137 ms | 1,578 ms | none |
+| lite.cnn.com | 390 ms | 503 ms | none |
+| Wikipedia's HTML article | 507 ms | 629 ms | none |
+| w3.org | 1,828 ms | 1,099 ms | one, its own (a 3,000 ms timeout, also here) |
+| MDN's HTML page | 3,111 ms | 2,414 ms | none |
+| npm's react page | (a bot check, "Just a moment...") | 10,799 ms | none |
+| GitHub's `/dotnet/runtime` | 3,431 ms | 11,826 ms | 5 × `RangeError: Maximum call stack size exceeded` |
+
+- **What the screenshots show:** every page as on the development machine: Hacker News' list, Wikipedia's article with its contents column and infobox, MDN's three columns and its ads, GitHub's header, tabs and About column with its file list's commit messages still loading placeholders, example.com's Arabic now partly drawn by os.net's fallback faces (some letters still boxes) and its Chinese line boxes. w3.org writes each link's URL after it (`<https://…>`) on both machines: a print sheet's `a::after` applied, Blazor Native's to look at.
+- **Found, for os.net** (§4.3 item 7, its Tech-Debt C40 and C41): an app's threads have 256 KiB of stack, so GitHub's scripts overflow the engine's stack check there; the browser's seventh run in one boot panicked (a page fault in its startup code after the previous instance's unload), which cut the first pass at w3.org (the rest ran after a reload); a second run of an uploaded app in one boot fails (E51's missing metadata) and a third panics the machine. npm answered the device with Cloudflare's challenge page where it served the development machine the real page (the same browser and user agent; TLS or address reputation, not looked into).
+- **The benchmarks** (`JsBench one FILE`, the runner's in-process mode, since os.net starts no processes; each in a boot of its own for C41; one run each, the development machine's in the same hour under its load, so CPU and runtime are not separated): the device's average iteration took 0.84–2.6 × the development machine's, median 1.5 ×; the regular expressions' `offline-assembler` the slowest (2.6 ×, `Regex` interpreted there, §4.3 item 2), `splay` and `navier-stokes` faster. `basic` fails on both. What a runner on os.net lacks: process start (the runner's fresh process per benchmark and Node beside it), so the in-process mode is the one that runs there, and nothing yet repeats runs or tabulates them.
+
+| Benchmark | Development machine: avg (first) ms | Device: avg (first) ms | Device / development |
+|---|---:|---:|---:|
+| crypto | 19.2 (261) | 27.4 (319) | 1.43 |
+| fannkuch | 650.4 (733) | 1,006.6 (1,018) | 1.55 |
+| mandelbrot | 90.2 (97) | 102.2 (106) | 1.13 |
+| navier-stokes | 14.0 (61) | 13.2 (72) | 0.94 |
+| nbody | 582.4 (803) | 949.1 (1,001) | 1.63 |
+| spectralnorm-f64 | 197.9 (213) | 296.4 (299) | 1.50 |
+| spectralnorm | 207.9 (228) | 288.2 (302) | 1.39 |
+| acorn-wtb | 787.8 (2,970) | 1,034.6 (2,510) | 1.31 |
+| air | 28.3 (1,074) | 58.7 (1,030) | 2.08 |
+| binarytrees | 377.2 (442) | 660.4 (826) | 1.75 |
+| cdjs | 75.3 (397) | 130.8 (267) | 1.74 |
+| earley-boyer | 50.2 (399) | 62.4 (286) | 1.24 |
+| hash-map | 54.9 (200) | 95.3 (136) | 1.74 |
+| raytrace | 63.9 (294) | 120.2 (203) | 1.88 |
+| richards | 41.0 (144) | 81.1 (131) | 1.98 |
+| splay | 159.0 (273) | 133.4 (60) | 0.84 |
+| offline-assembler | 1,150.9 (1,636) | 3,004.4 (4,302) | 2.61 |
+| regexp-octane | 38.9 (121) | 41.1 (166) | 1.06 |
+| regexredux | 122.8 (283) | 166.7 (250) | 1.36 |
+| unipoker | 59.5 (321) | 113.5 (190) | 1.91 |
+
+- **Not done here:** clicks, typing and form posts on the device (W8), the code cache's images on os.net (J26), and the engine tiers there (J22): the JavaScript engine's owner takes the device next for the last two. Tech-Debt N5 closed (the network layer ran HTTPS pages on the device).
 
 ## 8. Open decisions
 
