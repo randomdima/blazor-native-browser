@@ -191,6 +191,32 @@ sealed partial class FunctionEmitter
         info.Code.Constants = constants.ToArray();
     }
 
+    // ---- this as an object
+
+    /// <summary>The function's <c>this</c> as an object (null when it is not one), checked once at entry; null when not
+    /// kept. A derived constructor's <c>this</c> is bound later, a suspending function's body runs in another method.</summary>
+    LocalBuilder thisObject;
+    /// <summary><see cref="thisObject"/> is never null: a sloppy function's <c>this</c> is made an object at entry, a
+    /// base constructor's is the new object.</summary>
+    bool thisIsObject;
+
+    void CacheThisObject(Binding thisBinding)
+    {
+        if (bodyMode || info.IsSuspending || thisBinding.References is null || info.Kind is not (FunctionKind.Normal or FunctionKind.Method
+            or FunctionKind.Getter or FunctionKind.Setter or FunctionKind.BaseConstructor))
+            return;
+        thisObject = DeclareLocal(typeof(JsObject));
+        LoadBinding(thisBinding);
+        Call(nameof(Op.ObjectOf));
+        il.Emit(OpCodes.Stloc, thisObject);
+        thisIsObject = !strict && info.Kind is not FunctionKind.BaseConstructor || info.Kind == FunctionKind.BaseConstructor;
+    }
+
+    /// <summary>The name of <c>this.name</c> when its read or write may go through <see cref="thisObject"/>.</summary>
+    string ThisMember(MemberExpression me) =>
+        thisObject is not null && inlined is null && me is { Object: ThisExpression, Optional: false, Computed: false, Property: Identifier { Name: var name } }
+            && name != "length" && !Conversions.TryGetArrayIndex(name, out _) ? name : null;
+
     // ---- scopes and bindings
 
     /// <summary>The prologue's bindings: the function's environment, <c>this</c>, <c>new.target</c>, <c>arguments</c>,
@@ -241,6 +267,7 @@ sealed partial class FunctionEmitter
             else
                 il.Emit(OpCodes.Ldarg_1);
             StoreBinding(thisBinding, Kind.Value);
+            CacheThisObject(thisBinding);
         }
         if (info.NewTarget is { } nt)
         {

@@ -636,6 +636,11 @@ sealed partial class FunctionEmitter
             Call(nameof(Op.SuperGet));
             return;
         }
+        if (ThisMember(me) is { } thisName)
+        {
+            EmitThisGet(me, thisName);
+            return;
+        }
         EmitValue(me.Object);
         if (me.Optional)
             EmitChainCheck();
@@ -655,6 +660,31 @@ sealed partial class FunctionEmitter
             return;
         }
         EmitMemberGetOnStack(me);
+    }
+
+    /// <summary><c>this.name</c> through the object checked at entry; a strict function's <c>this</c> that is not an
+    /// object takes the ordinary read.</summary>
+    void EmitThisGet(MemberExpression me, string name)
+    {
+        var site = new PropertySite(name, strict);
+        var end = il.DefineLabel();
+        var generic = il.DefineLabel();
+        if (!thisIsObject)
+        {
+            il.Emit(OpCodes.Ldloc, thisObject);
+            il.Emit(OpCodes.Brfalse, generic);
+        }
+        il.Emit(OpCodes.Ldloc, thisObject);
+        EmitConstant(site);
+        Call(nameof(Op.GetNamedObject));
+        if (thisIsObject)
+            return;
+        il.Emit(OpCodes.Br, end);
+        il.MarkLabel(generic);
+        EmitValue(me.Object);
+        EmitConstant(site);
+        Call(nameof(Op.GetNamed));
+        il.MarkLabel(end);
     }
 
     /// <summary>The member read with its object already on the stack.</summary>

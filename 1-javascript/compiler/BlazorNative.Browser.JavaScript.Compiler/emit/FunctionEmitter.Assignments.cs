@@ -266,6 +266,22 @@ sealed partial class FunctionEmitter
         if (target is MemberExpression { Object: not Super, Property: not PrivateIdentifier } me)
         {
             string name = StaticKey(me.Property, me.Computed);
+            if (thisIsObject && ThisMember(me) is { } thisName)
+            {
+                // this.name = value through the object checked at entry.
+                il.Emit(OpCodes.Ldloc, thisObject);
+                Convert(value(), Kind.Value);
+                if (want)
+                {
+                    il.Emit(OpCodes.Dup);
+                    il.Emit(OpCodes.Stloc, storeTemp);
+                }
+                EmitConstant(new PropertySite(thisName, strict));
+                Call(nameof(Op.SetNamedObject));
+                if (want)
+                    il.Emit(OpCodes.Ldloc, storeTemp);
+                return;
+            }
             EmitValue(me.Object);
             if (name is not null && !Conversions.TryGetArrayIndex(name, out _))
             {

@@ -57,6 +57,9 @@ public class CompilerTests
     [InlineData("class C { get #m() { return 'g'; } m() { let self = this; function inner() { return self.#m; } return inner(); } } new C().m()", "g")]
     // A tagged template's object is its site's: the function promoted at its 32nd call (engine tiers) keeps the site.
     [InlineData("var objs = []; function tag(t) { objs.push(t); } function factory() { return function () { tag`a${1}b`; }; } for (var i = 0; i < 40; i++) factory()(); objs.every(o => o === objs[0])", "true")]
+    // this.name read and written through the object checked once at entry (JS6): a sloppy function's this made an
+    // object (a primitive's wrapper, the global object), a strict function's this that is a primitive, a constructor's.
+    [InlineData("Number.prototype.foo = 7; String.prototype.bar = 'b'; function P() { this.x = 1; this.x += 2; } P.prototype.get = function () { this.y = this.x * 2; return this.y; }; var g = function () { this.gz = 5; return this.gz; }; [new P().get(), (function () { 'use strict'; return this.foo; }).call(5), (function () { return this.bar; }).call('s'), g(), globalThis.gz, (function () { 'use strict'; return this === undefined; })()].join()", "6,7,b,5,5,true")]
     public void Runs(string source, string expected)
     {
         Assert.Equal(expected, Run(source, lazy: false));

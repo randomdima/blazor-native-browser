@@ -189,7 +189,50 @@ public static partial class Op
         return GetNamed(target, site);
     }
 
+    /// <summary>A function's <c>this</c> as an object, or null: compiled code checks it once at entry, then reads and
+    /// writes its properties through <see cref="GetNamedObject"/> and <see cref="SetNamedObject"/>, without
+    /// <see cref="JsValue.ObjectOrNull"/>'s type tests at each access (JS6).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsObject ObjectOf(JsValue value) => value.ObjectOrNull;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue GetNamedObject(JsObject o, PropertySite site)
+    {
+        Shape s = o.Shape;
+        if (s == site.Shape)
+        {
+            if (site.Kind == PropertySite.HitKind.Own)
+                return SlotOf(o, s, site.Slot);
+            if (site.Epoch == Shape.Epoch && site.Kind != PropertySite.HitKind.ProtoGetter)
+                return site.Value;
+        }
+        else if (s == site.OwnShape2)
+            return SlotOf(o, s, site.OwnSlot2);
+        return GetNamedSlow(new JsValue(o), site);
+    }
+
     // ---- named writes
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void SetNamedObject(JsObject o, JsValue value, PropertySite site)
+    {
+        Shape s = o.Shape;
+        if (s == site.SetShape)
+        {
+            Store(ref SlotOf(o, s, site.SetSlot), value);
+            return;
+        }
+        if (s == site.AddFrom && site.AddEpoch == Shape.Epoch)
+        {
+            Shape next = site.AddTo;
+            int slot = s.Count;
+            o.EnsureSlot(slot, s.InlineCapacity);
+            o.Shape = next;
+            SlotOf(o, next, slot) = value;
+            return;
+        }
+        SetNamedSlow(new JsValue(o), value, site);
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SetNamed(JsValue target, JsValue value, PropertySite site)
