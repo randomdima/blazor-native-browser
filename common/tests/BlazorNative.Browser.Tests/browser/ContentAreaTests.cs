@@ -42,6 +42,23 @@ public sealed class ContentAreaTests : IDisposable
         Assert.Equal(before, _server.Requests.Count);
     }
 
+    /// <summary>Tech-Debt W29: the engine's port and an img element's fetch of one image make one request between them.</summary>
+    [Fact]
+    public async Task TheEnginesImageAndTheElementsShareOneRequest()
+    {
+        _server.Add("dot.svg", "image/svg+xml", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"></svg>");
+        Uri page = _server["page.html"];
+        var images = new PageImages(_network, page);
+        var resources = new PageResources(_network, page) { Images = images };
+        var fetcher = new NetworkFetcher(_network) { Images = images };
+        Task<BlazorNative.Browser.Web.Dom.FetchResponse> element = fetcher.FetchAsync(new BlazorNative.Browser.Web.Dom.FetchRequest(_server["dot.svg"]) { Destination = "image" }, default);
+        BlazorNative.Images.ResourceResponse engine = await resources.FetchAsync("dot.svg", page.AbsoluteUri, BlazorNative.Images.ResourceDestination.Image, default);
+        Assert.Equal(200, (await element).Status);
+        Assert.Same((await element).Body, engine.Body);
+        Assert.Equal(["/dot.svg"], _server.Requests);
+        Assert.Equal(1, images.Requests);
+    }
+
     [Fact]
     public async Task MalformedMarkupIsRecoveredAsBrowsersDo()
     {

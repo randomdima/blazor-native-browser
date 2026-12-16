@@ -118,6 +118,18 @@ public sealed class ImageTests
     }
 
     [Fact]
+    public async Task ALazyImageDoesNotDelayThePagesLoad()
+    {
+        var fetcher = new ImageFetcher { DelayMs = 1500 };
+        using TestPage page = await TestPage.LoadAsync("""
+            <!DOCTYPE html><script>var log = []; addEventListener('load', () => log.push('window load'));</script>
+            <img src=/pixel.gif loading=lazy onload="log.push('img load')">
+            """, fetcher: fetcher);
+        await page.WaitForAsync("log.length === 2");
+        Assert.Equal("window load|img load", page.Text("log.join('|')"));
+    }
+
+    [Fact]
     public async Task AnImageScriptConnectsLoads()
     {
         var fetcher = new ImageFetcher();

@@ -198,6 +198,8 @@ public static class HTMLImageElementImpl
         }
     }
 
+    private static bool IsLazy(Element e) => e.GetAttribute("loading") is { } loading && loading.Equals("lazy", StringComparison.OrdinalIgnoreCase);
+
     private static bool IsImage(Element e) => e.Tag == KnownAtoms.Img && e.Namespace == ElementNamespace.Html && (e.GetAttribute(KnownAtoms.Src) != null || e.GetAttribute("srcset") != null);
 
     /// <summary>The realm of the page whose document holds <paramref name="e"/>; null for a document with no browsing context (DOMParser's), whose images are not fetched.</summary>
@@ -221,7 +223,9 @@ public static class HTMLImageElementImpl
         WebUrl url = WebUrl.Parse(selected, dom.BaseWebUrl(e.Document));
         r.State = RequestState.Pending;
         r.CurrentUrl = url?.Href ?? "";
-        if (!r.DelaysLoad && e.Document == dom.Host.Document && dom.Host.ReadyState != "complete")
+        // A lazy image does not delay the load event (§4.8.4.3.4 step 9's "will lazy load element"); it is still fetched
+        // at once, as the engine fetches what it lays out whatever its loading attribute (Tech-Debt W29).
+        if (!r.DelaysLoad && e.Document == dom.Host.Document && dom.Host.ReadyState != "complete" && !IsLazy(e))
         {
             r.DelaysLoad = true;
             dom.LoadDelays++;

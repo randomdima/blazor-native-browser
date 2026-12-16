@@ -124,6 +124,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
             view = await Task.Run(async () =>
             {
                 Document document = await parse(cancellation);
+                resources.Images = PageScripts.ImagesOf(_scripts, document);
                 return await DocumentLoader.LoadAsync(url.AbsoluteUri, document, text, resources, diagnostics, cancellation);
             }, cancellation);
         }

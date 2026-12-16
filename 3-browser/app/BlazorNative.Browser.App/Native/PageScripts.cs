@@ -34,9 +34,9 @@ public sealed class PageScripts : IPageScripts
 
     /// <summary>For tests: the host a shown page's loop runs on, asked for on its thread, and where the console goes.</summary>
     internal PageScripts(WebNetwork network, Func<EventLoopHost> host, Action<ConsoleLevel, string> console)
-        => (_network, _host, _console, _fetcher) = (network, host, console, new NetworkFetcher(network));
+        => (_network, _host, _console) = (network, host, console);
 
-    private readonly NetworkFetcher _fetcher;
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Document, PageImages> _images = new System.Runtime.CompilerServices.ConditionalWeakTable<Document, PageImages>();
 
     public bool RunsScripts => true;
 
@@ -46,8 +46,11 @@ public sealed class PageScripts : IPageScripts
 
     private PageScripting Begin(Uri url, HtmlDocumentParser parser, INavigable navigable)
     {
-        var scripting = new PageScripting(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console, Navigable = navigable, Fetcher = _fetcher });
+        var images = new PageImages(_network, url);
+        var fetcher = new NetworkFetcher(_network) { Images = images };
+        var scripting = new PageScripting(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console, Navigable = navigable, Fetcher = fetcher });
         _pages.AddOrUpdate(parser.Document, scripting);
+        _images.AddOrUpdate(parser.Document, images);
         lock (_realms)
         {
             _realms.RemoveAll(r => !r.TryGetTarget(out _));
@@ -79,7 +82,16 @@ public sealed class PageScripts : IPageScripts
         public void DocumentLoaded(PageDocument page) => shared.DocumentLoaded(page);
         public void DocumentUnloaded(PageDocument page) => shared.DocumentUnloaded(page);
         internal PageScripting Of(Document document) => shared.Of(document);
+        internal PageImages ImagesOf(Document document) => PageScripts.ImagesOf(shared, document);
     }
+
+    /// <summary>The image requests of <paramref name="document"/>'s page, which its engine's port shares; null for a document begun without scripts.</summary>
+    internal static PageImages ImagesOf(IPageScripts scripts, Document document) => scripts switch
+    {
+        PageScripts shared => shared._images.TryGetValue(document, out PageImages images) ? images : null,
+        TabScripts tab => tab.ImagesOf(document),
+        _ => null,
+    };
 
     /// <summary>The scripts of <paramref name="document"/> through a tab's view or the shared one.</summary>
     internal static PageScripting Of(IPageScripts scripts, Document document) => scripts switch
@@ -106,6 +118,7 @@ public sealed class PageScripts : IPageScripts
         if (_pages.TryGetValue(page.Document, out PageScripting scripting))
         {
             _pages.Remove(page.Document);
+            _images.Remove(page.Document);
             // The page's compiled scripts saved now, not after the cache's idle delay that a page left early never reaches (B9).
             if (scripting.Realm is { } realm)
                 BlazorNative.Browser.JavaScript.Compiler.ScriptCompiler.PersistCodeCache(realm);

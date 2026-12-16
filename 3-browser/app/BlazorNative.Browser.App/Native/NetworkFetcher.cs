@@ -10,8 +10,16 @@ namespace BlazorNative.Browser.App.Native;
 /// </summary>
 public sealed class NetworkFetcher(WebNetwork network) : IFetcher
 {
+    /// <summary>The page's image requests, shared with the engine's port (Tech-Debt W29); null for a fetcher of no one page.</summary>
+    public PageImages Images { get; init; }
+
     public async Task<FetchResponse> FetchAsync(FetchRequest request, CancellationToken cancellation)
     {
+        if (Images != null && request.Destination == "image" && request.Method == "GET")
+        {
+            ImageResponse image = await Images.FetchAsync(request.Url).WaitAsync(cancellation).ConfigureAwait(false);
+            return new FetchResponse(image.Url, image.Status, image.Reason, image.Headers, image.Body) { Redirected = image.Redirected };
+        }
         string type = request.Headers.FirstOrDefault(h => h.Key.Equals("content-type", StringComparison.OrdinalIgnoreCase)).Value;
         var web = new WebRequest(request.Url)
         {

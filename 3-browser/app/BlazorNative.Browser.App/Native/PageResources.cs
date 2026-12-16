@@ -49,12 +49,22 @@ public sealed class PageResources(WebNetwork network, Uri page) : IResourcePort
     /// <summary>How many requests the page made through this port (each location once on the synchronous path).</summary>
     public int Requests => Volatile.Read(ref _requests);
 
+    /// <summary>The page's image requests when its scripts run, which its img elements share (Tech-Debt W29); null otherwise.</summary>
+    public PageImages Images { get; set; }
+
     public async Task<ResourceResponse> FetchAsync(string url, string documentLocation, ResourceDestination destination, CancellationToken cancellation)
     {
         string location = Locate(url, documentLocation);
         if (!Uri.TryCreate(location, UriKind.Absolute, out Uri absolute))
             throw new IOException($"'{location}' is not a URL.");
         Interlocked.Increment(ref _requests);
+        if (destination == ResourceDestination.Image && Images is { } images && absolute.Scheme is "http" or "https")
+        {
+            ImageResponse image = await images.FetchAsync(absolute).WaitAsync(cancellation).ConfigureAwait(false);
+            if (!image.IsSuccess)
+                throw new IOException($"{location}: HTTP {image.Status}");
+            return new ResourceResponse(image.Url.AbsoluteUri, image.Body) { Status = image.Status, ContentType = image.MediaType, Charset = image.Charset };
+        }
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, _cancel.Token);
         var request = new WebRequest(absolute)
         {
@@ -117,5 +127,9 @@ public sealed class PageResources(WebNetwork network, Uri page) : IResourcePort
     public IEnumerable<string> Locations => _fetched.Keys;
 
     /// <summary>Ends the fetches still on their way: the page is no longer shown.</summary>
-    public void Cancel() => _cancel.Cancel();
+    public void Cancel()
+    {
+        _cancel.Cancel();
+        Images?.Cancel();
+    }
 }
