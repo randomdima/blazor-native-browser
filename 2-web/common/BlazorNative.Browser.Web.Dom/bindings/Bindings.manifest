@@ -78,7 +78,9 @@ interface HTMLOListElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLLIElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLDListElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLAnchorElement native=BlazorNative.Dom.Element members=reflect,text,href,protocol,username,password,host,hostname,port,pathname,search,hash,origin
-interface HTMLImageElement native=BlazorNative.Dom.Element members=reflect,width,height,naturalWidth,naturalHeight,complete
+interface HTMLImageElement native=BlazorNative.Dom.Element members=reflect,width,height,naturalWidth,naturalHeight,complete,currentSrc,decode
+interface HTMLMediaElement native=BlazorNative.Dom.Element members=reflect,canPlayType
+interface HTMLAudioElement native=BlazorNative.Dom.Element
 interface HTMLIFrameElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLFormElement native=BlazorNative.Dom.Element
 interface HTMLInputElement native=BlazorNative.Dom.Element skip=files,list,valueAsDate,colorSpace,showPicker,popoverTargetAction,popoverTargetElement

@@ -49,8 +49,268 @@ html/semantics/forms/attributes-common-to-form-controls/formaction.html	formActi
 html/semantics/forms/attributes-common-to-form-controls/formaction.html	formAction relative URL value is correct using getAttribute	PASS
 html/semantics/forms/attributes-common-to-form-controls/formaction.html	On getting, when formaction is missing, the document's address must be returned	PASS
 html/semantics/forms/attributes-common-to-form-controls/formaction.html	On getting, when formaction value is the empty string, the document's address must be returned	PASS
-html/semantics/forms/constraints/form-validation-checkValidity.html	(harness)	ERROR
-html/semantics/forms/constraints/form-validation-reportValidity.html	(harness)	ERROR
+html/semantics/forms/constraints/form-validation-checkValidity.html	(harness)	OK
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEXT status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEXT status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEXT status] not suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEXT status] not suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEXT status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEXT status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEXT status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEXT status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in SEARCH status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in SEARCH status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in SEARCH status] not suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in SEARCH status] not suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in SEARCH status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in SEARCH status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in SEARCH status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in SEARCH status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEL status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEL status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEL status] not suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEL status] not suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEL status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEL status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEL status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TEL status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in PASSWORD status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in PASSWORD status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in PASSWORD status] not suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in PASSWORD status] not suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in PASSWORD status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in PASSWORD status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in PASSWORD status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in PASSWORD status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in URL status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in URL status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in URL status] suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in URL status] suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in URL status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in URL status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in URL status] suffering from a type mismatch	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in URL status] suffering from a type mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in URL status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in URL status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in EMAIL status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in EMAIL status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in EMAIL status] not suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in EMAIL status] not suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in EMAIL status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in EMAIL status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in EMAIL status] suffering from a type mismatch	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in EMAIL status] suffering from a type mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in EMAIL status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in EMAIL status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATETIME-LOCAL status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATETIME-LOCAL status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATETIME-LOCAL status] suffering from an overflow	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATETIME-LOCAL status] suffering from an overflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATETIME-LOCAL status] suffering from an underflow	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATETIME-LOCAL status] suffering from an underflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATETIME-LOCAL status] suffering from a step mismatch	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATETIME-LOCAL status] suffering from a step mismatch (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATETIME-LOCAL status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATETIME-LOCAL status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATE status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATE status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATE status] suffering from an overflow	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATE status] suffering from an overflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATE status] suffering from an underflow	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATE status] suffering from an underflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATE status] suffering from a step mismatch	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATE status] suffering from a step mismatch (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATE status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in DATE status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in MONTH status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in MONTH status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in MONTH status] suffering from an overflow	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in MONTH status] suffering from an overflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in MONTH status] suffering from an underflow	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in MONTH status] suffering from an underflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in MONTH status] suffering from a step mismatch	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in MONTH status] suffering from a step mismatch (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in MONTH status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in MONTH status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in WEEK status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in WEEK status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in WEEK status] suffering from an overflow	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in WEEK status] suffering from an overflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in WEEK status] suffering from an underflow	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in WEEK status] suffering from an underflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in WEEK status] suffering from a step mismatch	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in WEEK status] suffering from a step mismatch (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in WEEK status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in WEEK status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TIME status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TIME status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TIME status] suffering from an overflow	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TIME status] suffering from an overflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TIME status] suffering from an underflow	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TIME status] suffering from an underflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TIME status] suffering from a step mismatch	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TIME status] suffering from a step mismatch (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TIME status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in TIME status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in NUMBER status] suffering from an overflow	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in NUMBER status] suffering from an overflow (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in NUMBER status] suffering from an underflow	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in NUMBER status] suffering from an underflow (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in NUMBER status] suffering from a step mismatch	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in NUMBER status] suffering from a step mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in NUMBER status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in NUMBER status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in CHECKBOX status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in CHECKBOX status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in CHECKBOX status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in CHECKBOX status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in RADIO status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in RADIO status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in RADIO status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in RADIO status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in FILE status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in FILE status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in FILE status] suffering from being missing	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[INPUT in FILE status] suffering from being missing (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-checkValidity.html	[select]  no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[select]  no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[select]  suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[select]  suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[textarea]  no constraint	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[textarea]  no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[textarea]  suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-checkValidity.html	[textarea]  suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	(harness)	OK
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEXT status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEXT status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEXT status] not suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEXT status] not suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEXT status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEXT status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEXT status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEXT status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in SEARCH status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in SEARCH status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in SEARCH status] not suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in SEARCH status] not suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in SEARCH status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in SEARCH status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in SEARCH status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in SEARCH status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEL status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEL status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEL status] not suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEL status] not suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEL status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEL status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEL status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TEL status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in PASSWORD status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in PASSWORD status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in PASSWORD status] not suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in PASSWORD status] not suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in PASSWORD status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in PASSWORD status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in PASSWORD status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in PASSWORD status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in URL status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in URL status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in URL status] not suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in URL status] not suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in URL status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in URL status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in URL status] suffering from a type mismatch	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in URL status] suffering from a type mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in URL status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in URL status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in EMAIL status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in EMAIL status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in EMAIL status] not suffering from being too long	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in EMAIL status] not suffering from being too long (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in EMAIL status] suffering from a pattern mismatch	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in EMAIL status] suffering from a pattern mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in EMAIL status] suffering from a type mismatch	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in EMAIL status] suffering from a type mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in EMAIL status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in EMAIL status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATETIME-LOCAL status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATETIME-LOCAL status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATETIME-LOCAL status] suffering from an overflow	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATETIME-LOCAL status] suffering from an overflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATETIME-LOCAL status] suffering from an underflow	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATETIME-LOCAL status] suffering from an underflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATETIME-LOCAL status] suffering from a step mismatch	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATETIME-LOCAL status] suffering from a step mismatch (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATETIME-LOCAL status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATETIME-LOCAL status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATE status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATE status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATE status] suffering from an overflow	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATE status] suffering from an overflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATE status] suffering from an underflow	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATE status] suffering from an underflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATE status] suffering from a step mismatch	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATE status] suffering from a step mismatch (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATE status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in DATE status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in MONTH status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in MONTH status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in MONTH status] suffering from an overflow	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in MONTH status] suffering from an overflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in MONTH status] suffering from an underflow	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in MONTH status] suffering from an underflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in MONTH status] suffering from a step mismatch	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in MONTH status] suffering from a step mismatch (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in MONTH status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in MONTH status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in WEEK status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in WEEK status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in WEEK status] suffering from an overflow	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in WEEK status] suffering from an overflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in WEEK status] suffering from an underflow	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in WEEK status] suffering from an underflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in WEEK status] suffering from a step mismatch	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in WEEK status] suffering from a step mismatch (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in WEEK status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in WEEK status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TIME status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TIME status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TIME status] suffering from an overflow	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TIME status] suffering from an overflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TIME status] suffering from an underflow	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TIME status] suffering from an underflow (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TIME status] suffering from a step mismatch	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TIME status] suffering from a step mismatch (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TIME status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in TIME status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in NUMBER status] suffering from an overflow	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in NUMBER status] suffering from an overflow (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in NUMBER status] suffering from an underflow	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in NUMBER status] suffering from an underflow (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in NUMBER status] suffering from a step mismatch	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in NUMBER status] suffering from a step mismatch (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in NUMBER status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in NUMBER status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in CHECKBOX status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in CHECKBOX status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in CHECKBOX status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in CHECKBOX status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in RADIO status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in RADIO status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in RADIO status] suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in RADIO status] suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in FILE status] no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in FILE status] no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in FILE status] suffering from being missing	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[INPUT in FILE status] suffering from being missing (in a form)	FAIL
+html/semantics/forms/constraints/form-validation-reportValidity.html	[select]  no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[select]  no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[select]  suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[select]  suffering from being missing (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[textarea]  no constraint	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[textarea]  no constraint (in a form)	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[textarea]  suffering from being missing	PASS
+html/semantics/forms/constraints/form-validation-reportValidity.html	[textarea]  suffering from being missing (in a form)	PASS
 html/semantics/forms/constraints/form-validation-validate.html	(harness)	OK
 html/semantics/forms/constraints/form-validation-validate.html	If there is any invalid submittable element whose form owner is the form, the form.checkValidity must be false	PASS
 html/semantics/forms/constraints/form-validation-validate.html	If there is any invalid submittable element whose form owner is the form, the form.reportValidity must be false	PASS
@@ -72,7 +332,15 @@ html/semantics/forms/constraints/form-validation-validity-badInput.html	[INPUT i
 html/semantics/forms/constraints/form-validation-validity-badInput.html	[INPUT in COLOR status] The value attribute is a valid sample color	PASS
 html/semantics/forms/constraints/form-validation-validity-badInput.html	[INPUT in COLOR status] The value attribute is not a valid lowercase sample color	PASS
 html/semantics/forms/constraints/form-validation-validity-badInput.html	[INPUT in COLOR status] The value attribute cannot convert to a valid sample color	PASS
-html/semantics/forms/constraints/form-validation-validity-customError.html	(harness)	ERROR
+html/semantics/forms/constraints/form-validation-validity-customError.html	(harness)	OK
+html/semantics/forms/constraints/form-validation-validity-customError.html	[input]  The validity.customError must be true if the custom validity error message is not empty	PASS
+html/semantics/forms/constraints/form-validation-validity-customError.html	[input]  The validity.customError must be false if the custom validity error message is empty	PASS
+html/semantics/forms/constraints/form-validation-validity-customError.html	[button]  The validity.customError must be true if the custom validity error message is not empty	PASS
+html/semantics/forms/constraints/form-validation-validity-customError.html	[button]  The validity.customError must be false if the custom validity error message is empty	PASS
+html/semantics/forms/constraints/form-validation-validity-customError.html	[select]  The validity.customError must be true if the custom validity error message is not empty	PASS
+html/semantics/forms/constraints/form-validation-validity-customError.html	[select]  The validity.customError must be false if the custom validity error message is empty	PASS
+html/semantics/forms/constraints/form-validation-validity-customError.html	[textarea]  The validity.customError must be true if the custom validity error message is not empty	PASS
+html/semantics/forms/constraints/form-validation-validity-customError.html	[textarea]  The validity.customError must be false if the custom validity error message is empty	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	(harness)	OK
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEXT status] The pattern attribute is not set	PASS
 html/semantics/forms/constraints/form-validation-validity-patternMismatch.html	[INPUT in TEXT status] The value attibute is empty string	PASS
@@ -476,7 +744,42 @@ html/semantics/forms/constraints/form-validation-validity-valid-weekmonth.html	[
 html/semantics/forms/constraints/form-validation-validity-valid-weekmonth.html	[INPUT in WEEK status] validity.valid must be false if validity.rangeUnderflow is true	FAIL
 html/semantics/forms/constraints/form-validation-validity-valid-weekmonth.html	[INPUT in WEEK status] validity.valid must be false if validity.stepMismatch is true	FAIL
 html/semantics/forms/constraints/form-validation-validity-valid-weekmonth.html	[INPUT in WEEK status] validity.valid must be false if validity.valueMissing is true	PASS
-html/semantics/forms/constraints/form-validation-validity-valid.html	(harness)	ERROR
+html/semantics/forms/constraints/form-validation-validity-valid.html	(harness)	OK
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in TEXT status] validity.valid must be false if validity.patternMismatch is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in TEXT status] validity.valid must be false if validity.valueMissing is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in SEARCH status] validity.valid must be false if validity.patternMismatch is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in SEARCH status] validity.valid must be false if validity.valueMissing is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in TEL status] validity.valid must be false if validity.patternMismatch is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in TEL status] validity.valid must be false if validity.valueMissing is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in PASSWORD status] validity.valid must be false if validity.patternMismatch is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in PASSWORD status] validity.valid must be false if validity.valueMissing is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in URL status] validity.valid must be false if validity.patternMismatch is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in URL status] validity.valid must be false if validity.typeMismatch is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in URL status] validity.valid must be false if validity.valueMissing is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in EMAIL status] validity.valid must be false if validity.patternMismatch is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in EMAIL status] validity.valid must be false if validity.typeMismatch is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in EMAIL status] validity.valid must be false if validity.valueMissing is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in DATETIME-LOCAL status] validity.valid must be false if validity.rangeOverflow is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in DATETIME-LOCAL status] validity.valid must be false if validity.rangeUnderflow is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in DATETIME-LOCAL status] validity.valid must be false if validity.stepMismatch is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in DATETIME-LOCAL status] validity.valid must be false if validity.valueMissing is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in DATE status] validity.valid must be false if validity.rangeOverflow is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in DATE status] validity.valid must be false if validity.rangeUnderflow is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in DATE status] validity.valid must be false if validity.stepMismatch is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in DATE status] validity.valid must be false if validity.valueMissing is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in TIME status] validity.valid must be false if validity.rangeOverflow is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in TIME status] validity.valid must be false if validity.rangeUnderflow is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in TIME status] validity.valid must be false if validity.stepMismatch is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in TIME status] validity.valid must be false if validity.valueMissing is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in NUMBER status] validity.valid must be false if validity.rangeOverflow is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in NUMBER status] validity.valid must be false if validity.rangeUnderflow is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in NUMBER status] validity.valid must be false if validity.stepMismatch is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in NUMBER status] validity.valid must be false if validity.valueMissing is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in CHECKBOX status] validity.valid must be false if validity.valueMissing is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in RADIO status] validity.valid must be false if validity.valueMissing is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[INPUT in FILE status] validity.valid must be false if validity.valueMissing is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[select]  validity.valid must be false if validity.valueMissing is true	FAIL
+html/semantics/forms/constraints/form-validation-validity-valid.html	[textarea]  validity.valid must be false if validity.valueMissing is true	PASS
 html/semantics/forms/constraints/form-validation-validity-valueMissing-weekmonth.html	(harness)	OK
 html/semantics/forms/constraints/form-validation-validity-valueMissing-weekmonth.html	[INPUT in MONTH status] The required attribute is not set	PASS
 html/semantics/forms/constraints/form-validation-validity-valueMissing-weekmonth.html	[INPUT in MONTH status] Valid month string(2000-12)	PASS
@@ -497,7 +800,87 @@ html/semantics/forms/constraints/form-validation-validity-valueMissing-weekmonth
 html/semantics/forms/constraints/form-validation-validity-valueMissing-weekmonth.html	[INPUT in WEEK status] invalid week string(2000-w01)	PASS
 html/semantics/forms/constraints/form-validation-validity-valueMissing-weekmonth.html	[INPUT in WEEK status] The value attribute is empty string	PASS
 html/semantics/forms/constraints/form-validation-validity-valueMissing-weekmonth.html	validationMessage should return empty string when willValidate is false and valueMissing is true	PASS
-html/semantics/forms/constraints/form-validation-validity-valueMissing.html	(harness)	ERROR
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	(harness)	OK
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TEXT status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TEXT status] The value is not empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TEXT status] The value is empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in SEARCH status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in SEARCH status] The value is not empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in SEARCH status] The value is empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TEL status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TEL status] The value is not empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TEL status] The value is empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in URL status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in URL status] The value is not empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in URL status] The value is empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in EMAIL status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in EMAIL status] The value is not empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in EMAIL status] The value is empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in PASSWORD status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in PASSWORD status] The value is not empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in PASSWORD status] The value is empty and required is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATETIME-LOCAL status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATETIME-LOCAL status] Valid local date and time string(2000-12-10T12:00:00)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATETIME-LOCAL status] Valid local date and time string(2000-12-10 12:00)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATETIME-LOCAL status] Valid local date and time string(1979-10-14T12:00:00.001)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATETIME-LOCAL status] The value attribute is a number(1234567)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATETIME-LOCAL status] The value attribute is a Date object	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATETIME-LOCAL status] Invalid local date and time string(1979-10-99 99:99)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATETIME-LOCAL status] Valid local date and time string(1979-10-14 12:00:00)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATETIME-LOCAL status] Invalid local date and time string(2001-12-21  12:00)-two white space	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATETIME-LOCAL status] the value attribute is a string(abc)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATETIME-LOCAL status] The value attribute is empty string	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATE status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATE status] Valid date string(2000-12-10)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATE status] Valid date string(9999-01-01)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATE status] The value attribute is a number(1234567)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATE status] The value attribute is a Date object	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATE status] Invalid date string(9999-99-99)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATE status] Invalid date string(37-01-01)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATE status] Invalid date string(2000/01/01)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in DATE status] The value attribute is empty string	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] Validtime string(12:00:00)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] Validtime string(12:00)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] Valid time string(12:00:60.001)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] Valid time string(12:00:60.01)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] Valid time string(12:00:60.1)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] The value attribute is a number(1234567)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] The value attribute is a time object	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] Invalid time string(25:00:00)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] Invalid time string(12:60:00)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] Invalid time string(12:00:60)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] Invalid time string(12:00:00:001)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in TIME status] The value attribute is empty string	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in NUMBER status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in NUMBER status] Value is an integer with a leading symbol '+'	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in NUMBER status] Value is a number with a '-' symbol	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in NUMBER status] Value is a number in scientific notation form(e is in lowercase)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in NUMBER status] Value is a number in scientific notation form(E is in uppercase)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in NUMBER status] Value is -0	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in NUMBER status] Value is a number with some white spaces	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in NUMBER status] Value is Math.pow(2, 1024)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in NUMBER status] Value is Math.pow(-2, 1024)	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in NUMBER status] Value is a string that cannot be converted to a number	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in NUMBER status] The value attribute is empty string	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in CHECKBOX status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in CHECKBOX status] The checked attribute is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in CHECKBOX status] The checked attribute is false	FAIL
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in RADIO status] The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in RADIO status] The checked attribute is true	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in RADIO status] The checked attribute is false	FAIL
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in RADIO status] The checked attribute is false and the name attribute is empty	FAIL
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in FILE status] The required attribute is not set	FAIL
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in FILE status] No files selected	FAIL
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in FILE status] Selected one file	FAIL
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[INPUT in FILE status] Selected two files	FAIL
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[select]  The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[select]  Selected the option with value equals to 1	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[select]  Selected the option with value equals to empty	FAIL
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[textarea]  The required attribute is not set	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[textarea]  The value is not empty	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	[textarea]  The value is empty	PASS
+html/semantics/forms/constraints/form-validation-validity-valueMissing.html	validationMessage should return empty string when willValidate is false and valueMissing is true	PASS
 html/semantics/forms/constraints/form-validation-willValidate-datalist.html	(harness)	OK
 html/semantics/forms/constraints/form-validation-willValidate-datalist.html	Test input element with text type	PASS
 html/semantics/forms/constraints/form-validation-willValidate-datalist.html	Test input element with search type	PASS
@@ -516,7 +899,80 @@ html/semantics/forms/constraints/form-validation-willValidate-datalist.html	Test
 html/semantics/forms/constraints/form-validation-willValidate-datalist.html	Test button element with submit type	PASS
 html/semantics/forms/constraints/form-validation-willValidate-datalist.html	Test select element	PASS
 html/semantics/forms/constraints/form-validation-willValidate-datalist.html	Test textarea element	PASS
-html/semantics/forms/constraints/form-validation-willValidate.html	(harness)	ERROR
+html/semantics/forms/constraints/form-validation-willValidate.html	(harness)	OK
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in HIDDEN status] Must be barred from the constraint validation	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in BUTTON status] Must be barred from the constraint validation	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in RESET status] Must be barred from the constraint validation	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[BUTTON in BUTTON status] Must be barred from the constraint validation	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[BUTTON in RESET status] Must be barred from the constraint validation	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[fieldset]  The willValidate attribute must be false since FIELDSET is not a submittable element	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[output]  The willValidate attribute must be false since OUTPUT is not a submittable element	FAIL
+html/semantics/forms/constraints/form-validation-willValidate.html	[object]  Must be barred from the constraint validation	FAIL
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TEXT status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TEXT status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TEXT status] Must be barred from the constraint validation if it is readonly	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TEXT status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in SEARCH status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in SEARCH status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in SEARCH status] Must be barred from the constraint validation if it is readonly	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in SEARCH status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TEL status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TEL status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TEL status] Must be barred from the constraint validation if it is readonly	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TEL status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in URL status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in URL status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in URL status] Must be barred from the constraint validation if it is readonly	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in URL status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in EMAIL status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in EMAIL status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in EMAIL status] Must be barred from the constraint validation if it is readonly	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in EMAIL status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in PASSWORD status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in PASSWORD status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in PASSWORD status] Must be barred from the constraint validation if it is readonly	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in PASSWORD status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in DATETIME-LOCAL status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in DATETIME-LOCAL status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in DATETIME-LOCAL status] Must be barred from the constraint validation if it is readonly	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in DATETIME-LOCAL status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in DATE status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in DATE status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in DATE status] Must be barred from the constraint validation if it is readonly	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in DATE status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in MONTH status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in MONTH status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in MONTH status] Must be barred from the constraint validation if it is readonly	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in MONTH status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in WEEK status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in WEEK status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in WEEK status] Must be barred from the constraint validation if it is readonly	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in WEEK status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TIME status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TIME status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TIME status] Must be barred from the constraint validation if it is readonly	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in TIME status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in COLOR status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in COLOR status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in COLOR status] Must be barred from the constraint validation if it is readonly	FAIL
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in COLOR status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in FILE status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in FILE status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in FILE status] Must be barred from the constraint validation if it is readonly	FAIL
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in FILE status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in SUBMIT status] Must be barred from the constraint validation if it is disabled	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in SUBMIT status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in SUBMIT status] Must be barred from the constraint validation if it is readonly	FAIL
+html/semantics/forms/constraints/form-validation-willValidate.html	[INPUT in SUBMIT status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[BUTTON in SUBMIT status] Must be barred from the constraint validation	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[BUTTON in SUBMIT status] The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[BUTTON in SUBMIT status] The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[select]  Must be barred from the constraint validation	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[select]  The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[select]  The willValidate attribute must be false if it has a datalist ancestor	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[textarea]  Must be barred from the constraint validation	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[textarea]  The willValidate attribute must be true if an element is mutable	PASS
+html/semantics/forms/constraints/form-validation-willValidate.html	[textarea]  The willValidate attribute must be false if it has a datalist ancestor	PASS
 html/semantics/forms/constraints/infinite_backtracking.tentative.html	(harness)	OK
 html/semantics/forms/constraints/infinite_backtracking.tentative.html	Infinite backtracking pattern terminates	FAIL
 html/semantics/forms/constraints/input-maxlength-emoji.html	(harness)	OK
@@ -3953,17 +4409,17 @@ html/semantics/forms/the-optgroup-element/optgroup-label-legend.html	optgroup.la
 html/semantics/forms/the-optgroup-element/optgroup-removal.window.js	(harness)	OK
 html/semantics/forms/the-optgroup-element/optgroup-removal.window.js	<select> needs to be updated when <optgroup> is removed	PASS
 html/semantics/forms/the-option-element/option-element-constructor.html	(harness)	OK
-html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor with no arguments	FAIL
-html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor with falsy arguments	FAIL
-html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor creates HTMLOptionElement with specified text and value	FAIL
-html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor handles selectedness correctly when specified with defaultSelected only	FAIL
-html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor handles selectedness correctly, even when incongruous with defaultSelected	FAIL
-html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor treats undefined text and value correctly	FAIL
-html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor treats empty text and value correctly	FAIL
-html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor treats falsy selected and defaultSelected correctly	FAIL
-html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor treats truthy selected and defaultSelected correctly	FAIL
-html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor does not set dirtiness (so, manipulating the selected content attribute still updates the selected IDL attribute)	FAIL
-html/semantics/forms/the-option-element/option-element-constructor.html	Prototype of object created with named constructor	FAIL
+html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor with no arguments	PASS
+html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor with falsy arguments	PASS
+html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor creates HTMLOptionElement with specified text and value	PASS
+html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor handles selectedness correctly when specified with defaultSelected only	PASS
+html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor handles selectedness correctly, even when incongruous with defaultSelected	PASS
+html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor treats undefined text and value correctly	PASS
+html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor treats empty text and value correctly	PASS
+html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor treats falsy selected and defaultSelected correctly	PASS
+html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor treats truthy selected and defaultSelected correctly	PASS
+html/semantics/forms/the-option-element/option-element-constructor.html	Option constructor does not set dirtiness (so, manipulating the selected content attribute still updates the selected IDL attribute)	PASS
+html/semantics/forms/the-option-element/option-element-constructor.html	Prototype of object created with named constructor	PASS
 html/semantics/forms/the-option-element/option-form.html	(harness)	OK
 html/semantics/forms/the-option-element/option-form.html	form	PASS
 html/semantics/forms/the-option-element/option-index.html	(harness)	OK
@@ -3986,8 +4442,8 @@ html/semantics/forms/the-option-element/option-label.html	Two children, label	PA
 html/semantics/forms/the-option-element/option-label.html	Two children, namespaced label	FAIL
 html/semantics/forms/the-option-element/option-selected.html	(harness)	OK
 html/semantics/forms/the-option-element/option-selected.html	not dirty	PASS
-html/semantics/forms/the-option-element/option-selected.html	dirty, selected	FAIL
-html/semantics/forms/the-option-element/option-selected.html	dirty, not selected	FAIL
+html/semantics/forms/the-option-element/option-selected.html	dirty, selected	PASS
+html/semantics/forms/the-option-element/option-selected.html	dirty, not selected	PASS
 html/semantics/forms/the-option-element/option-text-backslash.html	(harness)	OK
 html/semantics/forms/the-option-element/option-text-backslash.html	Test for the backslash sign in option.text	PASS
 html/semantics/forms/the-option-element/option-text-image.html	(harness)	OK
@@ -4412,21 +4868,21 @@ html/semantics/forms/the-select-element/inserted-or-removed.html	The last select
 html/semantics/forms/the-select-element/inserted-or-removed.html	The last selected OPTION should win; Inserted by innerHTML	PASS
 html/semantics/forms/the-select-element/inserted-or-removed.html	If an OPTION says it is selected, it should be selected after it is inserted.	FAIL
 html/semantics/forms/the-select-element/option-selectedness-script-mutation.html	(harness)	OK
-html/semantics/forms/the-select-element/option-selectedness-script-mutation.html	single-select responds to setting selected attribute from script	FAIL
-html/semantics/forms/the-select-element/option-selectedness-script-mutation.html	single-select responds to removing selected attribute from script	FAIL
+html/semantics/forms/the-select-element/option-selectedness-script-mutation.html	single-select responds to setting selected attribute from script	PASS
+html/semantics/forms/the-select-element/option-selectedness-script-mutation.html	single-select responds to removing selected attribute from script	PASS
 html/semantics/forms/the-select-element/option-selectedness-script-mutation.html	multi-select keeps multiple selected options when selected attribute changes from script	FAIL
-html/semantics/forms/the-select-element/option-selectedness-script-mutation.html	single-select responds to setting option.selected from script	FAIL
+html/semantics/forms/the-select-element/option-selectedness-script-mutation.html	single-select responds to setting option.selected from script	PASS
 html/semantics/forms/the-select-element/option-selectedness-script-mutation.html	multi-select responds to option.selected without selected attribute reflection	FAIL
 html/semantics/forms/the-select-element/options-length-too-large.html	(harness)	OK
 html/semantics/forms/the-select-element/options-length-too-large.html	select options.length too large	FAIL
 html/semantics/forms/the-select-element/options-length-too-large.html	select options.length too large 1	FAIL
 html/semantics/forms/the-select-element/options-length-too-large.html	select options.length too large 2	FAIL
 html/semantics/forms/the-select-element/options-length-too-large.html	select options.length too large 3	PASS
-html/semantics/forms/the-select-element/options-length-too-large.html	select options.length too large 4	FAIL
+html/semantics/forms/the-select-element/options-length-too-large.html	select options.length too large 4	PASS
 html/semantics/forms/the-select-element/select-add-optgroup.html	(harness)	OK
 html/semantics/forms/the-select-element/select-add-optgroup.html	select.add() with an index should work when the target is inside an optgroup.	FAIL
 html/semantics/forms/the-select-element/select-add.html	(harness)	OK
-html/semantics/forms/the-select-element/select-add.html	test that HTMLSelectElement.add method can add option element	FAIL
+html/semantics/forms/the-select-element/select-add.html	test that HTMLSelectElement.add method can add option element	PASS
 html/semantics/forms/the-select-element/select-add.html	test that HierarchyRequestError exception must be thrown when element is an ancestor of the element into which it is to be inserted	PASS
 html/semantics/forms/the-select-element/select-ancestor-subtree-removal.html	(harness)	OK
 html/semantics/forms/the-select-element/select-ancestor-subtree-removal.html	Removing an ancestor of a select keeps its options associated with it.	PASS
@@ -4520,13 +4976,13 @@ html/semantics/forms/the-select-element/select-selectedOptions.html	.selectedOpt
 html/semantics/forms/the-select-element/select-setcustomvalidity.html	(harness)	OK
 html/semantics/forms/the-select-element/select-setcustomvalidity.html	select setCustomValidity is correct	PASS
 html/semantics/forms/the-select-element/select-setter-dirtiness.html	(harness)	OK
-html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selectedIndex setter of a select sets the dirtiness of the option it selects	FAIL
-html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selectedIndex setter of HTMLOptionsCollection sets the dirtiness of the option it selects	FAIL
-html/semantics/forms/the-select-element/select-setter-dirtiness.html	The value setter of a select sets the dirtiness of the option it selects	FAIL
-html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selected setter of an option in a select sets its dirtiness	FAIL
-html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selectedIndex setter of a select sets the dirtiness of the option it selects when that option is already selected	FAIL
-html/semantics/forms/the-select-element/select-setter-dirtiness.html	The value setter of a select sets the dirtiness of the option it selects when that option is already selected	FAIL
-html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selected setter of an option in a select sets its dirtiness when the option is already selected	FAIL
+html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selectedIndex setter of a select sets the dirtiness of the option it selects	PASS
+html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selectedIndex setter of HTMLOptionsCollection sets the dirtiness of the option it selects	PASS
+html/semantics/forms/the-select-element/select-setter-dirtiness.html	The value setter of a select sets the dirtiness of the option it selects	PASS
+html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selected setter of an option in a select sets its dirtiness	PASS
+html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selectedIndex setter of a select sets the dirtiness of the option it selects when that option is already selected	PASS
+html/semantics/forms/the-select-element/select-setter-dirtiness.html	The value setter of a select sets the dirtiness of the option it selects when that option is already selected	PASS
+html/semantics/forms/the-select-element/select-setter-dirtiness.html	The selected setter of an option in a select sets its dirtiness when the option is already selected	PASS
 html/semantics/forms/the-select-element/select-size-reentrant-blur.tentative.html	(harness)	OK
 html/semantics/forms/the-select-element/select-size-reentrant-blur.tentative.html	Changing size of a disabled <select> in an open <dialog> does not fire blur or duplicate layout boxes	FAIL
 html/semantics/forms/the-select-element/select-size-reentrant-blur.tentative.html	Changing size of a focused <select> does not fire blur	PASS

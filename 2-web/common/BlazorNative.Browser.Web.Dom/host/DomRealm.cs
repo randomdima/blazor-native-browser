@@ -167,6 +167,12 @@ public sealed class DomRealm
     internal readonly HashSet<MutationObserverNative> PendingObservers = new HashSet<MutationObserverNative>();
     internal bool MutationMicrotaskQueued;
 
+    /// <summary>What delays the page document's <c>load</c> event beside its scripts (HTML §8.4.1): its images still being fetched.</summary>
+    internal int LoadDelays;
+
+    /// <summary>Called on the page's loop when <see cref="LoadDelays"/> falls to 0: the page's scripting checks whether <c>load</c> is due.</summary>
+    internal Action LoadDelaysEnded;
+
     /// <summary>The window's <c>location</c> and <c>history</c>, made on first use.</summary>
     internal LocationNative Location;
     internal HistoryNative History;

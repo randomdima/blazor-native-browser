@@ -37,10 +37,20 @@ public static class FormControlsImpl
 
     /// <summary>
     /// A content attribute changed through the bindings: a control whose value or checkedness is not dirty takes the
-    /// new default (§4.10.5.4, §4.10.11); a type change sanitizes the value.
+    /// new default (§4.10.5.4, §4.10.11); a type change sanitizes the value. An image's and an option's go to theirs.
     /// </summary>
     internal static void AttributeChanged(Element e, string name)
     {
+        if (e.Tag == KnownAtoms.Img)
+        {
+            HTMLImageElementImpl.AttributeChanged(e, name);
+            return;
+        }
+        if (e.Tag == KnownAtoms.Option)
+        {
+            HTMLOptionElementImpl.AttributeChanged(e, name);
+            return;
+        }
         if (e.Tag != KnownAtoms.Input || name is not ("value" or "checked" or "type" or "min" or "max" or "step"))
             return;
         ControlState state = ControlState.Find(e);
@@ -563,12 +573,49 @@ public static class HTMLOptionElementImpl
         return null;
     }
 
-    public static bool get_selected(DomRealm dom, Element self) => Select(self) is { } s ? FormControl.Of(s)?.SelectedOption == self : self.GetAttribute(KnownAtoms.Selected) != null;
+    /// <summary>
+    /// The selectedness of an option outside a select (§4.10.10) where it is not its <c>selected</c> attribute's: set by
+    /// <c>new Option()</c> (not dirty, so the attribute's next change wins) or by the <c>selected</c> IDL attribute (dirty).
+    /// Inside a select the engine's choice is the selectedness (Tech-Debt W15).
+    /// </summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Element, Selectedness> Detached = new System.Runtime.CompilerServices.ConditionalWeakTable<Element, Selectedness>();
+
+    private sealed record Selectedness(bool Selected, bool Dirty);
+
+    public static bool get_selected(DomRealm dom, Element self)
+        => Select(self) is { } s ? FormControl.Of(s)?.SelectedOption == self : Detached.TryGetValue(self, out Selectedness d) ? d.Selected : self.GetAttribute(KnownAtoms.Selected) != null;
 
     public static void set_selected(DomRealm dom, Element self, bool value)
     {
-        if (value && Select(self) is { } s && FormControl.Of(s) is { } c)
-            c.Choose(self);
+        if (Select(self) is { } s)
+        {
+            if (value && FormControl.Of(s) is { } c)
+                c.Choose(self);
+        }
+        else
+            Detached.AddOrUpdate(self, new Selectedness(value, Dirty: true));
+    }
+
+    /// <summary>The <c>selected</c> attribute changed: an option whose selectedness is not dirty follows it.</summary>
+    internal static void AttributeChanged(Element e, string name)
+    {
+        if (name == "selected" && Detached.TryGetValue(e, out Selectedness d) && !d.Dirty)
+            Detached.Remove(e);
+    }
+
+    /// <summary><c>new Option(text, value, defaultSelected, selected)</c> (§4.10.10).</summary>
+    public static Element Option(DomRealm dom, string text, string value, bool defaultSelected, bool selected)
+    {
+        Document document = dom.CurrentDocument;
+        Element option = CustomElements.Created(dom, document.CreateElement("option", ElementNamespace.Html));
+        if (text.Length > 0)
+            option.InsertBefore(document.CreateText(text), null);
+        if (value != null)
+            option.SetAttribute("value", value);
+        if (defaultSelected)
+            option.SetAttribute("selected", "");
+        Detached.AddOrUpdate(option, new Selectedness(selected, Dirty: false));
+        return option;
     }
 
     public static string get_value(DomRealm dom, Element self) => FormControl.ValueOf(self);

@@ -31,6 +31,22 @@ public static class Host
         return info;
     }
 
+    /// <summary>
+    /// A legacy factory function (Web IDL §3.7.2, <c>Image</c>, <c>Option</c>, <c>Audio</c>) on the global: constructible
+    /// only, its <c>prototype</c> the interface's prototype object.
+    /// </summary>
+    public static void FactoryFunction(DomRealm dom, string name, int length, NativeConstruct construct, JsObject proto)
+    {
+        var function = new NativeFunction(dom.Realm, name, length,
+            (_, _) => throw JsException.TypeError($"Failed to construct '{name}': Please use the 'new' operator, this DOM object constructor cannot be called as a function."),
+            construct, (JsObject)dom.Realm.FunctionPrototype);
+        function.AddProperty("prototype", new JsValue(proto), PropertyFlags.None);
+        dom.Global.FastSet(name, function, PropertyFlags.Hidden);
+    }
+
+    /// <summary>What a legacy factory function returns: a node's wrapper, else a new wrapper of the interface's prototype.</summary>
+    public static JsObject Factory(DomRealm dom, object native, int id) => native is Node node ? WrapperOf(dom, node) : Construct(dom, native, id, null);
+
     /// <summary>A legacy callback interface object (Web IDL §3.11): a function that throws, holding the interface's constants.</summary>
     public static InterfaceInfo CallbackInterface(DomRealm dom, string name, int id)
     {

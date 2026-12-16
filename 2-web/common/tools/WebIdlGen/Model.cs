@@ -8,6 +8,8 @@ sealed class ExtAttr
     public string Name;
     public string Rhs;
     public List<string> RhsList = [];
+    /// <summary>An argument list's (<c>[LegacyFactoryFunction=Image(optional unsigned long width)]</c>), else empty.</summary>
+    public List<Arg> Args = [];
 
     public static List<ExtAttr> Read(JsonElement e)
     {
@@ -33,6 +35,8 @@ sealed class ExtAttr
                     }
                 }
             }
+            if (a.TryGetProperty("arguments", out JsonElement args) && args.ValueKind == JsonValueKind.Array)
+                x.Args = [.. args.EnumerateArray().Select(Arg.Read)];
             list.Add(x);
         }
         return list;
@@ -84,6 +88,16 @@ sealed class Arg
     public bool Optional, Variadic;
     public JsonElement? Default;
     public List<ExtAttr> ExtAttrs = [];
+
+    public static Arg Read(JsonElement arg) => new Arg
+    {
+        Name = arg.GetProperty("name").GetString(),
+        Type = IdlType.Read(arg.GetProperty("idlType")),
+        Optional = arg.GetProperty("optional").GetBoolean(),
+        Variadic = arg.GetProperty("variadic").GetBoolean(),
+        Default = arg.GetProperty("default").ValueKind == JsonValueKind.Object ? arg.GetProperty("default") : null,
+        ExtAttrs = ExtAttr.Read(arg.GetProperty("extAttrs")),
+    };
 }
 
 sealed class Member
@@ -138,17 +152,7 @@ sealed class Member
         if (m.TryGetProperty("arguments", out JsonElement a))
         {
             foreach (JsonElement arg in a.EnumerateArray())
-            {
-                x.Args.Add(new Arg
-                {
-                    Name = arg.GetProperty("name").GetString(),
-                    Type = IdlType.Read(arg.GetProperty("idlType")),
-                    Optional = arg.GetProperty("optional").GetBoolean(),
-                    Variadic = arg.GetProperty("variadic").GetBoolean(),
-                    Default = arg.GetProperty("default").ValueKind == JsonValueKind.Object ? arg.GetProperty("default") : null,
-                    ExtAttrs = ExtAttr.Read(arg.GetProperty("extAttrs")),
-                });
-            }
+                x.Args.Add(Arg.Read(arg));
         }
         return x;
     }

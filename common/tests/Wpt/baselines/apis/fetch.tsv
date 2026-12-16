@@ -949,8 +949,8 @@ fetch/api/response/response-body-read-task-handling.html	piping from a body stre
 fetch/api/response/response-body-stashed-chunk.html	(harness)	OK
 fetch/api/response/response-body-stashed-chunk.html	Response body: chunks stashed while the source is not pulling are delivered on the next pull	FAIL
 fetch/api/response/response-cancel-stream.any.js	(harness)	OK
-fetch/api/response/response-cancel-stream.any.js	Cancelling a starting blob Response stream	FAIL
-fetch/api/response/response-cancel-stream.any.js	Cancelling a loading blob Response stream	FAIL
+fetch/api/response/response-cancel-stream.any.js	Cancelling a starting blob Response stream	PASS
+fetch/api/response/response-cancel-stream.any.js	Cancelling a loading blob Response stream	PASS
 fetch/api/response/response-cancel-stream.any.js	Cancelling a closed blob Response stream	PASS
 fetch/api/response/response-cancel-stream.any.js	Cancelling a starting Response stream	PASS
 fetch/api/response/response-cancel-stream.any.js	Cancelling a loading Response stream	PASS

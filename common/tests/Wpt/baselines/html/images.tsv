@@ -1,0 +1,1115 @@
+# web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
+# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	(harness)	OK
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	Audio constructor	PASS
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	No arguments	PASS
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	Empty string argument	PASS
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	Non-empty string argument	PASS
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	Null argument	PASS
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	Undefined argument	PASS
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	Extra argument	PASS
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	Prototype of object created with named constructor	PASS
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	Calling Audio should throw	PASS
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	Calling HTMLAudioElement should throw	PASS
+html/semantics/embedded-content/the-audio-element/audio_constructor.html	Constructing HTMLAudioElement should throw	PASS
+html/semantics/embedded-content/the-img-element/404-response-with-actual-image-data.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/404-response-with-actual-image-data.html	404 response with actual image data should be rendered and load event is fired	FAIL
+html/semantics/embedded-content/the-img-element/Image-constructor.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/Image-constructor.html	Image constructor works	PASS
+html/semantics/embedded-content/the-img-element/Image-constructor.html	Image and HTMLImageElement share a prototype	PASS
+html/semantics/embedded-content/the-img-element/Image-constructor.html	Image localName is img	PASS
+html/semantics/embedded-content/the-img-element/Image-constructor.html	Image namespace URI is correct	PASS
+html/semantics/embedded-content/the-img-element/Image-constructor.html	NamedConstructor creates the correct object structure.	PASS
+html/semantics/embedded-content/the-img-element/adoption.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/adoption.html	img (src only)	TIMEOUT
+html/semantics/embedded-content/the-img-element/adoption.html	img (src only), parent is picture	TIMEOUT
+html/semantics/embedded-content/the-img-element/adoption.html	img (src only), previous sibling is source	TIMEOUT
+html/semantics/embedded-content/the-img-element/adoption.html	img (srcset 1 cand)	TIMEOUT
+html/semantics/embedded-content/the-img-element/adoption.html	img (srcset 1 cand), parent is picture	TIMEOUT
+html/semantics/embedded-content/the-img-element/adoption.html	img (srcset 1 cand), previous sibling is source	TIMEOUT
+html/semantics/embedded-content/the-img-element/adoption.html	adopt a cloned img in template	PASS
+html/semantics/embedded-content/the-img-element/adoption.html	adoption is from appendChild	FAIL
+html/semantics/embedded-content/the-img-element/already-loaded-image-sync-width.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/already-loaded-image-sync-width.html	Image dimensions are available synchronously after changing src to an already-loaded image	FAIL
+html/semantics/embedded-content/the-img-element/attr-img-fetchpriority.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/attr-img-fetchpriority.html	fetchpriority attribute on <img> elements should reflect valid IDL values	FAIL
+html/semantics/embedded-content/the-img-element/attr-img-fetchpriority.html	fetchPriority of new Image() is 'auto'	FAIL
+html/semantics/embedded-content/the-img-element/available-images-onload.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/available-images-onload.html	Ensure images from available images list can be drawn to a canvas	FAIL
+html/semantics/embedded-content/the-img-element/below-viewport-image-loading-lazy-load-event.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img src="/images/green-256x256.png" data-expect="256">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="/images/green-256x256.png 1x" data-expect="256">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="/images/green-256x256.png 1.6x" data-expect="160">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="/images/green-256x256.png 2x" data-expect="128">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="/images/green-256x256.png 10000x" data-expect="0">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="/images/green-256x256.png 9e99999999999999999999999x" data-expect="0">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="/images/green-256x256.png 256w" sizes="256px" data-expect="256">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="/images/green-256x256.png 512w" sizes="256px" data-expect="128">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="/images/green-256x256.png 256w" sizes="512px" data-expect="512">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="/images/green-256x256.png 256w" sizes="1px" data-expect="1">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="/images/green-256x256.png 256w" sizes="0px" data-expect="0">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='-1%20-1%202%202'%20width='20'%20height='20'><circle%20r='1'/></svg> 2x" data-expect="10">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='-1%20-1%202%202'%20width='20'><circle%20r='1'/></svg> 2x" data-expect="10">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img srcset="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='-1%20-1%202%202'%20height='20'><circle%20r='1'/></svg> 2x" data-expect="10">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/error.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/current-pixel-density/error.html	<img id="ref" src="404" alt="testing">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/error.html	<img srcset="404" alt="testing">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/error.html	<img srcset="404 0.5x" alt="testing">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/error.html	<img srcset="404 2x" alt="testing">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/error.html	<img srcset="404 100w" alt="testing">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/error.html	<img srcset="404 100w" sizes="500px" alt="testing">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/error.html	<img src="404 100w" sizes="500px" alt="testing">	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Repeated naturalWidth and naturalHeight reads do not mutate EXIF density-corrected dimensions	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Switching from an EXIF density-corrected image to a non-EXIF image resets preferred density-corrected dimensions	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Switching from an EXIF density-corrected image to an available non-EXIF image resets dimensions synchronously	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Switching from 2x srcset image to available src image resets current pixel density to 1	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Changing srcset descriptor density for the same URL updates natural dimensions	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Clearing srcset resets currentSrc and natural dimensions	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Updating selected pixel density via source x-descriptor while same-URL current request is partially available updates natural dimensions	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Updating selected pixel density via sizes while same-URL w-descriptor current request is partially available updates natural dimensions	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Re-selecting a partially available current request drops the pending request	FAIL
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Starting a 2x pending request does not change naturalWidth of the active current request while waiting for the response	TIMEOUT
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Updating selected pixel density for an in-flight pending request with the same URL updates natural dimensions on swap	NOTRUN
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Environment change does not re-fetch an already loaded 2x srcset candidate	NOTRUN
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	Environment change does not re-fetch a broken 2x srcset candidate	NOTRUN
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	A relevant mutation that keeps the selected source during an environment-change fetch doesn't discard that fetch	NOTRUN
+html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	An environment-change fetch aborted by a mutation of an img whose current request is broken doesn't stay pending	NOTRUN
+html/semantics/embedded-content/the-img-element/currentSrc-blob-cache.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/currentSrc-blob-cache.html	currentSrc is right even if underlying image is a shared blob	FAIL
+html/semantics/embedded-content/the-img-element/data-url.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/decode/image-decode-iframe.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/decode/image-decode-iframe.html	HTMLImageElement.prototype.decode(), iframe tests. Decode from removed iframe fails (loaded img)	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-iframe.html	HTMLImageElement.prototype.decode(), iframe tests. Decode from removed iframe fails (img not loaded)	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-iframe.html	HTMLImageElement.prototype.decode(), iframe tests. Decode from iframe, later removed, fails (img not loaded)	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-image-document.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/decode/image-decode-image-document.html	HTMLImageElement.prototype.decode(), image document tests. Decode from iframe with image document, succeeds (img not loaded)	TIMEOUT
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes-svg.tentative.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes-svg.tentative.html	SVGImageElement.prototype.decode(), href mutation tests. xlink:href changes fail decode.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes-svg.tentative.html	SVGImageElement.prototype.decode(), href mutation tests. href changes fail decode.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes-svg.tentative.html	SVGImageElement.prototype.decode(), href mutation tests. xlink:href changes fail decode; following good decode succeeds.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes-svg.tentative.html	SVGImageElement.prototype.decode(), href mutation tests. href changes fail decode; following good decode succeeds.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes-svg.tentative.html	SVGImageElement.prototype.decode(), href mutation tests. xlink:href changes fail decode; following bad decode fails.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes-svg.tentative.html	SVGImageElement.prototype.decode(), href mutation tests. href changes fail decode; following bad decode fails.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes.html	HTMLImageElement.prototype.decode(), src/srcset mutation tests. src changes fail decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes.html	HTMLImageElement.prototype.decode(), src/srcset mutation tests. src changes fail decode; following good png decode succeeds.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes.html	HTMLImageElement.prototype.decode(), src/srcset mutation tests. src changes fail decode; following good svg decode succeeds.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes.html	HTMLImageElement.prototype.decode(), src/srcset mutation tests. src changes fail decode; following bad decode fails.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes.html	HTMLImageElement.prototype.decode(), src/srcset mutation tests. src changes to the same path succeed.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes.html	HTMLImageElement.prototype.decode(), src/srcset mutation tests. srcset changes fail decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes.html	HTMLImageElement.prototype.decode(), src/srcset mutation tests. srcset changes fail decode; following good decode succeeds.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-path-changes.html	HTMLImageElement.prototype.decode(), src/srcset mutation tests. srcset changes fail decode; following bad decode fails.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-picture.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/decode/image-decode-picture.html	HTMLImageElement.prototype.decode(), picture tests. Image with PNG source decodes with undefined.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-picture.html	HTMLImageElement.prototype.decode(), picture tests. Image with multiple sources decodes with undefined.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-picture.html	HTMLImageElement.prototype.decode(), picture tests. Image with PNG data URL source decodes with undefined.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-picture.html	HTMLImageElement.prototype.decode(), picture tests. Image with SVG source decodes with undefined.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-picture.html	HTMLImageElement.prototype.decode(), picture tests. Non-existent source fails decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-picture.html	HTMLImageElement.prototype.decode(), picture tests. Corrupt image in src fails decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-picture.html	HTMLImageElement.prototype.decode(), picture tests. Image without srcset fails decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-picture.html	HTMLImageElement.prototype.decode(), picture tests. Multiple decodes for images with src succeed.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Image with PNG xlink:href decodes with undefined.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Image with PNG href decodes with undefined.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Image with PNG data URL xlink:href decodes with undefined.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Image with PNG data URL href decodes with undefined.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Image with SVG xlink:href decodes with undefined.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Image with SVG href decodes with undefined.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Non-existent xlink:href fails decode.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Non-existent href fails decode.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Corrupt image in xlink:href fails decode.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Corrupt image in href fails decode.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Image without xlink:href or href fails decode.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Multiple decodes with a xlink:href succeed.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-svg.tentative.html	SVGImageElement.prototype.decode(), basic tests. Multiple decodes with a href succeed.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach-svg.tentative.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach-svg.tentative.html	SVGImageElement.prototype.decode(), attach to DOM before promise resolves.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach.html	HTMLImageElement.prototype.decode(), attach to DOM before promise resolves.: src not cached	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach.html	HTMLImageElement.prototype.decode(), attach to DOM before promise resolves.: src cached	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach.html	HTMLImageElement.prototype.decode(), attach to DOM before promise resolves.: srcset	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach.html	HTMLImageElement.prototype.decode(), attach to DOM before promise resolves.: src in empty picture not cached	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach.html	HTMLImageElement.prototype.decode(), attach to DOM before promise resolves.: src in empty picture cached	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach.html	HTMLImageElement.prototype.decode(), attach to DOM before promise resolves.: srcset in empty picture	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach.html	HTMLImageElement.prototype.decode(), attach to DOM before promise resolves.: src in picture with source not cached	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach.html	HTMLImageElement.prototype.decode(), attach to DOM before promise resolves.: src in picture with source cached	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode-with-quick-attach.html	HTMLImageElement.prototype.decode(), attach to DOM before promise resolves.: srcset in picture with source	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Image with PNG src decodes with undefined.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Image with PNG data URL src decodes with undefined.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Image with SVG src decodes with undefined.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Non-existent src fails decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Inactive document fails decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Adopted active image into inactive document fails decode.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Adopted active image with uncached src into inactive document fails decode.	FAIL
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Removing uncached src before decode microtask fails decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Adopted inactive image into active document succeeds.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Corrupt image in src fails decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Image (legacy) without src/srcset fails decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Image without src/srcset fails decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Multiple decodes for images with src succeed.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Image with PNG srcset decodes with undefined.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Image with SVG srcset decodes with undefined.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Non-existent srcset fails decode.	PASS
+html/semantics/embedded-content/the-img-element/decode/image-decode.html	HTMLImageElement.prototype.decode(), basic tests. Multiple decodes for images with srcset succeed.	PASS
+html/semantics/embedded-content/the-img-element/delay-load-event-detached.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/delay-load-event-detached.html	setting img.src is async	PASS
+html/semantics/embedded-content/the-img-element/delay-load-event-detached.html	DOMContentLoaded doesn't wait for images	PASS
+html/semantics/embedded-content/the-img-element/delay-load-event-detached.html	load waits for images	PASS
+html/semantics/embedded-content/the-img-element/delay-load-event-until-move-to-empty-source.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/delay-load-event-until-move-to-empty-source.html	Image element delays window's load event until the image changes to empty source	FAIL
+html/semantics/embedded-content/the-img-element/delay-load-event.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/delay-load-event.html	script execution doesn't wait for the image to load	PASS
+html/semantics/embedded-content/the-img-element/delay-load-event.html	DOMContentLoaded doesn't wait for images	PASS
+html/semantics/embedded-content/the-img-element/delay-load-event.html	Image element delays window's load event	PASS
+html/semantics/embedded-content/the-img-element/dimension-getter-transform.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/dimension-getter-transform.html	width/height ignore scale	FAIL
+html/semantics/embedded-content/the-img-element/dimension-getter-transform.html	width/height ignore transform	FAIL
+html/semantics/embedded-content/the-img-element/disconnected-image-loading-lazy.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/disconnected-image-loading-lazy.html	loading=auto for disconnected image	PASS
+html/semantics/embedded-content/the-img-element/disconnected-image-loading-lazy.html	loading=eager for disconnected image	PASS
+html/semantics/embedded-content/the-img-element/disconnected-image-loading-lazy.html	loading=lazy for disconnected image	FAIL
+html/semantics/embedded-content/the-img-element/empty-src-no-current-request.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/empty-src-no-current-request.html	Without srcset	FAIL
+html/semantics/embedded-content/the-img-element/empty-src-no-current-request.html	With srcset	FAIL
+html/semantics/embedded-content/the-img-element/environment-changes/picture-resize-complete.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/environment-changes/picture-resize-complete.html	Resizing the viewport with a <picture> element shouldn't change img.complete	TIMEOUT
+html/semantics/embedded-content/the-img-element/environment-changes/viewport-change.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/historical-progress-event.window.js	(harness)	OK
+html/semantics/embedded-content/the-img-element/historical-progress-event.window.js	<img> does not support ProgressEvent or loadstart/progress/loadend	PASS
+html/semantics/embedded-content/the-img-element/historical-progress-event.window.js	onloadend is not exposed	PASS
+html/semantics/embedded-content/the-img-element/image-alternate-no-store.window.js	(harness)	OK
+html/semantics/embedded-content/the-img-element/image-alternate-no-store.window.js	Reassigning the same src value should not trigger an extra image fetch	FAIL
+html/semantics/embedded-content/the-img-element/image-base-url.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/image-base-url.html	An image should not be refetched upon insertion asynchronously after its Document's base URL changes	FAIL
+html/semantics/embedded-content/the-img-element/image-loading-eager.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/image-loading-eager.html	Test that images with loading='eager' load immediately regardless of their position with respect to the viewport.	PASS
+html/semantics/embedded-content/the-img-element/img-complete-after-error.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/img-complete-after-error.html	src 404 error	PASS
+html/semantics/embedded-content/the-img-element/img-complete-invalid-url.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/img-complete-invalid-url.html	src malformed URL	FAIL
+html/semantics/embedded-content/the-img-element/img-picture-ancestor.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/img-picture-ancestor.html	currentSrc of img in normally parented picture is correct	FAIL
+html/semantics/embedded-content/the-img-element/img-picture-ancestor.html	currentSrc of img in nested picture element is correct	FAIL
+html/semantics/embedded-content/the-img-element/img-picture-ancestor.html	currentSrc of img with picture ancestor but non-picture parent is correct	PASS
+html/semantics/embedded-content/the-img-element/img-picture-ancestor.html	currentSrc of img in nested picture element remains correct when the inner picture is removed from the document	FAIL
+html/semantics/embedded-content/the-img-element/img-src-encoding-parse.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/img-src-encoding-parse.html	img src should use document encoding.	FAIL
+html/semantics/embedded-content/the-img-element/img-src-in-synthetic-document.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/img-src-in-synthetic-document.html	HTMLImageElement.src should return the string from the attribute in about:blank documents.	FAIL
+html/semantics/embedded-content/the-img-element/img.complete-2.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/img.complete-2.html	complete is false immediately after setting src to file-does-not-exist.png	PASS
+html/semantics/embedded-content/the-img-element/img.complete-2.html	complete is false immediately after setting src to http://malformed:url	FAIL
+html/semantics/embedded-content/the-img-element/img.complete.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/img.complete.html	img src and srcset omitted	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	img src and srcset omitted on newly-created image	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	img src and srcset omitted on newly-created-and-inserted image	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	img src and srcset omitted on newly-created-via-innerHTML image	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	img src empty and srcset omitted	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	img src empty and srcset omitted on newly-created image	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	img src empty and srcset omitted on newly-created-and-inserted image	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	img src empty and srcset omitted on newly-created-via-innerHTML image	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	img src and srcset omitted on image after it started a load	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	async src complete test	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	async srcset complete test	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	IDL attribute complete cannot "randomly" change during a task	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	async src broken test	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	async src removal test	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	async srcset removal test	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	async src available image lookup test	FAIL
+html/semantics/embedded-content/the-img-element/img.complete.html	async pending request test	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	not loadable	PASS
+html/semantics/embedded-content/the-img-element/img.complete.html	invalid URL	PASS
+html/semantics/embedded-content/the-img-element/invalid-src.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/invalid-src.html	src="http://["	PASS
+html/semantics/embedded-content/the-img-element/invalid-src.html	src=""	PASS
+html/semantics/embedded-content/the-img-element/invisible-image.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/list-of-available-images-copied-between-controlled-documents.https.optional.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/list-of-available-images-does-not-coalesce-in-flight-requests.sub.tentative.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/list-of-available-images-does-not-coalesce-in-flight-requests.sub.tentative.html	list of available images does not coalesce in-flight requests	FAIL
+html/semantics/embedded-content/the-img-element/list-of-available-images-matching.https.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/many-same-src.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/many-same-src.html	Loading 5000 <img> elements with the same data URL completes without OOM or timeout	PASS
+html/semantics/embedded-content/the-img-element/move-element-and-scroll.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/natural-size-orientation.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/natural-size-orientation.html	naturalWidth and naturalHeight return correct values for an image without orientation metadata	PASS
+html/semantics/embedded-content/the-img-element/natural-size-orientation.html	naturalWidth and naturalHeight return re-oriented values for an image with orientation metadata	FAIL
+html/semantics/embedded-content/the-img-element/natural-size-orientation.html	naturalWidth and naturalHeight return re-oriented values for an image with orientation metadata even with image-orientation:none	FAIL
+html/semantics/embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/non-active-document.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/non-active-document.html	DOMParser	PASS
+html/semantics/embedded-content/the-img-element/non-active-document.html	createHTMLDocument	PASS
+html/semantics/embedded-content/the-img-element/non-active-document.html	<template>	PASS
+html/semantics/embedded-content/the-img-element/nonexistent-image.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/nonexistent-image.html	Loading an nonexisting image should fail; triggering appropriate events	PASS
+html/semantics/embedded-content/the-img-element/not-rendered-below-viewport-image-loading-lazy.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/not-rendered-dimension-getter.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/not-rendered-dimension-getter.html	Image intrinsic dimensions are returned if the image isn't rendered	PASS
+html/semantics/embedded-content/the-img-element/not-rendered-image-loading-lazy.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/null-image-source.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/null-image-source.html	img with empty src	PASS
+html/semantics/embedded-content/the-img-element/null-image-source.html	img with empty srcset	FAIL
+html/semantics/embedded-content/the-img-element/null-image-source.html	img with picture parent	PASS
+html/semantics/embedded-content/the-img-element/picture-loading-lazy.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/relevant-mutations-lazy.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/relevant-mutations-lazy.html	width attribute changes	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations-lazy.html	width property changes	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations-lazy.html	uncached width property changes	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations-lazy.html	percentage width, CB width changes	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations-lazy.html	height property changes (with aspect-ratio)	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations-lazy.html	loading attribute state changes	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations-lazy.html	being rendered changes	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations-lazy.html	display property changes to inline-block	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations-lazy.html	loading attribute changes to LAZY	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	src set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	src changed	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	src removed	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	srcset set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	srcset changed	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	srcset removed	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	sizes set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	sizes changed	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	sizes removed	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	src set to same value	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin absent to empty, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin absent to anonymous, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin absent to use-credentials, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin empty to absent, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin empty to use-credentials, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin anonymous to absent, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin anonymous to use-credentials, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin use-credentials to absent, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin use-credentials to empty, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin use-credentials to anonymous, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin use-credentials to invalid, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin absent to empty, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin absent to anonymous, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin absent to use-credentials, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin empty to absent, src already set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin empty to use-credentials, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin anonymous to absent, src already set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin anonymous to use-credentials, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin use-credentials to absent, src already set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin use-credentials to empty, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin use-credentials to anonymous, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin use-credentials to invalid, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy absent to no-referrer-when-downgrade, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy absent to no-referrer, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy empty to no-referrer-when-downgrade, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy empty to no-referrer, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer-when-downgrade to absent, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer-when-downgrade to empty, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer-when-downgrade to no-referrer, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer-when-downgrade to invalid, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer to absent, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer to empty, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer to no-referrer-when-downgrade, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer to invalid, src absent	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy absent to no-referrer-when-downgrade, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy absent to no-referrer, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy empty to no-referrer-when-downgrade, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy empty to no-referrer, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer-when-downgrade to absent, src already set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer-when-downgrade to empty, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer-when-downgrade to no-referrer, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer-when-downgrade to invalid, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer to absent, src already set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer to empty, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer to no-referrer-when-downgrade, src already set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy no-referrer to invalid, src already set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	inserted into picture	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	removed from picture	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source inserted	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source removed	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has srcset set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has srcset changed	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has srcset removed	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has sizes set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has sizes changed	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has sizes removed	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has media set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has media changed	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has media removed	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has type set	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has type changed	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, previous source has type removed	FAIL
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	srcset is set to same value	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	sizes is set to same value	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin state not changed: absent, removeAttribute	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin state not changed: empty to anonymous	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin state not changed: anonymous to foobar	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	crossorigin state not changed: use-credentials to USE-CREDENTIALS	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy state not changed: absent, removeAttribute	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy state not changed: empty to empty	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy state not changed: empty to invalid	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy state not changed: absent to invalid	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy state not changed: no-referrer to NO-REFERRER	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	referrerpolicy state not changed: invalid to other-invalid	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	inserted into picture ancestor	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	removed from picture ancestor	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	ancestor picture has a source inserted	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	ancestor picture has a source removed	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	ancestor picture; previous sibling source inserted	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	ancestor picture; previous sibling source removed	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, following sibling source inserted	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, following sibling source removed	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, following sibling source has srcset set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	media on img set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	type on img set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	class on img set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	alt on img set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	src on previous sibling source set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	class on previous sibling source set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	inserted/removed children of img	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	picture is inserted; img has src	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	picture is inserted; img has srcset	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	picture is inserted; img has previous sibling source	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	picture is inserted; img has following sibling source	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	picture is removed; img has src	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	picture is removed; img has srcset	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	picture is removed; img has previous sibling source	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	picture is removed; img has following sibling source	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, following img inserted	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, following img removed	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, following img has src set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, following img has srcset set	PASS
+html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, following img has sizes set	PASS
+html/semantics/embedded-content/the-img-element/remove-attribute-src.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/remove-attribute-src.html	img is cleared when src attribute is removed	PASS
+html/semantics/embedded-content/the-img-element/remove-element-and-scroll.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/reuse-img.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/reuse-img.html	onload followed by onerror	PASS
+html/semantics/embedded-content/the-img-element/scrolling-below-viewport-image-lazy-loading-in-iframe.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/implicit-sizes-ignores-width.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/implicit-sizes-ignores-width.html	Implicit sizes ignores width	FAIL
+html/semantics/embedded-content/the-img-element/sizes/parse-a-sizes-attribute-display-none.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/sizes/parse-a-sizes-attribute-quirks-mode.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/sizes/parse-a-sizes-attribute-standards-mode.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/sizes/parse-a-sizes-attribute-width-1000px.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="contain 10px 1000px" srcset="/images/green-1x1.png?img1 50w 50h, /images/green-16x16.png?img1 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="contain 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="contain 10px 1000px" imagesrcset="/images/green-1x1.png?link1 50w 50h, /images/green-16x16.png?link1 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="CONTAIN 10px 1000px" srcset="/images/green-1x1.png?img2 50w 50h, /images/green-16x16.png?img2 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="CONTAIN 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="CONTAIN 10px 1000px" imagesrcset="/images/green-1x1.png?link2 50w 50h, /images/green-16x16.png?link2 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="cover 10px 1000px" srcset="/images/green-1x1.png?img3 50w 50h, /images/green-16x16.png?img3 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="cover 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="cover 10px 1000px" imagesrcset="/images/green-1x1.png?link3 50w 50h, /images/green-16x16.png?link3 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="cover 10px calc(500px + 500px)" srcset="/images/green-1x1.png?img4 50w 50h, /images/green-16x16.png?img4 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="cover 10px calc(500px + 500px)"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="cover 10px calc(500px + 500px)" imagesrcset="/images/green-1x1.png?link4 50w 50h, /images/green-16x16.png?link4 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="contain 10px 1000px, cover 10px 1000px" srcset="/images/green-1x1.png?img5 50w 50h, /images/green-16x16.png?img5 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="contain 10px 1000px, cover 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="contain 10px 1000px, cover 10px 1000px" imagesrcset="/images/green-1x1.png?link5 50w 50h, /images/green-16x16.png?link5 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="cover 10px 10px" srcset="/images/green-1x1.png?img6 50w 1h, /images/green-16x16.png?img6 51w 2h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="cover 10px 10px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="cover 10px 10px" imagesrcset="/images/green-1x1.png?link6 50w 1h, /images/green-16x16.png?link6 51w 2h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="contain 10px 10px" srcset="/images/green-1x1.png?img7 50w 1h, /images/green-16x16.png?img7 51w 2h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="contain 10px 10px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="contain 10px 10px" imagesrcset="/images/green-1x1.png?link7 50w 1h, /images/green-16x16.png?link7 51w 2h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(min-width: 0px) contain 10px 1000px, cover 10px 1000px" srcset="/images/green-1x1.png?img8 50w 50h, /images/green-16x16.png?img8 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(min-width: 0px) contain 10px 1000px, cover 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(min-width: 0px) contain 10px 1000px, cover 10px 1000px" imagesrcset="/images/green-1x1.png?link8 50w 50h, /images/green-16x16.png?link8 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(max-width: 0px) contain 10px 1000px, cover 10px 1000px" srcset="/images/green-1x1.png?img9 50w 50h, /images/green-16x16.png?img9 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(max-width: 0px) contain 10px 1000px, cover 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(max-width: 0px) contain 10px 1000px, cover 10px 1000px" imagesrcset="/images/green-1x1.png?link9 50w 50h, /images/green-16x16.png?link9 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(max-width: 0px) cover 10px 1000px, contain 10px 1000px" srcset="/images/green-1x1.png?img10 50w 50h, /images/green-16x16.png?img10 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(max-width: 0px) cover 10px 1000px, contain 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(max-width: 0px) cover 10px 1000px, contain 10px 1000px" imagesrcset="/images/green-1x1.png?link10 50w 50h, /images/green-16x16.png?link10 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(min-width: 0px) contain 10px 1000px, 1000px" srcset="/images/green-1x1.png?img11 50w 50h, /images/green-16x16.png?img11 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(min-width: 0px) contain 10px 1000px, 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(min-width: 0px) contain 10px 1000px, 1000px" imagesrcset="/images/green-1x1.png?link11 50w 50h, /images/green-16x16.png?link11 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(max-width: 0px) contain 1000px 1000px, contain 10px 1000px" srcset="/images/green-1x1.png?img12 50w 50h, /images/green-16x16.png?img12 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(max-width: 0px) contain 1000px 1000px, contain 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(max-width: 0px) contain 1000px 1000px, contain 10px 1000px" imagesrcset="/images/green-1x1.png?link12 50w 50h, /images/green-16x16.png?link12 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(max-width: 0px) cover 10px 1000px, (min-width: 0px) contain 10px 1000px, 1000px" srcset="/images/green-1x1.png?img13 50w 50h, /images/green-16x16.png?img13 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(max-width: 0px) cover 10px 1000px, (min-width: 0px) contain 10px 1000px, 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(max-width: 0px) cover 10px 1000px, (min-width: 0px) contain 10px 1000px, 1000px" imagesrcset="/images/green-1x1.png?link13 50w 50h, /images/green-16x16.png?link13 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="not (max-width: 0px) cover 10px 1000px, 1px" srcset="/images/green-1x1.png?img14 50w 50h, /images/green-16x16.png?img14 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="not (max-width: 0px) cover 10px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="not (max-width: 0px) cover 10px 1000px, 1px" imagesrcset="/images/green-1x1.png?link14 50w 50h, /images/green-16x16.png?link14 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="not (min-width: 0px) cover 10px 1000px, 1px" srcset="/images/green-1x1.png?img15 50w 50h, /images/green-16x16.png?img15 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="not (min-width: 0px) cover 10px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="not (min-width: 0px) cover 10px 1000px, 1px" imagesrcset="/images/green-1x1.png?link15 50w 50h, /images/green-16x16.png?link15 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(min-width: 0px) and (min-height: 0px) cover 10px 1000px, 1px" srcset="/images/green-1x1.png?img16 50w 50h, /images/green-16x16.png?img16 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(min-width: 0px) and (min-height: 0px) cover 10px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(min-width: 0px) and (min-height: 0px) cover 10px 1000px, 1px" imagesrcset="/images/green-1x1.png?link16 50w 50h, /images/green-16x16.png?link16 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(min-width: 0px) and (max-height: 0px) cover 10px 1000px, 1px" srcset="/images/green-1x1.png?img17 50w 50h, /images/green-16x16.png?img17 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(min-width: 0px) and (max-height: 0px) cover 10px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(min-width: 0px) and (max-height: 0px) cover 10px 1000px, 1px" imagesrcset="/images/green-1x1.png?link17 50w 50h, /images/green-16x16.png?link17 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(max-width: 0px) or (min-height: 0px) cover 10px 1000px, 1px" srcset="/images/green-1x1.png?img18 50w 50h, /images/green-16x16.png?img18 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(max-width: 0px) or (min-height: 0px) cover 10px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(max-width: 0px) or (min-height: 0px) cover 10px 1000px, 1px" imagesrcset="/images/green-1x1.png?link18 50w 50h, /images/green-16x16.png?link18 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(width >= 0px) cover 10px 1000px, 1px" srcset="/images/green-1x1.png?img19 50w 50h, /images/green-16x16.png?img19 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(width >= 0px) cover 10px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(width >= 0px) cover 10px 1000px, 1px" imagesrcset="/images/green-1x1.png?link19 50w 50h, /images/green-16x16.png?link19 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(width < 0px) cover 10px 1000px, 1px" srcset="/images/green-1x1.png?img20 50w 50h, /images/green-16x16.png?img20 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(width < 0px) cover 10px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(width < 0px) cover 10px 1000px, 1px" imagesrcset="/images/green-1x1.png?link20 50w 50h, /images/green-16x16.png?link20 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(max-width: 0px) 1px, (min-width: 0px) cover 10px 1000px" srcset="/images/green-1x1.png?img21 50w 50h, /images/green-16x16.png?img21 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(max-width: 0px) 1px, (min-width: 0px) cover 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(max-width: 0px) 1px, (min-width: 0px) cover 10px 1000px" imagesrcset="/images/green-1x1.png?link21 50w 50h, /images/green-16x16.png?link21 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(min-width: 0px) 1px, (min-width: 0px) cover 10px 1000px" srcset="/images/green-1x1.png?img22 50w 50h, /images/green-16x16.png?img22 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(min-width: 0px) 1px, (min-width: 0px) cover 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(min-width: 0px) 1px, (min-width: 0px) cover 10px 1000px" imagesrcset="/images/green-1x1.png?link22 50w 50h, /images/green-16x16.png?link22 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(min-width: 0px) cover 10px 1000px, (min-width: 0px) 1px" srcset="/images/green-1x1.png?img23 50w 50h, /images/green-16x16.png?img23 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(min-width: 0px) cover 10px 1000px, (min-width: 0px) 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(min-width: 0px) cover 10px 1000px, (min-width: 0px) 1px" imagesrcset="/images/green-1x1.png?link23 50w 50h, /images/green-16x16.png?link23 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="contain 1000px, 1px" srcset="/images/green-1x1.png?img24 50w 1h, /images/green-16x16.png?img24 51w 1h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="contain 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="contain 1000px, 1px" imagesrcset="/images/green-1x1.png?link24 50w 1h, /images/green-16x16.png?link24 51w 1h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="contain 1000px 1000px 1000px, 1px" srcset="/images/green-1x1.png?img25 50w 1h, /images/green-16x16.png?img25 51w 1h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="contain 1000px 1000px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="contain 1000px 1000px 1000px, 1px" imagesrcset="/images/green-1x1.png?link25 50w 1h, /images/green-16x16.png?link25 51w 1h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="contain -1000px 1000px, 1px" srcset="/images/green-1x1.png?img26 50w 1h, /images/green-16x16.png?img26 51w 1h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="contain -1000px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="contain -1000px 1000px, 1px" imagesrcset="/images/green-1x1.png?link26 50w 1h, /images/green-16x16.png?link26 51w 1h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="fill 1000px 1000px, 1px" srcset="/images/green-1x1.png?img27 50w, /images/green-16x16.png?img27 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="fill 1000px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="fill 1000px 1000px, 1px" imagesrcset="/images/green-1x1.png?link27 50w, /images/green-16x16.png?link27 51w">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="scale-down 1000px 1000px, 1px" srcset="/images/green-1x1.png?img28 50w, /images/green-16x16.png?img28 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="scale-down 1000px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="scale-down 1000px 1000px, 1px" imagesrcset="/images/green-1x1.png?link28 50w, /images/green-16x16.png?link28 51w">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(min-width: 0px) cover 10px 1000px 5px, 1px" srcset="/images/green-1x1.png?img29 50w 50h, /images/green-16x16.png?img29 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(min-width: 0px) cover 10px 1000px 5px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(min-width: 0px) cover 10px 1000px 5px, 1px" imagesrcset="/images/green-1x1.png?link29 50w 50h, /images/green-16x16.png?link29 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(min-width: 0px) contain 1000px, cover 10px 1000px" srcset="/images/green-1x1.png?img30 50w 50h, /images/green-16x16.png?img30 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(min-width: 0px) contain 1000px, cover 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="(min-width: 0px) contain 1000px, cover 10px 1000px" imagesrcset="/images/green-1x1.png?link30 50w 50h, /images/green-16x16.png?link30 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="cover 10px 1000px" width="1" height="1" srcset="/images/green-1x1.png?img31 50w, /images/green-16x16.png?img31 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="cover 10px 1000px" width="1" height="1"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="(min-width: 0px) cover 10px 1000px, 1px" width="1" height="1" srcset="/images/green-1x1.png?img32 50w, /images/green-16x16.png?img32 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="(min-width: 0px) cover 10px 1000px, 1px" width="1" height="1"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="cover 10px 1000px" srcset="/images/green-1x1.png?img33 50w, /images/green-16x16.png?img33 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="cover 10px 1000px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="cover 10px 1000px" imagesrcset="/images/green-1x1.png?link33 50w, /images/green-16x16.png?link33 51w">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="cover 10px 10px" width="1" height="1" srcset="/images/green-1x1.png?img34 50w 50h, /images/green-16x16.png?img34 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="cover 10px 10px" width="1" height="1"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="contain 10px 1000px" style="object-fit: cover" srcset="/images/green-1x1.png?img35 50w 50h, /images/green-16x16.png?img35 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="contain 10px 1000px"><img style="object-fit: cover"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="cover 10px 1000px" style="object-fit: contain" srcset="/images/green-1x1.png?img36 50w 50h, /images/green-16x16.png?img36 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="cover 10px 1000px"><img style="object-fit: contain"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<img sizes="auto, (min-width: 0px) cover 10px 1000px, 1px" srcset="/images/green-1x1.png?img37 50w 50h, /images/green-16x16.png?img37 51w 51h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source sizes="auto, (min-width: 0px) cover 10px 1000px, 1px"><img></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<link rel="preload" imagesizes="auto, (min-width: 0px) cover 10px 1000px, 1px" imagesrcset="/images/green-1x1.png?link37 50w 50h, /images/green-16x16.png?link37 51w 51h">	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source><img width="1" height="1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-2d.tentative.html	<picture><source width="1"><img width="1" height="1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" width="1" height="1" srcset="/images/green-1x1.png?img1 50w, /images/green-16x16.png?img1 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" width="1" height="1" style="object-fit: fill" srcset="/images/green-1x1.png?img2 50w, /images/green-16x16.png?img2 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" width="1" height="1" style="object-fit: none" srcset="/images/green-1x1.png?img3 50w, /images/green-16x16.png?img3 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" width="1" height="1" style="object-fit: contain" srcset="/images/green-1x1.png?img4 50w, /images/green-16x16.png?img4 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" width="1" height="1" style="object-fit: scale-down" srcset="/images/green-1x1.png?img5 50w, /images/green-16x16.png?img5 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" width="1" height="1" style="object-fit: cover" srcset="/images/green-1x1.png?img6 50w, /images/green-16x16.png?img6 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" style="object-fit: cover" srcset="/images/green-1x1.png?img7 50w, /images/green-16x16.png?img7 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" width="1" style="object-fit: cover" srcset="/images/green-1x1.png?img8 50w, /images/green-16x16.png?img8 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" height="1" style="object-fit: cover" srcset="/images/green-1x1.png?img9 50w, /images/green-16x16.png?img9 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" style="object-fit: cover" srcset="/images/green-1x1.png?img10 50w 1h, /images/green-16x16.png?img10 51w 2h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" style="object-fit: contain" srcset="/images/green-1x1.png?img11 50w 1h, /images/green-16x16.png?img11 51w 2h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" style="object-fit: scale-down" srcset="/images/green-1x1.png?img12 50w 1h, /images/green-16x16.png?img12 51w 2h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img loading="lazy" sizes="auto" width="10" height="1" style="object-fit: cover" srcset="/images/green-1x1.png?img13 50w 500h, /images/green-16x16.png?img13 51w 510h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<img sizes="auto, 1px" width="1" height="1" style="object-fit: cover" srcset="/images/green-1x1.png?img14 50w 1h, /images/green-16x16.png?img14 51w 2h">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<picture><source><img sizes="auto" width="1" height="1" style="object-fit: cover;"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<picture><source width="1" height="1"><img sizes="auto" width="1" height="100" style="object-fit: cover;"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	<picture><source width="1"><img sizes="auto" width="1" height="1" style="object-fit: cover;"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	Changing computed object-fit on an auto-sized img updates currentSrc	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	Changing dimension attributes on an auto-sized img updates currentSrc	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	Changing dimension attributes when selected source URL is unchanged preserves layout disposition	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-dynamic-attributes.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-dynamic-attributes.html	sizes=auto→500px: prior sizes=auto must not override new sizes value	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-dynamic-attributes.html	loading=lazy removed: prior loading=lazy must not override 100vw fallback for loading=eager	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-dynamic-attributes.html	picture source removal: new selector must not fall back to 100vw	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	<source sizes='(min-width: 0px) auto'> is invalid even when img allows auto-sizes	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	<source sizes='(min-width: 0px) auto, 10px'> ignores invalid entry and uses 10px fallback	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	<img sizes='(min-width: 0px) auto, 10px'> ignores invalid entry and uses 10px fallback	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	<source sizes> with leading and trailing whitespace around auto resolves auto	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	Removing sizes from <source> uses the img's sizes='auto'	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	Changing <img sizes> updates the size used for <source> without sizes	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	Unrendered img with sizes='auto, 300px' and omitted <source sizes> falls back to 300px	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	Omitted <source sizes> uses <img sizes='300px'> when img does not allow auto-sizes	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	Omitted <source sizes> and omitted <img sizes> fall back to 100vw	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	<source sizes='(max-width: 0px) 10px, auto, 300px'> recovers non-first bare auto when img allows auto-sizes	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	Explicit empty <source sizes=''> falls back to 100vw even when img allows auto-sizes	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	<img loading='lazy' sizes='/*comment*/auto/*comment*/'> does not allow auto-sizes and falls back to 100vw	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	<img loading='lazy' sizes='/*comment*/auto, 300px'> does not allow auto-sizes and falls back to 300px	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-parsing.html	<source sizes='/*comment*/auto/*comment*/'> resolves auto when img allows auto-sizes	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-resize-observer-removes-auto.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	A detached sizes=auto image does not reselect its source	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	A detached sizes=auto image with explicit fallback does not reselect its source	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	A display:none sizes=auto image does not reselect its source	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	A display:none sizes=auto image with explicit fallback does not reselect its source	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	An image inside an ancestor that stops being rendered does not reselect its source	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	A display:none sizes=auto image uses its last auto-sizes width on subsequent mutation	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	Changing the sizes attribute while unrendered still uses the last auto-sizes width	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	A disconnected sizes=auto image does not use its previous rendered width	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	A disconnected sizes=auto image with explicit fallback uses the fallback on mutation	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	A disconnected image that was never rendered uses the fallback size	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	A display:none image that was never rendered uses the fallback size	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	A re-rendered sizes=auto image updates its last auto-sizes width	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	Removing lazy loading causes an unrendered image to ignore its last auto-sizes width	FAIL
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	A <source sizes=auto> uses the img last auto-sizes width when unrendered	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	moveBefore does not reset the last auto-sizes width	NOTRUN
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img sizes="1px" data-ref="ref1" srcset="/images/green-1x1.png?img1 50w, /images/green-16x16.png?img1 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source sizes="1px"><img data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img sizes="" data-ref="ref2" srcset="/images/green-1x1.png?img2 50w, /images/green-16x16.png?img2 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source sizes=""><img data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" width="10" data-ref="ref1" srcset="/images/green-1x1.png?img3 50w, /images/green-16x16.png?img3 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" width="10" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="AUTO" width="10" data-ref="ref1" srcset="/images/green-1x1.png?img4 50w, /images/green-16x16.png?img4 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="AUTO" width="10" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" width="10" data-ref="ref2" srcset="/images/green-1x1.png?img5 50w, /images/green-16x16.png?img5 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" width="10" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" style="width: 10px" data-ref="ref2" srcset="/images/green-1x1.png?img6 50w, /images/green-16x16.png?img6 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" style="width: 10px" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" style="max-width: 10px" data-ref="ref2" srcset="/images/green-1x1.png?img7 50w, /images/green-16x16.png?img7 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" style="max-width: 10px" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" style="width: 100%; max-width: 10px" data-ref="ref2" srcset="/images/green-1x1.png?img8 50w, /images/green-16x16.png?img8 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" style="width: 100%; max-width: 10px" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" width="500" data-ref="ref2" srcset="/images/green-1x1.png?img9 50w, /images/green-16x16.png?img9 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" width="500" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" width="10" style="visibility: hidden" data-ref="ref1" srcset="/images/green-1x1.png?img10 50w, /images/green-16x16.png?img10 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" width="10" style="visibility: hidden" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" width="10" style="display: inline" hidden="" data-ref="ref1" srcset="/images/green-1x1.png?img11 50w, /images/green-16x16.png?img11 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" width="10" style="display: inline" hidden="" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" width="0" data-ref="ref1" srcset="/images/green-1x1.png?img12 50w, /images/green-16x16.png?img12 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" width="0" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="width: 0px" data-ref="ref1" srcset="/images/green-1x1.png?img13 50w, /images/green-16x16.png?img13 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="width: 0px" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" data-ref="ref2" srcset="/images/green-1x1.png?img14 50w, /images/green-16x16.png?img14 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto, 100vw" width="10" data-ref="ref1" srcset="/images/green-1x1.png?img15 50w, /images/green-16x16.png?img15 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto, 100vw" width="10" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="100vw, auto" width="10" data-ref="ref2" srcset="/images/green-1x1.png?img16 50w, /images/green-16x16.png?img16 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source sizes="100vw, auto"><img loading="lazy" width="10" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="eager" sizes="auto" width="10" data-ref="ref2" srcset="/images/green-1x1.png?img17 50w, /images/green-16x16.png?img17 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="eager" sizes="auto" width="10" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" width="100%" data-ref="ref1" srcset="/images/green-1x1.png?img18 50w, /images/green-16x16.png?img18 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" width="100%" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" width="100%" data-ref="ref2" srcset="/images/green-1x1.png?img19 50w, /images/green-16x16.png?img19 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" width="100%" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="height: 10px; aspect-ratio: 10 / 10" data-ref="ref1" srcset="/images/green-1x1.png?img20 50w, /images/green-16x16.png?img20 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="height: 10px; aspect-ratio: 10 / 10" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="height: 10px; aspect-ratio: 500 / 10" data-ref="ref2" srcset="/images/green-1x1.png?img21 50w, /images/green-16x16.png?img21 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="height: 10px; aspect-ratio: 500 / 10" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="min-height: 10px; aspect-ratio: 10 / 10" data-ref="ref1" srcset="/images/green-1x1.png?img22 50w, /images/green-16x16.png?img22 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="min-height: 10px; aspect-ratio: 10 / 10" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="min-height: 10px; aspect-ratio: 500 / 10" data-ref="ref2" srcset="/images/green-1x1.png?img23 50w, /images/green-16x16.png?img23 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="min-height: 10px; aspect-ratio: 500 / 10" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="inline-size: 10px" data-ref="ref1" srcset="/images/green-1x1.png?img24 50w, /images/green-16x16.png?img24 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="inline-size: 10px" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="min-inline-size: 10px" data-ref="ref2" srcset="/images/green-1x1.png?img25 50w, /images/green-16x16.png?img25 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="min-inline-size: 10px" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="block-size: 10px; aspect-ratio: 10 / 10" data-ref="ref1" srcset="/images/green-1x1.png?img26 50w, /images/green-16x16.png?img26 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="block-size: 10px; aspect-ratio: 10 / 10" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="min-block-size: 10px; aspect-ratio: 10 / 10" data-ref="ref1" srcset="/images/green-1x1.png?img27 50w, /images/green-16x16.png?img27 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="min-block-size: 10px; aspect-ratio: 10 / 10" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="block-size: 10px; writing-mode: vertical-rl" data-ref="ref1" srcset="/images/green-1x1.png?img28 50w, /images/green-16x16.png?img28 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="block-size: 10px; writing-mode: vertical-rl" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="min-block-size: 10px; writing-mode: vertical-rl" data-ref="ref2" srcset="/images/green-1x1.png?img29 50w, /images/green-16x16.png?img29 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="min-block-size: 10px; writing-mode: vertical-rl" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="inline-size: 10px; aspect-ratio: 10/10; writing-mode: vertical-rl" data-ref="ref1" srcset="/images/green-1x1.png?img30 50w, /images/green-16x16.png?img30 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="inline-size: 10px; aspect-ratio: 10/10; writing-mode: vertical-rl" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="min-inline-size: 10px; aspect-ratio: 10/10; writing-mode: vertical-rl" data-ref="ref1" srcset="/images/green-1x1.png?img31 50w, /images/green-16x16.png?img31 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="min-inline-size: 10px; aspect-ratio: 10/10; writing-mode: vertical-rl" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="--my-width: 10px; width: var(--my-width)" data-ref="ref1" srcset="/images/green-1x1.png?img32 50w, /images/green-16x16.png?img32 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="--my-width: 10px; width: var(--my-width)" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="width: calc(5px + 5px)" data-ref="ref1" srcset="/images/green-1x1.png?img33 50w, /images/green-16x16.png?img33 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="width: calc(5px + 5px)" data-ref="ref1"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="auto" style="position: absolute; left: 50%; right: 49%" data-ref="ref2" srcset="/images/green-1x1.png?img34 50w, /images/green-16x16.png?img34 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source><img loading="lazy" sizes="auto" style="position: absolute; left: 50%; right: 49%" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="(max-width: 0px) 10px, auto" style="width: 10px" data-ref="ref2" srcset="/images/green-1x1.png?img35 50w, /images/green-16x16.png?img35 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source sizes="(max-width: 0px) 10px, auto"><img loading="lazy" style="width: 10px" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="(min-width: 0px) auto" style="width: 10px" data-ref="ref2" srcset="/images/green-1x1.png?img36 50w, /images/green-16x16.png?img36 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source sizes="(min-width: 0px) auto"><img loading="lazy" style="width: 10px" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<img loading="lazy" sizes="(min-width: 0px) 100vw, auto" style="width: 10px" data-ref="ref2" srcset="/images/green-1x1.png?img37 50w, /images/green-16x16.png?img37 51w">	PASS
+html/semantics/embedded-content/the-img-element/sizes/sizes-auto.html	<picture><source sizes="(min-width: 0px) 100vw, auto"><img loading="lazy" style="width: 10px" data-ref="ref2"></picture>	TIMEOUT
+html/semantics/embedded-content/the-img-element/source-media-outside-doc.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/source-relevant-mutations.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/source-relevant-mutations.html	Neither the removing, moving, nor insertion steps for the source element track the previous 'next sibling' pointer when triggering relevant mutations for remaining child image elements of its old parent	FAIL
+html/semantics/embedded-content/the-img-element/srcset-natural-size-in-dynamic-iframe.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/srcset-natural-size-in-dynamic-iframe.html	Image with srcset inserted into a dynamic iframe should have non-zero natural dimensions	TIMEOUT
+html/semantics/embedded-content/the-img-element/srcset/avoid-reload-on-resize.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/srcset/avoid-reload-on-resize.html	Avoid srcset image reloads when viewport resizes	NOTRUN
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	""	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	","	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	",,,"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"  data:,a  1x  "	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"\t\tdata:,a\t\t1x\t\t"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"\n\ndata:,a\n\n1x\n\n"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"\v\vdata:,a\v\v1x\v\v"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"\f\fdata:,a\f\f1x\f\f"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"\r\rdata:,a\r\r1x\r\r"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"\x0e\x0edata:,a\x0e\x0e1x\x0e\x0e"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"\x0f\x0fdata:,a\x0f\x0f1x\x0f\x0f"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"\x10\x10data:,a\x10\x101x\x10\x10"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a "	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a ,"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a,"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a, "	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a,,,"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a,, , "	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	" data:,a"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	",,,data:,a"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	" , ,,data:,a"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	" data:,a"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a "	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1x "	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1x,"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a ( , data:,b 1x, ), data:,c"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a ((( , data:,b 1x, ), data:,c"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a [ , data:,b 1x, ], data:,c"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a { , data:,b 1x, }, data:,c"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a \" , data:,b 1x, \", data:,c"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a \\,data:;\\,b, data:,c"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a, data:,b ("	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a, data:,b (  "	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a, data:,b (,"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a, data:,b (x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a, data:,b ()"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a (, data:,b"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a /*, data:,b, data:,c */"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a //, data:,b"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a foo"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a foo foo"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a foo 1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a foo 1x foo"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a foo 1w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a foo 1w foo"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1x 1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1x 1w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1h"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1h 1w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1h 1h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1h 1x"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1h 1w 1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1x 1w 1h"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1h foo"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a foo 1h"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 0w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a -1w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w -1w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1.0w"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1.0w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1e0w"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1e0w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1www"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1www"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a +1w"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w +1w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1W"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1W"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a Infinityw"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w Infinityw"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a NaNw"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w NaNw"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 0x1w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 0X1w"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1\x01w" (trailing U+0001)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+00A0)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+1680)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+2000)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+2001)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+2002)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+2003)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+2004)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+2005)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+2006)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+2007)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+2008)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+2009)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+200A)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1‌w" (trailing U+200C)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1‍w" (trailing U+200D)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+202F)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 w" (trailing U+205F)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1　w" (trailing U+3000)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1﻿w" (trailing U+FEFF)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a \x011w" (leading U+0001)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+00A0)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+1680)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+2000)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+2001)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+2002)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+2003)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+2004)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+2005)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+2006)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+2007)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+2008)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+2009)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+200A)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a ‌1w" (leading U+200C)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a ‍1w" (leading U+200D)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+202F)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1w" (leading U+205F)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 　1w" (leading U+3000)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a ﻿1w" (leading U+FEFF)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 0x"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a -0x"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1x -0x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a -1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1x -1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1e0x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1E0x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1e-1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1.5e1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a -x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a .x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a -.x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1.x"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a .5x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a .5e1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1x 1.5e1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1x 1e1.5x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1.0x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1x 1.0x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a +1x"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1X"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a Infinityx"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a NaNx"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 0x1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 0X1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1\x01x" (trailing U+0001)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+00A0)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+1680)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+2000)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+2001)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+2002)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+2003)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+2004)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+2005)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+2006)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+2007)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+2008)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+2009)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+200A)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1‌x" (trailing U+200C)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1‍x" (trailing U+200D)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+202F)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1 x" (trailing U+205F)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1　x" (trailing U+3000)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1﻿x" (trailing U+FEFF)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a \x011x" (leading U+0001)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+00A0)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+1680)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+2000)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+2001)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+2002)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+2003)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+2004)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+2005)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+2006)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+2007)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+2008)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+2009)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+200A)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a ‌1x" (leading U+200C)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a ‍1x" (leading U+200D)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+202F)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a  1x" (leading U+205F)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 　1x" (leading U+3000)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a ﻿1x" (leading U+FEFF)	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 0h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w -1h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1.0h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1e0h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1hhh"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w +1h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1H"	PASS
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w Infinityh"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w NaNh"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 0x1h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 0X1h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1\x01h" (trailing U+0001)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+00A0)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+1680)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+2000)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+2001)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+2002)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+2003)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+2004)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+2005)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+2006)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+2007)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+2008)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+2009)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+200A)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1‌h" (trailing U+200C)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1‍h" (trailing U+200D)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+202F)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1 h" (trailing U+205F)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1　h" (trailing U+3000)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 1﻿h" (trailing U+FEFF)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w \x011h" (leading U+0001)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+00A0)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+1680)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+2000)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+2001)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+2002)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+2003)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+2004)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+2005)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+2006)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+2007)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+2008)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+2009)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+200A)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w ‌1h" (leading U+200C)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w ‍1h" (leading U+200D)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+202F)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w  1h" (leading U+205F)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w 　1h" (leading U+3000)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	"data:,a 1w ﻿1h" (leading U+FEFF)	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	prefers already-loaded higher-density candidate over uncached DPR-matching candidate	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	prefers already-loaded higher-density candidate without fetching even higher uncached candidate	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	prefers higher-density data: URL candidate over uncached DPR-matching candidate	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	w descriptors: prefers already-loaded higher-density candidate over uncached DPR-matching candidate	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	prefers already-loaded higher-density candidate when multiple higher-density candidates are cached	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	picture: prefers already-loaded higher-density source candidate over uncached DPR-matching candidate	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	prefers higher-density candidate preloaded via <link rel=preload as=image>	TIMEOUT
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded src when srcset is added with that URL at higher density	NOTRUN
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded default src (1x) when srcset adds an uncached sub-1x candidate matching zoomed-out DPR	NOTRUN
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded higher-density srcset candidate when an uncached 1x candidate is added	NOTRUN
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded 2x srcset candidate when an uncached src (1x default source) is set	NOTRUN
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded wider w-descriptor candidate when sizes shrinks	NOTRUN
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded 2x candidate when iframe zoom decreases from 2 to 1	NOTRUN
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-zoom-change.optional.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-zoom-change.optional.html	dynamic zoom change on the iframe re-selects the x-descriptor image source	TIMEOUT
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-zoom.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-zoom.html	zoomed-in iframe (zoom: 2) selects x-descriptor matching zoomed devicePixelRatio	TIMEOUT
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-zoom.html	zoomed-out iframe (zoom: 0.5) selects x-descriptor matching zoomed devicePixelRatio	NOTRUN
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-zoom.html	link rel=preload imagesrcset in zoomed iframe selects candidate matching zoomed devicePixelRatio	NOTRUN
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-zoom.html	zoomed-in iframe (zoom: 2) with w descriptors and sizes selects normalized density matching zoomed devicePixelRatio	NOTRUN
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a 1x, data:,b 1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a , data:,b 1x"	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a 1x, data:,b"	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a 1w, data:,b 1w"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a 1w 1h, data:,b 1w"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a 1w, data:,b 1w 1h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a 1w 1h, data:,b 1w 2h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a 1w 2h, data:,b 1w 1h"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a , data:,b"	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a 1w, data:,b 1x" sizes="1px"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a 1x, data:,b 1w" sizes="1px"	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a 1w, data:,b 2x" sizes="0.5px"	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	"data:,a 2x, data:,b 1w" sizes="0.5px"	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	empty srcset without src selects null and sets currentSrc to empty string	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	ascending x descriptors: selects candidate matching devicePixelRatio	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	ascending x descriptors without exact match: selects first candidate above devicePixelRatio	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	x descriptors straddling devicePixelRatio: selects the higher density even when the lower one is closer	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	descending x descriptors: sorts ascending before selecting	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	unsorted x descriptors: sorts ascending and picks smallest density >= devicePixelRatio	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	non-adjacent duplicate x descriptors: keeps earliest entry	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	all x descriptors below devicePixelRatio: selects highest density	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	unsorted x descriptors all below devicePixelRatio with duplicate max: sorts and keeps earliest max	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	w descriptors with sizes: normalizes densities, sorts ascending, and selects first >= devicePixelRatio	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	w descriptors all below devicePixelRatio: selects highest normalized density	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	w descriptors with sizes=0px: infinite densities deduplicate keeping earliest	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	src with srcset 1x candidate: src is omitted in favor of srcset 1x entry	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	src with lower-density srcset candidate: src joins source set as 1x	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	src with higher-density srcset candidate: selects between 1x src and higher srcset density based on devicePixelRatio	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	picture source element uses the same density selection algorithm	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	cached lower-density candidate is never preferred over candidate >= devicePixelRatio	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	CSS zoom on the img element itself does not scale x-descriptor target density	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	CSS zoom on an ancestor element does not scale x-descriptor target density	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	0x candidate is not selected when a candidate >= devicePixelRatio exists	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	sole 0x descriptor is selected as last candidate when below devicePixelRatio	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	cached mid-density candidate never causes selection of higher uncached candidate	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	shadowing replaceable window.devicePixelRatio does not affect image source selection	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	w descriptors with sizes=0px (wider first): both normalize to Infinity and earliest wins deduplication	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	w descriptors with media conditions in sizes: normalizes using first matching source size	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	srcset with only invalid descriptors falls back to src as 1x default source	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	explicit 1x descriptor before bare URL (default 1x): earliest 1x wins deduplication	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	cached duplicate higher-density candidate is removed by deduplication before cache check	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	cached duplicate candidate at same density does not override earlier uncached candidate	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	cached src attribute is excluded from source set when srcset already has a 1x descriptor	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	picture skips non-matching/unsupported/empty-source-set sources and normalizes/deduplicates w descriptors on matching source	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	dynamically updating srcset re-runs image source selection	PASS
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source.html	dynamically increasing sizes re-normalizes w descriptors and selects higher-width candidate	FAIL
+html/semantics/embedded-content/the-img-element/srcset/srcset-media-dynamic.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/srcset/srcset-media-dynamic.html	Dynamic media change is handled correctly	PASS
+html/semantics/embedded-content/the-img-element/srcset/srcset-w-reselect-on-resize.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/srcset/srcset-w-reselect-on-resize.html	srcset w-descriptor: narrow to wide selects higher-density candidate	TIMEOUT
+html/semantics/embedded-content/the-img-element/svg-image-subpixel-size-loads.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/svg-image-subpixel-size-loads.html	An SVG image smaller than a pixel loads	PASS
+html/semantics/embedded-content/the-img-element/svg-image-subpixel-size-loads.html	An SVG image with a width and height of 0 loads	PASS
+html/semantics/embedded-content/the-img-element/svg-img-density-vs-zoom.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/svg-img-density-vs-zoom.html	SVG, no intrinsic dims: baseline	FAIL
+html/semantics/embedded-content/the-img-element/svg-img-density-vs-zoom.html	SVG, no intrinsic dims + 2x density: defaults not scaled	FAIL
+html/semantics/embedded-content/the-img-element/svg-img-density-vs-zoom.html	SVG, no intrinsic dims + 2x zoom: rendered size scaled, naturalWidth/Height not	FAIL
+html/semantics/embedded-content/the-img-element/svg-img-density-vs-zoom.html	SVG, intrinsic width only: baseline	FAIL
+html/semantics/embedded-content/the-img-element/svg-img-density-vs-zoom.html	SVG, intrinsic width only + 2x density: width scaled, default height not	FAIL
+html/semantics/embedded-content/the-img-element/svg-img-density-vs-zoom.html	SVG, intrinsic width only + 2x zoom: everything scaled	FAIL
+html/semantics/embedded-content/the-img-element/svg-img-density-vs-zoom.html	SVG, both intrinsic dims: baseline	FAIL
+html/semantics/embedded-content/the-img-element/svg-img-density-vs-zoom.html	SVG, both intrinsic dims + 2x density: both scaled	FAIL
+html/semantics/embedded-content/the-img-element/svg-img-density-vs-zoom.html	SVG, both intrinsic dims + 2x zoom: rendered size scaled, naturalWidth/Height not	FAIL
+html/semantics/embedded-content/the-img-element/svg-img-zero-height-with-viewbox.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/svg-img-zero-height-with-viewbox.html	<svg height='0' viewBox='0 0 600 200'>	PASS
+html/semantics/embedded-content/the-img-element/svg-img-zero-height-with-viewbox.html	<svg width='20' height='0' viewBox='0 0 50 100'>	FAIL
+html/semantics/embedded-content/the-img-element/update-media.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/update-media.html	set media after src updates selected image	TIMEOUT
+html/semantics/embedded-content/the-img-element/update-src-complete.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/update-src-complete.html	Changing the img src should retain the 'complete' property	PASS
+html/semantics/embedded-content/the-img-element/update-the-image-data/current-request-microtask-002.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/update-the-image-data/current-request-microtask-002.html	Current request microtask handling with multiple tasks.	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/current-request-microtask.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/update-the-image-data/current-request-microtask.html	currentSrc is updated only after the microtask that updates the current request is run	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/fail-to-resolve.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/update-the-image-data/fail-to-resolve.html	<img src="//[">	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/fail-to-resolve.html	<img srcset="//[">	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/fail-to-resolve.html	<img srcset="//[" src="/images/red.png">	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/fail-to-resolve.html	<img srcset="//[, /images/red.png">	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/lazy-out-of-band-load.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/update-the-image-data/lazy-out-of-band-load.html	src = /images/green.png, display-none	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/lazy-out-of-band-load.html	src = /images/green.png, below-viewport	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/lazy-out-of-band-load.html	src = /images/not-found, display-none	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/lazy-out-of-band-load.html	src = /images/not-found, below-viewport	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/lazy-out-of-band-load.html	srcset = /images/green.png, display-none	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/lazy-out-of-band-load.html	srcset = /images/green.png, below-viewport	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/lazy-out-of-band-load.html	srcset = /images/not-found, display-none	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/lazy-out-of-band-load.html	srcset = /images/not-found, below-viewport	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/not-broken-while-load-task-scheduled.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/update-the-image-data/not-broken-while-load-task-scheduled.html	run_test("src")	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/not-broken-while-load-task-scheduled.html	run_test("srcset")	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/src-then-lazy-load.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/update-the-image-data/src-then-lazy-load.html	src = /images/green.png 1 time(s)	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/src-then-lazy-load.html	src = /images/green.png 2 time(s)	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/src-then-lazy-load.html	src = /images/not-found 1 time(s)	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/src-then-lazy-load.html	src = /images/not-found 2 time(s)	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/src-then-lazy-load.html	srcset = /images/green.png 1 time(s)	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/src-then-lazy-load.html	srcset = /images/green.png 2 time(s)	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/src-then-lazy-load.html	srcset = /images/not-found 1 time(s)	FAIL
+html/semantics/embedded-content/the-img-element/update-the-image-data/src-then-lazy-load.html	srcset = /images/not-found 2 time(s)	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img data-expect="">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="" data-expect="">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="data:,a" data-expect="data:,a">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img srcset="" src="data:,a" data-expect="data:,a">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img srcset="data:,b" src="data:,a" data-expect="data:,b">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="data:,a" srcset="data:,b" data-expect="data:,b"><!-- srcset after src -->	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="data:,a" srcset="data:,b 1x" data-expect="data:,b">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="data:,a" srcset="data:,b 1.0x" data-expect="data:,b">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="data:,a" srcset="data:,b 1e0x" data-expect="data:,b">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="data:,a" srcset="data:,b 10000w" sizes="1px" data-expect="data:,b">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="data:,a" srcset="data:,b 10000w, data:,c 10000x" sizes="1px" data-expect="data:,b">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="data:,a" srcset="data:,b 10000x, data:,c 10000w" sizes="1px" data-expect="data:,b">	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="data:,a" srcset="data:,b 1w" sizes="10000px" data-expect="data:,b">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="data:,a" srcset="data:,b 1w, data:,c 0.0001x" sizes="10000px" data-expect="data:,b">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img src="data:,a" srcset="data:,b 0.0001x, data:,c 1w" sizes="10000px" data-expect="data:,b">	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<img srcset="data:,a" data-expect="data:,a">	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture>foo<img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><!--foo--><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><br><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><p></p><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><video><source srcset="data:,b"></video><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><span><source srcset="data:,b"></span><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><svg><source srcset="data:,b"></source></svg><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><svg></svg><source srcset="data:,b"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><svg><font></font><source srcset="data:,b"></source></svg><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><svg><!--<font face> tag breaks out of svg--></svg><font face=""></font><source srcset="data:,b"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><img src="data:,a"><img src="data:,b" data-expect="data:,b"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source src="data:,b"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset=""><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset=", ,"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b 1x 1x"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media=""><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media="all"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media="all and (min-width:0)"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media="all and !"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media="all and (!)"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media="not all"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media="not all and (min-width:0)"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media="not all and (max-width:0)"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media="not all and !"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media="not all and (!)"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media="all, !"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media=","><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" media=", all"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type=""><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type=" "><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/gif"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type=" image/gif"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/gif "><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/gif;"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/gif;encodings"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/gif;encodings="><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/gif;encodings=foobar"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/png"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/jpeg"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/svg+xml"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/x-icon"><img src="data:,a" data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="text/xml"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="text/html"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="text/plain"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="text/css"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="video/mp4"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="video/ogg"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="video/webm"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="unknown/unknown"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="application/octet-stream"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="application/x-shockwave-flash"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image\gif"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="gif"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type=".gif"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="*"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="*/*"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/*"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type=","><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/gif, image/png"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/gif image/png"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b" type="image/foobarbaz"><img src="data:,a" data-expect="data:,a"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><img src="data:,a" data-expect="data:,a">foo</picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><img src="data:,a" data-expect="data:,a"><br></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><img src="data:,a" data-expect="data:,a"><!--foo--></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><img src="data:,a" data-expect="data:,a"><img src="data:,b"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><img data-expect=""><img src="data:,b"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><img src="data:,a" data-expect="data:,a"><source srcset="data:,b"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><img data-expect=""><source srcset="data:,b"></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><span><source srcset="data:,b"><img data-expect=""></span></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><span><source srcset="data:,b"><img src="data:,a" data-expect="data:,a"></span></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b"><span><img src="data:,a" data-expect="data:,a"></span></picture>	PASS
+html/semantics/embedded-content/the-img-element/update-the-source-set.html	<picture><source srcset="data:,b"><img data-expect="data:,b"></picture>	FAIL
+html/semantics/embedded-content/the-img-element/usemap-casing.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/usemap-casing.html	Image with usemap of #sanityCheck should match the area with map named sanityCheck	FAIL
+html/semantics/embedded-content/the-img-element/usemap-casing.html	Image with usemap of #sImPlE should not match any of the areas	FAIL
+html/semantics/embedded-content/the-img-element/usemap-casing.html	Image with usemap of #paSSfield-killroyß should not match any of the areas	FAIL
+html/semantics/embedded-content/the-img-element/usemap-casing.html	Image with usemap of #глупый should not match any of the areas	FAIL
+html/semantics/embedded-content/the-img-element/usemap-casing.html	Image with usemap of #åωk should not match any of the areas	FAIL
+html/semantics/embedded-content/the-img-element/usemap-casing.html	Image with usemap of #blah1 should not match any of the areas	FAIL
+html/semantics/embedded-content/the-img-element/usemap-casing.html	Image with usemap of #tÉdz5アパートFi should not match any of the areas	FAIL
+html/semantics/embedded-content/the-img-element/usemap-casing.html	Image with usemap of #ΣΣ should not match any of the areas	FAIL
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "10"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "0"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "010"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "+10"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value " 10 "	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "\n10"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "10px"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "50%"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "1.9"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "0.5"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "-0"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "-0.5"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "2147483647"	PASS
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "-10"	FAIL
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value ""	FAIL
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	width and height attribute value "abc"	FAIL
+html/semantics/embedded-content/the-img-element/width-height-attribute-parsing.html	unparseable width attribute falls back to the density-corrected natural width	FAIL

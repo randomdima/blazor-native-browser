@@ -1,3 +1,4 @@
+using BlazorNative.Browser.JavaScript;
 using BlazorNative.Browser.Web.Url;
 using BlazorNative.Dom;
 
@@ -71,19 +72,380 @@ public static class HTMLScriptElementImpl
     public static void set_text(DomRealm dom, Element self, string value) => NodeImpl.set_textContent(dom, self, value);
 }
 
+/// <summary>
+/// The img element (HTML §4.8.4) as script sees it: "update the image data" (§4.8.4.3.4) when its <c>src</c>,
+/// <c>srcset</c>, <c>sizes</c>, <c>crossorigin</c> or <c>referrerpolicy</c> changes through the bindings, when the parser
+/// made it (<see cref="DocumentParsed"/>) and when script connects one it has not seen; the image fetched through the page's
+/// <see cref="IFetcher"/> whether or not it is in the document (preloads, tracking pixels), its natural size read from the
+/// bytes' header, then <c>load</c> or <c>error</c>. A page document's images delay its <c>load</c> event. The engine
+/// fetches and draws the images it shows by itself (its resource port): two requests, the network's cache between them.
+/// </summary>
 public static class HTMLImageElementImpl
 {
+    private enum RequestState
+    {
+        Unavailable,
+        Pending,
+        Available,
+        Broken,
+    }
+
+    /// <summary>The image's current request (§4.8.4.3.1): its state and URL, the natural size once available, and the <c>decode()</c> promises waiting.</summary>
+    private sealed class ImageRequest
+    {
+        public int Generation;
+        public RequestState State;
+        public string CurrentUrl = "";
+        public int Width, Height;
+        public List<PromiseCapability> Decodes;
+        public bool DelaysLoad;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Element, ImageRequest> Requests = new System.Runtime.CompilerServices.ConditionalWeakTable<Element, ImageRequest>();
+
     private static (float Width, float Height) Box(DomRealm dom, Element e) => Geometry.BoundingBox(dom, e) is { } r ? (r.Width, r.Height) : (0, 0);
 
-    public static uint get_width(DomRealm dom, Element self) => (uint)(Box(dom, self).Width is > 0 and var w ? w : Reflection.GetUnsignedLong(self, KnownAtoms.Width, "width", 0, false));
+    private static ImageRequest Available(Element e) => Requests.TryGetValue(e, out ImageRequest r) && r.State == RequestState.Available ? r : null;
+
+    /// <summary>The rendered width, else the <c>width</c> attribute, else the natural width once available (§4.8.4.3, the IDL attributes).</summary>
+    public static uint get_width(DomRealm dom, Element self) => Box(dom, self).Width is > 0 and var w ? (uint)w : self.GetAttribute(KnownAtoms.Width) != null ? Reflection.GetUnsignedLong(self, KnownAtoms.Width, "width", 0, false) : (uint)(Available(self)?.Width ?? 0);
     public static void set_width(DomRealm dom, Element self, uint value) => Reflection.SetUnsignedLong(self, KnownAtoms.Width, "width", value, 0, false);
-    public static uint get_height(DomRealm dom, Element self) => (uint)(Box(dom, self).Height is > 0 and var h ? h : Reflection.GetUnsignedLong(self, KnownAtoms.Height, "height", 0, false));
+    public static uint get_height(DomRealm dom, Element self) => Box(dom, self).Height is > 0 and var h ? (uint)h : self.GetAttribute(KnownAtoms.Height) != null ? Reflection.GetUnsignedLong(self, KnownAtoms.Height, "height", 0, false) : (uint)(Available(self)?.Height ?? 0);
     public static void set_height(DomRealm dom, Element self, uint value) => Reflection.SetUnsignedLong(self, KnownAtoms.Height, "height", value, 0, false);
 
-    /// <summary>The image's natural size is the engine's image store's, not reachable from here yet: 0 (Tech-Debt W13).</summary>
-    public static uint get_naturalWidth(DomRealm dom, Element self) => 0;
-    public static uint get_naturalHeight(DomRealm dom, Element self) => 0;
-    public static bool get_complete(DomRealm dom, Element self) => true;
+    public static uint get_naturalWidth(DomRealm dom, Element self) => (uint)(Available(self)?.Width ?? 0);
+    public static uint get_naturalHeight(DomRealm dom, Element self) => (uint)(Available(self)?.Height ?? 0);
+
+    /// <summary>
+    /// True with neither <c>src</c> nor <c>srcset</c>, with an empty <c>src</c> and no <c>srcset</c>, or once the request
+    /// settled; an image the parser made and nothing has asked about yet counts as settled (the engine shows it).
+    /// </summary>
+    public static bool get_complete(DomRealm dom, Element self)
+    {
+        string src = self.GetAttribute(KnownAtoms.Src), srcset = self.GetAttribute("srcset");
+        if (srcset == null && string.IsNullOrEmpty(src))
+            return true;
+        return !Requests.TryGetValue(self, out ImageRequest r) || r.State is RequestState.Available or RequestState.Broken or RequestState.Unavailable;
+    }
+
+    public static string get_currentSrc(DomRealm dom, Element self) => Requests.TryGetValue(self, out ImageRequest r) ? r.CurrentUrl : "";
+
+    /// <summary><c>decode()</c> (§4.8.4.2): resolved once the image is available, rejected with an <c>EncodingError</c> when it is broken or replaced.</summary>
+    public static JsValue decode(DomRealm dom, Element self)
+    {
+        PromiseCapability capability = Promises.NewPromiseCapability(dom.Realm);
+        if (!Requests.TryGetValue(self, out ImageRequest r) && IsImage(self) && RealmOf(self) is { } owner)
+        {
+            Update(owner, self);
+            Requests.TryGetValue(self, out r);
+        }
+        switch (r?.State)
+        {
+            case RequestState.Available:
+                capability.Resolve(JsValue.Undefined);
+                break;
+            case RequestState.Pending:
+                (r.Decodes ??= new List<PromiseCapability>()).Add(capability);
+                break;
+            default:
+                capability.Reject(DomError.Make(dom, "EncodingError", "The source image cannot be decoded.").GetValue(dom.Realm));
+                break;
+        }
+        return new JsValue(capability.Promise);
+    }
+
+    /// <summary><c>new Image(width, height)</c> (§4.8.4.1): an img of the current document, its dimension attributes set.</summary>
+    public static Element Image(DomRealm dom, uint? width, uint? height)
+    {
+        Element img = CustomElements.Created(dom, dom.CurrentDocument.CreateElement("img", ElementNamespace.Html));
+        if (width is { } w)
+            Mutations.SetAttribute(img, KnownAtoms.Width, w.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        if (height is { } h)
+            Mutations.SetAttribute(img, KnownAtoms.Height, h.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return img;
+    }
+
+    /// <summary>A content attribute changed through the bindings: the attributes that select or fetch the image update its data.</summary>
+    internal static void AttributeChanged(Element e, string name)
+    {
+        if (name is "src" or "srcset" or "sizes" or "crossorigin" or "referrerpolicy" && e.Namespace == ElementNamespace.Html && RealmOf(e) is { } dom)
+            Update(dom, e);
+    }
+
+    /// <summary>The parser ended: each image it made updates its data, as it would have at its creation.</summary>
+    internal static void DocumentParsed(DomRealm dom, Document document)
+    {
+        for (Element e = SelectorQuery.Next(document, document); e != null; e = SelectorQuery.Next(e, document))
+        {
+            if (IsImage(e) && !Requests.TryGetValue(e, out _))
+                Update(dom, e);
+        }
+    }
+
+    /// <summary>
+    /// <paramref name="node"/> was connected by script: images in it the bindings have not seen (an <c>innerHTML</c>'s, a
+    /// clone's), whose creation the spec's update follows, update their data now.
+    /// </summary>
+    internal static void Inserted(Node node)
+    {
+        if (!node.IsConnected || node is not ParentNode root)
+            return;
+        DomRealm dom = null;
+        for (Node n = root; n != null; n = Tree.Next(n, root))
+        {
+            if (n is Element e && IsImage(e) && !Requests.TryGetValue(e, out _) && (dom ??= RealmOf(e)) != null)
+                Update(dom, e);
+        }
+    }
+
+    private static bool IsImage(Element e) => e.Tag == KnownAtoms.Img && e.Namespace == ElementNamespace.Html && (e.GetAttribute(KnownAtoms.Src) != null || e.GetAttribute("srcset") != null);
+
+    /// <summary>The realm of the page whose document holds <paramref name="e"/>; null for a document with no browsing context (DOMParser's), whose images are not fetched.</summary>
+    private static DomRealm RealmOf(Element e)
+        => (e.Document.HostData as PlatformObject)?.Info.Dom is { Host: not null, IsWorker: false } dom && dom.StateOf(e.Document).HasBrowsingContext ? dom : null;
+
+    /// <summary>"Update the image data" (§4.8.4.3.4), as far as script observes it: a new request replaces the current one.</summary>
+    private static void Update(DomRealm dom, Element e)
+    {
+        ImageRequest r = Requests.GetValue(e, static _ => new ImageRequest());
+        int generation = ++r.Generation;
+        Settle(dom, r, ok: false);
+        string selected = SelectSource(dom, e);
+        if (selected == null)
+        {
+            // No source: broken, an error only for an empty src (or a srcset that gave nothing).
+            r.CurrentUrl = "";
+            Finish(dom, e, r, generation, ok: false, fire: e.GetAttribute(KnownAtoms.Src) != null || e.GetAttribute("srcset") != null);
+            return;
+        }
+        WebUrl url = WebUrl.Parse(selected, dom.BaseWebUrl(e.Document));
+        r.State = RequestState.Pending;
+        r.CurrentUrl = url?.Href ?? "";
+        if (!r.DelaysLoad && e.Document == dom.Host.Document && dom.Host.ReadyState != "complete")
+        {
+            r.DelaysLoad = true;
+            dom.LoadDelays++;
+        }
+        if (url?.ToUri() is not { } uri)
+        {
+            Finish(dom, e, r, generation, ok: false);
+            return;
+        }
+        var request = new FetchRequest(uri) { Mode = "no-cors", Credentials = "include", Destination = "image", Client = Navigation.UrlOf(dom) };
+        DataUrls.Fetch(dom.Host.Fetcher, request, CancellationToken.None).ContinueWith(t =>
+        {
+            (int Width, int Height)? size = t.IsCompletedSuccessfully && t.Result.Status is >= 200 and < 300 ? NaturalSize(t.Result.Body) : null;
+            dom.Host.QueueTask(() =>
+            {
+                if (r.Generation != generation)
+                    return;
+                if (size is { } natural)
+                    (r.Width, r.Height) = natural;
+                Finish(dom, e, r, generation, size != null);
+            });
+        }, TaskScheduler.Default);
+    }
+
+    /// <summary>The request settled: its state, the <c>decode()</c> promises, the load delay released, then <c>load</c> or <c>error</c> as a task.</summary>
+    private static void Finish(DomRealm dom, Element e, ImageRequest r, int generation, bool ok, bool fire = true)
+    {
+        r.State = ok ? RequestState.Available : RequestState.Broken;
+        Settle(dom, r, ok);
+        dom.Host.QueueTask(() =>
+        {
+            if (fire && r.Generation == generation)
+                EventTargetImpl.Dispatch(dom, Host.WrapperOf(dom, e), EventImpl.Make(dom, new EventNative(), InterfaceIds.Event, ok ? "load" : "error"));
+            if (r.DelaysLoad && (r.Generation == generation || r.State != RequestState.Pending))
+            {
+                r.DelaysLoad = false;
+                if (--dom.LoadDelays == 0)
+                    dom.LoadDelaysEnded?.Invoke();
+            }
+        });
+    }
+
+    private static void Settle(DomRealm dom, ImageRequest r, bool ok)
+    {
+        if (r.Decodes is not { } waiting)
+            return;
+        r.Decodes = null;
+        foreach (PromiseCapability c in waiting)
+        {
+            if (ok)
+                c.Resolve(JsValue.Undefined);
+            else
+                c.Reject(DomError.Make(dom, "EncodingError", "The source image cannot be decoded.").GetValue(dom.Realm));
+        }
+    }
+
+    /// <summary>
+    /// "Select an image source" (§4.8.4.3.6) at its simplest: <c>srcset</c>'s candidates (<c>src</c> among them as 1x when
+    /// none is), by density the smallest at least the device pixel ratio, by width the smallest at least the viewport's
+    /// (<c>sizes</c> taken as 100vw); null for none.
+    /// </summary>
+    private static string SelectSource(DomRealm dom, Element e)
+    {
+        string src = e.GetAttribute(KnownAtoms.Src);
+        List<(string Url, double Density, double Width)> candidates = e.GetAttribute("srcset") is { } srcset ? ParseSrcset(srcset) : [];
+        if (candidates.Count == 0)
+            return string.IsNullOrEmpty(src) ? null : src;
+        bool widths = candidates.Any(c => c.Width > 0);
+        if (!widths && !string.IsNullOrEmpty(src) && !candidates.Any(c => c.Density == 1))
+            candidates.Add((src, 1, 0));
+        double ratio = WindowImpl.get_devicePixelRatio(dom, dom.Global);
+        double viewport = WindowImpl.get_innerWidth(dom, dom.Global) is > 0 and var w ? w : 1280;
+        double DensityOf((string Url, double Density, double Width) c) => c.Width > 0 ? c.Width / viewport : c.Density;
+        var ordered = candidates.OrderBy(DensityOf).ToList();
+        return (ordered.FirstOrDefault(c => DensityOf(c) >= ratio) is { Url: not null } fit ? fit : ordered[^1]).Url;
+    }
+
+    /// <summary>"Parse a srcset attribute" (§4.8.4.3.10): each candidate's URL and its density (<c>x</c>) or width (<c>w</c>) descriptor; invalid ones dropped.</summary>
+    internal static List<(string Url, double Density, double Width)> ParseSrcset(string text)
+    {
+        var list = new List<(string, double, double)>();
+        int i = 0;
+        while (true)
+        {
+            while (i < text.Length && (Ascii.IsSpace(text[i]) || text[i] == ','))
+                i++;
+            if (i >= text.Length)
+                return list;
+            int start = i;
+            while (i < text.Length && !Ascii.IsSpace(text[i]))
+                i++;
+            string url = text[start..i];
+            var descriptors = new List<string>();
+            if (url.EndsWith(','))
+                url = url.TrimEnd(',');
+            else
+            {
+                var current = new System.Text.StringBuilder();
+                bool parens = false;
+                for (; i < text.Length; i++)
+                {
+                    char c = text[i];
+                    if (!parens && c == ',')
+                    {
+                        i++;
+                        break;
+                    }
+                    if (!parens && Ascii.IsSpace(c))
+                    {
+                        if (current.Length > 0)
+                            descriptors.Add(current.ToString());
+                        current.Clear();
+                        continue;
+                    }
+                    parens = c == '(' || parens && c != ')';
+                    current.Append(c);
+                }
+                if (current.Length > 0)
+                    descriptors.Add(current.ToString());
+            }
+            double density = 0, width = 0;
+            bool valid = true;
+            foreach (string d in descriptors)
+            {
+                if (d.Length < 2 || !double.TryParse(d[..^1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value) || value <= 0 || density > 0 || width > 0)
+                    valid = d.Length >= 2 && d[^1] == 'h';
+                else if (d[^1] == 'x')
+                    density = value;
+                else if (d[^1] == 'w' && value == Math.Floor(value))
+                    width = value;
+                else if (d[^1] != 'h')
+                    valid = false;
+                if (!valid)
+                    break;
+            }
+            if (valid && url.Length > 0)
+                list.Add((url, width > 0 ? 0 : density > 0 ? density : 1, width));
+        }
+    }
+
+    /// <summary>
+    /// An image's natural size from its header: PNG, GIF, JPEG, WebP, BMP, ICO and AVIF by their signatures, SVG through
+    /// the engine's decoder; null for bytes that are none of them (a broken image).
+    /// </summary>
+    internal static (int Width, int Height)? NaturalSize(byte[] b)
+    {
+        static int Be16(byte[] b, int i) => b[i] << 8 | b[i + 1];
+        static int Le16(byte[] b, int i) => b[i] | b[i + 1] << 8;
+        static int Be32(byte[] b, int i) => b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3];
+        static int Le24(byte[] b, int i) => b[i] | b[i + 1] << 8 | b[i + 2] << 16;
+        bool Starts(ReadOnlySpan<byte> signature, int at = 0) => b.Length >= at + signature.Length && b.AsSpan(at, signature.Length).SequenceEqual(signature);
+        if (b == null || b.Length < 10)
+            return null;
+        if (Starts([0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A]) && b.Length >= 24)
+            return (Be32(b, 16), Be32(b, 20));
+        if (Starts("GIF87a"u8) || Starts("GIF89a"u8))
+            return (Le16(b, 6), Le16(b, 8));
+        if (Starts("BM"u8) && b.Length >= 26)
+            return (BitConverter.ToInt32(b, 18), Math.Abs(BitConverter.ToInt32(b, 22)));
+        if (Starts([0, 0, 1, 0]))
+            return (b[6] == 0 ? 256 : b[6], b[7] == 0 ? 256 : b[7]);
+        if (Starts("RIFF"u8) && Starts("WEBP"u8, 8) && b.Length >= 30)
+        {
+            if (Starts("VP8 "u8, 12))
+                return (Le16(b, 26) & 0x3FFF, Le16(b, 28) & 0x3FFF);
+            if (Starts("VP8L"u8, 12))
+                return (1 + (b[21] | (b[22] & 0x3F) << 8), 1 + (b[22] >> 6 | b[23] << 2 | (b[24] & 0x0F) << 10));
+            if (Starts("VP8X"u8, 12))
+                return (1 + Le24(b, 24), 1 + Le24(b, 27));
+            return null;
+        }
+        if (b[0] == 0xFF && b[1] == 0xD8)
+        {
+            for (int i = 2; i + 9 < b.Length;)
+            {
+                if (b[i] != 0xFF)
+                    return null;
+                byte marker = b[i + 1];
+                if (marker == 0xFF)
+                {
+                    i++;
+                    continue;
+                }
+                if (marker is >= 0xC0 and <= 0xCF and not (0xC4 or 0xC8 or 0xCC))
+                    return (Be16(b, i + 7), Be16(b, i + 5));
+                i += 2 + (marker is 0xD8 or 0x01 or (>= 0xD0 and <= 0xD7) ? 0 : Be16(b, i + 2));
+            }
+            return null;
+        }
+        if (Starts("ftyp"u8, 4) && (Starts("avif"u8, 8) || Starts("avis"u8, 8)))
+        {
+            int at = b.AsSpan().IndexOf("ispe"u8);
+            return at > 0 && at + 16 <= b.Length ? (Be32(b, at + 8), Be32(b, at + 12)) : null;
+        }
+        try
+        {
+            BlazorNative.Images.DecodedImage svg = BlazorNative.Images.ImageStore.Decode(b);
+            return (svg.Width, svg.Height);
+        }
+        catch (Exception x) when (x is not OutOfMemoryException)
+        {
+            return null;                                // not an SVG, or a malformed one: a broken image
+        }
+    }
+}
+
+/// <summary>The media elements (HTML §4.8.11) as created and reflected; nothing plays (Tech-Debt W28).</summary>
+public static class HTMLMediaElementImpl
+{
+    /// <summary>No type can be played: "" (§4.8.11.3), which feature tests read as no support.</summary>
+    public static string canPlayType(DomRealm dom, Element self, string type) => "";
+}
+
+public static class HTMLAudioElementImpl
+{
+    /// <summary><c>new Audio(src)</c> (§4.8.10): an audio element of the current document, <c>preload</c> "auto", its <c>src</c> set when given.</summary>
+    public static Element Audio(DomRealm dom, string src)
+    {
+        Element audio = CustomElements.Created(dom, dom.CurrentDocument.CreateElement("audio", ElementNamespace.Html));
+        audio.SetAttribute("preload", "auto");
+        if (src != null)
+            audio.SetAttribute("src", src);
+        return audio;
+    }
 }
 
 public static class HTMLCanvasElementImpl

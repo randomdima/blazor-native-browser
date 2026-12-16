@@ -123,6 +123,7 @@ public static class Tree
         {
             Shadows.Changed(n);
             CustomElements.Inserted(n);
+            HTMLImageElementImpl.Inserted(n);
         }
     }
 
@@ -213,6 +214,7 @@ public static class Tree
         {
             Shadows.Changed(n);
             CustomElements.Inserted(n);
+            HTMLImageElementImpl.Inserted(n);
         }
         return child;
     }
@@ -257,6 +259,7 @@ public static class Tree
         {
             Shadows.Changed(n);
             CustomElements.Inserted(n);
+            HTMLImageElementImpl.Inserted(n);
         }
     }
 

@@ -1,0 +1,7 @@
+# The img element's loading as script sees it, and the media elements' factory function (Image, Option and Audio): the
+# img element's tests, every one that runs in a window (common/tests/Wpt/WptTest.cs), and Audio's constructor. Pages are
+# run with no view, so rendering and the reference tests' pictures are not measured here; lazy loading (not modelled,
+# Tech-Debt W29) is left out, as its tests passed or not by timing.
+html/semantics/embedded-content/the-img-element/
+!html/semantics/embedded-content/the-img-element/image-loading-lazy
+html/semantics/embedded-content/the-audio-element/audio_constructor

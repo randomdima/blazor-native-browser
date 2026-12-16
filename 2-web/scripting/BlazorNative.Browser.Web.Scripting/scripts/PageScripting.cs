@@ -62,6 +62,7 @@ public sealed class PageScripting : IDomHost, IDisposable
         Realm = new Realm();
         ScriptCompiler.Install(Realm);
         _window = new WindowGlobal(Realm, Loop, url, this, environment.Console, environment.UserAgent);
+        _window.Dom.LoadDelaysEnded = QueueLoadIfDone;
         _modules = new ModuleScripts(Realm, Loop, environment, BaseUrl, _fetches.Token);
         Realm.ModuleLoader = _modules;
         parser.Scripting = true;
@@ -154,6 +155,7 @@ public sealed class PageScripting : IDomHost, IDisposable
         }
         _deferred.Clear();
         UpgradeParsed();
+        HTMLImageElementImpl.DocumentParsed(_window.Dom, Document);
         Loop.Queue(() => _window.Fire("DOMContentLoaded", atDocument: true, bubbles: true));
         Loop.RunReady();
         _parsed = true;
@@ -191,10 +193,10 @@ public sealed class PageScripting : IDomHost, IDisposable
         }
     }
 
-    /// <summary>The <c>load</c> event once parsing ended and no <c>async</c> script is still to run.</summary>
+    /// <summary>The <c>load</c> event once parsing ended and no <c>async</c> script or image is still to load.</summary>
     private void QueueLoadIfDone()
     {
-        if (!_parsed || _asyncPending > 0 || _loadQueued || !Loop.Attached)
+        if (!_parsed || _asyncPending > 0 || _window.Dom.LoadDelays > 0 || _loadQueued || !Loop.Attached)
             return;
         _loadQueued = true;
         Loop.Queue(() =>

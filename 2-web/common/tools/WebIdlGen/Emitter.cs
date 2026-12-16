@@ -5,8 +5,9 @@ namespace WebIdlGen;
 
 /// <summary>
 /// Writes the bindings of the manifest's interfaces (Browser-Plan §3.7): per interface its interface object and prototype,
-/// constants, attributes, operations with overload resolution, constructors, iteration, unscopables, stringifiers,
-/// [SameObject], [PutForwards], [Replaceable], [LegacyUnforgeable], reflection and event handler attributes. Each other
+/// constants, attributes, operations with overload resolution, constructors, legacy factory functions, iteration,
+/// unscopables, stringifiers, [SameObject], [PutForwards], [Replaceable], [LegacyUnforgeable], reflection and event
+/// handler attributes. Each other
 /// member's behaviour is a hand-written static method, <c>INTERFACEImpl.member(dom, self, args…)</c> (a mixin's member
 /// on <c>MIXINImpl</c>): a member enabled without one fails the build.
 /// </summary>
@@ -276,6 +277,19 @@ sealed class Emitter
             EmitConstructor(b, ctors, body);
             _members++;
         }
+        var factories = new StringBuilder();
+        foreach (ExtAttr f in def.ExtAttrs.Where(x => x.Name == "LegacyFactoryFunction"))
+        {
+            if (f.Args.Select(x => _types.Unsupported(x.Type)).FirstOrDefault(x => x != null) is { } why)
+            {
+                _report.AppendLine($"- {b.Name} [LegacyFactoryFunction={f.Rhs}]: skipped, {why}");
+                continue;
+            }
+            EmitFactoryFunction(b, f, body);
+            int length = f.Args.TakeWhile(x => !x.Optional && !x.Variadic).Count();
+            factories.AppendLine($"        {Exposure(def)}Host.FactoryFunction(dom, \"{f.Rhs}\", {length}, (a, n) => Factory_{f.Rhs}(dom, a), proto);");
+            _members++;
+        }
 
         var sb = new StringBuilder(Header($"interface {b.Name} ({def.Spec})"));
         sb.AppendLine($"/// <summary>The bindings of <c>{b.Name}</c>; its members' behaviour is hand-written in <c>{b.Name}Impl</c> and its mixins' classes.</summary>");
@@ -294,6 +308,7 @@ sealed class Emitter
             sb.AppendLine($"        Host.Unscopables(dom, proto, [{string.Join(", ", unscopables.Select(u => "\"" + u + "\""))}]);");
         if (Exposure(def) is { } exposed && !def.Has("LegacyNoInterfaceObject"))
             sb.AppendLine($"        {exposed}dom.Global.FastSet(\"{b.Name}\", ctor, PropertyFlags.Hidden);");
+        sb.Append(factories);
         sb.AppendLine("        return info;\n    }\n");
         foreach (string atom in _atoms)
             sb.AppendLine($"    private static readonly int A_{Id(atom)} = Reflection.Constant(\"{atom}\");");
@@ -501,10 +516,9 @@ sealed class Emitter
             }
             string call = $"{Impl(b, o)}.{(isStatic ? "static_" : "")}{Id(name)}({string.Join(", ", callArgs)})";
             IdlType ret = _types.Norm(o.Type);
-            // A Promise<undefined> member (CSSOM View's scrolls) returns undefined until those make promises (Tech-Debt W13); any
-            // other Promise member's hand-written code returns the promise, and an exception becomes its rejection (Web IDL §3.6.8).
-            bool promise = ret.Generic == "Promise" && _model.Resolve(ret.Sub[0]).Name != "undefined";
-            bool none = ret.Name == "undefined" || ret.Generic == "Promise" && !promise;
+            // A Promise member's hand-written code returns the promise, and an exception becomes its rejection (Web IDL §3.6.8).
+            bool promise = ret.Generic == "Promise";
+            bool none = ret.Name == "undefined";
             body.AppendLine(promise ? $"        try\n        {{\n            return {call};\n        }}\n        catch (JsException e)\n        {{\n            return Idl.Rejected(dom, e);\n        }}\n    }}\n"
                 : none ? $"        {call};\n        return JsValue.Undefined;\n    }}\n" : $"        return {_types.ToJs(ret, call)};\n    }}\n");
         }
@@ -584,23 +598,40 @@ sealed class Emitter
 
     private void EmitConstructor(Bound b, List<Member> ctors, StringBuilder body)
     {
-        Member c = ctors[0];
-        string where = $"Failed to construct '{b.Name}'";
         body.AppendLine("    private static JsObject Construct(DomRealm dom, ReadOnlySpan<JsValue> args, JsObject newTarget)\n    {");
-        int required = c.Args.TakeWhile(x => !x.Optional).Count();
+        List<string> names = EmitConstructorArgs(ctors[0].Args, $"Failed to construct '{b.Name}'", body);
+        body.AppendLine($"        return Host.Construct(dom, {b.Name}Impl.Construct({string.Join(", ", names)}), Id, newTarget);\n    }}\n");
+        _impl++;
+    }
+
+    /// <summary>
+    /// A [LegacyFactoryFunction] (Web IDL §3.7.2): <c>INTERFACEImpl.NAME(dom, args…)</c> makes the object, which the
+    /// interface's prototype shapes whatever the new target (the element is created as the spec's steps create it).
+    /// </summary>
+    private void EmitFactoryFunction(Bound b, ExtAttr f, StringBuilder body)
+    {
+        body.AppendLine($"    private static JsObject Factory_{f.Rhs}(DomRealm dom, ReadOnlySpan<JsValue> args)\n    {{");
+        List<string> names = EmitConstructorArgs(f.Args, $"Failed to construct '{f.Rhs}'", body);
+        body.AppendLine($"        return Host.Factory(dom, {b.Name}Impl.{f.Rhs}({string.Join(", ", names)}), Id);\n    }}\n");
+        _impl++;
+    }
+
+    /// <summary>A constructor's arguments converted into <c>a0…</c>, after the count check; the names the call takes, <c>dom</c> first.</summary>
+    private List<string> EmitConstructorArgs(List<Arg> args, string where, StringBuilder body)
+    {
+        int required = args.TakeWhile(x => !x.Optional).Count();
         if (required > 0)
             body.AppendLine($"        if (args.Length < {required})\n            throw JsException.TypeError($\"{where}: {required} argument{(required > 1 ? "s" : "")} required, but only {{args.Length}} present.\");");
         var names = new List<string> { "dom" };
-        for (int i = 0; i < c.Args.Count; i++)
+        for (int i = 0; i < args.Count; i++)
         {
-            Arg a = c.Args[i];
+            Arg a = args[i];
             IdlType t = _types.Norm(a.Type);
             string conv = _types.Convert(t, $"args[{i}]", $"{where}: parameter {i + 1}", a.ExtAttrs);
             string missing = a.Default is { } d ? _types.DefaultValue(t, d, where) : $"({(_types.IsValueType(t) ? _types.ClrType(t) + "?" : _types.ClrType(t))})default";
             body.AppendLine(a.Optional ? $"        var a{i} = {i} < args.Length && !args[{i}].IsUndefined ? {conv} : {missing};" : $"        var a{i} = {conv};");
             names.Add($"a{i}");
         }
-        body.AppendLine($"        return Host.Construct(dom, {b.Name}Impl.Construct({string.Join(", ", names)}), Id, newTarget);\n    }}\n");
-        _impl++;
+        return names;
     }
 }

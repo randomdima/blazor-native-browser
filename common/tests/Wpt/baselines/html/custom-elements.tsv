@@ -169,7 +169,10 @@ custom-elements/builtin-coverage.html	aside: Define a customized built-in elemen
 custom-elements/builtin-coverage.html	aside: Operator 'new' should instantiate a customized built-in element	PASS
 custom-elements/builtin-coverage.html	aside: document.createElement() should instantiate a customized built-in element	PASS
 custom-elements/builtin-coverage.html	aside: innerHTML should instantiate a customized built-in element	PASS
-custom-elements/builtin-coverage.html	audio: Define a customized built-in element	FAIL
+custom-elements/builtin-coverage.html	audio: Define a customized built-in element	PASS
+custom-elements/builtin-coverage.html	audio: Operator 'new' should instantiate a customized built-in element	PASS
+custom-elements/builtin-coverage.html	audio: document.createElement() should instantiate a customized built-in element	PASS
+custom-elements/builtin-coverage.html	audio: innerHTML should instantiate a customized built-in element	PASS
 custom-elements/builtin-coverage.html	b: Define a customized built-in element	PASS
 custom-elements/builtin-coverage.html	b: Operator 'new' should instantiate a customized built-in element	PASS
 custom-elements/builtin-coverage.html	b: document.createElement() should instantiate a customized built-in element	PASS

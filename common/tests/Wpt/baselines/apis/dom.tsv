@@ -4616,7 +4616,7 @@ dom/nodes/Node-cloneNode.html	createElement(address)	PASS
 dom/nodes/Node-cloneNode.html	createElement(area)	PASS
 dom/nodes/Node-cloneNode.html	createElement(article)	PASS
 dom/nodes/Node-cloneNode.html	createElement(aside)	PASS
-dom/nodes/Node-cloneNode.html	createElement(audio)	FAIL
+dom/nodes/Node-cloneNode.html	createElement(audio)	PASS
 dom/nodes/Node-cloneNode.html	createElement(b)	PASS
 dom/nodes/Node-cloneNode.html	createElement(base)	PASS
 dom/nodes/Node-cloneNode.html	createElement(bdi)	PASS
@@ -6227,9 +6227,9 @@ dom/nodes/moveBefore/popover-preserve.html	(harness)	OK
 dom/nodes/moveBefore/popover-preserve.html	when reparenting an open popover, it shouldn't be closed automatically	FAIL
 dom/nodes/moveBefore/preserve-render-blocking-script.html	(harness)	ERROR
 dom/nodes/moveBefore/preserve-render-blocking-style.html	(harness)	ERROR
-dom/nodes/moveBefore/relevant-mutations.html	(harness)	TIMEOUT
-dom/nodes/moveBefore/relevant-mutations.html	Moving <source> out of <picture> triggers a relevant mutation on sibling <img>	TIMEOUT
-dom/nodes/moveBefore/relevant-mutations.html	Moving <img> into a <picture> triggers a relevant mutation on the <img>, loading <source>	NOTRUN
+dom/nodes/moveBefore/relevant-mutations.html	(harness)	OK
+dom/nodes/moveBefore/relevant-mutations.html	Moving <source> out of <picture> triggers a relevant mutation on sibling <img>	FAIL
+dom/nodes/moveBefore/relevant-mutations.html	Moving <img> into a <picture> triggers a relevant mutation on the <img>, loading <source>	FAIL
 dom/nodes/moveBefore/role-updates-after-move.html	(harness)	ERROR
 dom/nodes/moveBefore/script-move-before.html	(harness)	OK
 dom/nodes/moveBefore/script-move-before.html	Synchronous script execution in HTMLScriptElement during moveBefore should be blocked	FAIL

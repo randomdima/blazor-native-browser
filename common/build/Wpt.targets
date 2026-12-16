@@ -5,19 +5,20 @@
        build/deps/wpt as a shallow, sparse, blob-filtered checkout of WptPaths only; the stamp file holds the commit and
        the paths, so a new pin or a new path fetches again and a no-op run checks one file.
 
-       Properties: WptSubset (the gate subsets by default, WptGateSubsets: lists in common/tests/Wpt/subsets, each run and
+       Properties: WptSubset (the gate subsets by default, WptGateSubsets: lists in common/tests/Wpt/subsets, named by
+       their group and name, html/forms, each run and
        compared in turn), WptFilter (path prefixes under the suite, space-separated; a narrowed run is not compared),
        WptAccept (true: record this run as the baseline).
 
-       Each run is compared with its baseline, common/tests/Wpt/baselines/SUBSET.tsv, and fails when a subtest that passed
+       Each run is compared with its baseline, common/tests/Wpt/baselines/GROUP/SUBSET.tsv, and fails when a subtest that passed
        there does not pass now. -->
   <PropertyGroup>
     <WptCommit>3d7a5a5ccb0373abe7072dab20be08072ac99753</WptCommit>
     <WptRepository>https://github.com/web-platform-tests/wpt.git</WptRepository>
     <!-- No-cone sparse patterns: testharness.js, the licence, and every subset's directories. -->
-    <WptPaths>/LICENSE.md /resources/testharness.js /html/webappapis/ /dom/ /common/ /html/semantics/forms/ /html/browsers/history/ /html/browsers/browsing-the-web/scroll-to-fragid/ /url/ /fetch/api/ /fetch/resources/ /xhr/ /encoding/ /webstorage/ /workers/ /webmessaging/ /custom-elements/ /shadow-dom/</WptPaths>
+    <WptPaths>/LICENSE.md /resources/testharness.js /html/webappapis/ /dom/ /common/ /images/ /html/semantics/embedded-content/the-img-element/ /html/semantics/embedded-content/the-audio-element/ /html/semantics/forms/ /html/browsers/history/ /html/browsers/browsing-the-web/scroll-to-fragid/ /url/ /fetch/api/ /fetch/resources/ /xhr/ /encoding/ /webstorage/ /workers/ /webmessaging/ /custom-elements/ /shadow-dom/</WptPaths>
     <WptDir>$(BuildDir)deps/wpt/</WptDir>
-    <WptGateSubsets>wp1;dom;events;forms;history;url;fetch;xhr;encoding;webstorage;workers;webmessaging;mutationobserver;custom-elements;shadow-dom</WptGateSubsets>
+    <WptGateSubsets>html/wp1;apis/dom;apis/events;html/forms;html/history;apis/url;apis/fetch;apis/xhr;apis/encoding;html/webstorage;html/workers;html/webmessaging;apis/mutationobserver;html/custom-elements;apis/shadow-dom;html/images</WptGateSubsets>
     <WptSubset Condition="'$(WptSubset)' == ''">$(WptGateSubsets)</WptSubset>
     <_WptSubsets>$(MSBuildThisFileDirectory)../tests/Wpt/subsets/</_WptSubsets>
     <_WptBaselines>$(MSBuildThisFileDirectory)../tests/Wpt/baselines/</_WptBaselines>
