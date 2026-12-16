@@ -58,6 +58,11 @@ public static partial class Op
 
     public static JsValue TypeOf(JsValue v) => new(Operators.TypeOf(v));
 
+    /// <summary><c>typeof</c> as <see cref="Operators.TypeTag"/>'s number: compiled code compares typeofs with each other
+    /// and with string literals without making or comparing strings (JS6).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int TypeTag(JsValue v) => Operators.TypeTag(v);
+
     public static bool InstanceOf(JsValue v, JsValue target) => Operators.InstanceOf(v, target);
 
     public static bool In(JsValue key, JsValue target) => Operators.In(key, target);

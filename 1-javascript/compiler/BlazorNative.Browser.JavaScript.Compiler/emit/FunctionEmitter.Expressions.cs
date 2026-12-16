@@ -1254,43 +1254,81 @@ sealed partial class FunctionEmitter
                 Undefined();
                 return Kind.Value;
             case Operator.TypeOf:
-                if (ue.Argument is Identifier tid && DynamicChain(tid.UserData as Binding) is { } typeofChain)
-                {
-                    var holder = EmitResolveHolder(typeofChain, tid.Name);
-                    var isStatic = il.DefineLabel();
-                    var end = il.DefineLabel();
-                    EmitBranchIfStatic(holder, isStatic);
-                    il.Emit(OpCodes.Ldloc, holder);
-                    il.Emit(OpCodes.Ldstr, tid.Name);
-                    il.Emit(OpCodes.Ldc_I4_0);
-                    Call(nameof(Op.DynamicGet));
-                    il.Emit(OpCodes.Br, end);
-                    il.MarkLabel(isStatic);
-                    if (tid.UserData is Binding tb)
-                        Convert(LoadBinding(tb), Kind.Value);
-                    else
-                    {
-                        EmitConstant(new GlobalSite(tid.Name, strict));
-                        LoadRealm();
-                        Call(nameof(Op.GetGlobalForTypeof));
-                    }
-                    il.MarkLabel(end);
-                    Free(holder);
-                }
-                else if (ue.Argument is Identifier { UserData: null } gid && gid.Name is not ("undefined" or "NaN" or "Infinity"))
-                {
-                    EmitConstant(new GlobalSite(gid.Name, strict));
-                    LoadRealm();
-                    Call(nameof(Op.GetGlobalForTypeof));
-                }
-                else
-                    EmitValue(ue.Argument);
+                EmitTypeOfOperand(ue.Argument);
                 Call(nameof(Op.TypeOf));
                 return Kind.Value;
             case Operator.Delete:
                 return EmitDelete(ue.Argument);
         }
         throw new NotSupportedException("unary " + ue.Operator);
+    }
+
+    /// <summary>The value <c>typeof</c> classifies: an unresolvable name gives undefined rather than throwing.</summary>
+    void EmitTypeOfOperand(Expression argument)
+    {
+        if (argument is Identifier tid && DynamicChain(tid.UserData as Binding) is { } typeofChain)
+        {
+            var holder = EmitResolveHolder(typeofChain, tid.Name);
+            var isStatic = il.DefineLabel();
+            var end = il.DefineLabel();
+            EmitBranchIfStatic(holder, isStatic);
+            il.Emit(OpCodes.Ldloc, holder);
+            il.Emit(OpCodes.Ldstr, tid.Name);
+            il.Emit(OpCodes.Ldc_I4_0);
+            Call(nameof(Op.DynamicGet));
+            il.Emit(OpCodes.Br, end);
+            il.MarkLabel(isStatic);
+            if (tid.UserData is Binding tb)
+                Convert(LoadBinding(tb), Kind.Value);
+            else
+            {
+                EmitConstant(new GlobalSite(tid.Name, strict));
+                LoadRealm();
+                Call(nameof(Op.GetGlobalForTypeof));
+            }
+            il.MarkLabel(end);
+            Free(holder);
+        }
+        else if (argument is Identifier { UserData: null } gid && gid.Name is not ("undefined" or "NaN" or "Infinity"))
+        {
+            EmitConstant(new GlobalSite(gid.Name, strict));
+            LoadRealm();
+            Call(nameof(Op.GetGlobalForTypeof));
+        }
+        else
+            EmitValue(argument);
+    }
+
+    /// <summary>The operand of <paramref name="e"/> if it is a <c>typeof</c>.</summary>
+    static Expression TypeOfArgument(Expression e) => e is UnaryExpression { Operator: Operator.TypeOf } u ? u.Argument : null;
+
+    /// <summary>The <see cref="Operators.TypeTag"/> a string literal names (-1: a string typeof never gives), or null
+    /// for anything but a string literal.</summary>
+    static int? TypeTagOf(Expression e) => e is StringLiteral { Value: var name } ? Array.IndexOf(Operators.TypeOfNames, name) : null;
+
+    /// <summary><c>typeof a == typeof b</c> and <c>typeof a === "name"</c> (either way round, any of the four equality
+    /// operators): the typeofs compared as numbers. hash-map's <c>equals</c> spent its time making and comparing them.</summary>
+    bool TryEmitTypeOfComparison(BinaryExpression be)
+    {
+        var left = TypeOfArgument(be.Left);
+        var right = TypeOfArgument(be.Right);
+        if (left is not null && right is not null)
+        {
+            EmitTypeOfOperand(left);
+            Call(nameof(Op.TypeTag));
+            EmitTypeOfOperand(right);
+            Call(nameof(Op.TypeTag));
+            il.Emit(OpCodes.Ceq);
+            return true;
+        }
+        var operand = left ?? right;
+        if (operand is null || TypeTagOf(left is not null ? be.Right : be.Left) is not { } tag)
+            return false;
+        EmitTypeOfOperand(operand);
+        Call(nameof(Op.TypeTag));
+        il.Emit(OpCodes.Ldc_I4, tag);
+        il.Emit(OpCodes.Ceq);
+        return true;
     }
 
     Kind EmitDelete(Expression target)
@@ -1524,6 +1562,9 @@ sealed partial class FunctionEmitter
                     EmitNumber(be.Left);
                     EmitNumber(be.Right);
                     il.Emit(OpCodes.Ceq);
+                }
+                else if (TryEmitTypeOfComparison(be))
+                {
                 }
                 else
                 {

@@ -115,6 +115,30 @@ public static class Operators
         _ => "boolean",
     };
 
+    /// <summary><see cref="TypeOf"/>'s result as a number, for compiled code comparing typeofs without strings (JS6):
+    /// the index of the name in <see cref="TypeOfNames"/>.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int TypeTag(JsValue v)
+    {
+        object o = v.O;
+        if (o is null)
+            return 3;
+        if (o is string)
+            return 4;
+        if (o is Tag)
+            return v.IsUndefined ? 0 : v.IsNull ? 1 : 2;
+        if (o is JsSymbol)
+            return 5;
+        if (o is JsBigInt)
+            return 7;
+        if (o is not JsObject obj)
+            return 2;
+        return obj.Shape.HtmlDda ? 0 : obj.IsCallable ? 6 : 1;
+    }
+
+    /// <summary>What <see cref="TypeOf"/> gives, indexed by <see cref="TypeTag"/>.</summary>
+    public static readonly string[] TypeOfNames = ["undefined", "object", "boolean", "number", "string", "symbol", "function", "bigint"];
+
     // ---- arithmetic
 
     public static JsValue Add(JsValue a, JsValue b)

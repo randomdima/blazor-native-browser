@@ -60,6 +60,9 @@ public class CompilerTests
     // this.name read and written through the object checked once at entry (JS6): a sloppy function's this made an
     // object (a primitive's wrapper, the global object), a strict function's this that is a primitive, a constructor's.
     [InlineData("Number.prototype.foo = 7; String.prototype.bar = 'b'; function P() { this.x = 1; this.x += 2; } P.prototype.get = function () { this.y = this.x * 2; return this.y; }; var g = function () { this.gz = 5; return this.gz; }; [new P().get(), (function () { 'use strict'; return this.foo; }).call(5), (function () { return this.bar; }).call('s'), g(), globalThis.gz, (function () { 'use strict'; return this === undefined; })()].join()", "6,7,b,5,5,true")]
+    // typeof compared as a number (JS6): with literals either way round, with another typeof, in a switch, of an
+    // unresolvable name, with a name typeof never gives.
+    [InlineData("function k(v) { switch (typeof v) { case \"number\": return \"n\"; case \"string\": return \"s\"; case \"object\": return v === null ? \"N\" : \"o\"; case \"function\": return \"f\"; case \"undefined\": return \"u\"; case \"boolean\": return \"b\"; case \"symbol\": return \"y\"; case \"bigint\": return \"g\"; default: return \"?\"; } } var vs = [1, \"a\", null, {}, k, undefined, true, Symbol(), 1n]; [vs.map(k).join(\"\"), vs.map(function (v) { return (typeof v == \"object\") + \"\" + (typeof v !== typeof 1) + (typeof v === \"nope\"); }).join(\" \"), typeof undeclaredName === \"undefined\", \"string\" == typeof \"x\"].join(\"|\")", "nsNofubyg|falsefalsefalse falsetruefalse truetruefalse truetruefalse falsetruefalse falsetruefalse falsetruefalse falsetruefalse falsetruefalse|true|true")]
     public void Runs(string source, string expected)
     {
         Assert.Equal(expected, Run(source, lazy: false));

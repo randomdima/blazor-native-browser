@@ -1528,8 +1528,16 @@ sealed partial class FunctionEmitter
     {
         var set = PushLabels(false);
         set.Names.Add("<switch>");
-        var discriminant = DeclareLocal(typeof(JsValue));
-        EmitValue(sw.Discriminant);
+        // switch (typeof x) with string cases: the typeof as a number, each case a number compared (JS6).
+        bool byTypeTag = TypeOfArgument(sw.Discriminant) is not null && sw.Cases.All(c => c.Test is null || TypeTagOf(c.Test) is not null);
+        var discriminant = DeclareLocal(byTypeTag ? typeof(int) : typeof(JsValue));
+        if (byTypeTag)
+        {
+            EmitTypeOfOperand(TypeOfArgument(sw.Discriminant));
+            Call(nameof(Op.TypeTag));
+        }
+        else
+            EmitValue(sw.Discriminant);
         il.Emit(OpCodes.Stloc, discriminant);
         var switchScope = sw.UserData as Scope;
         EnterScope(switchScope);
@@ -1542,6 +1550,13 @@ sealed partial class FunctionEmitter
             if (c.Test is null)
             {
                 defaultIndex = i;
+                continue;
+            }
+            if (byTypeTag)
+            {
+                il.Emit(OpCodes.Ldloc, discriminant);
+                il.Emit(OpCodes.Ldc_I4, TypeTagOf(c.Test).Value);
+                il.Emit(OpCodes.Beq, bodies[i]);
                 continue;
             }
             if (NeedsSpill(c.Test))
