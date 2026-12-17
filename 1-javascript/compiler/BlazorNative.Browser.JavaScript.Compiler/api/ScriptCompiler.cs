@@ -244,6 +244,7 @@ public static class ScriptCompiler
             var evalOptions = new CompileOptions
             {
                 IsEval = true,
+                SourceName = "<anonymous>",
                 BaseUrl = baseUrl,
                 CodeCache = null,
                 Lazy = false,
@@ -265,7 +266,7 @@ public static class ScriptCompiler
         realm.DynamicFunction = (r, kind, parameters, body) =>
         {
             string text = "(" + kind + " anonymous(" + string.Join(",", parameters) + "\n) {\n" + body + "\n})";
-            var result = Compile(r, text, new CompileOptions { Lazy = false, InterruptChecks = options?.InterruptChecks ?? false, CodeCache = null }).Run();
+            var result = Compile(r, text, new CompileOptions { Lazy = false, InterruptChecks = options?.InterruptChecks ?? false, CodeCache = null, SourceName = "<anonymous>" }).Run();
             return (JsFunction)result.O;
         };
     }

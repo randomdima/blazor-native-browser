@@ -103,11 +103,13 @@ static class CodeTable
                     w.Write((byte)Tag.PropertySite);
                     w.Write((string)p.Key);
                     w.Write(p.Strict);
+                    w.Write(p.Position);
                     break;
                 case GlobalSite g:
                     w.Write((byte)Tag.GlobalSite);
                     w.Write(g.Name);
                     w.Write(g.Strict);
+                    w.Write(g.Position);
                     break;
                 case RegExpSite r:
                     w.Write((byte)Tag.RegExpSite);
@@ -243,7 +245,7 @@ static class CodeTable
         public bool Kept => Tier0 >= 0 || Optimized >= 0;
     }
 
-    public sealed class Reader(byte[] data, Realm realm, string source, ModuleCode scriptReferrer)
+    public sealed class Reader(byte[] data, Realm realm, string source, string sourceName, ModuleCode scriptReferrer)
     {
         readonly BinaryReader r = new(new MemoryStream(data));
         readonly List<object> objects = [];
@@ -303,9 +305,9 @@ static class CodeTable
                 case Tag.Code:
                     return Code();
                 case Tag.PropertySite:
-                    return new PropertySite(r.ReadString(), r.ReadBoolean());
+                    return new PropertySite(r.ReadString(), r.ReadBoolean(), r.ReadInt32());
                 case Tag.GlobalSite:
-                    return new GlobalSite(r.ReadString(), r.ReadBoolean());
+                    return new GlobalSite(r.ReadString(), r.ReadBoolean(), r.ReadInt32());
                 case Tag.RegExpSite:
                     return new RegExpSite(r.ReadString(), r.ReadString());
                 case Tag.BigInt:
@@ -366,6 +368,7 @@ static class CodeTable
                 Name = Str(),
                 Kind = (FunctionKind)r.ReadByte(),
                 Source = source,
+                SourceName = sourceName,
             };
             var flags = (CodeFlags)r.ReadByte();
             code.Strict = flags.HasFlag(CodeFlags.Strict);

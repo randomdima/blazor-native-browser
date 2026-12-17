@@ -72,6 +72,13 @@ public sealed class FunctionCode
     /// <summary>The source text, for <c>Function.prototype.toString</c>.</summary>
     public string Source;
     public int SourceStart, SourceEnd;
+    /// <summary>The script's URL, as error stacks name it.</summary>
+    public string SourceName;
+    /// <summary>Where in <see cref="Source"/> the function's latest call (or <c>new</c>) is: compiled code stores it before
+    /// each, and an error stack reads it as the frame's position (-1: none yet).</summary>
+    /// <remarks>Per code, not per frame: frames of one function in a recursion all show the innermost's call, and a frame
+    /// read after its error was thrown shows a later call if the function ran again meanwhile (ErrorStacks).</remarks>
+    public int Position = -1;
 
     /// <summary>The properties a constructor's body assigns on <c>this</c> (and a class's fields): its instances' preset size.</summary>
     public int ThisProperties;

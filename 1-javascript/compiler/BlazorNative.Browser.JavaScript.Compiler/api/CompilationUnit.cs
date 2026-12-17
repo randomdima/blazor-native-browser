@@ -132,6 +132,7 @@ sealed class CompilationUnit
             Source = Source,
             SourceStart = start,
             SourceEnd = end,
+            SourceName = Options.SourceName,
         };
         if (duplicate > 0)
             (duplicates ??= new(ReferenceEqualityComparer.Instance))[code] = duplicate;
@@ -831,6 +832,7 @@ sealed class CompilationUnit
         foreach (var f in promoted)
         {
             f.Code.Delegate = ((DynamicMethod)f.Method).CreateDelegate(R.DelegateType(f.Code.Signature));
+            ErrorStacks.Register(f.Method, f.Code);
             f.Code.Pending = null;
         }
         promoted.Clear();
@@ -840,14 +842,23 @@ sealed class CompilationUnit
             {
                 f.RuntimeMethod = made[f.Method.Name];
                 f.Code.Delegate = f.RuntimeMethod.CreateDelegate(R.DelegateType(f.Code.Signature));
+                ErrorStacks.Register(f.RuntimeMethod, f.Code);
                 // Kept for its promotion: the analysis an optimised compile needs.
                 continue;
             }
             if (f.BodyMethod is MethodBuilder builder)
-                f.Code.Body = asyncType.GetMethod(builder.Name).CreateDelegate(typeof(AsyncBody));
+            {
+                var body = asyncType.GetMethod(builder.Name);
+                f.Code.Body = body.CreateDelegate(typeof(AsyncBody));
+                ErrorStacks.Register(body, f.Code, body: true);
+            }
             else if (f.BodyMethod is not null)
+            {
                 f.Code.Body = f.BodyMethod.CreateDelegate(typeof(CodeBody));
+                ErrorStacks.Register(f.BodyMethod, f.Code, body: true);
+            }
             f.Code.Delegate = ((DynamicMethod)f.Method).CreateDelegate(R.DelegateType(f.Code.Signature));
+            ErrorStacks.Register(f.Method, f.Code);
             f.Code.Pending = null;
         }
         unfinished.Clear();

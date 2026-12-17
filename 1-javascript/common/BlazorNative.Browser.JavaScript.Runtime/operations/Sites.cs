@@ -44,11 +44,15 @@ public sealed class PropertySite
     public JsValue StringValue;
     public object StringRealm;
 
-    public PropertySite(object key, bool strict)
+    public PropertySite(object key, bool strict, int position = -1)
     {
         Key = key;
         Strict = strict;
+        Position = position;
     }
+
+    /// <summary>The read's source position, for the stack of the error reading a property of undefined or null throws.</summary>
+    public readonly int Position;
 
     /// <summary>A second own-slot entry checked inline: sites that see two shapes (objects whose properties were added
     /// in two orders, or two layouts) stay off the slow path.</summary>
@@ -105,11 +109,15 @@ public sealed class GlobalSite
     public int MapVersion = -1;
     public int Index;
 
-    public GlobalSite(string name, bool strict)
+    public GlobalSite(string name, bool strict, int position = -1)
     {
         Name = name;
         Strict = strict;
+        Position = position;
     }
+
+    /// <summary>The access's source position, for the stack of the ReferenceError a missing name throws.</summary>
+    public readonly int Position;
 
     public override string ToString() => Name;
 }

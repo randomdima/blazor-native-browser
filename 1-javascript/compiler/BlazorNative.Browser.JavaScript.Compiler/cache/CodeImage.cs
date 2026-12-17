@@ -14,7 +14,7 @@ sealed class CodeImage
 {
     const int Magic = 0x434A4E42; // "BNJC"
     /// <summary>The container's and the table's layout; the engine's version is in the key.</summary>
-    const int Format = 1;
+    const int Format = 2;
 
     const int Header = 28;
     /// <summary>Loaded images by their identity: a key names a script, not one recording of it (another cache, a lost

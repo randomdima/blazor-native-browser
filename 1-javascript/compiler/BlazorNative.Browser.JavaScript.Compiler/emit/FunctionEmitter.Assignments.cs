@@ -42,7 +42,7 @@ sealed partial class FunctionEmitter
             case Identifier { UserData: Binding b }:
                 return new Reference { Binding = b };
             case Identifier id:
-                return new Reference { Global = new GlobalSite(id.Name, strict) };
+                return new Reference { Global = new GlobalSite(id.Name, strict, Pos(id)) };
             case MemberExpression { Object: Super sup } sm:
             {
                 var r = new Reference { Super = true, This = (Binding)sup.UserData, Key = Temp(typeof(object)) };
@@ -61,7 +61,7 @@ sealed partial class FunctionEmitter
                     r.PrivateName = pid;
                 }
                 else if (StaticKey(me.Property, me.Computed) is { } name && !Conversions.TryGetArrayIndex(name, out _))
-                    r.Site = new PropertySite(name, strict);
+                    r.Site = new PropertySite(name, strict, Pos(me.Property));
                 else
                 {
                     r.ElementKey = Temp(typeof(JsValue));

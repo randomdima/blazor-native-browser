@@ -29,7 +29,7 @@ sealed class CachedScript
         this.options = options;
         this.image = image;
         var scriptReferrer = new ModuleCode { BaseUrl = options.BaseUrl };
-        var reader = new CodeTable.Reader(table, realm, source, scriptReferrer);
+        var reader = new CodeTable.Reader(table, realm, source, options.SourceName, scriptReferrer);
         Root = reader.Read();
         referrer = Root as ModuleCode ?? scriptReferrer;
         foreach (var f in reader.Functions)
@@ -53,8 +53,14 @@ sealed class CachedScript
             return;
         // Delegates now, not at first calls: a cell call reads the callee's delegate without compiling it.
         code.Delegate = image.Method(f.Tier0 >= 0 ? f.Tier0 : f.Optimized).CreateDelegate(R.DelegateType(code.Signature));
+        foreach (int serial in (ReadOnlySpan<int>)[f.Tier0, f.Optimized])
+            if (serial >= 0)
+                ErrorStacks.Register(image.Method(serial), code);
         if (f.Body >= 0)
+        {
             code.Body = image.Method(f.Body).CreateDelegate(typeof(CodeBody));
+            ErrorStacks.Register(image.Method(f.Body), code, body: true);
+        }
         if (f.Tier0 >= 0 && f.Optimized >= 0)
             code.Promoter = PromoteCached;
         else if (f.Tier0 >= 0 && f.Promotable)

@@ -84,6 +84,12 @@ public sealed class ErrorObject : JsObject
 {
     public ErrorObject(Shape shape) : base(shape) { }
     public override string BuiltinTag => "Error";
+
+    /// <summary>What its <c>stack</c> is made from at the first read (<see cref="ErrorStacks"/>): the exception that threw
+    /// it, the frames captured when it was made, a marker, or null for none.</summary>
+    internal object StackSource;
+    /// <summary>The <c>stack</c> string, once read.</summary>
+    internal string StackText;
 }
 
 /// <summary>An unmapped arguments object (§10.4.4.6), as strict functions have.</summary>

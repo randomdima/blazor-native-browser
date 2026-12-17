@@ -53,7 +53,7 @@ public static partial class Op
         if (g.HasProperty(site.Name))
             return g.Get(site.Name);
         if (throwIfMissing)
-            ThrowUnresolvable(site.Name);
+            throw Unresolvable(site);
         return JsValue.Undefined;
     }
 
@@ -93,7 +93,7 @@ public static partial class Op
         if (!g.HasProperty(site.Name))
         {
             if (site.Strict)
-                ThrowUnresolvable(site.Name);
+                throw Unresolvable(site);
             g.Set(site.Name, value);
             return;
         }
@@ -277,4 +277,7 @@ public static partial class Op
         }
         it.Array = null;
     }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static JsException Unresolvable(GlobalSite site) => JsException.ReferenceError($"{site.Name} is not defined").At(site.Position);
 }

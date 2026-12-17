@@ -285,7 +285,7 @@ sealed partial class FunctionEmitter
                 il.Emit(OpCodes.Ldc_R8, double.PositiveInfinity);
                 return Kind.Number;
         }
-        EmitConstant(new GlobalSite(id.Name, strict));
+        EmitConstant(new GlobalSite(id.Name, strict, Pos(id)));
         LoadRealm();
         Call(nameof(Op.GetGlobal));
         return Kind.Value;
@@ -352,6 +352,7 @@ sealed partial class FunctionEmitter
             EmitValue(quasi.Expressions[i]);
             il.Emit(OpCodes.Stelem, R.V);
         }
+        MarkCall(CallAt(tt.Tag));
         Call(nameof(Op.CallN));
     }
 
@@ -666,7 +667,7 @@ sealed partial class FunctionEmitter
     /// object takes the ordinary read.</summary>
     void EmitThisGet(MemberExpression me, string name)
     {
-        var site = new PropertySite(name, strict);
+        var site = new PropertySite(name, strict, Pos(me.Property));
         var end = il.DefineLabel();
         var generic = il.DefineLabel();
         if (!thisIsObject)
@@ -699,7 +700,7 @@ sealed partial class FunctionEmitter
         string name = StaticKey(me.Property, me.Computed);
         if (name is not null && !Conversions.TryGetArrayIndex(name, out _))
         {
-            EmitConstant(new PropertySite(name, strict));
+            EmitConstant(new PropertySite(name, strict, Pos(me.Property)));
             Call(name == "length" ? nameof(Op.GetLength) : nameof(Op.GetNamed));
             return;
         }
@@ -823,6 +824,7 @@ sealed partial class FunctionEmitter
             il.Emit(OpCodes.Ldarg_0);
             EmitConstant(unit.Referrer);
             LoadRealm();
+            MarkCall(ce.Callee);
             Call(nameof(Op.CallEval));
             return;
         }
@@ -831,8 +833,9 @@ sealed partial class FunctionEmitter
         if (!ce.Optional && ce.Callee is MemberExpression { Object: not Super, Computed: false, Property: Identifier pname, Optional: false } m && args.Count <= 3 && AllPure(args))
         {
             EmitValue(m.Object);
-            EmitConstant(new PropertySite(pname.Name, strict));
+            EmitConstant(new PropertySite(pname.Name, strict, Pos(pname)));
             EmitArguments(args);
+            MarkCall(pname);
             Call(args.Count switch { 0 => nameof(Op.CallMethod0), 1 => nameof(Op.CallMethod1), 2 => nameof(Op.CallMethod2), _ => nameof(Op.CallMethod3) });
             return;
         }
@@ -842,6 +845,7 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Ldloc, thisValue);
         Free(thisValue);
         EmitArguments(args);
+        MarkCall(CallAt(ce.Callee));
         Call(CallOp(args));
     }
 
@@ -903,6 +907,7 @@ sealed partial class FunctionEmitter
         if (InlineBody(target) is { } body)
         {
             var args = EvaluateArguments(ce, target);
+            MarkCall(ce.Callee);
             Convert(EmitInlined(target, body, args), Kind.Value);
             FreeArguments(args);
             return true;
@@ -925,6 +930,7 @@ sealed partial class FunctionEmitter
         }
         for (int i = ce.Arguments.Count; i < count; i++)
             Undefined();
+        MarkCall(ce.Callee);
         EmitDirectInvoke(target, cross);
         return true;
     }
@@ -1067,7 +1073,7 @@ sealed partial class FunctionEmitter
             return false;
         var callee = Temp(typeof(JsValue));
         var function = Temp(typeof(ScriptFunction));
-        EmitConstant(new GlobalSite(name, strict));
+        EmitConstant(new GlobalSite(name, strict, Pos(ce.Callee)));
         LoadRealm();
         Call(nameof(Op.GetGlobal));
         il.Emit(OpCodes.Stloc, callee);
@@ -1078,6 +1084,7 @@ sealed partial class FunctionEmitter
             EmitValue(ce.Arguments[i]);
             il.Emit(OpCodes.Stloc, args[i]);
         }
+        MarkCall(ce.Callee);
         var slow = il.DefineLabel();
         var end = il.DefineLabel();
         il.Emit(OpCodes.Ldloc, callee);
@@ -1139,11 +1146,12 @@ sealed partial class FunctionEmitter
     {
         var callee = Temp(typeof(JsValue));
         var function = Temp(typeof(ScriptFunction));
-        EmitConstant(new GlobalSite(name, strict));
+        EmitConstant(new GlobalSite(name, strict, Pos(ce.Callee)));
         LoadRealm();
         Call(nameof(Op.GetGlobal));
         il.Emit(OpCodes.Stloc, callee);
         var args = EvaluateArguments(ce, target);
+        MarkCall(ce.Callee);
         var slow = il.DefineLabel();
         var end = il.DefineLabel();
         il.Emit(OpCodes.Ldloc, callee);
@@ -1185,20 +1193,35 @@ sealed partial class FunctionEmitter
         Free(function);
     }
 
+    /// <summary>The operand of the <c>throw</c> being emitted, when a <c>new</c>: an Error constructor it runs leaves the
+    /// stack to the exception (Realm.NextErrorThrown), which the store after it withdraws if none did.</summary>
+    NewExpression thrownNew;
+
     void EmitNew(NewExpression ne)
     {
+        bool thrownNext = ne == thrownNew;
+        if (thrownNext)
+            thrownNew = null;
         EmitValue(ne.Callee);
         int n = ne.Arguments.Count;
-        if (n <= 3 && !HasSpread(ne.Arguments))
-        {
+        bool registers = n <= 3 && !HasSpread(ne.Arguments);
+        if (registers)
             EmitArguments(ne.Arguments);
-            Call(n switch { 0 => nameof(Op.New0), 1 => nameof(Op.New1), 2 => nameof(Op.New2), _ => nameof(Op.New3) });
-        }
         else
-        {
             EmitArgumentArray(ne.Arguments);
-            Call(nameof(Op.New));
-        }
+        MarkCall(ne);
+        if (thrownNext)
+            SetNextErrorThrown(true);
+        Call(registers ? n switch { 0 => nameof(Op.New0), 1 => nameof(Op.New1), 2 => nameof(Op.New2), _ => nameof(Op.New3) } : nameof(Op.New));
+        if (thrownNext)
+            SetNextErrorThrown(false);
+    }
+
+    void SetNextErrorThrown(bool value)
+    {
+        LoadRealm();
+        il.Emit(value ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+        il.Emit(OpCodes.Stfld, R.NextErrorThrown);
     }
 
     void EmitSuperCall(CallExpression ce)
@@ -1213,6 +1236,7 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Castclass, typeof(JsObject));
         LoadBinding(thisBinding, checkTdz: false);
         EmitArgumentArray(ce.Arguments);
+        MarkCall(ce.Callee);
         Call(nameof(Op.SuperCall));
         il.Emit(OpCodes.Dup);
         StoreBinding(thisBinding, Kind.Value);

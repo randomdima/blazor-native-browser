@@ -117,6 +117,10 @@ public sealed partial class Realm
     /// <summary>The lowest stack address compiled code may reach without the runtime's stack check (Op.CheckStack).</summary>
     public nuint StackLimit;
 
+    /// <summary>Set by compiled code around a <c>throw new</c>'s construction: the Error constructor that runs then leaves
+    /// its stack to the exception about to throw it instead of walking the stack (ErrorStacks).</summary>
+    public bool NextErrorThrown;
+
     /// <summary><c>Math.random</c>'s generator.</summary>
     public Random Random = new();
 

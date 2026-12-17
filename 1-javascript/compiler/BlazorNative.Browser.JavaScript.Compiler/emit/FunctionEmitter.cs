@@ -19,7 +19,7 @@ sealed partial class FunctionEmitter
     readonly int inherited;
     readonly bool strict;
     Statement completionReset;
-    LocalBuilder constantsLocal, realmLocal, returnLocal, storeTemp, storeTempNumber;
+    LocalBuilder constantsLocal, realmLocal, codeLocal, returnLocal, storeTemp, storeTempNumber;
     Label returnLabel;
     Scope scope;
 
@@ -100,12 +100,34 @@ sealed partial class FunctionEmitter
 
     void LoadRealm() => il.Emit(OpCodes.Ldloc, realmLocal);
 
+    // ---- source positions (ErrorStacks)
+
+    /// <summary><paramref name="node"/>'s position in the script's source; -1 inside an inlined callee, whose source is
+    /// not this function's.</summary>
+    int Pos(Node node) => inlined is not null ? -1 : info.Skeleton is { } sk ? sk.ToOriginal(node.Start) : node.Start;
+
+    /// <summary>Before a call: stores where it is in the function's code, the position an error stack shows for this
+    /// function's frame while the call runs. One store per call is the whole cost of positions in optimised code, which
+    /// has no IL offsets to map (DynamicMethods have no debug information).</summary>
+    void MarkCall(Node node)
+    {
+        if (inlined is not null)
+            return;
+        il.Emit(OpCodes.Ldloc, codeLocal);
+        il.Emit(OpCodes.Ldc_I4, Pos(node));
+        il.Emit(OpCodes.Stfld, R.CodePosition);
+    }
+
+    /// <summary>Where a call's frame points: a method's name, otherwise the callee.</summary>
+    static Node CallAt(Expression callee) => callee is MemberExpression { Computed: false } m ? m.Property : callee;
+
     // ---- the method
 
     public void Emit()
     {
         constantsLocal = DeclareLocal(typeof(object[]));
         realmLocal = DeclareLocal(typeof(Realm));
+        codeLocal = DeclareLocal(typeof(FunctionCode));
         returnLocal = DeclareLocal(typeof(JsValue));
         storeTemp = DeclareLocal(typeof(JsValue));
         storeTempNumber = DeclareLocal(typeof(double));
@@ -124,6 +146,8 @@ sealed partial class FunctionEmitter
         Call(nameof(Op.CheckStack));
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldfld, R.CodeOfFunction);
+        il.Emit(OpCodes.Dup);
+        il.Emit(OpCodes.Stloc, codeLocal);
         il.Emit(OpCodes.Ldfld, bodyMode ? R.BodyConstants : R.Constants);
         il.Emit(OpCodes.Stloc, constantsLocal);
         if (info.Tier0)
@@ -920,7 +944,10 @@ sealed partial class FunctionEmitter
                 return;
             }
             case ThrowStatement ts:
+                thrownNew = ts.Argument as NewExpression;
                 EmitValue(ts.Argument);
+                thrownNew = null;
+                il.Emit(OpCodes.Ldc_I4, Pos(ts.Argument is NewExpression ? ts.Argument : ts));
                 Call(nameof(Op.Throw));
                 il.Emit(OpCodes.Throw);
                 return;
@@ -1432,6 +1459,8 @@ sealed partial class FunctionEmitter
             EndTryBody(protectedPart);
             regions.Remove(region);
             il.BeginCatchBlock(typeof(Exception));
+            il.Emit(OpCodes.Ldloc, codeLocal);
+            Call(nameof(Op.EnterFinally));
             il.Emit(OpCodes.Stloc, exception);
             il.Emit(OpCodes.Leave, region.Finally);
             il.EndExceptionBlock();
@@ -1480,7 +1509,8 @@ sealed partial class FunctionEmitter
         EndTryBody(block);
         il.BeginCatchBlock(typeof(Exception));
         LoadRealm();
-        Call(nameof(Op.CatchValue));
+        il.Emit(OpCodes.Ldloc, codeLocal);
+        Call(nameof(Op.Catch));
         var cc = ts.Handler;
         if (bodyMode)
         {

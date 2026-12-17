@@ -146,8 +146,14 @@ public static partial class Op
         return JsValue.Undefined;
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static JsException ReadOfNullish(JsValue target, PropertySite site) =>
+        JsException.TypeError($"Cannot read properties of {Conversions.ToDisplayString(target)} (reading '{JsFunction.NameFor(site.Key)}')").At(site.Position);
+
     static JsValue GetPrimitiveNamed(JsValue target, PropertySite site)
     {
+        if (target.IsNullish)
+            throw ReadOfNullish(target, site);
         if (target.O is string str)
         {
             if (site.Key is string k && k == "length")

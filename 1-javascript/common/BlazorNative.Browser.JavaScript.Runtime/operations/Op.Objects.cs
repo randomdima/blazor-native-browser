@@ -375,17 +375,47 @@ public static partial class Op
 
     // ---- exceptions
 
-    public static Exception Throw(JsValue value) => new JsException(value);
+    /// <summary>A <c>throw</c> statement's exception; <paramref name="position"/> is the statement's (its <c>new</c>
+    /// expression's) source position, its error stack's first frame.</summary>
+    public static Exception Throw(JsValue value, int position) => new JsException(value) { ThrowPosition = position };
 
     /// <summary>The JavaScript value of a caught exception; anything not from JavaScript propagates.</summary>
     public static JsValue CatchValue(Exception e, Realm realm)
     {
+        // A `throw new` whose constructor threw before an Error constructor took the mark (ErrorStacks.ThrownNext).
+        realm.NextErrorThrown = false;
         if (e is JsException js)
             return js.GetValue(realm);
         if (e is InsufficientExecutionStackException)
-            return new JsValue(realm.NewError(ErrorKind.RangeError, "Maximum call stack size exceeded"));
+        {
+            var error = realm.NewError(ErrorKind.RangeError, "Maximum call stack size exceeded");
+            error.StackSource = e;
+            return new JsValue(error);
+        }
         ExceptionDispatchInfo.Capture(e).Throw();
         return default;
+    }
+
+    /// <summary>An exception entering <paramref name="code"/>'s <c>finally</c> block: the error's stack keeps the position
+    /// the function was at.</summary>
+    public static Exception EnterFinally(Exception e, FunctionCode code)
+    {
+        if (e is JsException js)
+            (js.Finally ??= []).Add((code, code.Position));
+        return e;
+    }
+
+    /// <summary><see cref="CatchValue"/> for a <c>catch</c> clause of <paramref name="code"/>: the error's stack keeps the
+    /// position the function was at, as its catch block goes on calling.</summary>
+    public static JsValue Catch(Exception e, Realm realm, FunctionCode code)
+    {
+        var value = CatchValue(e, realm);
+        if (e is JsException { CatchCode: null } js)
+        {
+            js.CatchCode = code;
+            js.CatchPosition = code.Position;
+        }
+        return value;
     }
 
     /// <summary>How many realms have an interrupt requested: compiled code's check at loop back edges is one read of

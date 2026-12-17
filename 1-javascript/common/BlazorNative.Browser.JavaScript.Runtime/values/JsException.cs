@@ -22,6 +22,8 @@ public sealed class JsException : Exception
     {
         this.value = value;
         hasValue = true;
+        if (value.O is ErrorObject e && e.StackSource == ErrorStacks.ThrownNext)
+            e.StackSource = this;
     }
 
     JsException(ErrorKind kind, string message) : base(null)
@@ -42,10 +44,32 @@ public sealed class JsException : Exception
     {
         if (!hasValue)
         {
-            value = realm.NewError(Kind, text);
+            var error = realm.NewError(Kind, text);
+            error.StackSource = this;
+            value = new JsValue(error);
             hasValue = true;
         }
         return value;
+    }
+
+    /// <summary>The source position the first script frame of the error's stack was at, where the thrower knew it (a
+    /// <c>throw</c> statement, a property site); -1 when not.</summary>
+    internal int ThrowPosition = -1;
+
+    /// <summary>The function whose <c>catch</c> first caught this, and the position it was at then: the last frame of the
+    /// error's stack, whose function goes on running.</summary>
+    internal FunctionCode CatchCode;
+    internal int CatchPosition;
+
+    /// <summary>The positions of the functions whose <c>finally</c> blocks ran as this unwound, innermost first: a
+    /// <c>finally</c> block's calls move its function's position before the error's stack is read.</summary>
+    internal List<(FunctionCode Code, int Position)> Finally;
+
+    /// <summary>Gives the error a position for its first script frame (see <see cref="ThrowPosition"/>).</summary>
+    internal JsException At(int position)
+    {
+        ThrowPosition = position;
+        return this;
     }
 
     /// <summary>Whether the error was thrown by kind and not yet made into an object.</summary>

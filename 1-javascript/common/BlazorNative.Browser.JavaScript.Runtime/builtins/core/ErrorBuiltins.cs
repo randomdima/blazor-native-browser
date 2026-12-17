@@ -21,6 +21,7 @@ static class ErrorBuiltins
         foreach (var kind in (ErrorKind[])[ErrorKind.TypeError, ErrorKind.RangeError, ErrorKind.ReferenceError, ErrorKind.SyntaxError, ErrorKind.EvalError, ErrorKind.URIError])
             Define(r, kind, new JsObject(Shape.Root(errorProto, 0)), error, 1);
         Define(r, ErrorKind.AggregateError, new JsObject(Shape.Root(errorProto, 0)), error, 2);
+        ErrorStacks.Install(r, error, errorProto);
     }
 
     static NativeFunction Define(Realm r, ErrorKind kind, JsObject proto, JsFunction parent, int length)
@@ -31,6 +32,7 @@ static class ErrorBuiltins
         {
             var p = newTarget is null || newTarget == r.ErrorConstructors[(int)kind] ? proto : PrototypeFrom(newTarget, r, realm => realm.ErrorPrototypes[(int)kind]);
             var o = new ErrorObject(Shape.Root(p, 0));
+            ErrorStacks.Construct(r, o);
             int first = kind == ErrorKind.AggregateError ? 1 : 0;
             var message = Arg(a, first);
             if (!message.IsUndefined)

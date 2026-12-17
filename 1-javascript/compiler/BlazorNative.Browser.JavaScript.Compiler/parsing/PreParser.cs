@@ -37,16 +37,31 @@ sealed class Skeleton
     /// <summary>The lazy function whose body starts (its <c>{</c>) at a skeleton position.</summary>
     public readonly Dictionary<int, LazyFunction> ByBodyOpen = [];
 
+    /// <summary>The text cut at or before each of <see cref="Cuts"/>, summed: a bundle's skeleton has thousands of cuts,
+    /// and every call site's position is mapped (ErrorStacks).</summary>
+    int[] cutBefore;
+
     public int ToOriginal(int position)
     {
-        int original = position;
-        foreach (var (at, length) in Cuts)
+        if (cutBefore?.Length != Cuts.Count)
         {
-            if (at > position)
-                break;
-            original += length;
+            cutBefore = new int[Cuts.Count];
+            for (int i = 0, sum = 0; i < cutBefore.Length; i++)
+                cutBefore[i] = sum += Cuts[i].Length;
         }
-        return original + Origin;
+        int lo = 0, hi = Cuts.Count - 1, last = -1;
+        while (lo <= hi)
+        {
+            int mid = (lo + hi) >>> 1;
+            if (Cuts[mid].At <= position)
+            {
+                last = mid;
+                lo = mid + 1;
+            }
+            else
+                hi = mid - 1;
+        }
+        return position + (last < 0 ? 0 : cutBefore[last]) + Origin;
     }
 
     public LazyFunction LazyOf(IFunction f) => f.Body is BlockStatement body && ByBodyOpen.TryGetValue(body.Start, out var lazy) ? lazy : null;
