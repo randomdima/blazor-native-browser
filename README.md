@@ -10,6 +10,7 @@ It is a project of its own beside Blazor Native (`../blazor-native`), whose engi
 - [CLAUDE.md](CLAUDE.md): how to work here (stages, gates, rules, where knowledge goes).
 - [Tech-Debt.md](Tech-Debt.md): open defects, gaps and cleanups.
 - [Engineering-Notes.md](Engineering-Notes.md): gotchas, tools and environment facts.
+- [Status.md](Status.md): where it stands: the last milestone (M1), its gate results and the target sites on both machines.
 
 ## Layout
 
