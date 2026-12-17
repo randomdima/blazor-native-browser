@@ -14,8 +14,14 @@ public sealed class CompileOptions
     public bool DirectCalls { get; init; } = true;
     /// <summary>Compile a function first as a tier-0 method (marked NoOptimization in a collectible assembly, so the JIT
     /// compiles it at minimal optimisation) and again optimised once hot (Tech-Debt J22).</summary>
-    /// <remarks>The environment variable <c>BNB_JS_TIER0=0</c> turns it off, for measuring.</remarks>
-    public bool Tier0 { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_TIER0") != "0";
+    /// <remarks>Off where the runtime tiers <see cref="System.Reflection.Emit.DynamicMethod"/>s itself, which it says
+    /// with the AppContext switch <c>BlazorNative.Browser.JavaScript.RuntimeTiersDynamicMethods</c> (os.net, whose
+    /// DynamicMethods start at its tier 0 and whose emitted types cost 205 µs each: there the engine's tiers made GitHub
+    /// settle about 3 s later and a benchmark's first iteration twice as slow, J22). The environment variable
+    /// <c>BNB_JS_TIER0</c> overrides both ways, for measuring.</remarks>
+    public bool Tier0 { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_TIER0") is { } tier0
+        ? tier0 != "0"
+        : !(AppContext.TryGetSwitch("BlazorNative.Browser.JavaScript.RuntimeTiersDynamicMethods", out bool runtimeTiers) && runtimeTiers);
     /// <summary>With <see cref="Tier0"/>, functions with loops start at tier 0 too; otherwise they are compiled optimised
     /// from the start, as a long loop in tier-0 code is not promoted until the next call.</summary>
     public bool Tier0Loops { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_TIER0_LOOPS") == "1";

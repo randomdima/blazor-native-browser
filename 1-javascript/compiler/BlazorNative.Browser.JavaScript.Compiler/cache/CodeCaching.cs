@@ -22,7 +22,42 @@ static class CodeCaching
     static volatile bool unsupported;
 
     static bool Eligible(string source, CompileOptions options) =>
-        options.CodeCache is not null && !options.IsEval && source.Length >= ScriptCompiler.CodeCacheMinChars && !unsupported;
+        options.CodeCache is not null && !options.IsEval && source.Length >= ScriptCompiler.CodeCacheMinChars && !unsupported && RuntimeLoadsImages.Value;
+
+    /// <summary>
+    /// Whether this runtime can save an image and load it back (J26), probed once with an image of one method: os.net
+    /// saved the browser's images but threw EntryPointNotFoundException at every load (no
+    /// <c>AssemblyLoadContext.LoadFromStream</c> there), so without the probe each page paid for recordings no visit
+    /// could use, and a load's exception reached the page as its script's error.
+    /// </summary>
+    static readonly Lazy<bool> RuntimeLoadsImages = new(ProbeImages);
+
+    static bool ProbeImages()
+    {
+        try
+        {
+            var name = new System.Reflection.AssemblyName("jsc-probe");
+            var assembly = new System.Reflection.Emit.PersistedAssemblyBuilder(name, typeof(object).Assembly);
+            var type = assembly.DefineDynamicModule(name.Name).DefineType("Probe", System.Reflection.TypeAttributes.Public | System.Reflection.TypeAttributes.Abstract | System.Reflection.TypeAttributes.Sealed);
+            var method = type.DefineMethod("One", System.Reflection.MethodAttributes.Public | System.Reflection.MethodAttributes.Static, typeof(int), Type.EmptyTypes);
+            var il = method.GetILGenerator();
+            il.Emit(System.Reflection.Emit.OpCodes.Ldc_I4_1);
+            il.Emit(System.Reflection.Emit.OpCodes.Ret);
+            type.CreateType();
+            var image = new MemoryStream();
+            assembly.Save(image);
+            image.Position = 0;
+            var context = new System.Runtime.Loader.AssemblyLoadContext("jsc-probe", isCollectible: true);
+            var loaded = context.LoadFromStream(image);
+            bool works = loaded.GetType("Probe").GetMethod("One").CreateDelegate<Func<int>>()() == 1;
+            context.Unload();
+            return works;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
 
     /// <summary>The cached script for <paramref name="source"/>, or null with <paramref name="key"/> to record it under.</summary>
     public static CachedScript TryLoad(Realm realm, string source, CompileOptions options, bool module, out string key)
@@ -47,12 +82,12 @@ static class CodeCaching
                 stats.LoadMs += CodeImage.Elapsed(t);
             return script;
         }
-        catch (Exception e) when (e is InvalidDataException or BadImageFormatException or EndOfStreamException or KeyNotFoundException
-            or InvalidCastException or IndexOutOfRangeException or ArgumentException or PlatformNotSupportedException or NotSupportedException)
+        catch (Exception e) when (e is not OutOfMemoryException)
         {
             // A damaged or foreign image, or a runtime that cannot load one: compiled as if missing, then stored again.
+            // Whatever the load throws is the cache's, never the page's script's (os.net's EntryPointNotFoundException).
             Interlocked.Increment(ref stats.LoadFailures);
-            unsupported |= e is PlatformNotSupportedException;
+            unsupported |= e is PlatformNotSupportedException or EntryPointNotFoundException or NotSupportedException;
             return null;
         }
     }
