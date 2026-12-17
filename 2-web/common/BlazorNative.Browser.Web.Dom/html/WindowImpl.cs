@@ -23,7 +23,7 @@ public static partial class WindowImpl
     public static CssStyleDeclarationNative getComputedStyle(DomRealm dom, JsObject self, Element element, string pseudo)
     {
         View(dom)?.EnsureLayout();
-        return Host.Make(dom, new CssStyleDeclarationNative(element, computed: true), InterfaceIds.CSSStyleDeclaration);
+        return Host.Make(dom, new CssStyleDeclarationNative(element, computed: true), InterfaceIds.CSSStyleProperties);
     }
 
     private static int Css(DomRealm dom, int units) => View(dom) is { } v ? (int)Math.Round(units / (float)BlazorNative.Layout.LayoutUnits.PerPixel / v.DeviceScale) : 0;

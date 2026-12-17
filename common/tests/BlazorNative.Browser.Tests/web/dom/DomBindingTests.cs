@@ -127,6 +127,22 @@ public sealed class DomBindingTests
             """)));
     }
 
+    /// <summary>
+    /// A computed style is a CSSStyleProperties (CSSOM §9): its properties read by name, dashed and camel-cased, as
+    /// <c>getPropertyValue</c> reads them. A test page has no view, so the values themselves are empty here.
+    /// </summary>
+    [Fact]
+    public async Task ComputedStyleIsReadByPropertyName()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><p id=p>x</p></body>");
+        Assert.Equal("true|true|true|true|true|NoModificationAllowedError", Text(page.Evaluate("""
+            var s = getComputedStyle(document.getElementById('p')), r = [s instanceof CSSStyleProperties, 'color' in s, 'whiteSpace' in s];
+            r.push(s.whiteSpace === s.getPropertyValue('white-space'), s['white-space'] === s.whiteSpace);
+            try { s.color = 'red'; r.push('set'); } catch (e) { r.push(e.name); }
+            r.join('|')
+            """)));
+    }
+
     [Fact]
     public async Task ClickOnACheckboxTogglesItBeforeItsListenersAndFiresChange()
     {
