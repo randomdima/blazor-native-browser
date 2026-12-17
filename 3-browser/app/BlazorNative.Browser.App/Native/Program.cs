@@ -6,12 +6,19 @@ using BlazorNative.Components;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-// browser [--Browser:Url=URL] [--Browser:Home=URL] [--Browser:Downloads=DIR] [--Browser:Profile=DIR] [--Browser:CodeCache=false] [--Browser:Scripts=false] [--Seconds=N]: the browser's native startup
-// (Browser-Plan BR0). It opens URL, else the home page (about:home); --Seconds ends it after N seconds (headless runs).
+// browser [--Browser:Url=URL] [--Browser:Home=URL] [--Browser:Downloads=DIR] [--Browser:Profile=DIR] [--Browser:CodeCache=false] [--Browser:Scripts=false] [--Environment:NAME=VALUE]… [--Seconds=N]: the browser's native startup
+// (Browser-Plan BR0). It opens URL, else the home page (about:home); --Seconds ends it after N seconds (headless runs),
+// then logs what the JavaScript code cache did. --Environment:NAME=VALUE sets an environment variable before anything
+// reads it: the engine's measuring switches (BNB_JS_TIER0=0, …) where processes start with none, os.net's.
 BlazorNativeHostBuilder builder = BlazorNativeHostBuilder.CreateDefault(args);
+foreach (var variable in builder.Configuration.GetSection("Environment").GetChildren())
+    Environment.SetEnvironmentVariable(variable.Key, variable.Value);
 BrowserStartup.Configure(builder);
 int seconds = builder.Configuration.GetValue("Seconds", 0);
-return builder.Build().Run(seconds);
+int exit = builder.Build().Run(seconds);
+if (seconds > 0)
+    Console.WriteLine("browser: " + BlazorNative.Browser.JavaScript.Compiler.ScriptCompiler.CodeCacheStatistics);
+return exit;
 
 /// <summary>The browser's services: the network layer and the loader over it, the content area on the engine, the JS seam and the page's options.</summary>
 public static class BrowserStartup

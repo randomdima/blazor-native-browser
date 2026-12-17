@@ -3,7 +3,7 @@
 // ratio to Node, and the compiler's own cost per compiled function, into OUT (Markdown) and a summary on stdout.
 //
 //   JsBench [--bench DIR] [--stage JS1] [--runs 5] [--node PATH|none] [--out FILE] [--only a,b] [--eager]
-//   JsBench one FILE [--eager]            run one file in this process (what the runner starts)
+//   JsBench one FILE [--eager] [--env NAME=VALUE]…  run one file in this process (what the runner starts)
 //   JsBench compile FILE... [--runs N]    the compiler's own cost per function, every function compiled, nothing run
 //   JsBench preparse FILE [--runs N]      the lazy pre-parse's throughput on a large script
 //
@@ -15,6 +15,11 @@ using System.Text;
 using System.Text.Json;
 using JsBench;
 
+// --env NAME=VALUE (repeatable) sets an environment variable first: the engine's measuring switches (BNB_JS_TIER0=0, …)
+// where processes start with none, os.net's.
+for (int e = 0; e + 1 < args.Length; e++)
+    if (args[e] == "--env" && args[e + 1].Split('=', 2) is [var name, var value])
+        Environment.SetEnvironmentVariable(name, value);
 if (args.Length >= 2 && args[0] == "one")
     return Host.RunOne(args[1], lazy: !args.Contains("--eager"));
 if (args.Length >= 2 && args[0] == "compile")
