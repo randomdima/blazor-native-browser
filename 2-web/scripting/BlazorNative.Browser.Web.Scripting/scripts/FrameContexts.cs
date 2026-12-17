@@ -427,6 +427,7 @@ internal sealed class FrameContext(PageScripting parent, Element element) : INav
         else
             parser.Append(("<pre>" + System.Net.WebUtility.HtmlEncode(Decode(body, charset)) + "</pre>").AsSpan());
         parser.Close();
+        Commit(next);
         try
         {
             await next.ParseAsync(cancellation);
@@ -434,18 +435,18 @@ internal sealed class FrameContext(PageScripting parent, Element element) : INav
         }
         catch (OperationCanceledException)
         {
-            Unload(next);
+            // Committed, so it stays active, its parse stopped, until the navigation that canceled it commits or the frame goes.
             return;
         }
-        if (generation != _generation || _discarded)
-        {
-            Unload(next);
-            return;
-        }
-        Commit(next);
+        if (generation == _generation && !_discarded)
+            Present(next);
     }
 
-    /// <summary>The new document becomes the active one: the old unloaded, the new shown.</summary>
+    /// <summary>
+    /// The new document becomes the active one before its parser runs a script, as a navigation commits before its
+    /// document is parsed (HTML's "finalize a cross-document navigation"): its scripts see themselves as the frame's <c>contentWindow</c>, so a message they
+    /// post while loading has the <c>source</c> the parent compares with it. The old document is unloaded.
+    /// </summary>
     private void Commit(PageScripting next)
     {
         PageScripting old = Active;
@@ -454,7 +455,6 @@ internal sealed class FrameContext(PageScripting parent, Element element) : INav
         if (old != null)
             Unload(old);
         Parent.Frames.Changed();
-        Present(next);
     }
 
     /// <summary>The document shown in the frame (through the browser's <see cref="IFrameHost"/>), its loop on the page's host from then on.</summary>

@@ -139,6 +139,32 @@ public sealed class FrameTests
         Assert.Equal("reply:true:http://test.invalid", page.Text("frames[0].got.join()"));
     }
 
+    /// <summary>
+    /// Jsfiddle-Plan JF5: a navigation commits before the document is parsed, so a message the frame's script posts while
+    /// its document still loads has the frame's current window as its <c>source</c> (a result frame's console relayed to
+    /// its page, which compares the two).
+    /// </summary>
+    [Fact]
+    public async Task AFramesDocumentIsItsWindowWhileItIsStillParsed()
+    {
+        var fetcher = new PageFetcher(new()
+        {
+            ["child.html"] = """
+                <!DOCTYPE html><script>window.selfSeen = parent.frames[0] === window; parent.postMessage('early', '*');</script>
+                <script src=slow.js></script><p id=late>late</p>
+                """,
+        });
+        var files = new Dictionary<string, (string Text, int DelayMs)> { ["slow.js"] = ("window.slow = true", 1500) };
+        using TestPage page = await TestPage.LoadAsync("""
+            <!DOCTYPE html><script>
+            window.got = [];
+            addEventListener('message', e => got.push([e.data, e.source === frames[0], frames[0].document.getElementById('late') === null, frames[0].selfSeen].join(':')));
+            </script><iframe src=child.html></iframe>
+            """, files, fetcher);
+        await page.WaitForAsync("got.length === 1");
+        Assert.Equal("early:true:true:true", page.Text("got.join()"));
+    }
+
     [Fact]
     public async Task AFrameRemovedIsUnloadedAndAnAboutBlankFrameInheritsTheOrigin()
     {

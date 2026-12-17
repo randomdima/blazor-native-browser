@@ -510,8 +510,8 @@ html/browsers/history/the-location-interface/location_port.html	(harness)	OK
 html/browsers/history/the-location-interface/location_port.html	location port	FAIL
 html/browsers/history/the-location-interface/location_protocol.html	(harness)	OK
 html/browsers/history/the-location-interface/location_protocol.html	location protocol	PASS
-html/browsers/history/the-location-interface/location_reload.html	(harness)	TIMEOUT
-html/browsers/history/the-location-interface/location_reload.html	location_reload	TIMEOUT
+html/browsers/history/the-location-interface/location_reload.html	(harness)	OK
+html/browsers/history/the-location-interface/location_reload.html	location_reload	PASS
 html/browsers/history/the-location-interface/location_reload_javascript_url.html	(harness)	OK
 html/browsers/history/the-location-interface/location_reload_javascript_url.html	location_reload_javascript_url	FAIL
 html/browsers/history/the-location-interface/location_replace.html	(harness)	OK

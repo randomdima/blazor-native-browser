@@ -198,6 +198,10 @@ Planned in os.net, each verified on the device:
 8. **Found at J22/J26 (2026-12-16):**
    - set the `AppContext` switch `BlazorNative.Browser.JavaScript.RuntimeTiersDynamicMethods` to true (its runtime config or `AppContext.SetSwitch` before the first compile), which turns the engine's own tier 0 off: os.net's runtime tiers `DynamicMethod`s already, and the engine's tiers cost it (§7, J22);
    - `AssemblyLoadContext.LoadFromStream` with a collectible context: a load throws `EntryPointNotFoundException`, so the code cache stays off there (Tech-Debt J26).
+9. **Found at Jsfiddle-Plan JF5 (2026-12-17):**
+   - the native heap's trim: jsfiddle.net panicked the device in 3 boots of 3, 5–10 s after it was shown, each right after a trim of 16–42 MiB, in a JIT compilation's allocation (os.net's Tech-Debt R46), so jsfiddle cannot be used there;
+   - a key's release carries no character on os.net's platform, so `keyup` has `key` "Unidentified" (Tech-Debt W41);
+   - `StackFrame.GetMethod` for JIT-compiled methods: error stacks have their first line only (Tech-Debt J33).
 
 On the development machine (Linux), all of these exist already, so browser work is not blocked by them.
 
