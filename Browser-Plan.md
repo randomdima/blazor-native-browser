@@ -206,7 +206,8 @@ On the development machine (Linux), all of these exist already, so browser work 
   - tasks, then the microtask queue drained after each;
   - the microtask queue is the realm's `IJobQueue` (`Realm.Jobs`, HostEnqueuePromiseJob; JS3): one queue set on every realm of a tab, its default `MicrotaskQueue` drained by `RunJobs`; HostPromiseRejectionTracker is `Realm.PromiseRejectionTracker`;
   - timers;
-  - `requestAnimationFrame` before a frame the engine was going to draw anyway, so an idle page still costs nothing (Blazor Native's `UiWindow.RequestAnimationFrame`, whose callbacks run before the frame is styled and laid out: no engine change was needed).
+  - `requestAnimationFrame` before a frame the engine was going to draw anyway, so an idle page still costs nothing (Blazor Native's `UiWindow.RequestAnimationFrame`, whose callbacks run before the frame is styled and laid out: no engine change was needed);
+  - the rendering steps that follow layout, the resize and intersection observations, after each update of the window's page, which brings the tabs' frames up to date with it (Blazor Native's `UiPage.AfterUpdate`; decided at Jsfiddle-Plan JF2): they read the layout just made, run while the page is drawn anyway, and a page that observes nothing never subscribes. Shown as a view (os.net's desktop), with no page of its own to follow, they run after the frame callbacks of the frames they ask for.
 - **Workers** are threads, each with its own realm, messages copied between them.
 - **Network layer:** `fetch` and `XMLHttpRequest` over `HttpClient`, with streaming bodies; a cookie jar (RFC 6265bis; `CookieContainer` lacks SameSite); an HTTP cache honouring `Cache-Control`; a connection pool per origin; priorities between the document, scripts, styles and images.
 - **Navigation:** history, `location`, forms (GET and POST, encodings), redirects, `<script>` loading (blocking, `async`, `defer`, modules), `<link>` preloads.

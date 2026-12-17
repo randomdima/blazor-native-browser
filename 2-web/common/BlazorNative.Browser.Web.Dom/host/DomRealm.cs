@@ -50,6 +50,19 @@ public interface IDomHost
     /// <summary>Starts a dedicated worker (HTML §10.2.6's "run a worker") on a thread of its own; null when the page has no scripting to run one.</summary>
     IWorkerAgent StartWorker(WorkerStart start) => null;
 
+    /// <summary>
+    /// A rendering update is wanted (an observation began): the page's loop asks for a frame and runs the rendering steps
+    /// (<see cref="RenderingObservers.Update"/>) after each update of its view; nothing for a page with no loop.
+    /// </summary>
+    void RequestRendering()
+    {
+    }
+
+    /// <summary>"Report the exception" for an error the platform raises with a message only (the resize observers' loop limit): an <c>ErrorEvent</c> at the window, then the console unless canceled.</summary>
+    void ReportError(string message)
+    {
+    }
+
     /// <summary>A warning for the page's console (a control that failed validation).</summary>
     void Warn(string message)
     {
@@ -162,6 +175,15 @@ public sealed class DomRealm
 
     /// <summary>The window's idle request callbacks, made on first use.</summary>
     internal IdleCallbacks Idle;
+
+    /// <summary>The window's resize and intersection observers, made at the first one.</summary>
+    internal RenderingObservers Observers;
+
+    /// <summary>The time origin (HR Time §4), on <see cref="System.Diagnostics.Stopwatch"/>'s clock: the window's sets it to its <c>performance</c>'s.</summary>
+    public long TimeOrigin = System.Diagnostics.Stopwatch.GetTimestamp();
+
+    /// <summary>The current high resolution time, <c>performance.now()</c>, in ms.</summary>
+    public double Now() => System.Diagnostics.Stopwatch.GetElapsedTime(TimeOrigin).TotalMilliseconds;
 
     /// <summary>The mutation observers with records to deliver, and whether their microtask is queued (DOM §4.3.2).</summary>
     internal readonly HashSet<MutationObserverNative> PendingObservers = new HashSet<MutationObserverNative>();

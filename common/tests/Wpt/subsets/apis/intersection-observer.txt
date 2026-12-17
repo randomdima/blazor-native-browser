@@ -1,0 +1,4 @@
+# IntersectionObserver (Jsfiddle-Plan JF2): all of it, its page tests laid out at 800 × 600 by the engine (the runner's
+# @layout). Version 2's visibility tracking (v2/) is not bound; the cross-origin frames are the suite's server's.
+@layout
+intersection-observer/

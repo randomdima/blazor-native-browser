@@ -28,8 +28,25 @@ public sealed class PageScripts : IPageScripts
 
     public PageScripts(WebNetwork network, UiWindow window)
         : this(network, () => EventLoopHost.Of(SynchronizationContext.Current ?? throw new InvalidOperationException("a page is shown on the UI thread, under its dispatcher"),
-            callback => window.RequestAnimationFrame(callback)), (level, text) => Console.WriteLine($"browser: console.{level.ToString().ToLowerInvariant()}: {text}"))
+            callback => window.RequestAnimationFrame(callback), callback => AfterUpdates(window, callback)), (level, text) => Console.WriteLine($"browser: console.{level.ToString().ToLowerInvariant()}: {text}"))
     {
+    }
+
+    /// <summary>
+    /// <paramref name="callback"/> after each update of the window's page, which brings the tabs' frames up to date too
+    /// (<see cref="BlazorNative.App.UiPage.AfterUpdate"/>), until disposed; null shown as a view, where the host lays the page out.
+    /// </summary>
+    private static IDisposable AfterUpdates(UiWindow window, Action callback)
+    {
+        if (window.Page is not { } page)
+            return null;
+        page.AfterUpdate += callback;
+        return new Unsubscribe(() => page.AfterUpdate -= callback);
+    }
+
+    private sealed class Unsubscribe(Action remove) : IDisposable
+    {
+        public void Dispose() => remove();
     }
 
     /// <summary>For tests: the host a shown page's loop runs on, asked for on its thread, and where the console goes.</summary>

@@ -5,7 +5,8 @@ namespace BlazorNative.Browser.Web.Scripting;
 
 /// <summary>
 /// A page's event loop (WHATWG HTML §8.1.7; Browser-Plan §4.4): tasks run one at a time, each followed by a microtask
-/// checkpoint; timers (§8.6) become tasks when due; animation frame callbacks run before a frame is styled and laid out.
+/// checkpoint; timers (§8.6) become tasks when due; animation frame callbacks run before a frame is styled and laid out,
+/// the rendering steps after.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -35,7 +36,8 @@ public sealed class EventLoop : IDisposable
     private readonly PriorityQueue<TimerEntry, (long Due, long Order)> _due = new PriorityQueue<TimerEntry, (long, long)>();
     private readonly List<FrameCallback> _frames = new List<FrameCallback>();
     private EventLoopHost _host;
-    private bool _turnPosted, _workSignaled, _frameRequested, _checkpointing, _disposed;
+    private bool _turnPosted, _workSignaled, _frameRequested, _checkpointing, _disposed, _renderingWanted, _noUpdates;
+    private IDisposable _updates;
     private TaskCompletionSource _work;
     private TimerEntry _runningTimer;
     private int _nextTimerId, _nextFrameId, _scriptDepth;
@@ -58,6 +60,12 @@ public sealed class EventLoop : IDisposable
 
     /// <summary>After each microtask checkpoint: the unhandled rejections' notifications (§8.1.7.3's last step).</summary>
     public Action AfterCheckpoint { get; set; }
+
+    /// <summary>
+    /// The document's steps of HTML's "update the rendering" (§8.1.7.3) that follow style and layout: the resize and
+    /// intersection observations. True when they ran script, which may have changed the page: it then gets another frame.
+    /// </summary>
+    public Func<bool> RenderingSteps { get; set; }
 
     /// <summary>Whether a host runs the loop (the page is shown).</summary>
     public bool Attached => _host != null;
@@ -174,8 +182,10 @@ public sealed class EventLoop : IDisposable
     {
         lock (_gate)
             _host = host ?? throw new ArgumentNullException(nameof(host));
-        if (_frames.Count > 0)
+        if (_frames.Count > 0 || _renderingWanted)
             AskFrame();
+        if (_renderingWanted)
+            FollowUpdates();
         Wake();
     }
 
@@ -387,7 +397,16 @@ public sealed class EventLoop : IDisposable
     private void RunFrame(double now)
     {
         _frameRequested = false;
-        if (_disposed || _frames.Count == 0)
+        if (_disposed)
+            return;
+        RunFrameCallbacks(now);
+        if (_noUpdates && _renderingWanted)
+            RunRenderingSteps();
+    }
+
+    private void RunFrameCallbacks(double now)
+    {
+        if (_frames.Count == 0)
             return;
         FrameCallback[] callbacks = [.. _frames];
         _frames.Clear();
@@ -408,6 +427,62 @@ public sealed class EventLoop : IDisposable
         }
     }
 
+    // ---- the rendering steps after layout
+
+    /// <summary>
+    /// A rendering update is wanted (an observation began): a frame is asked for, and from now on the
+    /// <see cref="RenderingSteps"/> follow each update of the host's view; with a host that has none, they run after the
+    /// frame callbacks of the frames asked for this way.
+    /// </summary>
+    public void RequestRendering()
+    {
+        if (_disposed)
+            return;
+        _renderingWanted = true;
+        if (_host == null)
+            return;
+        FollowUpdates();
+        AskFrame();
+    }
+
+    private void FollowUpdates()
+    {
+        if (_updates != null || _noUpdates)
+            return;
+        _updates = _host.OnUpdated(AfterUpdate);
+        _noUpdates = _updates == null;
+    }
+
+    private void AfterUpdate()
+    {
+        if (!_disposed)
+            RunRenderingSteps();
+    }
+
+    private void RunRenderingSteps()
+    {
+        _renderingWanted = false;
+        if (RenderingSteps is not { } steps)
+            return;
+        Realm previous = Realm.CurrentOrNull;
+        if (Realm != null)
+            Realm.Current = Realm;
+        bool ranScript;
+        try
+        {
+            ranScript = steps();
+        }
+        finally
+        {
+            Realm.Current = previous;
+        }
+        if (ranScript && !_disposed)
+        {
+            _renderingWanted = true;
+            AskFrame();
+        }
+    }
+
     /// <summary>The page is gone: nothing more runs, its timers and frames forgotten.</summary>
     public void Dispose()
     {
@@ -424,6 +499,8 @@ public sealed class EventLoop : IDisposable
         _timers.Clear();
         _due.Clear();
         _frames.Clear();
+        _updates?.Dispose();
+        (_updates, RenderingSteps) = (null, null);
         // The loop outlives the page while its host still holds a posted turn or a frame request (the UI thread's queue,
         // a test's loop thread): nothing it keeps may reach the page's realm (found by NoRealmOutlivesItsPageAcrossNavigations).
         (Realm, ReportException, AfterCheckpoint, Microtasks) = (null, null, null, new MicrotaskQueue());

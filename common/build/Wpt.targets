@@ -16,9 +16,9 @@
     <WptCommit>3d7a5a5ccb0373abe7072dab20be08072ac99753</WptCommit>
     <WptRepository>https://github.com/web-platform-tests/wpt.git</WptRepository>
     <!-- No-cone sparse patterns: testharness.js, the licence, and every subset's directories. -->
-    <WptPaths>/LICENSE.md /resources/testharness.js /html/webappapis/ /dom/ /common/ /images/ /html/semantics/embedded-content/the-img-element/ /html/semantics/embedded-content/the-audio-element/ /html/semantics/forms/ /html/browsers/history/ /html/browsers/browsing-the-web/scroll-to-fragid/ /url/ /fetch/api/ /fetch/resources/ /xhr/ /encoding/ /webstorage/ /workers/ /webmessaging/ /custom-elements/ /shadow-dom/ /html/canvas/element/ /html/canvas/resources/</WptPaths>
+    <WptPaths>/LICENSE.md /resources/testharness.js /html/webappapis/ /dom/ /common/ /images/ /html/semantics/embedded-content/the-img-element/ /html/semantics/embedded-content/the-audio-element/ /html/semantics/forms/ /html/browsers/history/ /html/browsers/browsing-the-web/scroll-to-fragid/ /url/ /fetch/api/ /fetch/resources/ /xhr/ /encoding/ /webstorage/ /workers/ /webmessaging/ /custom-elements/ /shadow-dom/ /html/canvas/element/ /html/canvas/resources/ /resize-observer/ /intersection-observer/</WptPaths>
     <WptDir>$(BuildDir)deps/wpt/</WptDir>
-    <WptGateSubsets>html/wp1;apis/dom;apis/events;html/forms;html/history;apis/url;apis/fetch;apis/xhr;apis/encoding;html/webstorage;html/workers;html/webmessaging;apis/mutationobserver;html/custom-elements;apis/shadow-dom;html/images;html/canvas</WptGateSubsets>
+    <WptGateSubsets>html/wp1;apis/dom;apis/events;html/forms;html/history;apis/url;apis/fetch;apis/xhr;apis/encoding;html/webstorage;html/workers;html/webmessaging;apis/mutationobserver;html/custom-elements;apis/shadow-dom;html/images;html/canvas;apis/resize-observer;apis/intersection-observer</WptGateSubsets>
     <WptSubset Condition="'$(WptSubset)' == ''">$(WptGateSubsets)</WptSubset>
     <_WptSubsets>$(MSBuildThisFileDirectory)../tests/Wpt/subsets/</_WptSubsets>
     <_WptBaselines>$(MSBuildThisFileDirectory)../tests/Wpt/baselines/</_WptBaselines>

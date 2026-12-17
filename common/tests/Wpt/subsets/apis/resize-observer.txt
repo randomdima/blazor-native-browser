@@ -1,0 +1,4 @@
+# ResizeObserver (Jsfiddle-Plan JF2): all of it, its page tests laid out at 800 × 600 by the engine (the runner's @layout).
+# Its reference tests' pictures are not compared; the cross-origin frames are the suite's server's, not run here.
+@layout
+resize-observer/

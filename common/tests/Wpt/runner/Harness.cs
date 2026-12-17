@@ -14,10 +14,14 @@ namespace Wpt;
 /// <remarks>
 /// A script test runs in a <see cref="ShellGlobal"/>, a window global with no <c>document</c>, so testharness.js takes its
 /// shell environment. A page test is parsed with its scripts by <see cref="PageScripting"/> and runs on the DOM's
-/// bindings, with no view.
+/// bindings, with no view; in a laid-out subset (<paramref name="layout"/>) with the engine's view of its document, laid out
+/// at <see cref="Viewport"/> at each frame of its loop, its sheets and images read from the suite.
 /// </remarks>
-sealed class Harness(string suite)
+sealed class Harness(string suite, bool layout = false)
 {
+    /// <summary>The viewport of a laid-out page test, in CSS px: the suite's reference size.</summary>
+    static readonly (int Width, int Height) Viewport = (800, 600);
+
     /// <summary>The suite's own timeouts (its docs, "writing-tests/testharness-api"): 10 s, 60 s for <c>timeout=long</c>.</summary>
     static readonly TimeSpan Normal = TimeSpan.FromSeconds(10), Long = TimeSpan.FromSeconds(60);
 
@@ -140,9 +144,33 @@ sealed class Harness(string suite)
         await page.FinishParsingAsync(timeout.Token);
         return thread.Invoke(() =>
         {
-            page.Shown(thread);
+            page.Shown(thread, layout ? LaidOut(page.Document, url, thread) : null);
             return IsFunction(page.Realm, "add_completion_callback") ? null : "testharness.js did not start" + First(console);
         });
+    }
+
+    /// <summary>The engine's view of a page test's document, laid out now and at each frame of <paramref name="thread"/>; on its thread.</summary>
+    BlazorNative.DocumentView LaidOut(BlazorNative.Dom.Document document, Uri url, EventLoopThread thread)
+    {
+        // A text port per test: each runs on a thread of its own, and a port is used by one thread.
+        var text = BlazorNative.Text.TextPort.Load(Path.Combine(AppContext.BaseDirectory, "fonts"));
+        BlazorNative.DocumentView view = BlazorNative.DocumentLoader.Load(url.AbsoluteUri, document, text, new SuiteResources(suite), new BlazorNative.Diagnostics());
+        thread.Update = () => view.Update(Viewport.Width, Viewport.Height);
+        thread.Update();
+        return view;
+    }
+
+    /// <summary>A laid-out page's sheets and images: the suite's files under the test origin.</summary>
+    sealed class SuiteResources(string suite) : BlazorNative.Images.IResourcePort
+    {
+        public byte[] Load(string url, string documentLocation)
+        {
+            var at = new Uri(new Uri(documentLocation), url);
+            string file = Path.Combine(suite, Uri.UnescapeDataString(at.AbsolutePath).TrimStart('/'));
+            return at.AbsoluteUri.StartsWith(Origin, StringComparison.Ordinal) && File.Exists(file) ? File.ReadAllBytes(file) : throw new FileNotFoundException(at.AbsoluteUri);
+        }
+
+        public string Locate(string url, string documentLocation) => new Uri(new Uri(documentLocation), url).AbsoluteUri;
     }
 
     /// <summary>

@@ -14,6 +14,16 @@ public static class Geometry
 
     private static float Scale(BlazorNative.DocumentView view) => view.DeviceScale;
 
+    /// <summary>The page's view once it is shown; null before, and for a page never shown.</summary>
+    internal static BlazorNative.DocumentView ViewOf(DomRealm dom) => dom.Host?.View;
+
+    /// <summary>
+    /// <paramref name="e"/>'s principal box in the view's last layout, which is not brought up to date (the rendering steps
+    /// read it right after an update); default for an element not laid out with a box of its own.
+    /// </summary>
+    internal static (LayoutBox Box, BlazorNative.DocumentView View) LaidOutBox(DomRealm dom, Element e)
+        => View(dom, e) is { } view && e.IsConnected && view.Layout.BoxFor(e) is { } box ? (box, view) : default;
+
     public static (float X, float Y, float Width, float Height)? BoundingBox(DomRealm dom, Element e)
         => View(dom, e) is { } view && view.TryGetBoundingClientRect(e, out var bounds) ? bounds : null;
 

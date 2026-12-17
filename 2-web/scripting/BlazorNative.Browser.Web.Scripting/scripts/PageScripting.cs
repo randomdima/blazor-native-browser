@@ -62,12 +62,18 @@ public sealed class PageScripting : IDomHost, IDisposable
         Realm = new Realm();
         ScriptCompiler.Install(Realm);
         _window = new WindowGlobal(Realm, Loop, url, this, environment.Console, environment.UserAgent);
+        DomRealm dom = _window.Dom;
+        Action<Action> runScript = Loop.RunScript;     // one delegate, not one per update
+        Loop.RenderingSteps = () => RenderingObservers.Update(dom, runScript);
         _window.Dom.LoadDelaysEnded = QueueLoadIfDone;
         _modules = new ModuleScripts(Realm, Loop, environment, BaseUrl, _fetches.Token);
         Realm.ModuleLoader = _modules;
         parser.Scripting = true;
         parser.ScriptReached = ScriptReached;
     }
+
+    /// <summary>The bindings of the page's realm, for the tests.</summary>
+    internal DomRealm Dom => _window.Dom;
 
     /// <summary>The URL the document was loaded from.</summary>
     public Uri InitialUrl => _url;
@@ -442,6 +448,10 @@ public sealed class PageScripting : IDomHost, IDisposable
     Element IDomHost.Focused => _interaction?.Invoke()?.Focused;
 
     void IDomHost.ReportException(Exception e) => _window.ReportException(e);
+
+    void IDomHost.ReportError(string message) => _window.ReportError(message);
+
+    void IDomHost.RequestRendering() => Loop.RequestRendering();
 
     void IDomHost.QueueTask(Action task)
     {

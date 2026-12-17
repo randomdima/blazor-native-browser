@@ -1,0 +1,100 @@
+# web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
+# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+resize-observer/calculate-depth-for-node.html	(harness)	OK
+resize-observer/calculate-depth-for-node.html	"Calculate depth for node" algorithm with Shadow DOM	PASS
+resize-observer/callback-cross-realm-report-exception.html	(harness)	ERROR
+resize-observer/change-layout-in-error.html	(harness)	OK
+resize-observer/change-layout-in-error.html	Changing layout in window error handler should not result in lifecyle loop when resize observer loop limit is reached.	FAIL
+resize-observer/entry-size-arrays-cached.html	(harness)	OK
+resize-observer/entry-size-arrays-cached.html	ResizeObserver entry arrays are cached	FAIL
+resize-observer/eventloop.html	(harness)	TIMEOUT
+resize-observer/eventloop.html	ResizeObserver implemented	PASS
+resize-observer/eventloop.html	guard	NOTRUN
+resize-observer/fragments.html	(harness)	OK
+resize-observer/fragments.html	Single fragment	PASS
+resize-observer/fragments.html	Adding 2nd fragment	FAIL
+resize-observer/fragments.html	Resizing 2nd fragment	FAIL
+resize-observer/fragments.html	Resizing all fragments	FAIL
+resize-observer/fragments.html	Removing 2nd fragment	PASS
+resize-observer/idlharness.window.js	(harness)	ERROR
+resize-observer/notify.html	(harness)	OK
+resize-observer/notify.html	ResizeObserver implemented	PASS
+resize-observer/notify.html	guard	PASS
+resize-observer/notify.html	test0: notification ordering	PASS
+resize-observer/notify.html	test1: display:none triggers notification	PASS
+resize-observer/notify.html	test2: remove/appendChild trigger notification	PASS
+resize-observer/notify.html	test3: dimensions match	PASS
+resize-observer/notify.html	test4: transform do not cause notifications	PASS
+resize-observer/notify.html	test5: moving an element does not trigger notifications	PASS
+resize-observer/notify.html	test6: inline element notifies once with 0x0.	PASS
+resize-observer/notify.html	test7: unobserve inside notify callback	PASS
+resize-observer/notify.html	test8: observe inside notify callback	PASS
+resize-observer/notify.html	test9: disconnect inside notify callback	PASS
+resize-observer/notify.html	test10: element notifies when parent removed	PASS
+resize-observer/notify.html	test11: display:none element should be notified	PASS
+resize-observer/notify.html	test12: element sized 0x0 should be notified	PASS
+resize-observer/observe-001.html	(harness)	OK
+resize-observer/observe-001.html	simple observation	PASS
+resize-observer/observe-002.html	(harness)	OK
+resize-observer/observe-002.html	multiple observation on same element trigger only one	PASS
+resize-observer/observe-003.html	(harness)	OK
+resize-observer/observe-003.html	throw exception when observing non-element	PASS
+resize-observer/observe-004.html	(harness)	OK
+resize-observer/observe-004.html	disconnect stops all notifications	PASS
+resize-observer/observe-005.html	(harness)	OK
+resize-observer/observe-005.html	unobserve target stops notifications, unobserve non-observed does nothing	PASS
+resize-observer/observe-006.html	(harness)	OK
+resize-observer/observe-006.html	observe img	PASS
+resize-observer/observe-007.html	(harness)	TIMEOUT
+resize-observer/observe-007.html	iframe notifications	NOTRUN
+resize-observer/observe-008.html	(harness)	OK
+resize-observer/observe-008.html	callback.this	PASS
+resize-observer/observe-009.html	(harness)	OK
+resize-observer/observe-009.html	simple content-box observation	PASS
+resize-observer/observe-010.html	(harness)	OK
+resize-observer/observe-010.html	simple content-box observation but keep border-box size unchanged	PASS
+resize-observer/observe-011.html	(harness)	OK
+resize-observer/observe-011.html	simple border-box observation	PASS
+resize-observer/observe-012.html	(harness)	OK
+resize-observer/observe-012.html	simple observation with vertical writing mode	FAIL
+resize-observer/observe-013.html	(harness)	OK
+resize-observer/observe-013.html	no observation is fired after the change of writing mode when box's specified size comes from logical size properties.	FAIL
+resize-observer/observe-014.html	(harness)	OK
+resize-observer/observe-014.html	an observation is fired after the change of writing mode when box's specified size comes from physical size properties.	FAIL
+resize-observer/observe-015.html	(harness)	OK
+resize-observer/observe-015.html	observe the same target but using a different box should override the previous one	PASS
+resize-observer/observe-016.html	(harness)	OK
+resize-observer/observe-016.html	an observation is fired with box dimensions 0 when element's display property is set to inline	PASS
+resize-observer/observe-017.html	(harness)	OK
+resize-observer/observe-017.html	observations fire once with 0x0 size for non-replaced inline elements	PASS
+resize-observer/observe-018.html	(harness)	OK
+resize-observer/observe-018.html	Box sizing and Resize Observer notifications	PASS
+resize-observer/observe-019.html	(harness)	OK
+resize-observer/observe-019.html	an observation is fired when device-pixel-content-box is being observed	PASS
+resize-observer/observe-020.html	(harness)	TIMEOUT
+resize-observer/observer-in-cross-origin-frame.sub.html	(harness)	TIMEOUT
+resize-observer/observer-in-cross-origin-frame.sub.html	Cross-origin observer responds to explicitly set physical size	NOTRUN
+resize-observer/observer-in-cross-origin-frame.sub.html	When size is viewport-dependant, cross-origin observer responds to viewport size changes	NOTRUN
+resize-observer/ordering.html	(harness)	OK
+resize-observer/ordering.html	ResizeObserver and IntersectionObserver ordering	PASS
+resize-observer/scrollbars-2.html	(harness)	OK
+resize-observer/scrollbars-2.html	ResizeObserver content-box size and scrollbars	FAIL
+resize-observer/scrollbars.html	(harness)	OK
+resize-observer/scrollbars.html	ResizeObserver content-box size and scrollbars	FAIL
+resize-observer/svg-with-css-box-001.html	(harness)	OK
+resize-observer/svg-with-css-box-001.html	ResizeObserver implemented	PASS
+resize-observer/svg-with-css-box-001.html	guard	PASS
+resize-observer/svg-with-css-box-001.html	test0: observe `foreignObject` SVG in HTML document	FAIL
+resize-observer/svg-with-css-box-001.html	test1: observe inline SVG in HTML	PASS
+resize-observer/svg.html	(harness)	TIMEOUT
+resize-observer/svg.html	ResizeObserver implemented	PASS
+resize-observer/svg.html	guard	NOTRUN
+resize-observer/svg.html	test0: observe svg:circle	FAIL
+resize-observer/svg.html	test1: observe svg:ellipse	FAIL
+resize-observer/svg.html	test2: observe svg:foreignObject	FAIL
+resize-observer/zoom-fractional.html	(harness)	OK
+resize-observer/zoom-fractional.html	contentRect, contentBoxSize and borderBoxSize are not rounded	FAIL
+resize-observer/zoom-fractional.html	devicePixelContentBoxSize is the content box in device pixels	FAIL
+resize-observer/zoom-fractional.html	A change smaller than 1/64px is observed	FAIL
+resize-observer/zoom.html	(harness)	OK
+resize-observer/zoom.html	ResizeObserver sizes account for zoom	FAIL

@@ -5,5 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../2-web/scripting/BlazorNative.Browser.Web.Scripting/BlazorNative.Browser.Web.Scripting.csproj" />
+    <!-- Laid-out subsets (@layout): the engine's text and its fonts, which BlazorNative.App's buildTransitive copies beside the runner. -->
+    <PackageReference Include="BlazorNative.Components" />
   </ItemGroup>
 </Project>

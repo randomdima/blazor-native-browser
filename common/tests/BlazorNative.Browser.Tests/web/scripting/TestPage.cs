@@ -8,7 +8,8 @@ namespace BlazorNative.Browser.Tests.Web.Scripting;
 
 /// <summary>
 /// A page with no UI for the scripting tests: markup parsed with its scripts run, external ones from <see cref="Files"/>,
-/// then shown on an <see cref="EventLoopThread"/>; script evaluated on that thread, the console collected.
+/// then shown on an <see cref="EventLoopThread"/>; script evaluated on that thread, the console collected. Given a viewport,
+/// the page is shown with the engine's view of it, laid out at each frame.
 /// </summary>
 internal sealed class TestPage : IDisposable
 {
@@ -47,6 +48,9 @@ internal sealed class TestPage : IDisposable
 
     public PageScripting Scripting { get; }
 
+    /// <summary>The engine's view of the page when it was loaded with a viewport; else null.</summary>
+    public BlazorNative.DocumentView View { get; private set; }
+
     public IReadOnlyList<string> Console
     {
         get
@@ -56,8 +60,11 @@ internal sealed class TestPage : IDisposable
         }
     }
 
-    /// <summary>Parses <paramref name="markup"/> whole with its scripts, then shows the page; <paramref name="files"/> are its external scripts by path.</summary>
-    public static async Task<TestPage> LoadAsync(string markup, Dictionary<string, (string Text, int DelayMs)> files = null, IFetcher fetcher = null)
+    /// <summary>
+    /// Parses <paramref name="markup"/> whole with its scripts, then shows the page; <paramref name="files"/> are its external
+    /// scripts by path. With <paramref name="viewport"/> (CSS px), shown with a view laid out at that size at each frame.
+    /// </summary>
+    public static async Task<TestPage> LoadAsync(string markup, Dictionary<string, (string Text, int DelayMs)> files = null, IFetcher fetcher = null, (int Width, int Height)? viewport = null)
     {
         var page = new TestPage(new Uri("http://test.invalid/page.html"), files ?? [], fetcher);
         page.Parser.Append(markup.AsSpan());
@@ -67,7 +74,14 @@ internal sealed class TestPage : IDisposable
         await page.Scripting.FinishParsingAsync(timeout.Token);
         page.Thread.Invoke(() =>
         {
-            page.Scripting.Shown(page.Thread);
+            if (viewport is { } size)
+            {
+                var text = BlazorNative.Text.TextPort.Load(Path.Combine(AppContext.BaseDirectory, "fonts"));
+                page.View = BlazorNative.DocumentLoader.Load("http://test.invalid/page.html", page.Parser.Document, text, new NoResources(), new BlazorNative.Diagnostics());
+                page.Thread.Update = () => page.View.Update(size.Width, size.Height);
+                page.Thread.Update();
+            }
+            page.Scripting.Shown(page.Thread, page.View);
             return 0;
         });
         return page;
@@ -89,6 +103,11 @@ internal sealed class TestPage : IDisposable
     });
 
     public string Text(string script) => Conversions.ToString(Evaluate(script));
+
+    private sealed class NoResources : BlazorNative.Images.IResourcePort
+    {
+        public byte[] Load(string url, string documentLocation) => throw new FileNotFoundException(url);
+    }
 
     /// <summary>Waits until <paramref name="script"/> is truthy in the page, checked on its thread.</summary>
     public async Task WaitForAsync(string script, int timeoutMs = 5000)

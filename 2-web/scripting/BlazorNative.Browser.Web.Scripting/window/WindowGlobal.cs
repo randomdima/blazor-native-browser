@@ -29,6 +29,7 @@ internal sealed class WindowGlobal
         Window = window;
         Dom = DomRealm.Install(realm, page, worker);
         Dom.WindowUrl = url;
+        Dom.TimeOrigin = _origin;
         if (!worker)
         {
             foreach (string name in (string[])["window", "self", "top", "parent", "frames"])
@@ -294,10 +295,13 @@ internal sealed class WindowGlobal
         }
     }
 
+    /// <summary>"Report the exception" for an error the platform raises with a message only: its <c>ErrorEvent</c>'s <c>error</c> is null.</summary>
+    public void ReportError(string message) => ReportValue(JsValue.Null, "", message);
+
     /// <summary>"Report the exception" (HTML §8.1.6.3): an <c>ErrorEvent</c> at the window (its <c>onerror</c> called with five arguments), then the console unless canceled.</summary>
-    private void ReportValue(JsValue error, string filename)
+    private void ReportValue(JsValue error, string filename, string message = null)
     {
-        string message = ConsoleBinding.UncaughtText(error);
+        message ??= ConsoleBinding.UncaughtText(error);
         // HTML's "in error reporting mode": an exception out of an error listener is not reported as another error event
         // at this global, but is unhandled, so a worker's still reaches its Worker object.
         if (_reporting)
