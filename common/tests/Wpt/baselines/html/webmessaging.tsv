@@ -160,7 +160,10 @@ webmessaging/postMessage_arrays.sub.htm	(harness)	TIMEOUT
 webmessaging/postMessage_arrays.sub.htm	Test Description: Messages can be structured objects, e.g., arrays.	NOTRUN
 webmessaging/postMessage_asterisk_xorigin.sub.htm	(harness)	TIMEOUT
 webmessaging/postMessage_asterisk_xorigin.sub.htm	Test Description: To send the message to the target regardless of origin, set the target origin to '*'.	NOTRUN
-webmessaging/postMessage_cross_domain_image_transfer_2d.sub.htm	(harness)	ERROR
+webmessaging/postMessage_cross_domain_image_transfer_2d.sub.htm	(harness)	OK
+webmessaging/postMessage_cross_domain_image_transfer_2d.sub.htm	sending 2D canvas ImageBitmap to http://{{host}}:{{ports[http][0]}}	FAIL
+webmessaging/postMessage_cross_domain_image_transfer_2d.sub.htm	sending 2D canvas ImageBitmap to http://www1.{{host}}:{{ports[http][0]}}	FAIL
+webmessaging/postMessage_cross_domain_image_transfer_2d.sub.htm	sending 2D canvas ImageBitmap to http://{{hosts[alt][]}}:{{ports[http][0]}}	FAIL
 webmessaging/postMessage_crosssite.sub.htm	(harness)	TIMEOUT
 webmessaging/postMessage_crosssite.sub.htm	cross-site windows can send transferred ArrayBuffer	TIMEOUT
 webmessaging/postMessage_dup_transfer_objects.htm	(harness)	TIMEOUT

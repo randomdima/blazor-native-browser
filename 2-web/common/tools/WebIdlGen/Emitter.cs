@@ -435,6 +435,11 @@ sealed class Emitter
             set = $"Host.Replace(thisValue, \"{a.Name}\", Idl.Arg(args, 0));";
         else if (a.Has("LegacyLenientSetter") && a.Readonly)
             set = "";
+        else if (!a.Readonly && set == null && _types.Norm(t) is { Union: false, Generic: "", Nullable: false } plain && _model.KindOf(plain.Name) == "enum")
+        {
+            // An enumeration's attribute ignores a string not of it, where an operation's argument throws (Web IDL §3.7.6).
+            set = $"if ({_types.EnumType(plain.Name)}.OrNull(Idl.Arg(args, 0)) is {{ }} value) {Impl(b, a)}.{(isStatic ? "static_" : "")}set_{Id(a.Name)}({(isStatic ? "dom" : "dom, self")}, value);";
+        }
         else if (!a.Readonly && set == null)
         {
             string value = _types.Convert(t, "Idl.Arg(args, 0)", where);

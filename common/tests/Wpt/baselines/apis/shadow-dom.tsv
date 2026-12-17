@@ -298,19 +298,19 @@ shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadopteds
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-invalid-specifier.html	Mixed valid/invalid specifiers: only valid ones produce entries and apply styles.	FAIL
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-async.html	(harness)	OK
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-async.html	Modulepreload after shadow root creation resolves the placeholder.	FAIL
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-basic.html	(harness)	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-basic.html	Modulepreloaded CSS module is available synchronously for shadowrootadoptedstylesheets.	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-failure.html	(harness)	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-failure.html	Failed modulepreload (404) results in empty sheet for shadowrootadoptedstylesheets.	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-failure.html	Mixed valid/invalid modulepreloads: valid ones work, failed ones leave empty sheets.	NOTRUN
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-identity.html	(harness)	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-identity.html	Modulepreload, import(), and shadowrootadoptedstylesheets all share the same CSSStyleSheet.	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-nested.html	(harness)	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-nested.html	Nested shadow roots with modulepreloaded CSS independently resolve their styles.	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-ordering.html	(harness)	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-ordering.html	Modulepreloaded CSS modules maintain attribute order in adoptedStyleSheets.	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-shared.html	(harness)	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-shared.html	Modulepreloaded CSS module is shared across multiple shadow roots.	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-basic.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-basic.html	Modulepreloaded CSS module is available synchronously for shadowrootadoptedstylesheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-failure.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-failure.html	Failed modulepreload (404) results in empty sheet for shadowrootadoptedstylesheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-failure.html	Mixed valid/invalid modulepreloads: valid ones work, failed ones leave empty sheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-identity.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-identity.html	Modulepreload, import(), and shadowrootadoptedstylesheets all share the same CSSStyleSheet.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-nested.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-nested.html	Nested shadow roots with modulepreloaded CSS independently resolve their styles.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-ordering.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-ordering.html	Modulepreloaded CSS modules maintain attribute order in adoptedStyleSheets.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-shared.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-modulepreload-shared.html	Modulepreloaded CSS module is shared across multiple shadow roots.	FAIL
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-multiple.html	(harness)	ERROR
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-nested-async.html	(harness)	OK
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-nested-async.html	Nested shadow roots independently resolve async adoptedStyleSheets.	FAIL

@@ -99,6 +99,8 @@ public static class HTMLImageElementImpl
         public int Width, Height;
         public List<PromiseCapability> Decodes;
         public bool DelaysLoad;
+        public byte[] Bytes;                            // a format the engine decodes, for a canvas to draw (WP7)
+        public BlazorNative.Images.DecodedImage Decoded;
     }
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Element, ImageRequest> Requests = new System.Runtime.CompilerServices.ConditionalWeakTable<Element, ImageRequest>();
@@ -106,6 +108,25 @@ public static class HTMLImageElementImpl
     private static (float Width, float Height) Box(DomRealm dom, Element e) => Geometry.BoundingBox(dom, e) is { } r ? (r.Width, r.Height) : (0, 0);
 
     private static ImageRequest Available(Element e) => Requests.TryGetValue(e, out ImageRequest r) && r.State == RequestState.Available ? r : null;
+
+    /// <summary>Whether the image's request is broken: a canvas drawing it throws (HTML §4.12.5.1.14).</summary>
+    internal static bool IsBroken(Element e) => Requests.TryGetValue(e, out ImageRequest r) && r.State == RequestState.Broken;
+
+    /// <summary>The image's pixels for a canvas (Browser-Plan WP7), decoded once; null while not available or in a format the engine does not decode (Tech-Debt W32).</summary>
+    internal static BlazorNative.Images.DecodedImage Decoded(Element e)
+    {
+        if (Available(e) is not { Bytes: { } bytes } r)
+            return null;
+        try
+        {
+            return r.Decoded ??= BlazorNative.Images.ImageStore.Decode(bytes);
+        }
+        catch (InvalidDataException)
+        {
+            r.Bytes = null;
+            return null;
+        }
+    }
 
     /// <summary>The rendered width, else the <c>width</c> attribute, else the natural width once available (§4.8.4.3, the IDL attributes).</summary>
     public static uint get_width(DomRealm dom, Element self) => Box(dom, self).Width is > 0 and var w ? (uint)w : self.GetAttribute(KnownAtoms.Width) != null ? Reflection.GetUnsignedLong(self, KnownAtoms.Width, "width", 0, false) : (uint)(Available(self)?.Width ?? 0);
@@ -239,12 +260,14 @@ public static class HTMLImageElementImpl
         DataUrls.Fetch(dom.Host.Fetcher, request, CancellationToken.None).ContinueWith(t =>
         {
             (int Width, int Height)? size = t.IsCompletedSuccessfully && t.Result.Status is >= 200 and < 300 ? NaturalSize(t.Result.Body) : null;
+            byte[] decodable = size != null && (BlazorNative.Images.PngDecoder.Recognises(t.Result.Body) || BlazorNative.Images.SvgDocument.Recognises(t.Result.Body)) ? t.Result.Body : null;
             dom.Host.QueueTask(() =>
             {
                 if (r.Generation != generation)
                     return;
                 if (size is { } natural)
                     (r.Width, r.Height) = natural;
+                (r.Bytes, r.Decoded) = (decodable, null);
                 Finish(dom, e, r, generation, size != null);
             });
         }, TaskScheduler.Default);
@@ -450,14 +473,6 @@ public static class HTMLAudioElementImpl
             audio.SetAttribute("src", src);
         return audio;
     }
-}
-
-public static class HTMLCanvasElementImpl
-{
-    public static uint get_width(DomRealm dom, Element self) => Reflection.GetUnsignedLong(self, KnownAtoms.Width, "width", 300, false);
-    public static void set_width(DomRealm dom, Element self, uint value) => Reflection.SetUnsignedLong(self, KnownAtoms.Width, "width", value, 300, false);
-    public static uint get_height(DomRealm dom, Element self) => Reflection.GetUnsignedLong(self, KnownAtoms.Height, "height", 150, false);
-    public static void set_height(DomRealm dom, Element self, uint value) => Reflection.SetUnsignedLong(self, KnownAtoms.Height, "height", value, 150, false);
 }
 
 public static class HTMLTemplateElementImpl

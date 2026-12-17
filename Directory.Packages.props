@@ -13,6 +13,8 @@
     <PackageVersion Include="Acornima" Version="1.9.3" />
     <!-- MIT (Blazor Native's own); BlazorNative.App's buildTransitive copies its fonts (SIL OFL) beside the app. -->
     <PackageVersion Include="BlazorNative.Components" Version="$(BlazorNativeVersion)" />
+    <!-- MIT (Blazor Native's own, its Web-Pages-Plan WE23: the canvas's 2D context); lib/ only, no build targets. -->
+    <PackageVersion Include="BlazorNative.Canvas" Version="$(BlazorNativeVersion)" />
     <!-- MIT (Blazor Native's own; its tree builder ported from AngleSharp, MIT); lib/ only, no build targets. -->
     <PackageVersion Include="BlazorNative.Html" Version="$(BlazorNativeVersion)" />
   </ItemGroup>

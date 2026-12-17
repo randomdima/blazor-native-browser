@@ -105,7 +105,7 @@ interface HTMLTableElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLTableRowElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLTableCellElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLTemplateElement native=BlazorNative.Dom.Element members=content
-interface HTMLCanvasElement native=BlazorNative.Dom.Element members=width,height
+interface HTMLCanvasElement native=BlazorNative.Dom.Element members=width,height,getContext,toDataURL,toBlob
 interface DOMStringMap native=DOMStringMapNative
 interface DOMParser native=DomParserNative
 interface Screen native=ScreenNative
@@ -193,3 +193,14 @@ interface HTMLDetailsElement native=BlazorNative.Dom.Element members=reflect
 interface ResizeObserver native=ResizeObserverNative specs=resize-observer-1 members=constructor,observe,unobserve,disconnect
 interface ResizeObserverEntry native=ResizeObserverEntryNative specs=resize-observer-1 members=target,contentRect,borderBoxSize,contentBoxSize,devicePixelContentBoxSize
 interface ResizeObserverSize native=ResizeObserverSizeNative specs=resize-observer-1
+
+# ---- WP7: the canvas's 2D context, over Blazor Native's BlazorNative.Canvas (its Web-Pages-Plan WE23). CanvasPath is shared
+# by the context and Path2D; the context's other mixins are its own. getTransform and CanvasPattern's setTransform wait for
+# DOMMatrix (Tech-Debt W32), drawFocusIfNeeded for focus rings in a bitmap.
+mixin CanvasPath native=CanvasPathTarget
+interface CanvasRenderingContext2D native=Context2DNative skip=getTransform,drawFocusIfNeeded
+interface CanvasGradient native=CanvasGradientNative
+interface CanvasPattern native=CanvasPatternNative skip=setTransform
+interface TextMetrics native=TextMetricsNative
+interface Path2D native=Path2DNative
+interface ImageData native=ImageDataNative

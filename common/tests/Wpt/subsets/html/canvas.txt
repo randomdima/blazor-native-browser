@@ -1,0 +1,5 @@
+# The canvas element and its 2D context (Browser-Plan WP7, over Blazor Native's WE23): every script test of the element's
+# 2D context that runs in a window (common/tests/Wpt/WptTest.cs). Pages run with no view and no fonts, so the text tests
+# measure and draw nothing (their fonts, /fonts/CanvasTest.ttf among them, are not loaded); the reference tests'
+# pictures are not compared. Shadows and filters are kept but not drawn (Blazor Native's Tech-Debt E41).
+html/canvas/element/

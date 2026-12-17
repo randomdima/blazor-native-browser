@@ -156,6 +156,7 @@ public sealed class PageScripting : IDomHost, IDisposable
         _deferred.Clear();
         UpgradeParsed();
         HTMLImageElementImpl.DocumentParsed(_window.Dom, Document);
+        LinkLoads.DocumentParsed(_window.Dom, Document);
         Loop.Queue(() => _window.Fire("DOMContentLoaded", atDocument: true, bubbles: true));
         Loop.RunReady();
         _parsed = true;

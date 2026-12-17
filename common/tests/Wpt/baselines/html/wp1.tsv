@@ -43,7 +43,11 @@ html/webappapis/timers/clearinterval-from-callback.any.js	Clearing an interval f
 html/webappapis/timers/cleartimeout-clearinterval.any.js	(harness)	OK
 html/webappapis/timers/cleartimeout-clearinterval.any.js	Clear timeout with clearInterval	PASS
 html/webappapis/timers/cleartimeout-clearinterval.any.js	Clear interval with clearTimeout	PASS
-html/webappapis/timers/errors.html	(harness)	ERROR
+html/webappapis/timers/errors.html	(harness)	OK
+html/webappapis/timers/errors.html	setTimeout, string argument	PASS
+html/webappapis/timers/errors.html	setTimeout, function argument	PASS
+html/webappapis/timers/errors.html	setInterval, string argument	PASS
+html/webappapis/timers/errors.html	setInterval, function argument	PASS
 html/webappapis/timers/evil-spec-example.any.js	(harness)	OK
 html/webappapis/timers/evil-spec-example.any.js	Interaction of setTimeout and WebIDL	PASS
 html/webappapis/timers/missing-timeout-setinterval.any.js	(harness)	OK

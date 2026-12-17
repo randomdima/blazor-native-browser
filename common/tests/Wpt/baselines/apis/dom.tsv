@@ -6245,10 +6245,10 @@ dom/nodes/moveBefore/slotchange-events.html	Moving a slottable into and out out 
 dom/nodes/moveBefore/slotchange-events.html	Moving a slot runs the assign slottables algorithm	FAIL
 dom/nodes/moveBefore/style-applies.html	(harness)	OK
 dom/nodes/moveBefore/style-applies.html	Moving a style inside the document should not affect whether it's applied	FAIL
-dom/nodes/moveBefore/stylesheet-cascade-order.html	(harness)	TIMEOUT
-dom/nodes/moveBefore/stylesheet-cascade-order.html	Moving loaded link stylesheets updates their cascade order	TIMEOUT
-dom/nodes/moveBefore/stylesheet-no-refetch.html	(harness)	TIMEOUT
-dom/nodes/moveBefore/stylesheet-no-refetch.html	Moving a loaded link stylesheet preserves its resource	TIMEOUT
+dom/nodes/moveBefore/stylesheet-cascade-order.html	(harness)	OK
+dom/nodes/moveBefore/stylesheet-cascade-order.html	Moving loaded link stylesheets updates their cascade order	FAIL
+dom/nodes/moveBefore/stylesheet-no-refetch.html	(harness)	OK
+dom/nodes/moveBefore/stylesheet-no-refetch.html	Moving a loaded link stylesheet preserves its resource	FAIL
 dom/nodes/moveBefore/throws-exception.html	(harness)	OK
 dom/nodes/moveBefore/throws-exception.html	moveBefore() on a cross-document target node	FAIL
 dom/nodes/name-validation.html	(harness)	OK

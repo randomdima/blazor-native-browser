@@ -35,7 +35,7 @@ html/semantics/embedded-content/the-img-element/attr-img-fetchpriority.html	(har
 html/semantics/embedded-content/the-img-element/attr-img-fetchpriority.html	fetchpriority attribute on <img> elements should reflect valid IDL values	FAIL
 html/semantics/embedded-content/the-img-element/attr-img-fetchpriority.html	fetchPriority of new Image() is 'auto'	FAIL
 html/semantics/embedded-content/the-img-element/available-images-onload.html	(harness)	OK
-html/semantics/embedded-content/the-img-element/available-images-onload.html	Ensure images from available images list can be drawn to a canvas	FAIL
+html/semantics/embedded-content/the-img-element/available-images-onload.html	Ensure images from available images list can be drawn to a canvas	PASS
 html/semantics/embedded-content/the-img-element/below-viewport-image-loading-lazy-load-event.html	(harness)	ERROR
 html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/current-pixel-density/basic.html	<img src="/images/green-256x256.png" data-expect="256">	FAIL
@@ -78,7 +78,8 @@ html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-dens
 html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	An environment-change fetch aborted by a mutation of an img whose current request is broken doesn't stay pending	NOTRUN
 html/semantics/embedded-content/the-img-element/currentSrc-blob-cache.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/currentSrc-blob-cache.html	currentSrc is right even if underlying image is a shared blob	FAIL
-html/semantics/embedded-content/the-img-element/data-url.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/data-url.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/data-url.html	data URL image	PASS
 html/semantics/embedded-content/the-img-element/decode/image-decode-iframe.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/decode/image-decode-iframe.html	HTMLImageElement.prototype.decode(), iframe tests. Decode from removed iframe fails (loaded img)	FAIL
 html/semantics/embedded-content/the-img-element/decode/image-decode-iframe.html	HTMLImageElement.prototype.decode(), iframe tests. Decode from removed iframe fails (img not loaded)	FAIL
@@ -881,9 +882,9 @@ html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-ca
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	w descriptors: prefers already-loaded higher-density candidate over uncached DPR-matching candidate	PASS
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	prefers already-loaded higher-density candidate when multiple higher-density candidates are cached	FAIL
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	picture: prefers already-loaded higher-density source candidate over uncached DPR-matching candidate	FAIL
-html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	prefers higher-density candidate preloaded via <link rel=preload as=image>	TIMEOUT
-html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded src when srcset is added with that URL at higher density	NOTRUN
-html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded default src (1x) when srcset adds an uncached sub-1x candidate matching zoomed-out DPR	NOTRUN
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	prefers higher-density candidate preloaded via <link rel=preload as=image>	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded src when srcset is added with that URL at higher density	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded default src (1x) when srcset adds an uncached sub-1x candidate matching zoomed-out DPR	TIMEOUT
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded higher-density srcset candidate when an uncached 1x candidate is added	NOTRUN
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded 2x srcset candidate when an uncached src (1x default source) is set	NOTRUN
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded wider w-descriptor candidate when sizes shrinks	NOTRUN

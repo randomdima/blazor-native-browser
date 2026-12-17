@@ -386,9 +386,9 @@ xhr/headers-normalize-response.htm	Header value: ___	FAIL
 xhr/headers-normalize-response.htm	Header value: [tab]	FAIL
 xhr/headers-normalize-response.htm	Header value: 	FAIL
 xhr/historical.html	(harness)	OK
-xhr/historical.html	Support for responseType = moz-blob	FAIL
-xhr/historical.html	Support for responseType = moz-chunked-text	FAIL
-xhr/historical.html	Support for responseType = moz-chunked-arraybuffer	FAIL
+xhr/historical.html	Support for responseType = moz-blob	PASS
+xhr/historical.html	Support for responseType = moz-chunked-text	PASS
+xhr/historical.html	Support for responseType = moz-chunked-arraybuffer	PASS
 xhr/idlharness.any.js	(harness)	ERROR
 xhr/json.any.js	(harness)	OK
 xhr/json.any.js	Ensure the correct JSON parser is used	PASS
@@ -597,11 +597,11 @@ xhr/response-data-progress.htm	(harness)	OK
 xhr/response-data-progress.htm	XMLHttpRequest: progress events grow response body size, unknown content-length	FAIL
 xhr/response-data-progress.htm	XMLHttpRequest: progress events grow response body size, known content-length	FAIL
 xhr/response-invalid-responsetype.htm	(harness)	OK
-xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (arrayBuffer)	FAIL
-xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (JSON)	FAIL
-xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (glob)	FAIL
-xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (txt)	FAIL
-xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (text/html)	FAIL
+xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (arrayBuffer)	PASS
+xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (JSON)	PASS
+xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (glob)	PASS
+xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (txt)	PASS
+xhr/response-invalid-responsetype.htm	XMLHttpRequest: response is plain text if responseType is set to an invalid string (text/html)	PASS
 xhr/response-invalid-utf8.html	(harness)	OK
 xhr/response-invalid-utf8.html	JSON response with invalid UTF-8 should parse with replacement characters	FAIL
 xhr/response-json-bom.html	(harness)	OK
@@ -1005,7 +1005,7 @@ xhr/send-sync-response-event-order.htm	XMLHttpRequest: The send() method: event 
 xhr/send-sync-timeout.htm	(harness)	OK
 xhr/send-sync-timeout.htm	XMLHttpRequest: timeout during sync send() should not run	PASS
 xhr/send-timeout-events.htm	(harness)	TIMEOUT
-xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	FAIL
+xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	TIMEOUT
 xhr/send-usp.any.js	(harness)	OK
 xhr/send-usp.any.js	Overall fetch with URLSearchParams	PASS
 xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (0)	FAIL

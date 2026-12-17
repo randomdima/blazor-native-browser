@@ -47,6 +47,10 @@ public static class BrowserStartup
         var codeCache = new BrowserCodeCache(cacheCode && settings.Profile is { } folder ? Path.Combine(folder, "code-cache") : null);
         if (cacheCode)
             BlazorNative.Browser.JavaScript.Compiler.ScriptCompiler.DefaultCodeCache = codeCache;
+        // Canvas text in a page not shown yet, whose scripts run on the parser's thread (Browser-Plan WP7): the app's fonts,
+        // a port per thread, as a port belongs to one thread at a time.
+        var canvasFonts = new ThreadLocal<BlazorNative.Layout.ITextPort>(() => BlazorNative.Text.TextPort.Load(BlazorNative.App.UiHost.DefaultFonts));
+        BlazorNative.Browser.Web.Dom.HTMLCanvasElementImpl.FallbackFonts = () => canvasFonts.Value;
         builder.Services.AddSingleton(codeCache);
         builder.Services.AddSingleton(_ => new WebNetwork());
         builder.Services.AddSingleton(services =>

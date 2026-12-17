@@ -51,12 +51,30 @@ public sealed class PageScripts : IPageScripts
         var scripting = new PageScripting(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console, Navigable = navigable, Fetcher = fetcher });
         _pages.AddOrUpdate(parser.Document, scripting);
         _images.AddOrUpdate(parser.Document, images);
+        if (Environment.GetEnvironmentVariable("BNB_PAGE_PROBE") is { Length: > 0 } probe)
+            Probe(scripting, probe);
         lock (_realms)
         {
             _realms.RemoveAll(r => !r.TryGetTarget(out _));
             _realms.Add(new WeakReference<BlazorNative.Browser.JavaScript.Realm>(scripting.Realm));
         }
         return scripting;
+    }
+
+    /// <summary>
+    /// <c>BNB_PAGE_PROBE=FILE.js[@SECONDS]</c> (Engineering-Notes, "Debugging"): the file's script run in every page, as a
+    /// timer's string handler after SECONDS (10 by default), so what a page's own code swallows can be logged to the console.
+    /// </summary>
+    private static void Probe(PageScripting scripting, string probe)
+    {
+        int at = probe.LastIndexOf('@');
+        double seconds = at > 0 && double.TryParse(probe[(at + 1)..], CultureInfo.InvariantCulture, out double s) ? s : 10;
+        string source = File.ReadAllText(at > 0 ? probe[..at] : probe);
+        scripting.Loop.Queue(() =>
+        {
+            if (scripting.Realm?.GlobalObject.Get("setTimeout").O is BlazorNative.Browser.JavaScript.JsFunction setTimeout)
+                setTimeout.Call(BlazorNative.Browser.JavaScript.JsValue.Undefined, [new BlazorNative.Browser.JavaScript.JsValue(source), new BlazorNative.Browser.JavaScript.JsValue(seconds * 1000)]);
+        });
     }
 
     private readonly List<WeakReference<BlazorNative.Browser.JavaScript.Realm>> _realms = new List<WeakReference<BlazorNative.Browser.JavaScript.Realm>>();

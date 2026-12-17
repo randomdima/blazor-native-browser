@@ -37,13 +37,18 @@ public static class FormControlsImpl
 
     /// <summary>
     /// A content attribute changed through the bindings: a control whose value or checkedness is not dirty takes the
-    /// new default (§4.10.5.4, §4.10.11); a type change sanitizes the value. An image's and an option's go to theirs.
+    /// new default (§4.10.5.4, §4.10.11); a type change sanitizes the value. An image's, a canvas's and an option's go to theirs.
     /// </summary>
     internal static void AttributeChanged(Element e, string name)
     {
         if (e.Tag == KnownAtoms.Img)
         {
             HTMLImageElementImpl.AttributeChanged(e, name);
+            return;
+        }
+        if (e.Tag == KnownAtoms.Canvas)
+        {
+            HTMLCanvasElementImpl.AttributeChanged(e, name);
             return;
         }
         if (e.Tag == KnownAtoms.Option)

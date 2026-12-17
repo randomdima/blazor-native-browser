@@ -1,12 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The DOM's bindings (Browser-Plan §3.7, WP2): generated from webref's Web IDL by WebIdlGen (2-web/common/tools) as
        bindings.manifest asks, over Blazor Native's DOM, with each member's behaviour hand-written here. Portable .NET; it
-       names Blazor Native for its DOM, its HTML parser and serializer, and the view a page's geometry comes from. -->
+       names Blazor Native for its DOM, its HTML parser and serializer, the view a page's geometry comes from, and the 2D
+       context canvases draw with (Browser-Plan WP7). -->
   <ItemGroup>
     <ProjectReference Include="../../../1-javascript/common/BlazorNative.Browser.JavaScript.Runtime/BlazorNative.Browser.JavaScript.Runtime.csproj" />
     <ProjectReference Include="../BlazorNative.Browser.Web.Url/BlazorNative.Browser.Web.Url.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="BlazorNative.Canvas" />
     <PackageReference Include="BlazorNative.Html" />
   </ItemGroup>
   <ItemGroup>

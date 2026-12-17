@@ -378,7 +378,9 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
         {
             List<string> values = model.Defs[name].EnumValues;
             Generated[type] = $"public static class {type}\n{{\n    private static readonly HashSet<string> Values = [{string.Join(", ", values.Select(v => "\"" + v + "\""))}];\n\n" +
-                $"    public static string From(JsValue v, string where)\n    {{\n        string s = Idl.ToDomString(v);\n        return Values.Contains(s) ? s : throw JsException.TypeError($\"{{where}}: '{{s}}' is not a valid value of enumeration {name}\");\n    }}\n}}\n";
+                $"    public static string From(JsValue v, string where)\n    {{\n        string s = Idl.ToDomString(v);\n        return Values.Contains(s) ? s : throw JsException.TypeError($\"{{where}}: '{{s}}' is not a valid value of enumeration {name}\");\n    }}\n\n" +
+                $"    /// <summary>An attribute's setter (Web IDL §3.7.6): null for a string not of the enumeration, which the setter ignores.</summary>\n" +
+                $"    public static string OrNull(JsValue v)\n    {{\n        string s = Idl.ToDomString(v);\n        return Values.Contains(s) ? s : null;\n    }}\n}}\n";
         }
         return type;
     }
@@ -400,7 +402,7 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
         Flatten(t);
         bool undefinedMember = members.Any(m => m.Name == "undefined");
         members = members.Where(m => m.Name != "undefined" && Unsupported(m) == null).ToList();
-        string type = "Union_" + string.Join("_or_", members.Select(m => Field(m.ToString().Replace("?", "").Replace(" ", "_").Replace(",", "_").Replace("<", "_").Replace(">", "")))) + (t.Nullable ? "_Nullable" : "");
+        string type = "Union_" + string.Join("_or_", members.Select(m => Field(m.ToString().Replace("?", "").Replace(" ", "_").Replace(",", "_").Replace("<", "_").Replace(">", "").Replace("(", "").Replace(")", "")))) + (t.Nullable ? "_Nullable" : "");
         if (Generated.ContainsKey(type))
             return type;
         Generated[type] = "";
@@ -432,10 +434,12 @@ sealed class Types(IdlModel model, Dictionary<string, Bound> bound)
         int callback = Find(m => m.Name != null && model.KindOf(m.Name) == "callback");
         if (callback >= 0)
             sb.AppendLine($"        if (v.O is JsFunction f)\n            return {Pick(callback, "f")};");
-        // A record beside a sequence takes the objects that are not iterable (Web IDL §3.2.24, step 12).
+        // A sequence takes the iterable objects before a dictionary or record beside it takes the others (Web IDL §3.2.24,
+        // steps 11 and 12): roundRect's (unrestricted double or DOMPointInit or sequence<…>) radii.
         int record = Find(m => m.Generic == "record");
         int sequence = Find(m => m.Generic is "sequence" or "FrozenArray");
-        if (record >= 0 && sequence >= 0)
+        int dictionaryLike = Find(m => m.Name != null && model.KindOf(m.Name) is "dictionary" or "callback interface");
+        if ((record >= 0 || dictionaryLike >= 0) && sequence >= 0)
             sb.AppendLine($"        if (v.IsObject && Idl.IsIterable(v))\n            return {Pick(sequence, Convert(members[sequence], "v", t.ToString()))};");
         int objectish = record >= 0 ? record : Find(m => (m.Name != null && model.KindOf(m.Name) is "dictionary" or "callback interface") || m.Name == "object" || m.Generic is "sequence" or "FrozenArray");
         if (objectish >= 0)
