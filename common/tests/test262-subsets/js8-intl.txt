@@ -1,12 +1,13 @@
 # JS8's Intl gate subset (Browser-Plan JS8): test262's intl402 tests of what the minimal Intl builds (the coordinator's
 # scope of 2026-12-13): Intl itself, Collator, NumberFormat, DateTimeFormat, PluralRules, and the toLocale* methods and
-# localeCompare that go through them. Locale, DisplayNames, ListFormat, RelativeTimeFormat, Segmenter, DurationFormat
-# and Temporal are not built.
+# localeCompare that go through them; Segmenter since Jsfiddle-Plan JF3 (Unicode's default rules, one locale's data).
+# Locale, DisplayNames, ListFormat, RelativeTimeFormat, DurationFormat and Temporal are not built.
 intl402/Intl/
 intl402/Collator/
 intl402/NumberFormat/
 intl402/DateTimeFormat/
 intl402/PluralRules/
+intl402/Segmenter/
 intl402/String/
 intl402/Number/
 intl402/BigInt/

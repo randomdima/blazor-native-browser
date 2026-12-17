@@ -4,7 +4,8 @@ namespace BlazorNative.Browser.JavaScript.RegularExpressions;
 
 /// <summary>
 /// The Unicode data the engine needs, generated from the UCD at build time (common/tools/ucd-tables.cs) and embedded:
-/// case canonicalization for <c>i</c>, the property escapes' sets and v-mode's properties of strings. Loaded at first use.
+/// case canonicalization for <c>i</c>, the property escapes' sets, v-mode's properties of strings, and the break
+/// properties of <see cref="UnicodeBreaks"/>. Loaded at first use.
 /// </summary>
 sealed class UnicodeTables
 {
@@ -22,10 +23,11 @@ sealed class UnicodeTables
     readonly CodePointSet[] sets;
     readonly Dictionary<string, int> names = new(StringComparer.Ordinal);
     readonly Dictionary<string, int[][]> stringProperties = new(StringComparer.Ordinal);
+    readonly Dictionary<string, BreakProperty> breakProperties = new(StringComparer.Ordinal);
 
     UnicodeTables(BinaryReader r)
     {
-        if (r.ReadString() != "JSUCD1")
+        if (r.ReadString() != "JSUCD2")
             throw new InvalidDataException("unicode-tables.bin: unknown format");
         Version = r.ReadString();
         ReadPairs(r, canonicalize);
@@ -61,6 +63,14 @@ sealed class UnicodeTables
             }
             stringProperties[name] = list;
         }
+        for (int n = r.Read7BitEncodedInt(); n > 0; n--)
+        {
+            string name = r.ReadString();
+            var values = new string[r.Read7BitEncodedInt()];
+            for (int k = 0; k < values.Length; k++)
+                values[k] = r.ReadString();
+            breakProperties[name] = BreakProperty.Read(r, values);
+        }
         nonUnicodeClasses = new CaseClasses(canonicalize, 0xFFFF);
         unicodeClasses = new CaseClasses(folding, CodePointSet.MaxCodePoint);
     }
@@ -95,9 +105,47 @@ sealed class UnicodeTables
     /// <summary>A property of strings (<c>v</c> mode): its sequences of code points, single code points included.</summary>
     public int[][] StringProperty(string name) => stringProperties.GetValueOrDefault(name);
 
+    /// <summary>An enumerated break property (<c>Word_Break</c>, <c>Sentence_Break</c>) by name.</summary>
+    public BreakProperty Breaks(string name) => breakProperties[name];
+
     public bool IsIdStart(int c) => c is '$' or '_' || Property("bin:ID_Start").Contains(c);
 
     public bool IsIdContinue(int c) => c is '$' or 0x200C or 0x200D || Property("bin:ID_Continue").Contains(c);
+}
+
+/// <summary>An enumerated property over every code point: sorted, disjoint ranges with a value index each, 0 elsewhere.</summary>
+sealed class BreakProperty
+{
+    public string[] Values { get; private init; }
+    int[] starts, ends;
+    byte[] values;
+    readonly byte[] latin1 = new byte[256];
+
+    public static BreakProperty Read(BinaryReader r, string[] names)
+    {
+        int count = r.Read7BitEncodedInt();
+        var p = new BreakProperty { Values = names, starts = new int[count], ends = new int[count], values = new byte[count] };
+        int previous = 0;
+        for (int i = 0; i < count; i++)
+        {
+            p.starts[i] = previous + r.Read7BitEncodedInt();
+            p.ends[i] = previous = p.starts[i] + r.Read7BitEncodedInt();
+            p.values[i] = checked((byte)r.Read7BitEncodedInt());
+        }
+        for (int c = 0; c < 256; c++)
+            p.latin1[c] = p.Search(c);
+        return p;
+    }
+
+    public byte Of(int c) => (uint)c < 256 ? latin1[c] : Search(c);
+
+    byte Search(int c)
+    {
+        int i = Array.BinarySearch(starts, c);
+        if (i < 0)
+            i = ~i - 1;
+        return i >= 0 && c <= ends[i] ? values[i] : (byte)0;
+    }
 }
 
 /// <summary>The case classes of one Canonicalize: sets of characters with the same canonical value, two or more

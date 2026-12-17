@@ -1,14 +1,16 @@
 #!/usr/bin/env -S dotnet run --file
 // The Unicode tables of the regular expression engine (Browser-Plan.md §3.6), generated from the Unicode Character
 // Database at build time: case canonicalization (non-u Canonicalize, simple case folding), the property escapes'
-// sets (General_Category, Script, Script_Extensions, ECMA-262's binary properties) and v-mode's properties of strings.
+// sets (General_Category, Script, Script_Extensions, ECMA-262's binary properties), v-mode's properties of strings, and
+// the Word_Break and Sentence_Break properties Intl.Segmenter's UAX #29 rules read.
 // The data is the Unicode License v3's (https://www.unicode.org/license.txt), fetched by
 // BlazorNative.Browser.JavaScript.RegExp.csproj into build/deps/ucd-VERSION/.
 //
 //   ucd-tables.cs UCD-DIR OUT-FILE
 //
 // The output (BinaryWriter, read by UnicodeTables.cs): a header, the case maps, the code point sets as delta-coded
-// ranges, the names that reach each set, and the string properties.
+// ranges, the names that reach each set, the string properties, and the enumerated break properties (value names,
+// then delta-coded ranges with a value index each; unlisted code points are the first value, Other).
 using System.Globalization;
 using System.Text;
 
@@ -236,9 +238,19 @@ foreach (string raw in File.ReadLines(Path.Combine(ucd, "CaseFolding.txt")))
         folding.Add((Hex(f[0]), Hex(f[2])));
 }
 
+// The break properties, values in the order of UnicodeBreaks' enums (Other first, the @missing value).
+(string Name, string File, string[] Values)[] breakProperties =
+[
+    ("Word_Break", "auxiliary/WordBreakProperty.txt", ["Other", "CR", "LF", "Newline", "Extend", "ZWJ", "Regional_Indicator", "Format",
+        "Katakana", "Hebrew_Letter", "ALetter", "Single_Quote", "Double_Quote", "MidNumLet", "MidLetter", "MidNum", "Numeric",
+        "ExtendNumLet", "WSegSpace"]),
+    ("Sentence_Break", "auxiliary/SentenceBreakProperty.txt", ["Other", "CR", "LF", "Extend", "Sep", "Format", "Sp", "Lower", "Upper",
+        "OLetter", "Numeric", "ATerm", "SContinue", "STerm", "Close"]),
+];
+
 using (var w = new BinaryWriter(File.Create(args[1]), Encoding.UTF8))
 {
-    w.Write("JSUCD1");
+    w.Write("JSUCD2");
     w.Write(version);
     WritePairs(w, canonicalize);
     WritePairs(w, folding);
@@ -274,6 +286,37 @@ using (var w = new BinaryWriter(File.Create(args[1]), Encoding.UTF8))
             w.Write7BitEncodedInt(seq.Length);
             foreach (int c in seq)
                 w.Write7BitEncodedInt(c);
+        }
+    }
+    w.Write7BitEncodedInt(breakProperties.Length);
+    foreach (var (name, file, values) in breakProperties)
+    {
+        var listed = new List<(int Lo, int Hi, int Value)>();
+        foreach (string raw in File.ReadLines(Path.Combine(ucd, file)))
+        {
+            string line = raw.Split('#')[0].Trim();
+            if (line.Length == 0)
+                continue;
+            string[] f = line.Split(';', StringSplitOptions.TrimEntries);
+            var (lo, hi) = ParseRange(f[0]);
+            int value = Array.IndexOf(values, f[1]);
+            if (value < 0)
+                throw new InvalidDataException($"{file}: unknown {name} value {f[1]}");
+            listed.Add((lo, hi, value));
+        }
+        listed.Sort((a, b) => a.Lo.CompareTo(b.Lo));
+        w.Write(name);
+        w.Write7BitEncodedInt(values.Length);
+        foreach (string value in values)
+            w.Write(value);
+        w.Write7BitEncodedInt(listed.Count);
+        int previous = 0;
+        foreach (var (lo, hi, value) in listed)
+        {
+            w.Write7BitEncodedInt(lo - previous);
+            w.Write7BitEncodedInt(hi - lo);
+            w.Write7BitEncodedInt(value);
+            previous = hi;
         }
     }
 }

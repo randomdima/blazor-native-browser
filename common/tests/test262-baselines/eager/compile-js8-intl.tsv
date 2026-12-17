@@ -1,6 +1,6 @@
 # test262 baseline: the last accepted run (common/tests/Test262/Baseline.cs). Rates may not drop.
 # engine compile, test262 022c08cbd30ff8936afc56e4dca5862fba8388af
-dir	intl402	944	1316
+dir	intl402	1102	1474
 dir	intl402/Array	0	4
 dir	intl402/BigInt	20	22
 dir	intl402/Collator	122	130
@@ -10,11 +10,12 @@ dir	intl402/Intl	78	130
 dir	intl402/Number	14	14
 dir	intl402/NumberFormat	282	502
 dir	intl402/PluralRules	88	106
+dir	intl402/Segmenter	158	158
 dir	intl402/String	30	38
 dir	intl402/TypedArray	0	2
 feature	(none)	562	670
-feature	Array.prototype.includes	26	40
-feature	BigInt	20	22
+feature	Array.prototype.includes	28	42
+feature	BigInt	22	24
 feature	Intl-enumeration	32	48
 feature	Intl.DateTimeFormat-datetimestyle	20	20
 feature	Intl.DateTimeFormat-dayPeriod	12	24
@@ -27,13 +28,14 @@ feature	Intl.Locale	2	8
 feature	Intl.NumberFormat-unified	62	136
 feature	Intl.NumberFormat-v3	64	198
 feature	Intl.RelativeTimeFormat	0	2
-feature	Proxy	2	2
-feature	Reflect	8	8
+feature	Intl.Segmenter	158	158
+feature	Proxy	4	4
+feature	Reflect	16	16
 feature	Reflect.construct	46	50
-feature	Symbol	30	30
-feature	Symbol.toStringTag	28	28
+feature	Symbol	38	38
+feature	Symbol.toStringTag	32	32
 feature	TypedArray	0	2
-feature	cross-realm	8	8
+feature	cross-realm	12	12
 feature	intl-normative-optional	0	12
 fail	intl402/Array/prototype/toLocaleString/calls-toLocaleString-number-elements.js	sloppy
 fail	intl402/Array/prototype/toLocaleString/calls-toLocaleString-number-elements.js	strict

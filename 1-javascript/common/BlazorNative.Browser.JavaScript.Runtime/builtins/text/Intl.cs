@@ -7,7 +7,7 @@ namespace BlazorNative.Browser.JavaScript;
 
 /// <summary>
 /// The Intl object (ECMA-402), a minimal subset over .NET globalization: <c>getCanonicalLocales</c>, Collator,
-/// NumberFormat, DateTimeFormat and PluralRules, and the <c>toLocale*</c> methods routed through them.
+/// NumberFormat, DateTimeFormat, PluralRules and Segmenter, and the <c>toLocale*</c> methods routed through them.
 /// </summary>
 /// <remarks>
 /// The available locales are .NET's cultures. Under invariant globalization (os.net) there are none but the invariant
@@ -27,6 +27,7 @@ static partial class Intl
         IntlNumberFormat.Install(r, intl);
         IntlDateTimeFormat.Install(r, intl);
         IntlPlural.Install(r, intl);
+        IntlSegmenter.Install(r, intl);
     }
 
     /// <summary>Intl.supportedValuesOf (§8.3.2): what this implementation takes for each key.</summary>
