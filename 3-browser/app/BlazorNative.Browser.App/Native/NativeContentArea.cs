@@ -133,33 +133,11 @@ public sealed class NativeContentArea : IContentArea, IDisposable
             resources.Cancel();
             throw;
         }
-        // The page's own iframes: resolved synchronously by the engine, so through the port's blocking reads, as before
-        // NET1 (over the asynchronous port they would show nothing; Blazor Native's Tech-Debt S131, Tech-Debt B4).
-        view.Frames.Resolver = FrameResolver(url.AbsoluteUri, text, resources, diagnostics);
+        // The page's own iframes: their documents loaded after the page is shown and given to the engine once their views
+        // are made (Tech-Debt B4 closed), by the page's scripting when it runs scripts, else by the frames themselves.
+        view.Frames.Resolver = PageScripts.Of(_scripts, view.Document) != null ? PageFrames.Scripted : PageFrames.Static(_network, _window, view, url);
         return new PreparedPage(url, TitleOf(view.Document), Refused: false, Errors(diagnostics, NameOf(url)), new Prepared(view.Document, resources, view));
     }
-
-    /// <summary>A page's own frames: each source read through the port, parsed by the HTML parser, loaded whole.</summary>
-    private static FrameResolver FrameResolver(string location, BlazorNative.Text.TextPort text, IResourcePort resources, Diagnostics diagnostics)
-        => (frame, source) =>
-        {
-            int end = source.AsSpan().IndexOfAny('#', '?');
-            string url = end >= 0 ? source[..end] : source;
-            if (url.Length == 0)
-                return null;
-            byte[] bytes;
-            try
-            {
-                bytes = resources.Load(url, location);
-            }
-            catch (IOException)
-            {
-                return null;
-            }
-            string at = resources.Locate(url, location);
-            Document document = HtmlParser.Parse(bytes, source: Path.GetFileName(new Uri(at).AbsolutePath));
-            return DocumentLoader.Load(at, document, text, resources, diagnostics);
-        };
 
     /// <summary>The errors, located; one the engine named by a URL's last segment, empty for a directory, is named <paramref name="name"/>.</summary>
     private static List<string> Errors(Diagnostics diagnostics, string name = null)
@@ -188,7 +166,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     {
         Document document = await parse(cancellation);
         var resources = new PageResources(network, url);
-        await Prefetch(document, url.AbsoluteUri, resources).WaitAsync(cancellation);
+        await PrefetchAsync(document, url.AbsoluteUri, resources).WaitAsync(cancellation);
         return new PreparedPage(url, TitleOf(document), Refused: false, [], new Prepared(document, resources, null));
     }, cancellation);
 
@@ -263,8 +241,11 @@ public sealed class NativeContentArea : IContentArea, IDisposable
 
     private static bool SameDocument(Uri a, Uri b) => string.Equals(a.GetLeftPart(UriPartial.Query), b.GetLeftPart(UriPartial.Query), StringComparison.Ordinal);
 
-    /// <summary>The stylesheets the document links (with their imports and fonts) and its images, fetched at once.</summary>
-    private static async Task Prefetch(Document document, string location, PageResources resources)
+    /// <summary>
+    /// The stylesheets the document links (with their imports and fonts) and its images, fetched at once; the document is
+    /// read on the calling thread before the first await (a frame's, which its page's scripts may change meanwhile).
+    /// </summary>
+    internal static Task PrefetchAsync(Document document, string location, PageResources resources)
     {
         var fetches = new List<Task>();
         foreach (Element element in Elements(document))
@@ -274,7 +255,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
             else if (element.Tag == KnownAtoms.Img && element.GetAttribute(KnownAtoms.Src) is { Length: > 0 } src && !src.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
                 fetches.Add(resources.PrefetchAsync(src, location));
         }
-        await Task.WhenAll(fetches);
+        return Task.WhenAll(fetches);
     }
 
     private static async Task PrefetchSheet(string href, string location, PageResources resources, int depth)

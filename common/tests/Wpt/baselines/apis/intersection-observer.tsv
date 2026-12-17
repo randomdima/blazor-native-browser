@@ -8,8 +8,11 @@ intersection-observer/bounding-box.html	First rAF.	PASS
 intersection-observer/bounding-box.html	target.style.transform = 'translateY(195px)'	PASS
 intersection-observer/bounding-box.html	target.style.transform = 'translateY(300px)'	PASS
 intersection-observer/bounding-box.html	target.style.zoom = 2	FAIL
-intersection-observer/callback-cross-realm-report-exception.html	(harness)	ERROR
-intersection-observer/client-rect.html	(harness)	TIMEOUT
+intersection-observer/callback-cross-realm-report-exception.html	(harness)	OK
+intersection-observer/callback-cross-realm-report-exception.html	IntersectionObserver reports the exception from its callback in the callback's global object	FAIL
+intersection-observer/client-rect.html	(harness)	OK
+intersection-observer/client-rect.html	IntersectionObserverEntry.boundingClientRect should match target.boundingClientRect()	PASS
+intersection-observer/client-rect.html	First rAF should generate notification.	FAIL
 intersection-observer/clip-path-animation.html	(harness)	OK
 intersection-observer/clip-path-animation.html	clip-path-animation	FAIL
 intersection-observer/clip-path.html	(harness)	OK
@@ -20,7 +23,9 @@ intersection-observer/containing-block.html	In containing block and intersecting
 intersection-observer/containing-block.html	In containing block and not intersecting.	FAIL
 intersection-observer/containing-block.html	Not in containing block and intersecting.	FAIL
 intersection-observer/containing-block.html	Not in containing block and not intersecting.	FAIL
-intersection-observer/cross-document-root.html	(harness)	TIMEOUT
+intersection-observer/cross-document-root.html	(harness)	OK
+intersection-observer/cross-document-root.html	Observer with explicit root which is the document, observing a target in a same-origin iframe.	PASS
+intersection-observer/cross-document-root.html	First rAF.	FAIL
 intersection-observer/cross-origin-iframe.sub.html	(harness)	TIMEOUT
 intersection-observer/cross-origin-iframe.sub.html	Intersection observer test with no explicit root and target in a cross-origin iframe.	TIMEOUT
 intersection-observer/cross-origin-tall-iframe.sub.html	(harness)	OK
@@ -33,7 +38,9 @@ intersection-observer/display-contents.html	(harness)	OK
 intersection-observer/display-contents.html	A target is observed through an ancestor with display: contents	PASS
 intersection-observer/display-none.html	(harness)	OK
 intersection-observer/display-none.html	display-none	FAIL
-intersection-observer/document-scrolling-element-root.html	(harness)	TIMEOUT
+intersection-observer/document-scrolling-element-root.html	(harness)	OK
+intersection-observer/document-scrolling-element-root.html	Observer with explicit root which is the document.	PASS
+intersection-observer/document-scrolling-element-root.html	First rAF.	FAIL
 intersection-observer/edge-inclusive-intersection.html	(harness)	OK
 intersection-observer/edge-inclusive-intersection.html	IntersectionObserver should detect and report edge-adjacent and zero-area intersections.	PASS
 intersection-observer/edge-inclusive-intersection.html	First rAF.	FAIL
@@ -51,9 +58,22 @@ intersection-observer/fixed-position-scroll.html	(harness)	OK
 intersection-observer/fixed-position-scroll.html	Fixed-position intersection observer on scroll	FAIL
 intersection-observer/grow-height-and-scrolled.html	(harness)	ERROR
 intersection-observer/idlharness.window.js	(harness)	ERROR
-intersection-observer/iframe-no-root-with-wrapping-scroller.html	(harness)	TIMEOUT
-intersection-observer/iframe-no-root.html	(harness)	TIMEOUT
-intersection-observer/iframe-root-with-overflow-propagation.html	(harness)	TIMEOUT
+intersection-observer/iframe-no-root-with-wrapping-scroller.html	(harness)	OK
+intersection-observer/iframe-no-root-with-wrapping-scroller.html	Observer with the implicit root; target in a same-origin iframe.	PASS
+intersection-observer/iframe-no-root-with-wrapping-scroller.html	First rAF.	FAIL
+intersection-observer/iframe-no-root-with-wrapping-scroller.html	document.scrollingElement.scrollTop = 200	FAIL
+intersection-observer/iframe-no-root-with-wrapping-scroller.html	iframe.contentDocument.scrollingElement.scrollTop = 250	FAIL
+intersection-observer/iframe-no-root-with-wrapping-scroller.html	document.scrollingElement.scrollTop = 100	FAIL
+intersection-observer/iframe-no-root.html	(harness)	OK
+intersection-observer/iframe-no-root.html	Observer with the implicit root; target in a same-origin iframe.	PASS
+intersection-observer/iframe-no-root.html	First rAF.	FAIL
+intersection-observer/iframe-no-root.html	document.scrollingElement.scrollTop = 200	FAIL
+intersection-observer/iframe-no-root.html	iframe.contentDocument.scrollingElement.scrollTop = 250	FAIL
+intersection-observer/iframe-no-root.html	document.scrollingElement.scrollTop = 100	FAIL
+intersection-observer/iframe-root-with-overflow-propagation.html	(harness)	OK
+intersection-observer/iframe-root-with-overflow-propagation.html	IntersectionObserver observing an element inside a root table.	PASS
+intersection-observer/iframe-root-with-overflow-propagation.html	First rAF.	FAIL
+intersection-observer/iframe-root-with-overflow-propagation.html	Scroll the iframe container to show the target element.	FAIL
 intersection-observer/img-lazy-loading-not-blocked-by-img-outside-viewport.html	(harness)	OK
 intersection-observer/img-lazy-loading-not-blocked-by-img-outside-viewport.html	A lazy image outside the viewport must not block a later lazy image inside the viewport	PASS
 intersection-observer/initial-observation-with-threshold.html	(harness)	OK
@@ -72,8 +92,8 @@ intersection-observer/intersection-ratio-ib-split.html	IntersectionObserver on a
 intersection-observer/intersection-ratio-ib-split.html	IntersectionObserver on an IB split gets the right intersection ratio - BLOCK	PASS
 intersection-observer/intersection-ratio-with-fractional-bounds-2.html	(harness)	OK
 intersection-observer/intersection-ratio-with-fractional-bounds-2.html	IntersectionObserver ratio with fractional bounds	PASS
-intersection-observer/intersection-ratio-with-fractional-bounds-in-iframe.html	(harness)	TIMEOUT
-intersection-observer/intersection-ratio-with-fractional-bounds-in-iframe.html	intersectionRatio in iframe should be 1 for totally visible target with fractional bounds	NOTRUN
+intersection-observer/intersection-ratio-with-fractional-bounds-in-iframe.html	(harness)	OK
+intersection-observer/intersection-ratio-with-fractional-bounds-in-iframe.html	intersectionRatio in iframe should be 1 for totally visible target with fractional bounds	PASS
 intersection-observer/intersection-ratio-with-fractional-bounds.html	(harness)	OK
 intersection-observer/intersection-ratio-with-fractional-bounds.html	IntersectionObserver ratio with fractional bounds	PASS
 intersection-observer/isIntersecting-change-events.html	(harness)	OK
@@ -138,8 +158,8 @@ intersection-observer/observer-without-js-reference.html	First rAF	PASS
 intersection-observer/observer-without-js-reference.html	document.scrollingElement.scrollTop = 300	PASS
 intersection-observer/offset-iframe-cross-origin.html	(harness)	TIMEOUT
 intersection-observer/offset-iframe-cross-origin.html	Fully-visible target in an offset iframe is intersecting	TIMEOUT
-intersection-observer/offset-iframe-same-origin.html	(harness)	TIMEOUT
-intersection-observer/offset-iframe-same-origin.html	Fully-visible target in an offset iframe is intersecting	TIMEOUT
+intersection-observer/offset-iframe-same-origin.html	(harness)	OK
+intersection-observer/offset-iframe-same-origin.html	Fully-visible target in an offset iframe is intersecting	PASS
 intersection-observer/padding-clip.html	(harness)	OK
 intersection-observer/padding-clip.html	Scrollport is used rather than content rect to compute intersection ratio	PASS
 intersection-observer/reinsert-element.html	(harness)	OK
@@ -226,7 +246,9 @@ intersection-observer/scroll-margin-dynamic.html	(harness)	ERROR
 intersection-observer/scroll-margin-dynamic.html	Test no initial scroll margin intersection	FAIL
 intersection-observer/scroll-margin-horizontal.html	(harness)	ERROR
 intersection-observer/scroll-margin-horizontal.html	Test scroll margin intersection	FAIL
-intersection-observer/scroll-margin-iframe.html	(harness)	TIMEOUT
+intersection-observer/scroll-margin-iframe.html	(harness)	OK
+intersection-observer/scroll-margin-iframe.html	Observer with the implicit root; target in a same-origin iframe.	PASS
+intersection-observer/scroll-margin-iframe.html	Test scroll margin intersection	FAIL
 intersection-observer/scroll-margin-nested-2.html	(harness)	ERROR
 intersection-observer/scroll-margin-nested-2.html	Test scroll margin intersection	FAIL
 intersection-observer/scroll-margin-nested-3.html	(harness)	ERROR
@@ -330,8 +352,10 @@ intersection-observer/text-target.html	document.scrollingElement.scrollTop = 300
 intersection-observer/text-target.html	document.scrollingElement.scrollTop = 100	FAIL
 intersection-observer/thresholds-frozen-array.html	(harness)	OK
 intersection-observer/thresholds-frozen-array.html	Check thresholds is FrozenArray.	FAIL
-intersection-observer/timestamp.html	(harness)	TIMEOUT
-intersection-observer/timestamp.html	Check that timestamps correspond to the to execution context that created the observer.	TIMEOUT
+intersection-observer/timestamp.html	(harness)	OK
+intersection-observer/timestamp.html	Check that timestamps correspond to the to execution context that created the observer.	PASS
+intersection-observer/timestamp.html	First rAF after iframe is loaded.	FAIL
+intersection-observer/timestamp.html	Generate notifications.	FAIL
 intersection-observer/transform-animation.html	(harness)	OK
 intersection-observer/transform-animation.html	An element that already intersects with the viewport does not trigger the observer callback when animating its transform.	FAIL
 intersection-observer/transformed-iframe-001-cross-origin.html	(harness)	OK
@@ -449,8 +473,8 @@ intersection-observer/v2/position-absolute-overflow-visible-and-not-visible.html
 intersection-observer/v2/position-relative.html	(harness)	OK
 intersection-observer/v2/position-relative.html	IntersectionObserverV2 observing a position:relative div containing a position:relative child	PASS
 intersection-observer/v2/position-relative.html	First rAF.	FAIL
-intersection-observer/v2/scaled-target.html	(harness)	TIMEOUT
-intersection-observer/v2/scaled-target.html	IntersectionObserver V2 test with scale applied to target.	TIMEOUT
+intersection-observer/v2/scaled-target.html	(harness)	OK
+intersection-observer/v2/scaled-target.html	IntersectionObserver V2 test with scale applied to target.	FAIL
 intersection-observer/v2/shared-reference-filter-occlusion.html	(harness)	OK
 intersection-observer/v2/shared-reference-filter-occlusion.html	An occluder's filter bounds do not depend on another element sharing its reference filter	FAIL
 intersection-observer/v2/simple-effects.html	(harness)	OK

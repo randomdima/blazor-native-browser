@@ -32,8 +32,11 @@ internal sealed class WindowGlobal
         Dom.TimeOrigin = _origin;
         if (!worker)
         {
-            foreach (string name in (string[])["window", "self", "top", "parent", "frames"])
+            foreach (string name in (string[])["window", "self", "frames"])
                 realm.Getter(window, name, (_, _) => window, flags: PropertyFlags.Configurable | PropertyFlags.Enumerable);
+            // A frame's document's parent and top are its parent's and its tab's windows (HTML §7.2.2.1); a top-level page's are its own.
+            realm.Getter(window, "parent", (_, _) => Dom.Host?.Frames?.Parent?.Global ?? window, flags: PropertyFlags.Configurable | PropertyFlags.Enumerable);
+            realm.Getter(window, "top", (_, _) => Dom.Host?.Frames?.Top?.Global ?? window, flags: PropertyFlags.Configurable | PropertyFlags.Enumerable);
         }
         window.FastSet("console", ConsoleBinding.Install(realm, console));
         InstallTimers(window);

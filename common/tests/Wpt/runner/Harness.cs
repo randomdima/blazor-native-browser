@@ -68,8 +68,9 @@ sealed class Harness(string suite, bool layout = false)
         try
         {
             string failed = test.Kind == TestKind.Script && !windowScript ? Script(test, url, environment, thread, report, console, out global) : await PageAsync(test, url, environment, thread, report, console, g => global = g, windowScript ? WindowWrapper(test) : null);
-            // A page whose scripts threw while it loaded has a broken harness: reported now rather than after the timeout.
-            if (failed == null && (test.Kind == TestKind.Page || windowScript) && !report.Task.IsCompleted && FirstError(console) is { } error)
+            // A page whose scripts threw while it loaded has a broken harness: reported now rather than after the timeout,
+            // unless the test lets testharness.js take uncaught exceptions (its setup's allow_uncaught_exception).
+            if (failed == null && (test.Kind == TestKind.Page || windowScript) && !report.Task.IsCompleted && !AllowsUncaught(test) && FirstError(console) is { } error)
                 failed = "the page's scripts threw while it loaded: " + error;
             if (failed != null)
                 subtests = [new Subtest(Subtest.HarnessName, "ERROR", failed)];
@@ -231,6 +232,8 @@ sealed class Harness(string suite, bool layout = false)
     }
 
     static string Text(JsonElement e, string name) => e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    bool AllowsUncaught(WptTest test) => File.ReadAllText(Path.Combine(suite, test.Path)).Contains("allow_uncaught_exception", StringComparison.Ordinal);
 
     static string FirstError(List<string> console)
     {

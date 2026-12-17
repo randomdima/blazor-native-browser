@@ -17,20 +17,22 @@ namespace BlazorNative.Browser.App.Native;
 /// </summary>
 /// <remarks>
 /// The documents are held weakly until shown: one parsed but never shown (a navigation superseded while its view was
-/// made) goes with its document.
+/// made) goes with its document. It is the frames' host too (<see cref="IFrameHost"/>, Jsfiddle-Plan JF4): a frame's
+/// document is begun as a page's is, and shown in its <c>iframe</c> once the engine's view of it is made.
 /// </remarks>
-public sealed class PageScripts : IPageScripts
+public sealed class PageScripts : IPageScripts, IFrameHost
 {
     private readonly ConditionalWeakTable<Document, PageScripting> _pages = new ConditionalWeakTable<Document, PageScripting>();
     private readonly WebNetwork _network;
     private readonly Func<EventLoopHost> _host;
     private readonly Action<ConsoleLevel, string> _console;
+    private readonly UiWindow _window;
+    private readonly ConditionalWeakTable<Document, PageResources> _frameResources = new ConditionalWeakTable<Document, PageResources>();
 
     public PageScripts(WebNetwork network, UiWindow window)
         : this(network, () => EventLoopHost.Of(SynchronizationContext.Current ?? throw new InvalidOperationException("a page is shown on the UI thread, under its dispatcher"),
             callback => window.RequestAnimationFrame(callback), callback => AfterUpdates(window, callback)), (level, text) => Console.WriteLine($"browser: console.{level.ToString().ToLowerInvariant()}: {text}"))
-    {
-    }
+        => _window = window;
 
     /// <summary>
     /// <paramref name="callback"/> after each update of the window's page, which brings the tabs' frames up to date too
@@ -62,10 +64,14 @@ public sealed class PageScripts : IPageScripts
     public PageScripting Begin(Uri url, HtmlDocumentParser parser) => Begin(url, parser, Navigable);
 
     private PageScripting Begin(Uri url, HtmlDocumentParser parser, INavigable navigable)
+        => Begin(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console, Navigable = navigable, Frames = this });
+
+    /// <summary>A page's or a frame's document begun: its scripting over <paramref name="environment"/> with a fetcher of its own, which shares its images with the engine's port.</summary>
+    private PageScripting Begin(Uri url, HtmlDocumentParser parser, ScriptEnvironment environment)
     {
         var images = new PageImages(_network, url);
         var fetcher = new NetworkFetcher(_network) { Images = images };
-        var scripting = new PageScripting(url, parser, new ScriptEnvironment { FetchScript = FetchAsync, Console = _console, Navigable = navigable, Fetcher = fetcher });
+        var scripting = new PageScripting(url, parser, environment with { Fetcher = fetcher });
         _pages.AddOrUpdate(parser.Document, scripting);
         _images.AddOrUpdate(parser.Document, images);
         if (Environment.GetEnvironmentVariable("BNB_PAGE_PROBE") is { Length: > 0 } probe)
@@ -148,18 +154,74 @@ public sealed class PageScripts : IPageScripts
     /// <summary>The scripts of a document the parser began and not yet unloaded.</summary>
     internal PageScripting Of(Document document) => _pages.TryGetValue(document, out PageScripting scripting) ? scripting : null;
 
-    public void DocumentUnloaded(PageDocument page)
+    public void DocumentUnloaded(PageDocument page) => Unload(page.Document);
+
+    private void Unload(Document document)
     {
-        if (_pages.TryGetValue(page.Document, out PageScripting scripting))
+        if (_frameResources.TryGetValue(document, out PageResources resources))
         {
-            _pages.Remove(page.Document);
-            _images.Remove(page.Document);
+            _frameResources.Remove(document);
+            resources.Cancel();
+        }
+        if (_pages.TryGetValue(document, out PageScripting scripting))
+        {
+            _pages.Remove(document);
+            _images.Remove(document);
             // The page's compiled scripts saved now, not after the cache's idle delay that a page left early never reaches (B9).
             if (scripting.Realm is { } realm)
                 BlazorNative.Browser.JavaScript.Compiler.ScriptCompiler.PersistCodeCache(realm);
             scripting.Unload();
             scripting.Dispose();
         }
+    }
+
+    PageScripting IFrameHost.Begin(Uri url, HtmlDocumentParser parser, ScriptEnvironment environment) => Begin(url, parser, environment);
+
+    void IFrameHost.Show(PageScripting parent, Element frame, PageScripting child, Action<BlazorNative.DocumentView, Func<BlazorNative.Interaction>> shown)
+        => _ = ShowAsync(parent, frame, child, shown);
+
+    void IFrameHost.Unloaded(PageScripting child)
+    {
+        if (_pages.TryGetValue(child.Document, out PageScripting known) && known == child)
+            Unload(child.Document);
+        else
+        {
+            child.Unload();
+            child.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// A frame's document shown (Tech-Debt B4 closed): its sheets and fonts fetched, the engine's view of it made on the UI
+    /// thread, then given to its <c>iframe</c> in the parent's view (<see cref="PageFrames"/>). A page with no view of its
+    /// own (as an os.net desktop tab, its document mirrored) runs its frames' scripts but draws none.
+    /// </summary>
+    private async Task ShowAsync(PageScripting parent, Element frame, PageScripting child, Action<BlazorNative.DocumentView, Func<BlazorNative.Interaction>> shown)
+    {
+        if (_window?.Page is not { } windowPage || parent.View is not { } host)
+        {
+            shown(null, null);
+            return;
+        }
+        var resources = new PageResources(_network, child.Url) { Images = ImagesOf(this, child.Document) };
+        _frameResources.AddOrUpdate(child.Document, resources);
+        BlazorNative.DocumentView view;
+        try
+        {
+            await NativeContentArea.PrefetchAsync(child.Document, child.Url.AbsoluteUri, resources);
+            view = await BlazorNative.DocumentLoader.LoadAsync(child.Url.AbsoluteUri, child.Document, windowPage.Text, resources, new BlazorNative.Diagnostics());
+        }
+        catch (Exception e) when (e is OperationCanceledException or IOException)
+        {
+            return;
+        }
+        if (child.IsUnloaded || view == null)
+        {
+            resources.Cancel();
+            return;
+        }
+        PageFrames.Show(host, frame, view, _window);
+        shown(view, () => host.Frames.InteractionOf(frame));
     }
 
     /// <summary>One line for a page's scripts so far: how many, their time, and the first's compile and run.</summary>

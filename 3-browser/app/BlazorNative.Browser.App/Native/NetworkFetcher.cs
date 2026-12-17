@@ -4,7 +4,7 @@ using BlazorNative.Browser.Web.Network;
 namespace BlazorNative.Browser.App.Native;
 
 /// <summary>
-/// The pages' <c>fetch</c>, <c>XMLHttpRequest</c> and the images their img elements load through the network layer
+/// The pages' <c>fetch</c>, <c>XMLHttpRequest</c>, the images their img elements load and their frames' documents through the network layer
 /// (Browser-Plan WP4a): its cookies, cache and redirects, the request's origin kept. The request and credentials modes are
 /// passed on but not enforced (CORS is deferred with the rest of security); the redirect mode is always "follow".
 /// </summary>
@@ -24,7 +24,7 @@ public sealed class NetworkFetcher(WebNetwork network) : IFetcher
         var web = new WebRequest(request.Url)
         {
             Method = request.Method,
-            Destination = request.Destination == "image" ? RequestDestination.Image : RequestDestination.Fetch,
+            Destination = request.Destination switch { "image" => RequestDestination.Image, "iframe" => RequestDestination.Frame, _ => RequestDestination.Fetch },
             Cache = request.Cache switch
             {
                 "no-store" => CacheMode.NoStore,

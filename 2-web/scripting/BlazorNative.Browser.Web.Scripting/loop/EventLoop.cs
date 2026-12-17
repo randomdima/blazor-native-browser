@@ -17,6 +17,12 @@ namespace BlazorNative.Browser.Web.Scripting;
 /// document off the UI thread then.
 /// </para>
 /// <para>
+/// A page's frames have loops of their own, their tasks and timers going with their documents, but share their top-level
+/// page's microtask queue and script depth (<see cref="ScriptAgent"/>): HTML's one event loop per similar-origin window
+/// agent, whose task queues the user agent may pick from as it likes (Browser-Plan §4.4, decided at JF4). They run on the
+/// one host thread.
+/// </para>
+/// <para>
 /// <see cref="Queue"/> and the wake-ups are thread-safe; everything else is used on the thread that runs the loop.
 /// </para>
 /// </remarks>
@@ -36,21 +42,43 @@ public sealed class EventLoop : IDisposable
     private readonly PriorityQueue<TimerEntry, (long Due, long Order)> _due = new PriorityQueue<TimerEntry, (long, long)>();
     private readonly List<FrameCallback> _frames = new List<FrameCallback>();
     private EventLoopHost _host;
-    private bool _turnPosted, _workSignaled, _frameRequested, _checkpointing, _disposed, _renderingWanted, _noUpdates;
+    private bool _turnPosted, _workSignaled, _frameRequested, _disposed, _renderingWanted, _noUpdates;
     private IDisposable _updates;
     private TaskCompletionSource _work;
     private TimerEntry _runningTimer;
-    private int _nextTimerId, _nextFrameId, _scriptDepth;
+    private int _nextTimerId, _nextFrameId;
+    private readonly ScriptAgent _agent;
     private long _order, _armedDue = long.MaxValue;
 
-    public EventLoop(TimeProvider time = null)
+    /// <param name="agent">A loop whose microtask queue this one shares (a frame's, its parent page's); null for a queue of its own.</param>
+    public EventLoop(TimeProvider time = null, EventLoop agent = null)
     {
         _time = time ?? TimeProvider.System;
         _wake = _time.CreateTimer(static loop => ((EventLoop)loop).Wake(), this, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _agent = agent?._agent ?? new ScriptAgent();
+        lock (_agent.Loops)
+            _agent.Loops.Add(this);
     }
 
-    /// <summary>The microtask queue, set as every realm's <see cref="Realm.Jobs"/> of this loop.</summary>
-    public MicrotaskQueue Microtasks { get; private set; } = new MicrotaskQueue();
+    /// <summary>
+    /// What a top-level page's loop and its frames' loops share (HTML §8.1.2's agent): the microtask queue, and how deep
+    /// script runs, so a checkpoint waits for the outermost script of any of them.
+    /// </summary>
+    private sealed class ScriptAgent
+    {
+        public MicrotaskQueue Microtasks = new MicrotaskQueue();
+        public int ScriptDepth;
+        public bool Checkpointing;
+        public readonly List<EventLoop> Loops = new List<EventLoop>();
+    }
+
+    /// <summary>The microtask queue, set as every realm's <see cref="Realm.Jobs"/> of this loop (and of the loops sharing it).</summary>
+    public MicrotaskQueue Microtasks => _ownAfterDispose ?? _agent.Microtasks;
+
+    private MicrotaskQueue _ownAfterDispose;
+
+    /// <summary>The host the loop runs on once its page is shown; null before.</summary>
+    public EventLoopHost Host => _host;
 
     /// <summary>The realm made current while the loop runs work.</summary>
     public Realm Realm { get; set; }
@@ -98,7 +126,7 @@ public sealed class EventLoop : IDisposable
     /// </summary>
     public void RunScript(Action script)
     {
-        _scriptDepth++;
+        _agent.ScriptDepth++;
         try
         {
             script();
@@ -109,18 +137,18 @@ public sealed class EventLoop : IDisposable
         }
         finally
         {
-            _scriptDepth--;
+            _agent.ScriptDepth--;
         }
-        if (_scriptDepth == 0)
+        if (_agent.ScriptDepth == 0)
             PerformMicrotaskCheckpoint();
     }
 
     /// <summary>HTML §8.1.7.3: the microtask queue run to its end, an exception out of one reported and the rest still run.</summary>
     public void PerformMicrotaskCheckpoint()
     {
-        if (_checkpointing || _disposed)
+        if (_agent.Checkpointing || _disposed)
             return;
-        _checkpointing = true;
+        _agent.Checkpointing = true;
         TimerEntry timer = _runningTimer;
         _runningTimer = null;                           // a microtask is no timer's task: it nests nothing (§8.6)
         try
@@ -129,7 +157,7 @@ public sealed class EventLoop : IDisposable
             {
                 try
                 {
-                    if (!Microtasks.RunOne())
+                    if (!_agent.Microtasks.RunOne())
                         break;
                 }
                 catch (Exception e)
@@ -137,11 +165,20 @@ public sealed class EventLoop : IDisposable
                     Report(e);
                 }
             }
-            AfterCheckpoint?.Invoke();
+            EventLoop[] loops;
+            lock (_agent.Loops)
+                loops = _agent.Loops.Count == 1 ? null : [.. _agent.Loops];
+            if (loops == null)
+                AfterCheckpoint?.Invoke();
+            else
+            {
+                foreach (EventLoop loop in loops)
+                    loop.AfterCheckpoint?.Invoke();
+            }
         }
         finally
         {
-            _checkpointing = false;
+            _agent.Checkpointing = false;
             _runningTimer = timer;
         }
     }
@@ -503,7 +540,13 @@ public sealed class EventLoop : IDisposable
         (_updates, RenderingSteps) = (null, null);
         // The loop outlives the page while its host still holds a posted turn or a frame request (the UI thread's queue,
         // a test's loop thread): nothing it keeps may reach the page's realm (found by NoRealmOutlivesItsPageAcrossNavigations).
-        (Realm, ReportException, AfterCheckpoint, Microtasks) = (null, null, null, new MicrotaskQueue());
+        (Realm, ReportException, AfterCheckpoint, _ownAfterDispose) = (null, null, null, new MicrotaskQueue());
+        lock (_agent.Loops)
+        {
+            _agent.Loops.Remove(this);
+            if (_agent.Loops.Count == 0)
+                _agent.Microtasks = new MicrotaskQueue();
+        }
     }
 
     public bool IsDisposed => _disposed;

@@ -1,6 +1,7 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
 # wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
-html/webappapis/animation-frames/callback-cross-realm-report-exception.html	(harness)	ERROR
+html/webappapis/animation-frames/callback-cross-realm-report-exception.html	(harness)	OK
+html/webappapis/animation-frames/callback-cross-realm-report-exception.html	requestAnimationFrame() reports the exception from its callback in the callback's global object	FAIL
 html/webappapis/animation-frames/callback-exception.html	(harness)	OK
 html/webappapis/animation-frames/callback-exception.html	requestAnimationFrame callback exceptions are reported to error handler	PASS
 html/webappapis/animation-frames/callback-handle.html	(harness)	OK
@@ -27,7 +28,8 @@ html/webappapis/animation-frames/same-dispatch-time.html	(harness)	OK
 html/webappapis/animation-frames/same-dispatch-time.html	requestAnimationFrame will timestamp events in the same queue with the same time	PASS
 html/webappapis/animation-frames/spurious-frame-callbacks-optimization.html	(harness)	OK
 html/webappapis/animation-frames/spurious-frame-callbacks-optimization.html	Optimization of requestAnimationFrame callbacks that don't modify the DOM shouldn't break animations	PASS
-html/webappapis/microtask-queuing/queue-microtask-cross-realm-callback-report-exception.html	(harness)	ERROR
+html/webappapis/microtask-queuing/queue-microtask-cross-realm-callback-report-exception.html	(harness)	OK
+html/webappapis/microtask-queuing/queue-microtask-cross-realm-callback-report-exception.html	queueMicrotask() reports the exception from its callback in the callback's global object	FAIL
 html/webappapis/microtask-queuing/queue-microtask-exceptions.any.js	(harness)	OK
 html/webappapis/microtask-queuing/queue-microtask-exceptions.any.js	It rethrows exceptions	PASS
 html/webappapis/microtask-queuing/queue-microtask.any.js	(harness)	OK
@@ -57,11 +59,13 @@ html/webappapis/timers/negative-setinterval.any.js	(harness)	OK
 html/webappapis/timers/negative-setinterval.any.js	negative-setinterval	PASS
 html/webappapis/timers/negative-settimeout.any.js	(harness)	OK
 html/webappapis/timers/negative-settimeout.any.js	negative-settimeout	PASS
-html/webappapis/timers/setinterval-cross-realm-callback-report-exception.html	(harness)	ERROR
+html/webappapis/timers/setinterval-cross-realm-callback-report-exception.html	(harness)	OK
+html/webappapis/timers/setinterval-cross-realm-callback-report-exception.html	window.setInterval() reports the exception from its callback in the callback's global object	FAIL
 html/webappapis/timers/setinterval-settimeout-clamping.any.js	(harness)	OK
 html/webappapis/timers/setinterval-settimeout-clamping.any.js	setInterval(0) before setTimeout(0)	PASS
 html/webappapis/timers/setinterval-settimeout-clamping.any.js	setTimeout(0) before setInterval(0)	PASS
-html/webappapis/timers/settimeout-cross-realm-callback-report-exception.html	(harness)	ERROR
+html/webappapis/timers/settimeout-cross-realm-callback-report-exception.html	(harness)	OK
+html/webappapis/timers/settimeout-cross-realm-callback-report-exception.html	window.setTimeout() reports the exception from its callback in the callback's global object	FAIL
 html/webappapis/timers/settimeout-detached-iframe.html	(harness)	OK
 html/webappapis/timers/settimeout-detached-iframe.html	setTimeout() on a detached iframe's window does not throw and its callback never runs	FAIL
 html/webappapis/timers/settimeout-setinterval-handles.html	(harness)	OK

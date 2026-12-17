@@ -13,15 +13,17 @@ webstorage/defineProperty.window.js	Defining data property with toString for key
 webstorage/defineProperty.window.js	Defining data property for key x on sessionStorage	PASS
 webstorage/defineProperty.window.js	Defining data property for key x on sessionStorage twice	PASS
 webstorage/defineProperty.window.js	Defining data property with toString for key x on sessionStorage	PASS
-webstorage/document-domain.html	(harness)	OK
-webstorage/document-domain.html	localStorage and document.domain	FAIL
-webstorage/event_basic.html	(harness)	TIMEOUT
-webstorage/event_basic.html	sessionStorage mutations fire StorageEvents that are caught by the event listener set via window.onstorage.	TIMEOUT
+webstorage/document-domain.html	(harness)	TIMEOUT
+webstorage/document-domain.html	localStorage and document.domain	TIMEOUT
+webstorage/event_basic.html	(harness)	OK
+webstorage/event_basic.html	sessionStorage mutations fire StorageEvents that are caught by the event listener set via window.onstorage.	FAIL
+webstorage/event_basic.html	localStorage mutations fire StorageEvents that are caught by the event listener set via window.onstorage.	FAIL
 webstorage/event_body_attribute.html	(harness)	OK
 webstorage/event_body_attribute.html	sessionStorage mutations fire StorageEvents that are caught by the event listener specified as an attribute on the body.	FAIL
 webstorage/event_body_attribute.html	localStorage mutations fire StorageEvents that are caught by the event listener specified as an attribute on the body.	FAIL
-webstorage/event_case_sensitive.html	(harness)	TIMEOUT
-webstorage/event_case_sensitive.html	sessionStorage storage events fire even when only the case of the value changes.	TIMEOUT
+webstorage/event_case_sensitive.html	(harness)	OK
+webstorage/event_case_sensitive.html	sessionStorage storage events fire even when only the case of the value changes.	FAIL
+webstorage/event_case_sensitive.html	localStorage storage events fire even when only the case of the value changes.	FAIL
 webstorage/event_constructor.window.js	(harness)	OK
 webstorage/event_constructor.window.js	StorageEvent constructor called as normal function	PASS
 webstorage/event_constructor.window.js	constructor with no arguments	PASS
@@ -35,21 +37,29 @@ webstorage/event_initstorageevent.window.js	initStorageEvent with 1 argument	PAS
 webstorage/event_initstorageevent.window.js	initStorageEvent with 8 sensible arguments	PASS
 webstorage/event_initstorageevent.window.js	initStorageEvent with 8 null arguments	PASS
 webstorage/event_initstorageevent.window.js	initStorageEvent with 8 undefined arguments	PASS
-webstorage/event_local_key.html	(harness)	TIMEOUT
-webstorage/event_local_key.html	key property test of local event - Local event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
-webstorage/event_local_newvalue.html	(harness)	TIMEOUT
-webstorage/event_local_newvalue.html	newValue property test of local event - Local event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
-webstorage/event_local_oldvalue.html	(harness)	TIMEOUT
-webstorage/event_local_oldvalue.html	oldValue property test of local event - Local event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
-webstorage/event_local_removeitem.html	(harness)	TIMEOUT
-webstorage/event_local_removeitem.html	key property test of local event	TIMEOUT
-webstorage/event_local_storagearea.html	(harness)	TIMEOUT
-webstorage/event_local_storagearea.html	storageArea property test of local event - Local event is fired due to an invocation of the setItem() method.	TIMEOUT
-webstorage/event_local_url.html	(harness)	TIMEOUT
-webstorage/event_local_url.html	url property test of local event - Local event is fired due to an invocation of the setItem() method.	TIMEOUT
+webstorage/event_local_key.html	(harness)	OK
+webstorage/event_local_key.html	key property test of local event - Local event is fired due to an invocation of the setItem(), clear() methods.	PASS
+webstorage/event_local_newvalue.html	(harness)	OK
+webstorage/event_local_newvalue.html	newValue property test of local event - Local event is fired due to an invocation of the setItem(), clear() methods.	PASS
+webstorage/event_local_oldvalue.html	(harness)	OK
+webstorage/event_local_oldvalue.html	oldValue property test of local event - Local event is fired due to an invocation of the setItem(), clear() methods.	PASS
+webstorage/event_local_removeitem.html	(harness)	OK
+webstorage/event_local_removeitem.html	key property test of local event	PASS
+webstorage/event_local_storagearea.html	(harness)	OK
+webstorage/event_local_storagearea.html	storageArea property test of local event - Local event is fired due to an invocation of the setItem() method.	PASS
+webstorage/event_local_url.html	(harness)	OK
+webstorage/event_local_url.html	url property test of local event - Local event is fired due to an invocation of the setItem() method.	PASS
 webstorage/event_local_window_open_oldvalue.html	(harness)	OK
 webstorage/event_local_window_open_oldvalue.html	oldValue property test of local event from window.open() - Local event is fired due to an invocation of the setItem(), clear() methods.	FAIL
 webstorage/event_no_duplicates.html	(harness)	TIMEOUT
+webstorage/event_no_duplicates.html	sessionStorage exists	PASS
+webstorage/event_no_duplicates.html	Setting to same value does not trigger event for sessionStorage	TIMEOUT
+webstorage/event_no_duplicates.html	Deleting non-existent key does not trigger event for sessionStorage	NOTRUN
+webstorage/event_no_duplicates.html	Clearing empty storage does not trigger event for sessionStorage	NOTRUN
+webstorage/event_no_duplicates.html	localStorage exists	PASS
+webstorage/event_no_duplicates.html	Setting to same value does not trigger event for localStorage	NOTRUN
+webstorage/event_no_duplicates.html	Deleting non-existent key does not trigger event for localStorage	NOTRUN
+webstorage/event_no_duplicates.html	Clearing empty storage does not trigger event for localStorage	NOTRUN
 webstorage/event_session_key.html	(harness)	TIMEOUT
 webstorage/event_session_key.html	key property test of session event - Session event is fired due to an invocation of the setItem(), clear() methods.	TIMEOUT
 webstorage/event_session_newvalue.html	(harness)	TIMEOUT
@@ -67,20 +77,20 @@ webstorage/event_session_window_open_scope.html	sessionStorage events from a new
 webstorage/event_setattribute.html	(harness)	OK
 webstorage/event_setattribute.html	sessionStorage mutations fire StorageEvents that are caught by the event listener attached via setattribute.	FAIL
 webstorage/event_setattribute.html	localStorage mutations fire StorageEvents that are caught by the event listener attached via setattribute.	FAIL
-webstorage/inherited-origin.window.js	(harness)	ERROR
-webstorage/inherited-origin.window.js	localStorage set by its parent can be read in a null frame	NOTRUN
-webstorage/inherited-origin.window.js	localStorage set in a null frame can be read by its parent	NOTRUN
-webstorage/inherited-origin.window.js	sessionStorage set by its parent can be read in a null frame	NOTRUN
-webstorage/inherited-origin.window.js	sessionStorage set in a null frame can be read by its parent	NOTRUN
-webstorage/inherited-origin.window.js	A change in a null frame fires a storage event in its parent	NOTRUN
-webstorage/inherited-origin.window.js	A change in its parent fires a storage event in a null frame	NOTRUN
+webstorage/inherited-origin.window.js	(harness)	TIMEOUT
+webstorage/inherited-origin.window.js	localStorage set by its parent can be read in a null frame	FAIL
+webstorage/inherited-origin.window.js	localStorage set in a null frame can be read by its parent	FAIL
+webstorage/inherited-origin.window.js	sessionStorage set by its parent can be read in a null frame	FAIL
+webstorage/inherited-origin.window.js	sessionStorage set in a null frame can be read by its parent	FAIL
+webstorage/inherited-origin.window.js	A change in a null frame fires a storage event in its parent	FAIL
+webstorage/inherited-origin.window.js	A change in its parent fires a storage event in a null frame	TIMEOUT
 webstorage/localstorage-about-blank-3P-iframe-opens-3P-window.partitioned.html	(harness)	TIMEOUT
 webstorage/localstorage-about-blank-3P-iframe-opens-3P-window.partitioned.html	StorageKey: test 3P about:blank window opened from a 3P iframe	TIMEOUT
 webstorage/localstorage-basic-partitioned.sub.html	(harness)	TIMEOUT
 webstorage/localstorage-basic-partitioned.sub.html	Simple test for partitioned localStorage	TIMEOUT
 webstorage/localstorage-cross-origin-iframe.https.window.js	(harness)	ERROR
-webstorage/localstorage-share-data-unrelated-origins.html	(harness)	TIMEOUT
-webstorage/localstorage-share-data-unrelated-origins.html	Ensure two about:srcdoc origins cannot share localstorage	TIMEOUT
+webstorage/localstorage-share-data-unrelated-origins.html	(harness)	OK
+webstorage/localstorage-share-data-unrelated-origins.html	Ensure two about:srcdoc origins cannot share localstorage	FAIL
 webstorage/missing_arguments.window.js	(harness)	OK
 webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { localStorage.key(); }".	PASS
 webstorage/missing_arguments.window.js	Should throw TypeError for function "function() { localStorage.getItem(); }".	PASS

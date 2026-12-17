@@ -2,7 +2,8 @@
 # wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
 resize-observer/calculate-depth-for-node.html	(harness)	OK
 resize-observer/calculate-depth-for-node.html	"Calculate depth for node" algorithm with Shadow DOM	PASS
-resize-observer/callback-cross-realm-report-exception.html	(harness)	ERROR
+resize-observer/callback-cross-realm-report-exception.html	(harness)	OK
+resize-observer/callback-cross-realm-report-exception.html	ResizeObserver reports the exception from its callback in the callback's global object	FAIL
 resize-observer/change-layout-in-error.html	(harness)	OK
 resize-observer/change-layout-in-error.html	Changing layout in window error handler should not result in lifecyle loop when resize observer loop limit is reached.	FAIL
 resize-observer/entry-size-arrays-cached.html	(harness)	OK
@@ -45,8 +46,8 @@ resize-observer/observe-005.html	(harness)	OK
 resize-observer/observe-005.html	unobserve target stops notifications, unobserve non-observed does nothing	PASS
 resize-observer/observe-006.html	(harness)	OK
 resize-observer/observe-006.html	observe img	PASS
-resize-observer/observe-007.html	(harness)	TIMEOUT
-resize-observer/observe-007.html	iframe notifications	NOTRUN
+resize-observer/observe-007.html	(harness)	OK
+resize-observer/observe-007.html	iframe notifications	PASS
 resize-observer/observe-008.html	(harness)	OK
 resize-observer/observe-008.html	callback.this	PASS
 resize-observer/observe-009.html	(harness)	OK

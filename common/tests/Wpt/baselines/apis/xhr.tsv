@@ -18,8 +18,8 @@ xhr/abort-during-headers-received.window.js	(harness)	OK
 xhr/abort-during-headers-received.window.js	abort-during-headers-received	PASS
 xhr/abort-during-loading.window.js	(harness)	OK
 xhr/abort-during-loading.window.js	abort-during-loading	FAIL
-xhr/abort-during-navigation.window.js	(harness)	TIMEOUT
-xhr/abort-during-navigation.window.js	XHR should not fire abort or error events when cancelled by navigation	TIMEOUT
+xhr/abort-during-navigation.window.js	(harness)	OK
+xhr/abort-during-navigation.window.js	XHR should not fire abort or error events when cancelled by navigation	FAIL
 xhr/abort-during-open.any.js	(harness)	OK
 xhr/abort-during-open.any.js	XMLHttpRequest: abort() during OPEN	PASS
 xhr/abort-during-readystatechange.any.js	(harness)	OK
@@ -56,8 +56,8 @@ xhr/access-control-and-redirects-async.any.js	(harness)	OK
 xhr/access-control-and-redirects-async.any.js	Request is redirected without CORS headers to a response with Access-Control-Allow-Origin=*	FAIL
 xhr/access-control-and-redirects.any.js	(harness)	OK
 xhr/access-control-and-redirects.any.js	Local sync redirect to remote origin	FAIL
-xhr/access-control-basic-allow-access-control-origin-header-data-url.htm	(harness)	TIMEOUT
-xhr/access-control-basic-allow-access-control-origin-header-data-url.htm	Access granted to null-origin iframe	TIMEOUT
+xhr/access-control-basic-allow-access-control-origin-header-data-url.htm	(harness)	OK
+xhr/access-control-basic-allow-access-control-origin-header-data-url.htm	Access granted to null-origin iframe	FAIL
 xhr/access-control-basic-allow-access-control-origin-header.any.js	(harness)	OK
 xhr/access-control-basic-allow-access-control-origin-header.any.js	Access control test with origin header	FAIL
 xhr/access-control-basic-allow-async.any.js	(harness)	OK
@@ -491,7 +491,7 @@ xhr/open-send-open.htm	XMLHttpRequest: open() - send() - open()	PASS
 xhr/open-sync-open-send.htm	(harness)	OK
 xhr/open-sync-open-send.htm	XMLHttpRequest: open() (sync) - send() - open()	PASS
 xhr/open-url-about-blank-window.htm	(harness)	OK
-xhr/open-url-about-blank-window.htm	XMLHttpRequest: open() resolving URLs (about:blank iframe)	FAIL
+xhr/open-url-about-blank-window.htm	XMLHttpRequest: open() resolving URLs (about:blank iframe)	PASS
 xhr/open-url-base-inserted-after-open.htm	(harness)	OK
 xhr/open-url-base-inserted-after-open.htm	XMLHttpRequest: open() resolving URLs - insert <base> after open()	PASS
 xhr/open-url-base-inserted.htm	(harness)	OK
@@ -512,19 +512,21 @@ xhr/open-url-fragment.htm	XMLHttpRequest: open() resolving URLs - fragment ident
 xhr/open-url-fragment.htm	make sure fragment is removed from URL before request	FAIL
 xhr/open-url-fragment.htm	make sure fragment is removed from URL before request (with query string)	FAIL
 xhr/open-url-fragment.htm	make sure escaped # is not removed	FAIL
-xhr/open-url-javascript-window-2.htm	(harness)	TIMEOUT
-xhr/open-url-javascript-window-2.htm	XMLHttpRequest: open() - resolving URLs (javascript: <iframe>; 2)	TIMEOUT
-xhr/open-url-javascript-window.htm	(harness)	TIMEOUT
-xhr/open-url-javascript-window.htm	XMLHttpRequest: open() - resolving URLs (javascript: <iframe>; 1)	TIMEOUT
-xhr/open-url-multi-window-2.htm	(harness)	TIMEOUT
-xhr/open-url-multi-window-3.htm	(harness)	TIMEOUT
+xhr/open-url-javascript-window-2.htm	(harness)	OK
+xhr/open-url-javascript-window-2.htm	XMLHttpRequest: open() - resolving URLs (javascript: <iframe>; 2)	PASS
+xhr/open-url-javascript-window.htm	(harness)	OK
+xhr/open-url-javascript-window.htm	XMLHttpRequest: open() - resolving URLs (javascript: <iframe>; 1)	PASS
+xhr/open-url-multi-window-2.htm	(harness)	OK
+xhr/open-url-multi-window-2.htm	XMLHttpRequest: open() resolving URLs (multi-Window; 2; evil)	FAIL
+xhr/open-url-multi-window-3.htm	(harness)	OK
+xhr/open-url-multi-window-3.htm	XMLHttpRequest: open() resolving URLs (multi-Window; 3; evil)	FAIL
 xhr/open-url-multi-window-4.htm	(harness)	TIMEOUT
-xhr/open-url-multi-window-4.htm	XMLHttpRequest: open() resolving URLs (multi-Window; 4; evil)	NOTRUN
-xhr/open-url-multi-window-5.htm	(harness)	TIMEOUT
-xhr/open-url-multi-window-5.htm	XMLHttpRequest: open() resolving URLs (multi-Window; 5)	NOTRUN
+xhr/open-url-multi-window-4.htm	XMLHttpRequest: open() resolving URLs (multi-Window; 4; evil)	TIMEOUT
+xhr/open-url-multi-window-5.htm	(harness)	OK
+xhr/open-url-multi-window-5.htm	XMLHttpRequest: open() resolving URLs (multi-Window; 5)	FAIL
 xhr/open-url-multi-window-6.htm	(harness)	ERROR
-xhr/open-url-multi-window.htm	(harness)	TIMEOUT
-xhr/open-url-multi-window.htm	XMLHttpRequest: open() resolving URLs (multi-Window; 1)	NOTRUN
+xhr/open-url-multi-window.htm	(harness)	OK
+xhr/open-url-multi-window.htm	XMLHttpRequest: open() resolving URLs (multi-Window; 1)	PASS
 xhr/open-url-redirected-sharedworker-origin.htm	(harness)	ERROR
 xhr/open-url-redirected-worker-origin.htm	(harness)	TIMEOUT
 xhr/open-url-worker-origin.htm	(harness)	OK
@@ -802,6 +804,8 @@ xhr/send-content-type-charset.htm	charset in double quotes with backslashes that
 xhr/send-content-type-charset.htm	unknown parameters need to be preserved	FAIL
 xhr/send-content-type-string.htm	(harness)	OK
 xhr/send-content-type-string.htm	XMLHttpRequest: send() - Content-Type	FAIL
+xhr/send-content-type-string.htm	XMLHttpRequest: send() - Content-Type 1	FAIL
+xhr/send-content-type-string.htm	XMLHttpRequest: send() - Content-Type 2	FAIL
 xhr/send-data-arraybuffer.any.js	(harness)	OK
 xhr/send-data-arraybuffer.any.js	send-data-arraybuffer	FAIL
 xhr/send-data-arraybufferview.any.js	(harness)	OK
@@ -844,14 +848,14 @@ xhr/send-entity-body-basic.htm	XMLHttpRequest: send() - data argument (false)	FA
 xhr/send-entity-body-basic.htm	XMLHttpRequest: send() - data argument (A A)	FAIL
 xhr/send-entity-body-basic.htm	XMLHttpRequest: send() - data argument (1=2&3=4)	FAIL
 xhr/send-entity-body-document-bogus.htm	(harness)	ERROR
-xhr/send-entity-body-document.htm	(harness)	TIMEOUT
-xhr/send-entity-body-document.htm	XML document, windows-1252	TIMEOUT
-xhr/send-entity-body-document.htm	HTML document, invalid UTF-8	TIMEOUT
-xhr/send-entity-body-document.htm	HTML document, shift-jis	TIMEOUT
-xhr/send-entity-body-document.htm	plain text file	TIMEOUT
-xhr/send-entity-body-document.htm	image file	TIMEOUT
-xhr/send-entity-body-document.htm	img tag	TIMEOUT
-xhr/send-entity-body-document.htm	empty div	TIMEOUT
+xhr/send-entity-body-document.htm	(harness)	OK
+xhr/send-entity-body-document.htm	XML document, windows-1252	FAIL
+xhr/send-entity-body-document.htm	HTML document, invalid UTF-8	FAIL
+xhr/send-entity-body-document.htm	HTML document, shift-jis	FAIL
+xhr/send-entity-body-document.htm	plain text file	FAIL
+xhr/send-entity-body-document.htm	image file	FAIL
+xhr/send-entity-body-document.htm	img tag	FAIL
+xhr/send-entity-body-document.htm	empty div	FAIL
 xhr/send-entity-body-empty.htm	(harness)	OK
 xhr/send-entity-body-empty.htm	XMLHttpRequest: send("") - empty entity body (POST)	FAIL
 xhr/send-entity-body-empty.htm	XMLHttpRequest: send("") - empty entity body (PUT)	FAIL
@@ -1392,7 +1396,9 @@ xhr/template-element.html	(harness)	OK
 xhr/template-element.html	XMLHttpRequest: template element parsing	FAIL
 xhr/template-element.html	XMLHttpRequest: template element parsing 1	FAIL
 xhr/template-element.html	XMLHttpRequest: template element parsing 2	FAIL
-xhr/thrown-error-in-events.html	(harness)	ERROR
+xhr/thrown-error-in-events.html	(harness)	OK
+xhr/thrown-error-in-events.html	errors thrown in XMLHttpRequest's load event (using addEventListener) goes to window.onerror	PASS
+xhr/thrown-error-in-events.html	errors thrown in XMLHttpRequest's load event (using onload) goes to window.onerror	PASS
 xhr/timeout-cors-async.htm	(harness)	OK
 xhr/timeout-cors-async.htm	XMLHttpRequest: timeout event and cross-origin request	FAIL
 xhr/timeout-multiple-fetches.html	(harness)	OK

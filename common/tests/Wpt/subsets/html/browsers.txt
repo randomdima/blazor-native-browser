@@ -1,0 +1,7 @@
+# JF4's frames tests (Jsfiddle-Plan JF4): nested browsing contexts and their names, the window's frames, parent, top,
+# length, named and indexed access, and the iframe element. Windows that open others (window.open, its open-close
+# directory) are left out: there is one window per tab and no window.open (Tech-Debt W31).
+html/browsers/windows/
+html/browsers/the-window-object/
+!html/browsers/the-window-object/open-close/
+html/semantics/embedded-content/the-iframe-element/

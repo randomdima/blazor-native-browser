@@ -17,8 +17,8 @@ webmessaging/Channel_postMessage_target_source.any.js	(harness)	OK
 webmessaging/Channel_postMessage_target_source.any.js	Test Description: The postMessage() method - Let target port be the port with which source port is entangled, if any.	PASS
 webmessaging/Channel_postMessage_transfer_target_port.any.js	(harness)	OK
 webmessaging/Channel_postMessage_transfer_target_port.any.js	Transferring the entangled target port does not throw	PASS
-webmessaging/Channel_postMessage_transfer_xsite_incoming_messages.window.js	(harness)	TIMEOUT
-webmessaging/Channel_postMessage_transfer_xsite_incoming_messages.window.js	Tasks enqueued on the port-message-queue of an enabled port,   are transferred along with the port, when the transfer happens in the same task   during which postMessage is called	TIMEOUT
+webmessaging/Channel_postMessage_transfer_xsite_incoming_messages.window.js	(harness)	OK
+webmessaging/Channel_postMessage_transfer_xsite_incoming_messages.window.js	Tasks enqueued on the port-message-queue of an enabled port,   are transferred along with the port, when the transfer happens in the same task   during which postMessage is called	FAIL
 webmessaging/Channel_postMessage_with_transfer_entangled.any.js	(harness)	OK
 webmessaging/Channel_postMessage_with_transfer_entangled.any.js	An entangled port transferred to the same origin receives messages in order	PASS
 webmessaging/Channel_postMessage_with_transfer_incoming_messages.any.js	(harness)	OK
@@ -34,14 +34,15 @@ webmessaging/MessageEvent.any.js	(harness)	OK
 webmessaging/MessageEvent.any.js	mozInitMessageEvent on the prototype	PASS
 webmessaging/MessageEvent_onmessage_postMessage_infinite_loop.html	(harness)	OK
 webmessaging/MessageEvent_onmessage_postMessage_infinite_loop.html	onmessage calling source postMessage	PASS
-webmessaging/MessageEvent_properties.htm	(harness)	TIMEOUT
-webmessaging/MessageEvent_properties.htm	 MessageEvent interface and properties 	TIMEOUT
+webmessaging/MessageEvent_properties.htm	(harness)	OK
+webmessaging/MessageEvent_properties.htm	 MessageEvent interface and properties 	PASS
 webmessaging/MessagePort_initial_disabled.any.js	(harness)	OK
 webmessaging/MessagePort_initial_disabled.any.js	MessagePort_initial_disabled	PASS
 webmessaging/MessagePort_onmessage_start.any.js	(harness)	OK
 webmessaging/MessagePort_onmessage_start.any.js	MessagePort_onmessage_start	PASS
 webmessaging/Transferred_objects_unusable.sub.htm	(harness)	TIMEOUT
-webmessaging/Transferred_objects_unusable.sub.htm	Test Description: Objects listed in transfer are transferred, not just cloned, meaning that they are no longer usable on the sending side.	NOTRUN
+webmessaging/Transferred_objects_unusable.sub.htm	Test Description: Objects listed in transfer are transferred, not just cloned, meaning that they are no longer usable on the sending side.	TIMEOUT
+webmessaging/Transferred_objects_unusable.sub.htm	MessageChannel is supported.	PASS
 webmessaging/broadcastchannel/basics.any.js	(harness)	OK
 webmessaging/broadcastchannel/basics.any.js	BroadcastChannel constructor called as normal function	FAIL
 webmessaging/broadcastchannel/blobs.html	(harness)	OK
@@ -67,8 +68,8 @@ webmessaging/broadcastchannel/opaque-origin.html	BroadcastChannel messages from 
 webmessaging/broadcastchannel/ordering.html	(harness)	ERROR
 webmessaging/broadcastchannel/origin.window.js	(harness)	TIMEOUT
 webmessaging/broadcastchannel/origin.window.js	Serialization of BroadcastChannel origin	TIMEOUT
-webmessaging/broadcastchannel/sandbox.html	(harness)	TIMEOUT
-webmessaging/broadcastchannel/sandbox.html	Creating BroadcastChannel in an opaque origin	TIMEOUT
+webmessaging/broadcastchannel/sandbox.html	(harness)	OK
+webmessaging/broadcastchannel/sandbox.html	Creating BroadcastChannel in an opaque origin	FAIL
 webmessaging/broadcastchannel/service-worker.https.html	(harness)	ERROR
 webmessaging/broadcastchannel/workers.html	(harness)	OK
 webmessaging/broadcastchannel/workers.html	BroadcastChannel works in workers	FAIL
@@ -81,15 +82,16 @@ webmessaging/broadcastchannel/workers.html	BroadcastChannel messages from parent
 webmessaging/broadcastchannel/workers.html	BroadcastChannel messages from parent to closed worker should be ignored (BC created after closing)	FAIL
 webmessaging/broadcastchannel/workers.html	BroadcastChannel messages within closed worker should be ignored (BCs created before closing)	FAIL
 webmessaging/broadcastchannel/workers.html	BroadcastChannel messages within closed worker should be ignored (BCs created after closing)	FAIL
-webmessaging/event.data.sub.htm	(harness)	TIMEOUT
+webmessaging/event.data.sub.htm	(harness)	ERROR
 webmessaging/event.data.sub.htm	Test Description: event.data returns the data of the message.	NOTRUN
-webmessaging/event.origin.sub.htm	(harness)	TIMEOUT
+webmessaging/event.origin.sub.htm	(harness)	ERROR
 webmessaging/event.origin.sub.htm	Test Description: event.origin returns the origin of the message.	NOTRUN
 webmessaging/event.ports.sub.htm	(harness)	TIMEOUT
 webmessaging/event.ports.sub.htm	Test Description: event.ports returns the MessagePort array sent with the message.	NOTRUN
-webmessaging/event.source.htm	(harness)	TIMEOUT
-webmessaging/event.source.htm	Test Description: Same-origin: event.source returns the WindowProxy of the source window.	NOTRUN
-webmessaging/event.source.xorigin.sub.htm	(harness)	TIMEOUT
+webmessaging/event.ports.sub.htm	MessageChannel is supported.	PASS
+webmessaging/event.source.htm	(harness)	OK
+webmessaging/event.source.htm	Test Description: Same-origin: event.source returns the WindowProxy of the source window.	PASS
+webmessaging/event.source.xorigin.sub.htm	(harness)	ERROR
 webmessaging/event.source.xorigin.sub.htm	Test Description: Cross-origin: event.source returns the WindowProxy of the source window.	NOTRUN
 webmessaging/global-postMessage.html	(harness)	OK
 webmessaging/global-postMessage.html	Using the global postMessage() to post a message to oneself	PASS
@@ -103,7 +105,7 @@ webmessaging/message-channels/close.any.js	Inflight messages should be delivered
 webmessaging/message-channels/close.any.js	Close in onmessage should not cancel inflight messages.	PASS
 webmessaging/message-channels/close.any.js	close() detaches a MessagePort (but not the one its entangled with)	FAIL
 webmessaging/message-channels/cross-document.html	(harness)	OK
-webmessaging/message-channels/cross-document.html	cross-document channel	FAIL
+webmessaging/message-channels/cross-document.html	cross-document channel	PASS
 webmessaging/message-channels/detach-iframe-during-serialization.window.js	(harness)	ERROR
 webmessaging/message-channels/detached-iframe.window.js	(harness)	ERROR
 webmessaging/message-channels/dictionary-transferrable.any.js	(harness)	OK
@@ -137,45 +139,52 @@ webmessaging/multi-globals/broadcastchannel-current.sub.html	The current page be
 webmessaging/multi-globals/broadcastchannel-incumbent.sub.html	(harness)	OK
 webmessaging/multi-globals/broadcastchannel-incumbent.sub.html	The incumbent page being cross-origin must not prevent the BroadcastChannel message from being seen	FAIL
 webmessaging/multi-globals/messageport-current.html	(harness)	OK
-webmessaging/multi-globals/messageport-current.html	Making the current page become non-active must prevent message transmission	FAIL
+webmessaging/multi-globals/messageport-current.html	Making the current page become non-active must prevent message transmission	PASS
 webmessaging/multi-globals/messageport-incumbent.html	(harness)	OK
-webmessaging/multi-globals/messageport-incumbent.html	Making the incumbent page become non-active must not prevent message transmission	FAIL
-webmessaging/postMessage-to-target-not-fully-active-on-reload.html	(harness)	TIMEOUT
-webmessaging/postMessage-to-target-not-fully-active-on-reload.html	postMessage() to a target whose document is no longer fully active (after a reload) is not delivered	TIMEOUT
+webmessaging/multi-globals/messageport-incumbent.html	Making the incumbent page become non-active must not prevent message transmission	PASS
+webmessaging/postMessage-to-target-not-fully-active-on-reload.html	(harness)	OK
+webmessaging/postMessage-to-target-not-fully-active-on-reload.html	postMessage() to a target whose document is no longer fully active (after a reload) is not delivered	PASS
 webmessaging/postMessage_ArrayBuffer.sub.htm	(harness)	TIMEOUT
 webmessaging/postMessage_ArrayBuffer.sub.htm	Test Description: postMessage with ArrayBuffer object.	NOTRUN
+webmessaging/postMessage_ArrayBuffer.sub.htm	ArrayBuffer is supported.	PASS
 webmessaging/postMessage_CryptoKey_insecure.sub.html	(harness)	OK
 webmessaging/postMessage_CryptoKey_insecure.sub.html	insecure context should not receive an object for secure contexts only	FAIL
 webmessaging/postMessage_Date.sub.htm	(harness)	TIMEOUT
 webmessaging/postMessage_Date.sub.htm	Test Description: Messages can contain JavaScript values (e.g., Dates).	NOTRUN
-webmessaging/postMessage_Document.htm	(harness)	TIMEOUT
-webmessaging/postMessage_Function.htm	(harness)	TIMEOUT
+webmessaging/postMessage_Document.htm	(harness)	OK
+webmessaging/postMessage_Document.htm	Test Description: postMessage with Document object: Throw a DataCloneError if message could not be cloned.	FAIL
+webmessaging/postMessage_Function.htm	(harness)	OK
+webmessaging/postMessage_Function.htm	Test Description: postMessage with Function object: Throw a DataCloneError if message could not be cloned.	FAIL
 webmessaging/postMessage_MessagePorts_sorigin.htm	(harness)	TIMEOUT
 webmessaging/postMessage_MessagePorts_sorigin.htm	Test Description: postMessage to same-origin iframe with MessagePort array containing 100 ports.	NOTRUN
+webmessaging/postMessage_MessagePorts_sorigin.htm	MessageChannel is supported.	PASS
 webmessaging/postMessage_MessagePorts_xorigin.sub.htm	(harness)	TIMEOUT
 webmessaging/postMessage_MessagePorts_xorigin.sub.htm	Test Description: postMessage to cross-origin iframe with MessagePort array containing 100 ports.	NOTRUN
+webmessaging/postMessage_MessagePorts_xorigin.sub.htm	MessageChannel is supported.	PASS
 webmessaging/postMessage_MessagePorts_xsite.sub.window.js	(harness)	TIMEOUT
 webmessaging/postMessage_MessagePorts_xsite.sub.window.js	Test Description: postMessage to cross-site iframe with MessagePort array containing 100 ports.	TIMEOUT
 webmessaging/postMessage_arrays.sub.htm	(harness)	TIMEOUT
 webmessaging/postMessage_arrays.sub.htm	Test Description: Messages can be structured objects, e.g., arrays.	NOTRUN
 webmessaging/postMessage_asterisk_xorigin.sub.htm	(harness)	TIMEOUT
-webmessaging/postMessage_asterisk_xorigin.sub.htm	Test Description: To send the message to the target regardless of origin, set the target origin to '*'.	NOTRUN
+webmessaging/postMessage_asterisk_xorigin.sub.htm	Test Description: To send the message to the target regardless of origin, set the target origin to '*'.	TIMEOUT
 webmessaging/postMessage_cross_domain_image_transfer_2d.sub.htm	(harness)	OK
 webmessaging/postMessage_cross_domain_image_transfer_2d.sub.htm	sending 2D canvas ImageBitmap to http://{{host}}:{{ports[http][0]}}	FAIL
 webmessaging/postMessage_cross_domain_image_transfer_2d.sub.htm	sending 2D canvas ImageBitmap to http://www1.{{host}}:{{ports[http][0]}}	FAIL
 webmessaging/postMessage_cross_domain_image_transfer_2d.sub.htm	sending 2D canvas ImageBitmap to http://{{hosts[alt][]}}:{{ports[http][0]}}	FAIL
-webmessaging/postMessage_crosssite.sub.htm	(harness)	TIMEOUT
-webmessaging/postMessage_crosssite.sub.htm	cross-site windows can send transferred ArrayBuffer	TIMEOUT
-webmessaging/postMessage_dup_transfer_objects.htm	(harness)	TIMEOUT
-webmessaging/postMessage_invalid_targetOrigin.htm	(harness)	TIMEOUT
+webmessaging/postMessage_crosssite.sub.htm	(harness)	OK
+webmessaging/postMessage_crosssite.sub.htm	cross-site windows can send transferred ArrayBuffer	PASS
+webmessaging/postMessage_dup_transfer_objects.htm	(harness)	OK
+webmessaging/postMessage_dup_transfer_objects.htm	Test Description: postMessage with duplicate transfer objects raises DataCloneError exception.	FAIL
+webmessaging/postMessage_invalid_targetOrigin.htm	(harness)	OK
+webmessaging/postMessage_invalid_targetOrigin.htm	Test Description: If the value of the targetOrigin argument is neither a single U+002A ASTERISK character (*), a single U+002F SOLIDUS character (/), nor an absolute URL, then throw a SyntaxError exception and abort the overall set of steps.	FAIL
 webmessaging/postMessage_objects.sub.htm	(harness)	TIMEOUT
 webmessaging/postMessage_objects.sub.htm	Test Description: Messages can be structured objects, e.g., nested objects.	NOTRUN
-webmessaging/postMessage_origin_mismatch.sub.htm	(harness)	TIMEOUT
+webmessaging/postMessage_origin_mismatch.sub.htm	(harness)	ERROR
 webmessaging/postMessage_origin_mismatch.sub.htm	Test Description: Same-origin: If the origin of the target window doesn't match the given origin, the message is discarded.	NOTRUN
-webmessaging/postMessage_origin_mismatch_xorigin.sub.htm	(harness)	TIMEOUT
+webmessaging/postMessage_origin_mismatch_xorigin.sub.htm	(harness)	ERROR
 webmessaging/postMessage_origin_mismatch_xorigin.sub.htm	Test Description: Cross-origin: If the origin of the target window doesn't match the given origin, the message is discarded.	NOTRUN
-webmessaging/postMessage_solidus_sorigin.htm	(harness)	TIMEOUT
-webmessaging/postMessage_solidus_sorigin.htm	Test Description: To restrict the message to same-origin targets only, without needing to explicitly state the origin, set the target origin to '/'.	NOTRUN
+webmessaging/postMessage_solidus_sorigin.htm	(harness)	OK
+webmessaging/postMessage_solidus_sorigin.htm	Test Description: To restrict the message to same-origin targets only, without needing to explicitly state the origin, set the target origin to '/'.	PASS
 webmessaging/postMessage_solidus_xorigin.sub.htm	(harness)	TIMEOUT
 webmessaging/postMessage_solidus_xorigin.sub.htm	Test Description: If the targetOrigin argument is a single literal U+002F SOLIDUS character (/), and the Document of the Window object on which the method was invoked does not have the same origin as the entry script's document, then abort these steps silently.	NOTRUN
 webmessaging/with-options/broken-origin.html	(harness)	OK
@@ -236,18 +245,18 @@ webmessaging/with-ports/014.html	(harness)	OK
 webmessaging/with-ports/014.html	structured clone vs reference	PASS
 webmessaging/with-ports/015.html	(harness)	OK
 webmessaging/with-ports/015.html	different origin	PASS
-webmessaging/with-ports/016.html	(harness)	TIMEOUT
-webmessaging/with-ports/016.html	origin of the script that invoked the method, data:	TIMEOUT
+webmessaging/with-ports/016.html	(harness)	OK
+webmessaging/with-ports/016.html	origin of the script that invoked the method, data:	PASS
 webmessaging/with-ports/017.html	(harness)	OK
-webmessaging/with-ports/017.html	origin of the script that invoked the method, about:blank	FAIL
+webmessaging/with-ports/017.html	origin of the script that invoked the method, about:blank	PASS
 webmessaging/with-ports/018.html	(harness)	OK
-webmessaging/with-ports/018.html	origin of the script that invoked the method, javascript:	FAIL
+webmessaging/with-ports/018.html	origin of the script that invoked the method, javascript:	PASS
 webmessaging/with-ports/019.html	(harness)	OK
-webmessaging/with-ports/019.html	origin of the script that invoked the method, scheme/host/port	FAIL
-webmessaging/with-ports/020.html	(harness)	OK
-webmessaging/with-ports/020.html	cross-origin test	FAIL
-webmessaging/with-ports/021.html	(harness)	OK
-webmessaging/with-ports/021.html	cross-origin test	FAIL
+webmessaging/with-ports/019.html	origin of the script that invoked the method, scheme/host/port	PASS
+webmessaging/with-ports/020.html	(harness)	TIMEOUT
+webmessaging/with-ports/020.html	cross-origin test	NOTRUN
+webmessaging/with-ports/021.html	(harness)	TIMEOUT
+webmessaging/with-ports/021.html	cross-origin test	NOTRUN
 webmessaging/with-ports/023.html	(harness)	OK
 webmessaging/with-ports/023.html	null ports	PASS
 webmessaging/with-ports/024.html	(harness)	OK
@@ -301,18 +310,18 @@ webmessaging/without-ports/014.html	(harness)	OK
 webmessaging/without-ports/014.html	structured clone vs reference	PASS
 webmessaging/without-ports/015.html	(harness)	OK
 webmessaging/without-ports/015.html	different origin	PASS
-webmessaging/without-ports/016.html	(harness)	TIMEOUT
-webmessaging/without-ports/016.html	origin of the script that invoked the method, data:	TIMEOUT
+webmessaging/without-ports/016.html	(harness)	OK
+webmessaging/without-ports/016.html	origin of the script that invoked the method, data:	PASS
 webmessaging/without-ports/017.html	(harness)	OK
-webmessaging/without-ports/017.html	origin of the script that invoked the method, about:blank	FAIL
+webmessaging/without-ports/017.html	origin of the script that invoked the method, about:blank	PASS
 webmessaging/without-ports/018.html	(harness)	OK
-webmessaging/without-ports/018.html	origin of the script that invoked the method, javascript:	FAIL
+webmessaging/without-ports/018.html	origin of the script that invoked the method, javascript:	PASS
 webmessaging/without-ports/019.html	(harness)	OK
-webmessaging/without-ports/019.html	origin of the script that invoked the method, scheme/host/port	FAIL
-webmessaging/without-ports/020.html	(harness)	OK
-webmessaging/without-ports/020.html	cross-origin test	FAIL
-webmessaging/without-ports/021.html	(harness)	OK
-webmessaging/without-ports/021.html	cross-origin test	FAIL
+webmessaging/without-ports/019.html	origin of the script that invoked the method, scheme/host/port	PASS
+webmessaging/without-ports/020.html	(harness)	TIMEOUT
+webmessaging/without-ports/020.html	cross-origin test	NOTRUN
+webmessaging/without-ports/021.html	(harness)	TIMEOUT
+webmessaging/without-ports/021.html	cross-origin test	NOTRUN
 webmessaging/without-ports/023.html	(harness)	OK
 webmessaging/without-ports/023.html	Object cloning: own properties only, don't follow prototype	PASS
 webmessaging/without-ports/024.html	(harness)	OK

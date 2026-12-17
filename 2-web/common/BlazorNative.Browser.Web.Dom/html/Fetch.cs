@@ -308,7 +308,7 @@ internal static class DataUrls
 public static partial class WindowOrWorkerGlobalScopeImpl
 {
     /// <summary>The global's origin, serialized (HTML §8.1.3.3): its document's, or a worker's script's.</summary>
-    public static string get_origin(DomRealm dom, JsObject self) => BlazorNative.Browser.Web.Url.WebUrl.Parse(Navigation.UrlOf(dom).AbsoluteUri)?.Origin ?? "null";
+    public static string get_origin(DomRealm dom, JsObject self) => dom.Host?.Origin ?? BlazorNative.Browser.Web.Url.WebUrl.Parse(Navigation.UrlOf(dom).AbsoluteUri)?.Origin ?? "null";
 
     /// <summary>A secure context (Secure Contexts §3.1, the URL's part only): https, wss, file, or a loopback host.</summary>
     public static bool get_isSecureContext(DomRealm dom, JsObject self)

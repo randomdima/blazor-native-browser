@@ -58,7 +58,8 @@ public sealed class PageScripting : IDomHost, IDisposable
         _navigable = new PendingNavigable(navigable);
         _parser = parser;
         _environment = environment;
-        Loop = new EventLoop(environment.Time);
+        Frames = new FrameContexts(this, environment.Frame);
+        Loop = new EventLoop(environment.Time, environment.Frame?.Parent.Loop);
         Realm = new Realm();
         ScriptCompiler.Install(Realm);
         _window = new WindowGlobal(Realm, Loop, url, this, environment.Console, environment.UserAgent);
@@ -86,6 +87,23 @@ public sealed class PageScripting : IDomHost, IDisposable
     public Realm Realm { get; private set; }
 
     public EventLoop Loop { get; }
+
+    /// <summary>The page's frames' navigables, and its own when it is a frame's document.</summary>
+    internal FrameContexts Frames { get; }
+
+    internal ScriptEnvironment Environment => _environment;
+
+    /// <summary>The page whose frame holds this document; null for a top-level page.</summary>
+    public PageScripting ParentPage => Frames.Own?.Parent;
+
+    /// <summary>The <c>iframe</c> that holds this document in its parent page; null for a top-level page.</summary>
+    public Element FrameElement => Frames.Own?.Element;
+
+    /// <summary>The engine's view of the document once shown; null before, and for a page never drawn.</summary>
+    public BlazorNative.DocumentView View => _view;
+
+    /// <summary>Whether the document is unloaded (navigated away from, its frame removed, its tab closed).</summary>
+    public bool IsUnloaded => _unloaded;
 
     /// <summary>The scripts run so far, in order, with their costs.</summary>
     public IReadOnlyList<ScriptRun> Runs => _runs;
@@ -161,6 +179,7 @@ public sealed class PageScripting : IDomHost, IDisposable
         }
         _deferred.Clear();
         UpgradeParsed();
+        Frames.Sync();
         HTMLImageElementImpl.DocumentParsed(_window.Dom, Document);
         LinkLoads.DocumentParsed(_window.Dom, Document);
         Loop.Queue(() => _window.Fire("DOMContentLoaded", atDocument: true, bubbles: true));
@@ -180,6 +199,7 @@ public sealed class PageScripting : IDomHost, IDisposable
         Document.EventHost = new UiEvents(_window.Dom) { RunScript = RunAsScript };
         // The entries script made while the page loaded, given to the session history once the page has its own entry.
         Loop.Queue(_navigable.Flush);
+        Frames.PageShown();
         QueueLoadIfDone();
     }
 
@@ -211,6 +231,7 @@ public sealed class PageScripting : IDomHost, IDisposable
             SetReadyState("complete");
             _window.Fire("load", atDocument: false);
             PageEvents.PageTransition(_window.Dom, "pageshow");
+            Frames.Own?.Loaded(this);
         });
     }
 
@@ -361,7 +382,8 @@ public sealed class PageScripting : IDomHost, IDisposable
             if (e.Tag == KnownAtoms.Base && ScriptElements.Attribute(e, "href") is { } href && Uri.TryCreate(Url, href, out Uri baseUrl))
                 return baseUrl;
         }
-        return Url;
+        // An about:blank or about:srcdoc frame document's fallback base URL is its parent's (HTML §2.4.1).
+        return Url.Scheme == "about" && ParentPage is { } parent ? parent.BaseUrl() : Url;
     }
 
     private string Source(PendingScript script)
@@ -382,6 +404,7 @@ public sealed class PageScripting : IDomHost, IDisposable
         if (source == null || Loop.IsDisposed || script.Document != Document)
             return;
         UpgradeParsed();
+        Frames.Sync();
         double compileMs = 0, runMs = 0;
         bool failed = true;
         Realm previous = Realm.CurrentOrNull;
@@ -468,6 +491,11 @@ public sealed class PageScripting : IDomHost, IDisposable
     object IDomHost.StoragePartition => _environment.StoragePartition;
 
     void IDomHost.Warn(string message) => _environment.Console(ConsoleLevel.Warn, message);
+
+    IFrames IDomHost.Frames => Frames;
+
+    /// <summary>An <c>about:blank</c> or <c>about:srcdoc</c> frame document's origin is its parent page's (HTML §7.1.4, simplified: the creator is the parent).</summary>
+    string IDomHost.Origin => Url.Scheme == "about" && Frames.Own?.Parent.Dom is { } parent ? MessagePortImpl.OriginOf(parent) : null;
 
     IWorkerAgent IDomHost.StartWorker(WorkerStart start) => _unloaded ? null : (_workers ??= new WorkerAgents(_environment)).Start(start);
 
@@ -575,6 +603,7 @@ public sealed class PageScripting : IDomHost, IDisposable
     public void Dispose()
     {
         _unloaded = true;
+        Frames.Dispose();
         _parser.ScriptReached = null;
         if (Document.EventHost is UiEvents)
             Document.EventHost = null;

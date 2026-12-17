@@ -3,8 +3,8 @@
 fetch/api/abort/cache.https.any.js	(harness)	OK
 fetch/api/abort/cache.https.any.js	Signals are not stored in the cache API	FAIL
 fetch/api/abort/cache.https.any.js	Signals are not stored in the cache API, even if they're already aborted	FAIL
-fetch/api/abort/destroyed-context.html	(harness)	TIMEOUT
-fetch/api/abort/destroyed-context.html	aborting a fetch in a destroyed context should not crash	TIMEOUT
+fetch/api/abort/destroyed-context.html	(harness)	OK
+fetch/api/abort/destroyed-context.html	aborting a fetch in a destroyed context should not crash	PASS
 fetch/api/abort/general.any.js	(harness)	OK
 fetch/api/abort/general.any.js	Aborting rejects with AbortError	PASS
 fetch/api/abort/general.any.js	Aborting rejects with abort reason	PASS
@@ -67,9 +67,9 @@ fetch/api/abort/general.any.js	Stream will not error if body is empty. It's clos
 fetch/api/abort/general.any.js	Readable stream synchronously cancels with AbortError if aborted before reading	FAIL
 fetch/api/abort/general.any.js	Signal state is cloned	PASS
 fetch/api/abort/general.any.js	Clone aborts with original controller	FAIL
-fetch/api/abort/keepalive.html	(harness)	OK
+fetch/api/abort/keepalive.html	(harness)	TIMEOUT
 fetch/api/abort/keepalive.html	aborting a keepalive fetch should work	FAIL
-fetch/api/abort/keepalive.html	aborting a detached keepalive fetch should not do anything	FAIL
+fetch/api/abort/keepalive.html	aborting a detached keepalive fetch should not do anything	TIMEOUT
 fetch/api/abort/request.any.js	(harness)	OK
 fetch/api/abort/request.any.js	Calling arrayBuffer() on an aborted request	PASS
 fetch/api/abort/request.any.js	Aborting a request after calling arrayBuffer()	PASS
@@ -585,9 +585,9 @@ fetch/api/request/destination/fetch-destination.https.html	(harness)	ERROR
 fetch/api/request/forbidden-method.any.js	(harness)	OK
 fetch/api/request/forbidden-method.any.js	Request() with a forbidden method CONNECT must throw.	PASS
 fetch/api/request/multi-globals/construct-in-detached-frame.window.js	(harness)	OK
-fetch/api/request/multi-globals/construct-in-detached-frame.window.js	creating a request from another request in a detached realm should work	FAIL
+fetch/api/request/multi-globals/construct-in-detached-frame.window.js	creating a request from another request in a detached realm should work	PASS
 fetch/api/request/multi-globals/url-parsing.html	(harness)	OK
-fetch/api/request/multi-globals/url-parsing.html	should parse the URL relative to the current settings object	FAIL
+fetch/api/request/multi-globals/url-parsing.html	should parse the URL relative to the current settings object	PASS
 fetch/api/request/request-bad-port.any.js	(harness)	OK
 fetch/api/request/request-bad-port.any.js	Request on a port that is not bad should succeed through the proxy.	FAIL
 fetch/api/request/request-bad-port.any.js	Request on bad port 0 should throw TypeError.	PASS
@@ -939,9 +939,9 @@ fetch/api/response/json.any.js	(harness)	OK
 fetch/api/response/json.any.js	Ensure the correct JSON parser is used	PASS
 fetch/api/response/json.any.js	Ensure UTF-16 results in an error	PASS
 fetch/api/response/multi-globals/url-parsing.html	(harness)	OK
-fetch/api/response/multi-globals/url-parsing.html	should parse the redirect Location URL relative to the current settings object	FAIL
-fetch/api/response/response-arraybuffer-realm.window.js	(harness)	TIMEOUT
-fetch/api/response/response-arraybuffer-realm.window.js	realm of the ArrayBuffer from Response arrayBuffer()	TIMEOUT
+fetch/api/response/multi-globals/url-parsing.html	should parse the redirect Location URL relative to the current settings object	PASS
+fetch/api/response/response-arraybuffer-realm.window.js	(harness)	OK
+fetch/api/response/response-arraybuffer-realm.window.js	realm of the ArrayBuffer from Response arrayBuffer()	FAIL
 fetch/api/response/response-blob-realm.any.js	(harness)	TIMEOUT
 fetch/api/response/response-body-read-task-handling.html	(harness)	OK
 fetch/api/response/response-body-read-task-handling.html	reading from a body stream should occur in a microtask scope	PASS

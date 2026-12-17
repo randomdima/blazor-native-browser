@@ -15,8 +15,8 @@ workers/SharedWorker-creator-gone-storage.https.window.js	(harness)	OK
 workers/SharedWorker-creator-gone-storage.https.window.js	StorageManager works in a shared worker kept alive by another document after its creator is gone	FAIL
 workers/SharedWorker-creator-gone-storage.https.window.js	IndexedDB works in a shared worker kept alive by another document after its creator is gone	FAIL
 workers/SharedWorker-creator-gone-storage.https.window.js	Cache Storage works in a shared worker kept alive by another document after its creator is gone	FAIL
-workers/SharedWorker-detach-frame-in-error-event.html	(harness)	OK
-workers/SharedWorker-detach-frame-in-error-event.html	Test frame detach in shared worker's error handler	FAIL
+workers/SharedWorker-detach-frame-in-error-event.html	(harness)	TIMEOUT
+workers/SharedWorker-detach-frame-in-error-event.html	Test frame detach in shared worker's error handler	TIMEOUT
 workers/SharedWorker-exception-propagation.html	(harness)	OK
 workers/SharedWorker-exception-propagation.html	Uncaught error in shared worker should not propagate to window	FAIL
 workers/SharedWorker-exception.html	(harness)	OK
@@ -313,18 +313,18 @@ workers/dedicated-worker-from-blob-url.window.js	Creating a dedicated worker fro
 workers/dedicated-worker-from-blob-url.window.js	Creating a dedicated worker from a blob URL works immediately before revoking.	FAIL
 workers/dedicated-worker-from-blob-url.window.js	Blob URLs should not resolve relative to document base URL.	FAIL
 workers/dedicated-worker-in-data-url-context.window.js	(harness)	ERROR
-workers/dedicated-worker-in-shared-worker-inflight.https.window.js	(harness)	TIMEOUT
+workers/dedicated-worker-in-shared-worker-inflight.https.window.js	(harness)	OK
 workers/dedicated-worker-in-shared-worker-inflight.https.window.js	In-flight child script fetch cancelled by child.terminate() does not execute	FAIL
 workers/dedicated-worker-in-shared-worker-inflight.https.window.js	Synchronously terminating child right after new Worker() prevents execution	FAIL
 workers/dedicated-worker-in-shared-worker-inflight.https.window.js	In-flight child script fetch cancelled by SharedWorker self.close() does not execute	FAIL
 workers/dedicated-worker-in-shared-worker-inflight.https.window.js	In-flight child script fetch cancelled when sole client disconnects	FAIL
-workers/dedicated-worker-in-shared-worker-inflight.https.window.js	In-flight child script fetch completes for surviving client after creator client disconnects	TIMEOUT
-workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	(harness)	TIMEOUT
-workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	3-level tree teardown (shared-worker-close) terminates child and grandchild and releases locks	TIMEOUT
-workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	3-level tree teardown (child-terminate) terminates child and grandchild and releases locks	NOTRUN
-workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	3-level tree teardown (last-client-disconnect) terminates child and grandchild and releases locks	NOTRUN
-workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	Child dedicated worker calling self.close() terminates grandchild and releases locks without terminating SharedWorker	NOTRUN
-workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	Busy-looping child dedicated worker is forcibly terminated on child-terminate	NOTRUN
+workers/dedicated-worker-in-shared-worker-inflight.https.window.js	In-flight child script fetch completes for surviving client after creator client disconnects	FAIL
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	(harness)	OK
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	3-level tree teardown (shared-worker-close) terminates child and grandchild and releases locks	FAIL
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	3-level tree teardown (child-terminate) terminates child and grandchild and releases locks	FAIL
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	3-level tree teardown (last-client-disconnect) terminates child and grandchild and releases locks	FAIL
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	Child dedicated worker calling self.close() terminates grandchild and releases locks without terminating SharedWorker	FAIL
+workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	Busy-looping child dedicated worker is forcibly terminated on child-terminate	FAIL
 workers/dedicated-worker-in-shared-worker.window.js	(harness)	ERROR
 workers/dedicated-worker-parse-error-failure.html	(harness)	OK
 workers/dedicated-worker-parse-error-failure.html	Classic worker construction for script with syntax error should dispatch an event named error.	FAIL
@@ -509,7 +509,7 @@ workers/interfaces/WorkerUtils/navigator/007.html	(harness)	OK
 workers/interfaces/WorkerUtils/navigator/007.html	readonlyness of members of Navigator	FAIL
 workers/interfaces/WorkerUtils/navigator/language.html	(harness)	OK
 workers/interfaces/WorkerUtils/navigator/language.html	navigator.language	PASS
-workers/modules/dedicated-worker-blob-url-sandboxed-iframe.html	(harness)	ERROR
+workers/modules/dedicated-worker-blob-url-sandboxed-iframe.html	(harness)	TIMEOUT
 workers/modules/dedicated-worker-blob-url.window.js	(harness)	OK
 workers/modules/dedicated-worker-blob-url.window.js	Creating a module worker from a blob URL works.	FAIL
 workers/modules/dedicated-worker-blob-url.window.js	Creating a module worker from a blob URL works immediately before revoking.	FAIL
@@ -815,10 +815,10 @@ workers/semantics/multiple-workers/008.html	(harness)	OK
 workers/semantics/multiple-workers/008.html	messagechannel in shared worker	FAIL
 workers/semantics/multiple-workers/exposure.any.js	(harness)	OK
 workers/semantics/multiple-workers/exposure.any.js	Worker exposure	PASS
-workers/semantics/navigation/001.html	(harness)	TIMEOUT
-workers/semantics/navigation/001.html	navigating	NOTRUN
-workers/semantics/navigation/002.html	(harness)	TIMEOUT
-workers/semantics/navigation/002.html	navigating 2	TIMEOUT
+workers/semantics/navigation/001.html	(harness)	OK
+workers/semantics/navigation/001.html	navigating	FAIL
+workers/semantics/navigation/002.html	(harness)	OK
+workers/semantics/navigation/002.html	navigating 2	PASS
 workers/semantics/reporting-errors/001.html	(harness)	OK
 workers/semantics/reporting-errors/001.html	shared worker, not handled	FAIL
 workers/semantics/reporting-errors/002.html	(harness)	OK
@@ -836,18 +836,18 @@ workers/semantics/run-a-worker/003.html	worker	PASS
 workers/semantics/run-a-worker/003.html	shared	FAIL
 workers/semantics/structured-clone/dedicated.html	(harness)	ERROR
 workers/semantics/structured-clone/shared.html	(harness)	ERROR
-workers/semantics/xhr/001.html	(harness)	TIMEOUT
-workers/semantics/xhr/001.html	async XMLHttpRequest in dedicated worker	NOTRUN
-workers/semantics/xhr/002.html	(harness)	TIMEOUT
-workers/semantics/xhr/002.html	sync XMLHttpRequest in dedicated worker	NOTRUN
-workers/semantics/xhr/003.html	(harness)	TIMEOUT
-workers/semantics/xhr/003.html	async XMLHttpRequest in shared worker	NOTRUN
-workers/semantics/xhr/004.html	(harness)	TIMEOUT
-workers/semantics/xhr/004.html	sync XMLHttpRequest in shared worker	NOTRUN
-workers/semantics/xhr/005.html	(harness)	TIMEOUT
-workers/semantics/xhr/005.html	base url, dedicated worker	NOTRUN
-workers/semantics/xhr/006.html	(harness)	TIMEOUT
-workers/semantics/xhr/006.html	base url, shared worker	NOTRUN
+workers/semantics/xhr/001.html	(harness)	OK
+workers/semantics/xhr/001.html	async XMLHttpRequest in dedicated worker	PASS
+workers/semantics/xhr/002.html	(harness)	OK
+workers/semantics/xhr/002.html	sync XMLHttpRequest in dedicated worker	PASS
+workers/semantics/xhr/003.html	(harness)	OK
+workers/semantics/xhr/003.html	async XMLHttpRequest in shared worker	FAIL
+workers/semantics/xhr/004.html	(harness)	OK
+workers/semantics/xhr/004.html	sync XMLHttpRequest in shared worker	FAIL
+workers/semantics/xhr/005.html	(harness)	OK
+workers/semantics/xhr/005.html	base url, dedicated worker	PASS
+workers/semantics/xhr/006.html	(harness)	OK
+workers/semantics/xhr/006.html	base url, shared worker	FAIL
 workers/shared-worker-from-blob-url.window.js	(harness)	OK
 workers/shared-worker-from-blob-url.window.js	Creating a shared worker from a blob URL works.	FAIL
 workers/shared-worker-from-blob-url.window.js	Creating a shared worker from a blob URL works immediately before revoking.	FAIL

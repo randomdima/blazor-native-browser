@@ -1,19 +1,19 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
 # wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
-html/semantics/forms/attributes-common-to-form-controls/dirname-ltr.html	(harness)	TIMEOUT
-html/semantics/forms/attributes-common-to-form-controls/dirname-ltr.html	submit input element directionality	NOTRUN
-html/semantics/forms/attributes-common-to-form-controls/dirname-ltr.html	submit textarea element directionality	NOTRUN
-html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	(harness)	TIMEOUT
+html/semantics/forms/attributes-common-to-form-controls/dirname-ltr.html	(harness)	OK
+html/semantics/forms/attributes-common-to-form-controls/dirname-ltr.html	submit input element directionality	PASS
+html/semantics/forms/attributes-common-to-form-controls/dirname-ltr.html	submit textarea element directionality	PASS
+html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	(harness)	OK
 html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	Submit input element directionality to FormData, if dirname applies.	PASS
 html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	Submit textarea element directionality to FormData.	PASS
-html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	Submit input element directionality, if dirname applies.	NOTRUN
-html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	Submit textarea element directionality.	NOTRUN
-html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-auto.html	(harness)	TIMEOUT
-html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-auto.html	submit input element directionality	NOTRUN
-html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-auto.html	submit textarea element directionality	NOTRUN
-html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-inherited.html	(harness)	TIMEOUT
-html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-inherited.html	submit input element directionality	NOTRUN
-html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-inherited.html	submit textarea element directionality	NOTRUN
+html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	Submit input element directionality, if dirname applies.	PASS
+html/semantics/forms/attributes-common-to-form-controls/dirname-only-if-applies.html	Submit textarea element directionality.	PASS
+html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-auto.html	(harness)	OK
+html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-auto.html	submit input element directionality	FAIL
+html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-auto.html	submit textarea element directionality	FAIL
+html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-inherited.html	(harness)	OK
+html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-inherited.html	submit input element directionality	FAIL
+html/semantics/forms/attributes-common-to-form-controls/dirname-rtl-inherited.html	submit textarea element directionality	FAIL
 html/semantics/forms/attributes-common-to-form-controls/disabled-elements-01.html	(harness)	OK
 html/semantics/forms/attributes-common-to-form-controls/disabled-elements-01.html	Test [button]: default behaviour is NOT disabled	PASS
 html/semantics/forms/attributes-common-to-form-controls/disabled-elements-01.html	Test [button]: verify disabled acts as boolean attribute	PASS
@@ -1165,68 +1165,68 @@ html/semantics/forms/form-submission-0/SubmitEvent.window.js	Successful SubmitEv
 html/semantics/forms/form-submission-0/SubmitEvent.window.js	SubmitEvent.submitter remains set after dispatch in a shadow tree	TIMEOUT
 html/semantics/forms/form-submission-0/action-encoding.html	(harness)	OK
 html/semantics/forms/form-submission-0/action-encoding.html	Encoding of form action URL	FAIL
-html/semantics/forms/form-submission-0/constructing-form-data-set.html	(harness)	TIMEOUT
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	(harness)	OK
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	FormData constructor always produces UTF-8 _charset_ value.	PASS
-html/semantics/forms/form-submission-0/constructing-form-data-set.html	_charset_ control sets the expected encoding name.	TIMEOUT
-html/semantics/forms/form-submission-0/constructing-form-data-set.html	The button cannot be setted if it is not a submitter.	TIMEOUT
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	_charset_ control sets the expected encoding name.	FAIL
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	The button cannot be setted if it is not a submitter.	FAIL
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	"formdata" event bubbles, and is not cancelable.	FAIL
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	"formdata" event bubbles in an orphan tree.	FAIL
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	Files in a application/x-www-form-urlencoded form show up as File objects in the "formData" IDL attribute	FAIL
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	Files in a multipart/form-data form show up as File objects in the "formData" IDL attribute	FAIL
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	Files in a text/plain form show up as File objects in the "formData" IDL attribute	FAIL
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	"formData" IDL attribute should have entries for form-associated elements in the first event handler, and the second handler can read entries set by the first handler.	FAIL
-html/semantics/forms/form-submission-0/constructing-form-data-set.html	Entries added to "formData" IDL attribute should be submitted.	TIMEOUT
+html/semantics/forms/form-submission-0/constructing-form-data-set.html	Entries added to "formData" IDL attribute should be submitted.	FAIL
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	Entries added to the "formdata" IDL attribute shouldn't be newline normalized in the resulting FormData	FAIL
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	The constructed FormData object should not contain an entry for the submit button that was used to submit the form.	PASS
 html/semantics/forms/form-submission-0/constructing-form-data-set.html	The constructed FormData object should not contain an entry for the image submit button that was used to submit the form.	PASS
-html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	(harness)	TIMEOUT
+html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	(harness)	OK
 html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> is still added to the form's entry list	PASS
-html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the urlencoded serialization	TIMEOUT
-html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the multipart/form-data serialization	TIMEOUT
-html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the text/plain serialization	TIMEOUT
+html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the urlencoded serialization	FAIL
+html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the multipart/form-data serialization	FAIL
+html/semantics/forms/form-submission-0/form-data-set-empty-file.window.js	Empty <input type=file> shows up in the text/plain serialization	FAIL
 html/semantics/forms/form-submission-0/form-data-set-usv.html	(harness)	OK
 html/semantics/forms/form-submission-0/form-data-set-usv.html	Strings from form controls should be converted to Unicode scalar values in form submission	FAIL
 html/semantics/forms/form-submission-0/form-data-set-usv.html	Strings from form controls should be converted to Unicode scalar values in FormData	FAIL
-html/semantics/forms/form-submission-0/form-double-submit-2.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-2.html	preventDefault should allow onclick submit() to succeed	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-3.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-3.html	<button> should have the same double-submit protection as <input type=submit>	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-default-action.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-default-action.html	default submit action should supersede input onclick submit()	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-default-action.html	default submit action should supersede button onclick submit()	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-default-action.html	default submit action should supersede form onclick submit()	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-default-action.html	default submit action should supersede form onsubmit submit()	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-default-action.html	default submit action should supersede form onclick/onsubmit submit()	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from text to submit	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from search to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from tel to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from url to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from email to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from password to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from date to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from month to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from week to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from time to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from datetime-local to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from number to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from range to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from color to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from checkbox to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from radio to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from file to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from image to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from reset to submit	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from button to submit	NOTRUN
+html/semantics/forms/form-submission-0/form-double-submit-2.html	(harness)	OK
+html/semantics/forms/form-submission-0/form-double-submit-2.html	preventDefault should allow onclick submit() to succeed	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-3.html	(harness)	OK
+html/semantics/forms/form-submission-0/form-double-submit-3.html	<button> should have the same double-submit protection as <input type=submit>	PASS
+html/semantics/forms/form-submission-0/form-double-submit-default-action.html	(harness)	OK
+html/semantics/forms/form-submission-0/form-double-submit-default-action.html	default submit action should supersede input onclick submit()	PASS
+html/semantics/forms/form-submission-0/form-double-submit-default-action.html	default submit action should supersede button onclick submit()	PASS
+html/semantics/forms/form-submission-0/form-double-submit-default-action.html	default submit action should supersede form onclick submit()	PASS
+html/semantics/forms/form-submission-0/form-double-submit-default-action.html	default submit action should supersede form onsubmit submit()	PASS
+html/semantics/forms/form-submission-0/form-double-submit-default-action.html	default submit action should supersede form onclick/onsubmit submit()	PASS
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	(harness)	OK
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from text to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from search to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from tel to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from url to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from email to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from password to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from date to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from month to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from week to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from time to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from datetime-local to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from number to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from range to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from color to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from checkbox to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from radio to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from file to submit	FAIL
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from image to submit	PASS
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from reset to submit	PASS
+html/semantics/forms/form-submission-0/form-double-submit-input-type-change.html	default submit action should supersede input onclick submit() and change the input type from button to submit	PASS
 html/semantics/forms/form-submission-0/form-double-submit-multiple-targets.html	(harness)	ERROR
-html/semantics/forms/form-submission-0/form-double-submit-preventdefault-click.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-preventdefault-click.html	PreventDefaulting input onclick should allow submit() to succeed	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-preventdefault-click.html	PreventDefaulting button onclick should allow submit() to succeed	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-preventdefault-click.html	PreventDefaulting form onclick should allow submit() to succeed	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-preventdefault.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-preventdefault.html	PreventDefaulting form onsubmit should allow submit() to succeed	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-preventdefault.html	PreventDefaulting form onsubmit should allow submit() to succeed and the second submit() which is invalid should not supersede first one	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	(harness)	TIMEOUT
+html/semantics/forms/form-submission-0/form-double-submit-preventdefault-click.html	(harness)	OK
+html/semantics/forms/form-submission-0/form-double-submit-preventdefault-click.html	PreventDefaulting input onclick should allow submit() to succeed	PASS
+html/semantics/forms/form-submission-0/form-double-submit-preventdefault-click.html	PreventDefaulting button onclick should allow submit() to succeed	PASS
+html/semantics/forms/form-submission-0/form-double-submit-preventdefault-click.html	PreventDefaulting form onclick should allow submit() to succeed	PASS
+html/semantics/forms/form-submission-0/form-double-submit-preventdefault.html	(harness)	OK
+html/semantics/forms/form-submission-0/form-double-submit-preventdefault.html	PreventDefaulting form onsubmit should allow submit() to succeed	PASS
+html/semantics/forms/form-submission-0/form-double-submit-preventdefault.html	PreventDefaulting form onsubmit should allow submit() to succeed and the second submit() which is invalid should not supersede first one	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	(harness)	OK
 html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest with submitterType: input, preventDefaultRequestSubmit: true, preventDefaultSubmitButton: false, passSubmitter: true	FAIL
 html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest with submitterType: input, preventDefaultRequestSubmit: true, preventDefaultSubmitButton: false, passSubmitter: false	FAIL
 html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest with submitterType: input, preventDefaultRequestSubmit: false, preventDefaultSubmitButton: true, passSubmitter: true	FAIL
@@ -1239,58 +1239,58 @@ html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	tes
 html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest with submitterType: button, preventDefaultRequestSubmit: false, preventDefaultSubmitButton: true, passSubmitter: false	FAIL
 html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest with submitterType: button, preventDefaultRequestSubmit: false, preventDefaultSubmitButton: false, passSubmitter: true	FAIL
 html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest with submitterType: button, preventDefaultRequestSubmit: false, preventDefaultSubmitButton: false, passSubmitter: false	FAIL
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: true, preventDefault: true, passSubmitter: true	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: true, preventDefault: true, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: true, preventDefault: false, passSubmitter: true	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: true, preventDefault: false, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: false, preventDefault: false, passSubmitter: true	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: false, preventDefault: false, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: true, preventDefault: true, passSubmitter: true	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: true, preventDefault: true, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: true, preventDefault: false, passSubmitter: true	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: true, preventDefault: false, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: false, preventDefault: false, passSubmitter: true	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: false, preventDefault: false, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: true, preventDefault: true, passSubmitter: true	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: true, preventDefault: true, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: true, preventDefault: false, passSubmitter: true	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: true, preventDefault: false, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: false, preventDefault: false, passSubmitter: true	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: false, preventDefault: false, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: true, preventDefault: true, passSubmitter: true	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: true, preventDefault: true, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: true, preventDefault: false, passSubmitter: true	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: true, preventDefault: false, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: false, preventDefault: false, passSubmitter: true	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: false, preventDefault: false, passSubmitter: false	NOTRUN
-html/semantics/forms/form-submission-0/form-double-submit-to-different-origin-frame.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit-to-different-origin-frame.html	default submit action should supersede onclick submit() for cross-origin iframes	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/form-double-submit.html	default submit action should supersede onclick submit()	TIMEOUT
-html/semantics/forms/form-submission-0/form-submission-algorithm.html	(harness)	TIMEOUT
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: true, preventDefault: true, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: true, preventDefault: true, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: true, preventDefault: false, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: true, preventDefault: false, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: false, preventDefault: false, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: true, callSubmit: false, preventDefault: false, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: true, preventDefault: true, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: true, preventDefault: true, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: true, preventDefault: false, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: true, preventDefault: false, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: false, preventDefault: false, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: input, callRequestSubmit: false, callSubmit: false, preventDefault: false, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: true, preventDefault: true, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: true, preventDefault: true, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: true, preventDefault: false, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: true, preventDefault: false, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: false, preventDefault: false, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: true, callSubmit: false, preventDefault: false, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: true, preventDefault: true, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: true, preventDefault: true, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: true, preventDefault: false, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: true, preventDefault: false, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: false, preventDefault: false, passSubmitter: true	PASS
+html/semantics/forms/form-submission-0/form-double-submit-requestsubmit.html	test runTest2 with submitterType: button, callRequestSubmit: false, callSubmit: false, preventDefault: false, passSubmitter: false	PASS
+html/semantics/forms/form-submission-0/form-double-submit-to-different-origin-frame.html	(harness)	OK
+html/semantics/forms/form-submission-0/form-double-submit-to-different-origin-frame.html	default submit action should supersede onclick submit() for cross-origin iframes	FAIL
+html/semantics/forms/form-submission-0/form-double-submit.html	(harness)	OK
+html/semantics/forms/form-submission-0/form-double-submit.html	default submit action should supersede onclick submit()	PASS
+html/semantics/forms/form-submission-0/form-submission-algorithm.html	(harness)	OK
 html/semantics/forms/form-submission-0/form-submission-algorithm.html	If constructing entry list flag of form is true, then return	FAIL
 html/semantics/forms/form-submission-0/form-submission-algorithm.html	If firing submission events flag of form is true, then return	PASS
 html/semantics/forms/form-submission-0/form-submission-algorithm.html	If form's firing submission events is true, then return; 'invalid' event	PASS
-html/semantics/forms/form-submission-0/form-submission-algorithm.html	If form's firing submission events is true, then return; 'submit' event	TIMEOUT
-html/semantics/forms/form-submission-0/form-submission-algorithm.html	firing an event named submit; clicking a submit button	NOTRUN
-html/semantics/forms/form-submission-0/form-submission-algorithm.html	firing an event named submit; clicking an image button	NOTRUN
-html/semantics/forms/form-submission-0/form-submission-algorithm.html	firing an event named submit; form.requestSubmit()	NOTRUN
-html/semantics/forms/form-submission-0/form-submission-algorithm.html	firing an event named submit; form.requestSubmit(null)	NOTRUN
-html/semantics/forms/form-submission-0/form-submission-algorithm.html	firing an event named submit; form.requestSubmit(submitter)	NOTRUN
-html/semantics/forms/form-submission-0/form-submission-algorithm.html	Cannot navigate (after constructing the entry list)	NOTRUN
-html/semantics/forms/form-submission-0/form-submission-algorithm.html	Cannot navigate when formdata event listener detaches the submitting iframe	NOTRUN
-html/semantics/forms/form-submission-0/form-submission-algorithm.html	Submission URL should always have a non-null query part	NOTRUN
-html/semantics/forms/form-submission-0/form-submit-action.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/form-submit-action.html	button - formaction specified, expecting to navigate to formaction	TIMEOUT
-html/semantics/forms/form-submission-0/form-submit-action.html	button - no formaction, expect to navigate to document URL (base URL in this case)	TIMEOUT
-html/semantics/forms/form-submission-0/form-submit-action.html	button - fallback to form action	TIMEOUT
-html/semantics/forms/form-submission-0/form-submit-action.html	button - missing form action	TIMEOUT
-html/semantics/forms/form-submission-0/form-submit-action.html	button - form owner is different from parent form	TIMEOUT
-html/semantics/forms/form-submission-0/form-submit-action.html	input - formaction specified, expecting to navigate to formaction	TIMEOUT
-html/semantics/forms/form-submission-0/form-submit-action.html	input - no formaction, expect to navigate to document URL (base URL in this case)	TIMEOUT
-html/semantics/forms/form-submission-0/form-submit-action.html	input - fallback to form action	TIMEOUT
-html/semantics/forms/form-submission-0/form-submit-action.html	input - missing form action	TIMEOUT
-html/semantics/forms/form-submission-0/form-submit-action.html	input - form owner is different from parent form	TIMEOUT
+html/semantics/forms/form-submission-0/form-submission-algorithm.html	If form's firing submission events is true, then return; 'submit' event	PASS
+html/semantics/forms/form-submission-0/form-submission-algorithm.html	firing an event named submit; clicking a submit button	PASS
+html/semantics/forms/form-submission-0/form-submission-algorithm.html	firing an event named submit; clicking an image button	PASS
+html/semantics/forms/form-submission-0/form-submission-algorithm.html	firing an event named submit; form.requestSubmit()	PASS
+html/semantics/forms/form-submission-0/form-submission-algorithm.html	firing an event named submit; form.requestSubmit(null)	PASS
+html/semantics/forms/form-submission-0/form-submission-algorithm.html	firing an event named submit; form.requestSubmit(submitter)	PASS
+html/semantics/forms/form-submission-0/form-submission-algorithm.html	Cannot navigate (after constructing the entry list)	FAIL
+html/semantics/forms/form-submission-0/form-submission-algorithm.html	Cannot navigate when formdata event listener detaches the submitting iframe	FAIL
+html/semantics/forms/form-submission-0/form-submission-algorithm.html	Submission URL should always have a non-null query part	PASS
+html/semantics/forms/form-submission-0/form-submit-action.html	(harness)	OK
+html/semantics/forms/form-submission-0/form-submit-action.html	button - formaction specified, expecting to navigate to formaction	PASS
+html/semantics/forms/form-submission-0/form-submit-action.html	button - no formaction, expect to navigate to document URL (base URL in this case)	PASS
+html/semantics/forms/form-submission-0/form-submit-action.html	button - fallback to form action	PASS
+html/semantics/forms/form-submission-0/form-submit-action.html	button - missing form action	PASS
+html/semantics/forms/form-submission-0/form-submit-action.html	button - form owner is different from parent form	PASS
+html/semantics/forms/form-submission-0/form-submit-action.html	input - formaction specified, expecting to navigate to formaction	PASS
+html/semantics/forms/form-submission-0/form-submit-action.html	input - no formaction, expect to navigate to document URL (base URL in this case)	PASS
+html/semantics/forms/form-submission-0/form-submit-action.html	input - fallback to form action	PASS
+html/semantics/forms/form-submission-0/form-submit-action.html	input - missing form action	PASS
+html/semantics/forms/form-submission-0/form-submit-action.html	input - form owner is different from parent form	PASS
 html/semantics/forms/form-submission-0/form-submit-iframe-then-location-navigate.html	(harness)	OK
 html/semantics/forms/form-submission-0/form-submit-iframe-then-location-navigate.html	Verifies that location navigations take precedence when following form submissions.	FAIL
 html/semantics/forms/form-submission-0/form-submit-invalid.html	(harness)	OK
@@ -1303,78 +1303,78 @@ html/semantics/forms/form-submission-0/form-submitters.html	Form is not submitte
 html/semantics/forms/form-submission-0/form-submitters.html	Form is submitted by submit inputs	PASS
 html/semantics/forms/form-submission-0/form-submitters.html	Form is submitted by image inputs	PASS
 html/semantics/forms/form-submission-0/form-submitters.html	Form is not submitted by other input types	PASS
-html/semantics/forms/form-submission-0/getactionurl.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/getactionurl.html	Verifies that a form element's target can be a data url.	TIMEOUT
+html/semantics/forms/form-submission-0/getactionurl.html	(harness)	OK
+html/semantics/forms/form-submission-0/getactionurl.html	Verifies that a form element's target can be a data url.	PASS
 html/semantics/forms/form-submission-0/historical.window.js	(harness)	OK
 html/semantics/forms/form-submission-0/historical.window.js	invalid event is only supported for form controls	PASS
 html/semantics/forms/form-submission-0/implicit-submission.optional.html	(harness)	ERROR
 html/semantics/forms/form-submission-0/jsurl-form-submit.tentative.html	(harness)	OK
 html/semantics/forms/form-submission-0/jsurl-form-submit.tentative.html	Verifies that form submissions scheduled inside javascript: urls take precedence over the javascript: url's return value.	FAIL
-html/semantics/forms/form-submission-0/jsurl-navigation-then-form-submit.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/jsurl-navigation-then-form-submit.html	Verifies that form submissions cancel javascript navigations to prevent duplicate load events.	TIMEOUT
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic test (normal form)	TIMEOUT
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic test (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic File test (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic File test (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in name and value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in name and value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: characters not in encoding in name and value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: characters not in encoding in name and value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: character not in encoding in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: character not in encoding in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: lone surrogate in name and value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: lone surrogate in name and value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/jsurl-navigation-then-form-submit.html	(harness)	OK
+html/semantics/forms/form-submission-0/jsurl-navigation-then-form-submit.html	Verifies that form submissions cancel javascript navigations to prevent duplicate load events.	PASS
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	(harness)	OK
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic test (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic test (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic File test (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: Basic File test (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: 0x00 in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \r\n in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: \n\r in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: double quote in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: single quote in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: backslash in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in name and value (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in name and value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: non-ASCII in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: characters not in encoding in name and value (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: characters not in encoding in name and value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: character not in encoding in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: character not in encoding in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: lone surrogate in name and value (normal form)	FAIL
+html/semantics/forms/form-submission-0/multipart-formdata.window.js	multipart/form-data: lone surrogate in name and value (formdata event)	FAIL
 html/semantics/forms/form-submission-0/newline-normalization.html	(harness)	OK
 html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n in the value	PASS
 html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \r in the value	PASS
@@ -1390,29 +1390,29 @@ html/semantics/forms/form-submission-0/newline-normalization.html	Constructing t
 html/semantics/forms/form-submission-0/newline-normalization.html	Constructing the entry list shouldn't perform newline normalization: \n\r in the filename	FAIL
 html/semantics/forms/form-submission-0/reparent-form-during-planned-navigation-task.html	(harness)	OK
 html/semantics/forms/form-submission-0/reparent-form-during-planned-navigation-task.html	reparent-form-during-planned-navigation-task	FAIL
-html/semantics/forms/form-submission-0/request-submit-activation.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/request-submit-activation.html	Test activation of submitter for requestSubmit	TIMEOUT
-html/semantics/forms/form-submission-0/request-submit-activation.html	Test activation of submitter for requestSubmit 2	NOTRUN
+html/semantics/forms/form-submission-0/request-submit-activation.html	(harness)	OK
+html/semantics/forms/form-submission-0/request-submit-activation.html	Test activation of submitter for requestSubmit	PASS
+html/semantics/forms/form-submission-0/request-submit-activation.html	Test activation of submitter for requestSubmit 2	PASS
 html/semantics/forms/form-submission-0/submission-checks.window.js	(harness)	OK
 html/semantics/forms/form-submission-0/submission-checks.window.js	<form> not connected to a document cannot navigate	FAIL
 html/semantics/forms/form-submission-0/submission-checks.window.js	<form> not connected to a document after submit event cannot navigate	FAIL
 html/semantics/forms/form-submission-0/submission-checks.window.js	<form> in a navigated document cannot navigate	FAIL
-html/semantics/forms/form-submission-0/submit-button-clicked-in-data-document.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/submit-button-clicked-in-data-document.html	A form is still submittable after its submit button was clicked while the form was in a data document	TIMEOUT
-html/semantics/forms/form-submission-0/submit-entity-body.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from form should navigate to url with x-www-form-urlencoded	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from form should navigate to url with multipart/form-data	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from form should navigate to url with text/plain	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from button should navigate to url with x-www-form-urlencoded	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from button should navigate to url with multipart/form-data	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from button should navigate to url with text/plain	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from input should navigate to url with x-www-form-urlencoded	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from input should navigate to url with multipart/form-data	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from input should navigate to url with text/plain	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from submit input should contain submit button value	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from submit button should contain submit button value	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from image input should contain entries for its clicked coordinate	NOTRUN
-html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from image input should only contain entries for the submitter's clicked coordinate when multiple image inputs are present	NOTRUN
+html/semantics/forms/form-submission-0/submit-button-clicked-in-data-document.html	(harness)	OK
+html/semantics/forms/form-submission-0/submit-button-clicked-in-data-document.html	A form is still submittable after its submit button was clicked while the form was in a data document	PASS
+html/semantics/forms/form-submission-0/submit-entity-body.html	(harness)	OK
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from form should navigate to url with x-www-form-urlencoded	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from form should navigate to url with multipart/form-data	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from form should navigate to url with text/plain	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from button should navigate to url with x-www-form-urlencoded	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from button should navigate to url with multipart/form-data	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from button should navigate to url with text/plain	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from input should navigate to url with x-www-form-urlencoded	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from input should navigate to url with multipart/form-data	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from input should navigate to url with text/plain	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from submit input should contain submit button value	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from submit button should contain submit button value	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from image input should contain entries for its clicked coordinate	FAIL
+html/semantics/forms/form-submission-0/submit-entity-body.html	form submission from image input should only contain entries for the submitter's clicked coordinate when multiple image inputs are present	FAIL
 html/semantics/forms/form-submission-0/submit-event-shadow-host.html	(harness)	OK
 html/semantics/forms/form-submission-0/submit-event-shadow-host.html	A composed SubmitEvent can target the submitter's own shadow host	FAIL
 html/semantics/forms/form-submission-0/submit-event.html	(harness)	OK
@@ -1421,140 +1421,140 @@ html/semantics/forms/form-submission-0/submit-event.html	Requesting submit with 
 html/semantics/forms/form-submission-0/submit-event.html	Requesting submit without a submitter does not set the submitter	PASS
 html/semantics/forms/form-submission-0/submit-file.sub.html	(harness)	OK
 html/semantics/forms/form-submission-0/submit-file.sub.html	Posting a File	FAIL
-html/semantics/forms/form-submission-0/text-plain.window.js	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic test (normal form)	TIMEOUT
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic test (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic File test (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic File test (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in name and value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in name and value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: characters not in encoding in name and value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: characters not in encoding in name and value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: character not in encoding in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: character not in encoding in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: lone surrogate in name and value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: lone surrogate in name and value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/url-encoded.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/url-encoded.html	text.simple	NOTRUN
-html/semantics/forms/form-submission-0/url-encoded.html	textarea.simple	NOTRUN
-html/semantics/forms/form-submission-0/url-encoded.html	nokeygen.simple	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	(harness)	TIMEOUT
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic test (normal form)	TIMEOUT
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic test (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic File test (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic File test (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in name (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in name (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in name and value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in name and value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: characters not in encoding in name and value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: characters not in encoding in name and value (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: character not in encoding in filename (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: character not in encoding in filename (formdata event)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: lone surrogate in name and value (normal form)	NOTRUN
-html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: lone surrogate in name and value (formdata event)	NOTRUN
+html/semantics/forms/form-submission-0/text-plain.window.js	(harness)	OK
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic test (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic test (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic File test (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: Basic File test (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: 0x00 in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \r\n in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: \n\r in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: double quote in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: single quote in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: backslash in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in name and value (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in name and value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: non-ASCII in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: characters not in encoding in name and value (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: characters not in encoding in name and value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: character not in encoding in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: character not in encoding in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: lone surrogate in name and value (normal form)	FAIL
+html/semantics/forms/form-submission-0/text-plain.window.js	text/plain: lone surrogate in name and value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/url-encoded.html	(harness)	OK
+html/semantics/forms/form-submission-0/url-encoded.html	text.simple	PASS
+html/semantics/forms/form-submission-0/url-encoded.html	textarea.simple	PASS
+html/semantics/forms/form-submission-0/url-encoded.html	nokeygen.simple	PASS
+html/semantics/forms/form-submission-0/urlencoded2.window.js	(harness)	OK
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic test (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic test (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic File test (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: Basic File test (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: 0x00 in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \r\n in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: \n\r in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: double quote in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: single quote in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in name (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in name (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in value (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: backslash in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in name and value (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in name and value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: non-ASCII in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: characters not in encoding in name and value (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: characters not in encoding in name and value (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: character not in encoding in filename (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: character not in encoding in filename (formdata event)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: lone surrogate in name and value (normal form)	FAIL
+html/semantics/forms/form-submission-0/urlencoded2.window.js	application/x-www-form-urlencoded: lone surrogate in name and value (formdata event)	FAIL
 html/semantics/forms/form-submission-target/form-target-blank-useractivation-multi-globals.html	(harness)	ERROR
 html/semantics/forms/form-submission-target/form-target-blank-useractivation.html	(harness)	ERROR
-html/semantics/forms/form-submission-target/form-target-iframe.html	(harness)	TIMEOUT
-html/semantics/forms/form-submission-target/form-target-iframe.html	Form targetted at iframe	TIMEOUT
+html/semantics/forms/form-submission-target/form-target-iframe.html	(harness)	OK
+html/semantics/forms/form-submission-target/form-target-iframe.html	Form targetted at iframe	FAIL
 html/semantics/forms/form-submission-target/form-target-request-header.html	(harness)	ERROR
 html/semantics/forms/form-submission-target/form-target-request-header.html	Verify the content-type exist during a form submission toward "_blank"	TIMEOUT
 html/semantics/forms/form-submission-target/rel-base-target.html	(harness)	OK
@@ -1594,7 +1594,7 @@ html/semantics/forms/resetting-a-form/reset-event.html	Test aspects of the reset
 html/semantics/forms/resetting-a-form/reset-form-2.html	(harness)	OK
 html/semantics/forms/resetting-a-form/reset-form-2.html	integration test on reset for a created-from-script form	FAIL
 html/semantics/forms/resetting-a-form/reset-form-event-realm.html	(harness)	OK
-html/semantics/forms/resetting-a-form/reset-form-event-realm.html	reset()'s event must be fired in the Realm of the target	FAIL
+html/semantics/forms/resetting-a-form/reset-form-event-realm.html	reset()'s event must be fired in the Realm of the target	PASS
 html/semantics/forms/resetting-a-form/reset-form.html	(harness)	OK
 html/semantics/forms/resetting-a-form/reset-form.html	Resetting <input> by calling the reset() method	PASS
 html/semantics/forms/resetting-a-form/reset-form.html	Resetting <textarea> by calling the reset() method	PASS
@@ -2217,8 +2217,8 @@ html/semantics/forms/textfieldselection/textfieldselection-setSelectionRange.htm
 html/semantics/forms/textfieldselection/textfieldselection-setSelectionRange.html	textarea setSelectionRange(Math.pow(2,31), Math.pow(2,32) - 1)	PASS
 html/semantics/forms/the-button-element/active-onblur.html	(harness)	ERROR
 html/semantics/forms/the-button-element/button-activate-keyup-prevented.html	(harness)	ERROR
-html/semantics/forms/the-button-element/button-activate.html	(harness)	TIMEOUT
-html/semantics/forms/the-button-element/button-activate.html	button activation behaviour submits form	NOTRUN
+html/semantics/forms/the-button-element/button-activate.html	(harness)	OK
+html/semantics/forms/the-button-element/button-activate.html	button activation behaviour submits form	PASS
 html/semantics/forms/the-button-element/button-checkvalidity.html	(harness)	OK
 html/semantics/forms/the-button-element/button-checkvalidity.html	Forms	PASS
 html/semantics/forms/the-button-element/button-click-resets-with-commandfor.html	(harness)	OK
@@ -2262,15 +2262,15 @@ html/semantics/forms/the-button-element/button-menu-historical.html	button.menu,
 html/semantics/forms/the-button-element/button-menu-historical.html	button.type reflects properly	PASS
 html/semantics/forms/the-button-element/button-setcustomvalidity.html	(harness)	OK
 html/semantics/forms/the-button-element/button-setcustomvalidity.html	button setCustomValidity is correct	PASS
-html/semantics/forms/the-button-element/button-submit-children.html	(harness)	TIMEOUT
-html/semantics/forms/the-button-element/button-submit-children.html	This test will pass if a form navigation successfully occurs when clicking a child element of a <button type=submit> element with a onclick event handler which prevents the default form submission and manually calls form.submit() instead.	TIMEOUT
-html/semantics/forms/the-button-element/button-submit-children.html	clicking a submit button, which calls form.submit and has a parent calling e.prevenDefault() should still submit the form	TIMEOUT
-html/semantics/forms/the-button-element/button-submit-remove-children-jssubmit.html	(harness)	TIMEOUT
-html/semantics/forms/the-button-element/button-submit-remove-children-jssubmit.html	This test will pass if a form navigation successfully occurs when clicking a child element of a <button type=submit> element with a onclick event handler which removes the button's child and then calls form.submit().	TIMEOUT
-html/semantics/forms/the-button-element/button-submit-remove-children.html	(harness)	TIMEOUT
-html/semantics/forms/the-button-element/button-submit-remove-children.html	This test will pass if a form navigation successfully occurs when clicking a child element of a <button type=submit> element with a onclick event handler which removes the button's child.	TIMEOUT
-html/semantics/forms/the-button-element/button-submit-remove-jssubmit.html	(harness)	TIMEOUT
-html/semantics/forms/the-button-element/button-submit-remove-jssubmit.html	This test will pass if a form navigation successfully occurs when clicking a <button type=submit> element with a onclick event handler which removes the button and then calls form.submit().	TIMEOUT
+html/semantics/forms/the-button-element/button-submit-children.html	(harness)	OK
+html/semantics/forms/the-button-element/button-submit-children.html	This test will pass if a form navigation successfully occurs when clicking a child element of a <button type=submit> element with a onclick event handler which prevents the default form submission and manually calls form.submit() instead.	PASS
+html/semantics/forms/the-button-element/button-submit-children.html	clicking a submit button, which calls form.submit and has a parent calling e.prevenDefault() should still submit the form	PASS
+html/semantics/forms/the-button-element/button-submit-remove-children-jssubmit.html	(harness)	OK
+html/semantics/forms/the-button-element/button-submit-remove-children-jssubmit.html	This test will pass if a form navigation successfully occurs when clicking a child element of a <button type=submit> element with a onclick event handler which removes the button's child and then calls form.submit().	PASS
+html/semantics/forms/the-button-element/button-submit-remove-children.html	(harness)	OK
+html/semantics/forms/the-button-element/button-submit-remove-children.html	This test will pass if a form navigation successfully occurs when clicking a child element of a <button type=submit> element with a onclick event handler which removes the button's child.	PASS
+html/semantics/forms/the-button-element/button-submit-remove-jssubmit.html	(harness)	OK
+html/semantics/forms/the-button-element/button-submit-remove-jssubmit.html	This test will pass if a form navigation successfully occurs when clicking a <button type=submit> element with a onclick event handler which removes the button and then calls form.submit().	PASS
 html/semantics/forms/the-button-element/button-type-enumerated-ascii-case-insensitive.html	(harness)	OK
 html/semantics/forms/the-button-element/button-type-enumerated-ascii-case-insensitive.html	keyword reset	PASS
 html/semantics/forms/the-button-element/button-type-enumerated-ascii-case-insensitive.html	keyword submit	PASS
@@ -2947,8 +2947,8 @@ html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	te
 html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	week -> text false	FAIL
 html/semantics/forms/the-input-element/focus-dynamic-type-change-on-blur.html	text -> week false	FAIL
 html/semantics/forms/the-input-element/focus-dynamic-type-change.html	(harness)	ERROR
-html/semantics/forms/the-input-element/hidden-charset-case-sensitive.html	(harness)	TIMEOUT
-html/semantics/forms/the-input-element/hidden-charset-case-sensitive.html	keyword _charset_	TIMEOUT
+html/semantics/forms/the-input-element/hidden-charset-case-sensitive.html	(harness)	OK
+html/semantics/forms/the-input-element/hidden-charset-case-sensitive.html	keyword _charset_	PASS
 html/semantics/forms/the-input-element/hidden.html	(harness)	OK
 html/semantics/forms/the-input-element/hidden.html	Value returns the current value for hidden	PASS
 html/semantics/forms/the-input-element/hidden.html	Setting value changes the current value for hidden	PASS
@@ -2959,8 +2959,8 @@ html/semantics/forms/the-input-element/hidden.html	list attribute must return nu
 html/semantics/forms/the-input-element/hidden.html	stepDown does not apply for hidden	PASS
 html/semantics/forms/the-input-element/hidden.html	stepUp does not apply for hidden	PASS
 html/semantics/forms/the-input-element/hidden.html	input type=hidden is barred from constraint validation	PASS
-html/semantics/forms/the-input-element/image-click-form-data.html	(harness)	TIMEOUT
-html/semantics/forms/the-input-element/image-click-form-data.html	Image submit button should not add extra form data if 'value' attribute is present with non-empty value	TIMEOUT
+html/semantics/forms/the-input-element/image-click-form-data.html	(harness)	OK
+html/semantics/forms/the-input-element/image-click-form-data.html	Image submit button should not add extra form data if 'value' attribute is present with non-empty value	PASS
 html/semantics/forms/the-input-element/image-width-height.html	(harness)	TIMEOUT
 html/semantics/forms/the-input-element/image-width-height.html	no width/height attributes	TIMEOUT
 html/semantics/forms/the-input-element/image-width-height.html	width and height attributes	NOTRUN
@@ -3097,8 +3097,8 @@ html/semantics/forms/the-input-element/input-stepup.html	Step delta from stepUp 
 html/semantics/forms/the-input-element/input-stepup.html	Step delta from stepUp on input type=week with step=2	FAIL
 html/semantics/forms/the-input-element/input-stepup.html	stepUp should do nothing if the input minimum is larger than the input maximum	FAIL
 html/semantics/forms/the-input-element/input-stepup.html	stepUp should clamp to the input maximum	FAIL
-html/semantics/forms/the-input-element/input-submit-remove-jssubmit.html	(harness)	TIMEOUT
-html/semantics/forms/the-input-element/input-submit-remove-jssubmit.html	This test will pass if a form navigation successfully occurs when clicking a <input type=submit> element with a onclick event handler which removes the input and then calls form.submit().	TIMEOUT
+html/semantics/forms/the-input-element/input-submit-remove-jssubmit.html	(harness)	OK
+html/semantics/forms/the-input-element/input-submit-remove-jssubmit.html	This test will pass if a form navigation successfully occurs when clicking a <input type=submit> element with a onclick event handler which removes the input and then calls form.submit().	PASS
 html/semantics/forms/the-input-element/input-type-button.html	(harness)	OK
 html/semantics/forms/the-input-element/input-type-button.html	default behavior	PASS
 html/semantics/forms/the-input-element/input-type-button.html	empty value attribute	PASS
@@ -4337,7 +4337,7 @@ html/semantics/forms/the-label-element/forward-focus-to-associated-element.html	
 html/semantics/forms/the-label-element/forward-focus-to-associated-element.html	focusing a label with negative tabindex should not forward focus to the labelable element	PASS
 html/semantics/forms/the-label-element/forward-focus-to-associated-element.html	focusing a label with empty tabindex should forward focus to the labelable element	FAIL
 html/semantics/forms/the-label-element/forward-focus-to-associated-element.html	focusing a hidden label with tabindex should forward focus to the labelable element	FAIL
-html/semantics/forms/the-label-element/label-attributes.sub.html	(harness)	TIMEOUT
+html/semantics/forms/the-label-element/label-attributes.sub.html	(harness)	OK
 html/semantics/forms/the-label-element/label-attributes.sub.html	A label element with a 'for' attribute should only be associated with a labelable element.	PASS
 html/semantics/forms/the-label-element/label-attributes.sub.html	A label element not in a document can not label any element in the document.	PASS
 html/semantics/forms/the-label-element/label-attributes.sub.html	The labeled control for a label element that has no 'for' attribute is the first labelable element which is a descendant of that label element.	FAIL
@@ -4348,7 +4348,7 @@ html/semantics/forms/the-label-element/label-attributes.sub.html	A form control 
 html/semantics/forms/the-label-element/label-attributes.sub.html	A labelable element is moved to outside of nested associated labels.	FAIL
 html/semantics/forms/the-label-element/label-attributes.sub.html	A labelable element is moved to inside of nested associated labels.	FAIL
 html/semantics/forms/the-label-element/label-attributes.sub.html	A labelable element which is a descendant of non-labelable element is moved to outside of associated label.	FAIL
-html/semantics/forms/the-label-element/label-attributes.sub.html	A labelable element is moved to iframe.	TIMEOUT
+html/semantics/forms/the-label-element/label-attributes.sub.html	A labelable element is moved to iframe.	FAIL
 html/semantics/forms/the-label-element/label-attributes.sub.html	A div element which contains labelable element is removed.	FAIL
 html/semantics/forms/the-label-element/label-attributes.sub.html	A labelable element not in a document can label element in the same tree.	FAIL
 html/semantics/forms/the-label-element/label-attributes.sub.html	A labelable element inside the shadow DOM.	FAIL
@@ -5092,8 +5092,8 @@ html/semantics/forms/the-textarea-element/value-defaultValue-textContent.html	de
 html/semantics/forms/the-textarea-element/value-defaultValue-textContent.html	value normalizes CRLF even spread over multiple text nodes	FAIL
 html/semantics/forms/the-textarea-element/value-defaultValue-textContent.html	tests for the value setter	PASS
 html/semantics/forms/the-textarea-element/value-defaultValue-textContent.html	tests for U+0000 NULL	FAIL
-html/semantics/forms/the-textarea-element/wrap-enumerated-ascii-case-insensitive.html	(harness)	TIMEOUT
-html/semantics/forms/the-textarea-element/wrap-enumerated-ascii-case-insensitive.html	keywords	TIMEOUT
+html/semantics/forms/the-textarea-element/wrap-enumerated-ascii-case-insensitive.html	(harness)	OK
+html/semantics/forms/the-textarea-element/wrap-enumerated-ascii-case-insensitive.html	keywords	FAIL
 html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	(harness)	OK
 html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	Textarea wrapping transformation: Newlines should be normalized to LF.	FAIL
 html/semantics/forms/the-textarea-element/wrapping-transformation.window.js	Textarea wrapping transformation: Wrapping happens with LF newlines.	FAIL

@@ -189,7 +189,7 @@ public static class MessagePortImpl
         return new PortMessage(data, ports, OriginOf(dom));
     }
 
-    internal static string OriginOf(DomRealm dom) => (dom.Host?.Url ?? dom.WindowUrl) is { } url ? WebUrl.Parse(url.AbsoluteUri)?.Origin ?? "null" : "null";
+    internal static string OriginOf(DomRealm dom) => dom.Host?.Origin ?? ((dom.Host?.Url ?? dom.WindowUrl) is { } url ? WebUrl.Parse(url.AbsoluteUri)?.Origin ?? "null" : "null");
 
     public static void start(DomRealm dom, MessagePortNative self)
     {
@@ -228,20 +228,26 @@ public static partial class WindowImpl
         => postMessage(dom, self, message, new Dict_WindowPostMessageOptions { TargetOrigin = targetOrigin, Transfer = transfer });
 
     /// <summary>
-    /// <c>window.postMessage</c> (HTML §9.3.3): to this window only, as frames are not built; <c>targetOrigin</c> "*",
-    /// "/" (the sender's own) or a URL whose origin must match the window's, else the message is dropped.
+    /// <c>window.postMessage</c> (HTML §9.3.3), <paramref name="dom"/> the target window's: from the incumbent (the realm
+    /// whose script runs, <see cref="DomRealm.Of"/>), which is the event's <c>source</c> and gives its <c>origin</c>;
+    /// <c>targetOrigin</c> "*", "/" (the sender's own) or a URL whose origin the target's document must have when the
+    /// task runs, else the message is dropped.
     /// </summary>
     public static void postMessage(DomRealm dom, JsObject self, JsValue message, Dict_WindowPostMessageOptions options)
     {
-        string origin = MessagePortImpl.OriginOf(dom);
+        DomRealm sender = DomRealm.Of(Realm.CurrentOrNull) is { IsWorker: false } incumbent ? incumbent : dom;
+        string origin = MessagePortImpl.OriginOf(sender);
         string target = options.TargetOrigin;
-        if (target is not ("*" or "/"))
-            target = WebUrl.Parse(target)?.Origin ?? throw DomError.Syntax(dom, $"Failed to execute 'postMessage' on 'Window': Invalid target origin '{target}'.");
-        PortMessage m = MessagePortImpl.Serialize(dom, message, options.Transfer);
-        if (target is not ("*" or "/") && target != origin)
-            return;
+        if (target == "/")
+            target = origin;
+        else if (target != "*")
+            target = WebUrl.Parse(target)?.Origin ?? throw DomError.Syntax(sender, $"Failed to execute 'postMessage' on 'Window': Invalid target origin '{target}'.");
+        PortMessage m = MessagePortImpl.Serialize(sender, message, options.Transfer);
+        JsObject source = sender.Global;
         dom.Host?.QueueTask(() =>
         {
+            if (target != "*" && target != MessagePortImpl.OriginOf(dom))
+                return;
             MessageEventNative e;
             try
             {
@@ -254,7 +260,7 @@ public static partial class WindowImpl
                 e = EventImpl.Make(dom, new MessageEventNative(), InterfaceIds.MessageEvent, "messageerror");
             }
             e.MessageOrigin = m.Origin;
-            e.Source = new Union_WindowProxy_or_MessagePort_Nullable { Which = 0, V0 = dom.Global };
+            e.Source = new Union_WindowProxy_or_MessagePort_Nullable { Which = 0, V0 = source };
             EventTargetImpl.Dispatch(dom, dom.Global, e);
         });
     }

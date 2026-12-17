@@ -237,8 +237,8 @@ shadow-dom/declarative/move-template-before-closing-tag.html	Moving the template
 shadow-dom/declarative/script-access.html	(harness)	OK
 shadow-dom/declarative/script-access.html	Streaming Declarative Shadow DOM: template .content() should be null	FAIL
 shadow-dom/declarative/script-access.html	Synchronous mutation events should not be fired during streaming declarative shadow DOM parsing	PASS
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-disconnect-iframe.html	(harness)	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-disconnect-iframe.html	Destroying iframe during async adoptedStyleSheets fetch does not crash.	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-disconnect-iframe.html	(harness)	OK
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-disconnect-iframe.html	Destroying iframe during async adoptedStyleSheets fetch does not crash.	FAIL
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-disconnect.html	(harness)	OK
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-disconnect.html	Disconnecting and reconnecting host during async fetch still applies styles.	FAIL
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-duplicate-bare-specifier.html	(harness)	OK
@@ -270,7 +270,7 @@ shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadopteds
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-basic.html	(harness)	ERROR
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode-async-fetch.html	(harness)	OK
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode-async-fetch.html	cloneNode handles both placeholder and resolved async-fetched adoptedStyleSheets.	FAIL
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	(harness)	TIMEOUT
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	(harness)	OK
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) re-processes shadowrootadoptedstylesheets and the clone shares the resolved sheet.	FAIL
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) preserves order of multiple shadowrootadoptedstylesheets specifiers.	FAIL
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) with empty shadowrootadoptedstylesheets produces an empty adoptedStyleSheets on the clone.	FAIL
@@ -280,10 +280,10 @@ shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadopteds
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) reflects only the shadowrootadoptedstylesheets attribute, not script mutations to adoptedStyleSheets.	FAIL
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	cloneNode(true) followed by getHTML() round-trips the shadowrootadoptedstylesheets attribute.	FAIL
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	Adopted stylesheets resolved from the cloned shadow root style the cloned tree.	FAIL
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	document.importNode resolves shadowrootadoptedstylesheets against the destination document.	TIMEOUT
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	document.importNode does NOT inherit the source document's import map resolution.	NOTRUN
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	document.importNode resolves shadowrootadoptedstylesheets against the destination document.	FAIL
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	document.importNode does NOT inherit the source document's import map resolution.	FAIL
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	Cloning in an inert document preserves the attribute without resolving stylesheets.	FAIL
-shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	Cloning after an iframe is removed preserves the attribute without resolving stylesheets.	NOTRUN
+shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	Cloning after an iframe is removed preserves the attribute without resolving stylesheets.	FAIL
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-fetched-module.html	(harness)	ERROR
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-absent-and-empty.html	(harness)	OK
 shadow-dom/declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-absent-and-empty.html	Declarative shadow roots with absent or empty shadowrootadoptedstylesheets adopt no stylesheets.	FAIL
@@ -706,7 +706,7 @@ shadow-dom/leaktests/html-collection.html	document.plugins should not contain sh
 shadow-dom/leaktests/html-collection.html	document.applets should not contain any nodes	FAIL
 shadow-dom/leaktests/selection.html	(harness)	ERROR
 shadow-dom/leaktests/window-frames.html	(harness)	OK
-shadow-dom/leaktests/window-frames.html	window.frames should not leak frames in Shadow DOM.	FAIL
+shadow-dom/leaktests/window-frames.html	window.frames should not leak frames in Shadow DOM.	PASS
 shadow-dom/manual-slot-assignment-with-details.html	(harness)	OK
 shadow-dom/manual-slot-assignment-with-details.html	UA slot assignment on <details> (manual slotting in Chromium) does not clobber author slot.assign()	FAIL
 shadow-dom/offsetParent-across-shadow-boundaries.html	(harness)	OK
@@ -800,7 +800,7 @@ shadow-dom/shadow-root-clonable.html	declarative shadow roots inside templates d
 shadow-dom/slot-assignment-node-moved-by-script-during-insertion.html	(harness)	OK
 shadow-dom/slot-assignment-node-moved-by-script-during-insertion.html	A node moved into a shadow host by a script that runs during insertion keeps its assigned slot	FAIL
 shadow-dom/slot-moved-across-documents-style-recalc.html	(harness)	OK
-shadow-dom/slot-moved-across-documents-style-recalc.html	Moving an active slot to another document does not cross-wire style recalc roots	FAIL
+shadow-dom/slot-moved-across-documents-style-recalc.html	Moving an active slot to another document does not cross-wire style recalc roots	PASS
 shadow-dom/slot-moved-across-documents-style-recalc.html	Style updates still apply when a former assignee redistributes to a remaining slot	FAIL
 shadow-dom/slot-moved-across-documents-style-recalc.html	Mutating a former assignee after moving its slot to display:none in the same document preserves unrelated style updates	FAIL
 shadow-dom/slot-reconciliation-at-node-removal.html	(harness)	OK

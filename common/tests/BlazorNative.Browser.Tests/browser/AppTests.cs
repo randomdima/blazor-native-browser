@@ -308,6 +308,51 @@ public sealed class AppTests : IDisposable
     }
 
     /// <summary>
+    /// Jsfiddle-Plan JF4's gate in the app: a form clicked in the page POSTs into the frame its target names, which shows
+    /// the server's answer and runs its script while the tab stays on the page; another frame's script messages the page,
+    /// which answers it; both frames are drawn.
+    /// </summary>
+    [Fact]
+    public void AFormPostsIntoANamedFrameAndFramesMessageThePage()
+    {
+        _server.Add("framed.html", "text/html", """
+            <!DOCTYPE html><html><head><title>Framed</title><style>
+            body { margin: 0; font-family: sans-serif; }
+            button { position: absolute; left: 20px; top: 20px; width: 120px; height: 30px; }
+            iframe { position: absolute; top: 70px; width: 500px; height: 300px; border: 0; }
+            #result { left: 0; } #child { left: 520px; }
+            </style></head><body>
+            <form action="/echo" method="post" target="result"><input type=hidden name=user value="Jane Doe"><button>Send</button></form>
+            <iframe name=result id=result></iframe>
+            <iframe id=child src="framed-child.html"></iframe>
+            <script>
+            addEventListener('message', e => {
+                console.log('page got ' + e.data + ' from child ' + (e.source === document.getElementById('child').contentWindow) + ' ' + e.origin);
+                e.source.postMessage('pong', '*');
+            });
+            document.getElementById('result').addEventListener('load', () => console.log('result loaded ' + frames.result.location.pathname));
+            </script>
+            </body></html>
+            """)
+            .Add("framed-child.html", "text/html", """
+                <!DOCTYPE html><html><body style="margin: 0; background: #2da44e">
+                <script>
+                addEventListener('message', e => console.log('child got ' + e.data + ' from parent ' + (e.source === parent)));
+                parent.postMessage('ping', '*');
+                </script></body></html>
+                """);
+        string input = "wait 1500; click 80,80; wait 1500";
+        (string output, DecodedImage frame) = Run("framed", _server["framed.html"], input, seconds: 4);
+        Assert.Contains($"browser: console.log: page got ping from child true {_server.Root.GetLeftPart(UriPartial.Authority)}", output);
+        Assert.Contains("browser: console.log: child got pong from parent true", output);
+        Assert.Contains("browser: console.log: echo: Echo POST |  | application/x-www-form-urlencoded | user=Jane+Doe", output);
+        Assert.Contains("browser: console.log: result loaded /echo", output);
+        Assert.DoesNotContain($"browser: shown {_server["echo"]}", output);
+        Assert.True(CountWhere(frame, (r, g, b) => r == 0xDD && g == 0xF4 && b == 0xFF) > 2_000, "the echo's body is drawn in its frame");
+        Assert.InRange(Count(frame, Green), 140_000, 150_100);
+    }
+
+    /// <summary>
     /// Browser-Plan WP3's gate: a page's <c>pushState</c> entries and the toolbar's Back and Forward are one session
     /// history: Back stays in the document, fires <c>popstate</c> with the entry's state, and the page draws it.
     /// </summary>

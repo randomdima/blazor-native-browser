@@ -1525,14 +1525,14 @@ html/canvas/element/manual/draw-element-image/onpaint-fires-post-intersection-ob
 html/canvas/element/manual/draw-element-image/onpaint-fires-post-resize-observer.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/onpaint-fires-post-resize-observer.tentative.html	onpaint should fire after resize observer	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	(harness)	ERROR
-html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	calling requestPaint on d1 outside of paint should cause canvas a, b, and c to fire paint	NOTRUN
-html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	drawing into d1 outside of paint should cause canvas a, b, and c to fire paint	NOTRUN
-html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	drawing into d2 outside of paint should cause canvas a, b, and c to fire paint	NOTRUN
-html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	modifying d3 outside of paint should cause canvas a, b, and c to fire paint	NOTRUN
-html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	drawing into d1 from canvas a onpaint should cause canvas a, b, and c to fire paint the next frame	NOTRUN
-html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	drawing into d2 from canvas a onpaint should cause canvas a, b, and c to fire paint the next frame	NOTRUN
-html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	modifying d3 from canvas a onpaint should cause canvas a, b, and c to fire paint the next frame	NOTRUN
-html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	drawing into d1 from its own onpaint should not cause canvas a, b, or c to fire paint the next frame	NOTRUN
+html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	calling requestPaint on d1 outside of paint should cause canvas a, b, and c to fire paint	FAIL
+html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	drawing into d1 outside of paint should cause canvas a, b, and c to fire paint	FAIL
+html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	drawing into d2 outside of paint should cause canvas a, b, and c to fire paint	FAIL
+html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	modifying d3 outside of paint should cause canvas a, b, and c to fire paint	FAIL
+html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	drawing into d1 from canvas a onpaint should cause canvas a, b, and c to fire paint the next frame	FAIL
+html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	drawing into d2 from canvas a onpaint should cause canvas a, b, and c to fire paint the next frame	FAIL
+html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	modifying d3 from canvas a onpaint should cause canvas a, b, and c to fire paint the next frame	FAIL
+html/canvas/element/manual/draw-element-image/onpaint-iframe-nested-invalidation.tentative.html	drawing into d1 from its own onpaint should not cause canvas a, b, or c to fire paint the next frame	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-iframe-post-tree-order.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/onpaint-iframe-post-tree-order.tentative.html	Paint events fire in reverse shadow-including tree order across frames	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-iframe-post-tree-order.tentative.html	Paint events fire in reverse shadow-including tree order across frames on content invalidation	FAIL
@@ -1557,9 +1557,9 @@ html/canvas/element/manual/draw-element-image/onpaint-remove-drawable-element.te
 html/canvas/element/manual/draw-element-image/onpaint-remove-drawable-element.tentative.html	onpaint should fire when a direct child with the drawable attribute is removed	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-remove-drawable-element.tentative.html	onpaint should fire when an inline element with the drawable attribute is removed	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-remove-drawable-element.tentative.html	onpaint should fire when a drawable element becomes display:none	FAIL
-html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	(harness)	TIMEOUT
-html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	Removing an animating iframe from inside its own canvas paint event does not crash	TIMEOUT
-html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	Removing a child iframe from inside a parent canvas paint event does not crash	NOTRUN
+html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	(harness)	OK
+html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	Removing an animating iframe from inside its own canvas paint event does not crash	FAIL
+html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	Removing a child iframe from inside a parent canvas paint event does not crash	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-remove-non-drawable-element.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/onpaint-remove-non-drawable-element.tentative.html	onpaint should fire when a non-drawable child of a drawable element is removed	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-remove-non-drawable-element.tentative.html	onpaint should fire when a non-drawable inline child of a drawable element is removed	FAIL

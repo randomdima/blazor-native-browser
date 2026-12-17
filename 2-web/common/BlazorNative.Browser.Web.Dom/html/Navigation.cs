@@ -49,6 +49,139 @@ public interface INavigable
 }
 
 /// <summary>
+/// A page's nested navigables (HTML §7.3.1, §4.8.5): the browsing context of each of its document's connected
+/// <c>iframe</c>s, and the page's own place in its tab's tree of them. Implemented by the page's scripting; the bindings
+/// ask it for windows and documents, and tell it what script did to the frames.
+/// </summary>
+public interface IFrames
+{
+    /// <summary>The bindings of <paramref name="frame"/>'s content navigable's active document, its navigable made if it has none yet; null for an element that holds none (not connected in the page).</summary>
+    DomRealm RealmOf(Element frame);
+
+    /// <summary>The document-tree child navigables (<c>window.length</c>), in tree order.</summary>
+    int Count { get; }
+
+    /// <summary>The active document's bindings of the child navigable at <paramref name="index"/>; null past the end.</summary>
+    DomRealm At(int index);
+
+    /// <summary>The parent navigable's active document's bindings; null for a top-level page.</summary>
+    DomRealm Parent { get; }
+
+    /// <summary>The top-level page's bindings: this page's own when it is top-level.</summary>
+    DomRealm Top { get; }
+
+    /// <summary>The element that holds the page as a frame (its container); null for a top-level page.</summary>
+    Element FrameElement { get; }
+
+    /// <summary>
+    /// "The rules for choosing a navigable" (HTML §7.3.1.7) for a target name that is not empty or <c>_self</c>: the
+    /// chosen navigable's active document's bindings; null when it would be a new one (<c>_blank</c>, a name no navigable
+    /// of the tab has), which is not modelled.
+    /// </summary>
+    DomRealm Choose(string target);
+
+    /// <summary>An <c>iframe</c> became connected in the page's document through the bindings (its insertion steps).</summary>
+    void Inserted(Element frame);
+
+    /// <summary>An <c>iframe</c> left the page's document (its removing steps): its navigable is destroyed.</summary>
+    void Removed(Element frame);
+
+    /// <summary>An <c>iframe</c>'s <c>src</c>, <c>srcdoc</c> or <c>name</c> changed through the bindings.</summary>
+    void AttributeChanged(Element frame, string name);
+}
+
+/// <summary>The bindings' side of frames: iframes' insertion, removal and attribute changes told to their page, and the choice of a target.</summary>
+public static class Frames
+{
+    /// <summary>The frames of the page whose document holds <paramref name="e"/>; null for a document with no browsing context.</summary>
+    internal static IFrames Of(Element e)
+        => (e.Document?.HostData as PlatformObject)?.Info.Dom is { Host: { } host, IsWorker: false } dom && host.Document == e.Document ? host.Frames : null;
+
+    public static bool IsFrame(Element e) => e.Tag == KnownAtoms.Iframe && e.Namespace == ElementNamespace.Html;
+
+    /// <summary>Whether any page of the process has made a frame's navigable: until then a removal looks for none.</summary>
+    internal static volatile bool Any;
+
+    /// <summary>The insertion steps of the <c>iframe</c>s <paramref name="node"/> brings into a connected tree (§4.8.5).</summary>
+    internal static void Inserted(Node node)
+    {
+        if (!node.IsConnected || node is not ParentNode root)
+            return;
+        IFrames frames = null;
+        for (Node n = root; n != null; n = Tree.Next(n, root))
+        {
+            if (n is Element e && IsFrame(e) && (frames ??= Of(e)) != null)
+                frames.Inserted(e);
+        }
+    }
+
+    /// <summary>Before <paramref name="node"/> leaves a connected tree: its <c>iframe</c>s, to tell their page once they have (<see cref="Removed"/>).</summary>
+    internal static List<Element> Leaving(Node node)
+    {
+        if (!Any || !node.IsConnected || node is not ParentNode root)
+            return null;
+        List<Element> leaving = null;
+        for (Node n = root; n != null; n = Tree.Next(n, root))
+        {
+            if (n is Element e && IsFrame(e))
+                (leaving ??= new List<Element>()).Add(e);
+        }
+        return leaving;
+    }
+
+    internal static void Removed(Document document, List<Element> leaving)
+    {
+        if (leaving == null || (document?.HostData as PlatformObject)?.Info.Dom is not { Host: { } host } || host.Document != document || host.Frames is not { } frames)
+            return;
+        foreach (Element e in leaving)
+        {
+            if (!e.IsConnected)
+                frames.Removed(e);
+        }
+    }
+
+    internal static void AttributeChanged(Element e, string name)
+    {
+        if (name is "src" or "srcdoc" or "name" && e.IsConnected && Of(e) is { } frames)
+            frames.AttributeChanged(e, name);
+    }
+
+    /// <summary>The bindings of the navigable a link's or a form's target names (§7.3.1.7); the page's own for none, <c>_self</c> or a navigable it cannot choose.</summary>
+    public static DomRealm Choose(DomRealm dom, string target)
+    {
+        if (string.IsNullOrEmpty(target) || Ascii.Lower(target) == "_self")
+            return dom;
+        return dom.Host?.Frames?.Choose(target) ?? dom;
+    }
+
+    /// <summary>The target of the document's first <c>base</c> element with one (§4.2.3), or null.</summary>
+    public static string BaseTarget(Document document)
+    {
+        for (Element e = SelectorQuery.Next(document, document); e != null; e = SelectorQuery.Next(e, document))
+        {
+            if (e.Tag == KnownAtoms.Base && e.Namespace == ElementNamespace.Html && e.GetAttribute("target") is { } target)
+                return target;
+        }
+        return null;
+    }
+}
+
+public static class HTMLIFrameElementImpl
+{
+    /// <summary>contentWindow (§4.8.5): the window of the content navigable's active document (no WindowProxy: a new document's window is another object).</summary>
+    public static JsObject get_contentWindow(DomRealm dom, Element self) => Frames.Of(self)?.RealmOf(self)?.Global;
+
+    /// <summary>contentDocument (§4.8.5, "the content document"): null unless the active document is same origin with the caller.</summary>
+    public static Document get_contentDocument(DomRealm dom, Element self)
+    {
+        if (Frames.Of(self)?.RealmOf(self) is not { Host: { } child } content)
+            return null;
+        DomRealm caller = DomRealm.Of(Realm.CurrentOrNull) ?? dom;
+        return MessagePortImpl.OriginOf(caller) == MessagePortImpl.OriginOf(content) ? child.Document : null;
+    }
+}
+
+/// <summary>
 /// Navigation within the bindings (HTML §7.4): what a page asks for is a fragment navigation of its own document, a
 /// <c>javascript:</c> URL run in it, or a navigation the navigable makes; and a traversal back to an entry of the same
 /// document restores its URL and state with <c>popstate</c> and <c>hashchange</c>.
@@ -62,16 +195,17 @@ public static class Navigation
 
     /// <summary>
     /// "Navigate" (§7.4.2.2) from the page: a <c>javascript:</c> URL runs as a task; a URL that differs from the document's
-    /// only by a fragment, by GET, is a fragment navigation; anything else goes to the navigable.
+    /// only by a fragment, by GET, is a fragment navigation; anything else goes to the navigable. <paramref name="dom"/> is
+    /// the navigable's (a frame a target chose), <paramref name="source"/> the page that asked, for the <c>Referer</c>.
     /// </summary>
-    public static void Navigate(DomRealm dom, Uri url, bool replace = false, string method = "GET", (byte[], string)? body = null)
+    public static void Navigate(DomRealm dom, Uri url, bool replace = false, string method = "GET", (byte[], string)? body = null, DomRealm source = null)
     {
         if (dom.Host is not { } host || host.Document is not { } page)
             return;
         if (url.Scheme == "javascript")
         {
-            string source = Uri.UnescapeDataString(url.OriginalString["javascript:".Length..]);
-            host.QueueTask(() => RunJavaScriptUrl(dom, source));
+            string code = Uri.UnescapeDataString(url.OriginalString["javascript:".Length..]);
+            host.QueueTask(() => RunJavaScriptUrl(dom, code));
             return;
         }
         Uri current = dom.StateOf(page).Url;
@@ -81,7 +215,8 @@ public static class Navigation
             return;
         }
         // A navigation while the document loads replaces its entry (§7.4.2.2, "completely loaded").
-        host.Navigable?.Navigate(new NavigationRequest(url) { Method = method, Body = body, Replace = replace || host.ReadyState != "complete", Referrer = current });
+        Uri referrer = source != null && source != dom ? UrlOf(source) : current;
+        host.Navigable?.Navigate(new NavigationRequest(url) { Method = method, Body = body, Replace = replace || host.ReadyState != "complete", Referrer = referrer });
     }
 
     private static void RunJavaScriptUrl(DomRealm dom, string source)

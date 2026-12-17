@@ -69,8 +69,11 @@ public static partial class WindowImpl
 
     public static string get_name(DomRealm dom, JsObject self) => dom.WindowName;
     public static void set_name(DomRealm dom, JsObject self, string value) => dom.WindowName = value;
-    public static uint get_length(DomRealm dom, JsObject self) => 0;
-    public static Element get_frameElement(DomRealm dom, JsObject self) => null;
+    public static uint get_length(DomRealm dom, JsObject self) => (uint)(dom.Host?.Frames?.Count ?? 0);
+
+    /// <summary>frameElement (§7.2.2.1): the container, null for a top-level page or one whose parent is of another origin.</summary>
+    public static Element get_frameElement(DomRealm dom, JsObject self)
+        => dom.Host?.Frames is { FrameElement: { } frame, Parent: { } parent } && MessagePortImpl.OriginOf(parent) == MessagePortImpl.OriginOf(DomRealm.Of(Realm.CurrentOrNull) ?? dom) ? frame : null;
     public static JsValue get_opener(DomRealm dom, JsObject self) => JsValue.Null;
 
     public static void set_opener(DomRealm dom, JsObject self, JsValue value)

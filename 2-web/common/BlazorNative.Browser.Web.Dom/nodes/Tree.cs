@@ -125,6 +125,7 @@ public static class Tree
             CustomElements.Inserted(n);
             HTMLImageElementImpl.Inserted(n);
             LinkLoads.Inserted(n);
+            Frames.Inserted(n);
         }
     }
 
@@ -181,10 +182,12 @@ public static class Tree
             Mutations.Removing(child, parent);
             Mutations.ChildList(parent, [], [child], child.PreviousSibling, child.NextSibling);
         }
-        List<Element> leaving = CustomElements.Leaving(child);
+        List<Element> leaving = CustomElements.Leaving(child), frames = Frames.Leaving(child);
+        Document document = child.Document;
         parent.RemoveChild(child);
         Shadows.Removed(parent, child);
         CustomElements.Removed(leaving);
+        Frames.Removed(document, frames);
     }
 
     /// <summary>"Replace" (§4.2.3).</summary>
@@ -204,19 +207,22 @@ public static class Tree
             Node[] added = child == node ? [node] : Leaving(node);
             Mutations.ChildList(p, added, removed, previous, reference);
         }
-        List<Element> leaving = child != node ? CustomElements.Leaving(child) : null;
+        List<Element> leaving = child != node ? CustomElements.Leaving(child) : null, frames = child != node ? Frames.Leaving(child) : null;
+        Document document = child.Document;
         Node[] inserted = node is DocumentFragment fragment ? Children(fragment) : [node];
         if (child != node)
             p.RemoveChild(child);
         p.InsertBefore(node, reference);
         Shadows.Removed(p, child);
         CustomElements.Removed(leaving);
+        Frames.Removed(document, frames);
         foreach (Node n in inserted)
         {
             Shadows.Changed(n);
             CustomElements.Inserted(n);
             HTMLImageElementImpl.Inserted(n);
             LinkLoads.Inserted(n);
+            Frames.Inserted(n);
         }
         return child;
     }
@@ -242,11 +248,13 @@ public static class Tree
             Node[] added = node == null ? [] : node.Parent == parent ? [node] : Leaving(node);
             Mutations.ChildList(parent, added, removed, null, null);
         }
-        List<Element> leaving = null;
+        List<Element> leaving = null, frames = null;
         for (Node c = parent.FirstChild; c != null; c = c.NextSibling)
         {
             if (CustomElements.Leaving(c) is { } some)
                 (leaving ??= new List<Element>()).AddRange(some);
+            if (Frames.Leaving(c) is { } framed)
+                (frames ??= new List<Element>()).AddRange(framed);
         }
         Node[] inserted = node is DocumentFragment fragment ? Children(fragment) : node == null ? [] : [node];
         bool hadChildren = parent.FirstChild != null;
@@ -257,12 +265,14 @@ public static class Tree
         if (hadChildren)
             Shadows.Replaced(parent);
         CustomElements.Removed(leaving);
+        Frames.Removed(parent.Document ?? parent as Document, frames);
         foreach (Node n in inserted)
         {
             Shadows.Changed(n);
             CustomElements.Inserted(n);
             HTMLImageElementImpl.Inserted(n);
             LinkLoads.Inserted(n);
+            Frames.Inserted(n);
         }
     }
 

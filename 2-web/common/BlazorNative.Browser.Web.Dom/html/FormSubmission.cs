@@ -20,7 +20,7 @@ public sealed record FormEntry(string Name, string Value, string FileName = null
 /// navigation it plans; a form's reset; and the activation behaviour of links and buttons, and implicit submission.
 /// </summary>
 /// <remarks>
-/// Every <c>target</c> navigates the one tab (no other navigables exist); <c>formdata</c> waits for FormData (WP4); a
+/// A <c>target</c> chooses a frame of the tab, or the tab itself where it would open a new one; <c>formdata</c> waits for FormData (WP4); a
 /// select gives the one option the engine keeps chosen (its <c>multiple</c> is not modelled); the <c>dialog</c> method
 /// does nothing.
 /// </remarks>
@@ -119,6 +119,7 @@ public static class FormSubmission
             case "mailto":
                 return;
         }
+        DomRealm chosen = Frames.Choose(dom, (overrides ? submitter.GetAttribute("formtarget") : null) ?? form.GetAttribute("target") ?? Frames.BaseTarget(form.Document));
         // Plan to navigate (§4.10.21.3): a later submission before the task runs replaces this one.
         object planned = state.Planned = new object();
         dom.Host.QueueTask(() =>
@@ -126,7 +127,7 @@ public static class FormSubmission
             if (state.Planned == planned)
             {
                 state.Planned = null;
-                Navigation.Navigate(dom, target, method: body == null ? "GET" : "POST", body: body);
+                Navigation.Navigate(chosen, target, method: body == null ? "GET" : "POST", body: body, source: dom);
             }
         });
     }
@@ -376,12 +377,13 @@ public static class FormSubmission
         }
     }
 
-    /// <summary>"Follow the hyperlink" (§4.6.4): its URL resolved, navigated to in the one tab whatever its target names.</summary>
+    /// <summary>"Follow the hyperlink" (§4.6.4): its URL resolved, navigated to in the navigable its target chooses (this page's when it would be a new one).</summary>
     public static void FollowHyperlink(DomRealm dom, Element link)
     {
         if (!link.IsConnected || HTMLHyperlinkElementUtilsImpl.Url(dom, link) is not { } url)
             return;
-        Navigation.Navigate(dom, url);
+        DomRealm chosen = Frames.Choose(dom, link.GetAttribute("target") ?? Frames.BaseTarget(link.Document));
+        Navigation.Navigate(chosen, url, source: dom);
     }
 
     /// <summary>

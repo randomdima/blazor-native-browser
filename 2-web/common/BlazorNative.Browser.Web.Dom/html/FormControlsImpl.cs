@@ -56,12 +56,21 @@ public static class FormControlsImpl
             HTMLOptionElementImpl.AttributeChanged(e, name);
             return;
         }
+        if (e.Tag == KnownAtoms.Iframe)
+        {
+            Frames.AttributeChanged(e, name);
+            return;
+        }
         if (e.Tag != KnownAtoms.Input || name is not ("value" or "checked" or "type" or "min" or "max" or "step"))
             return;
         ControlState state = ControlState.Find(e);
         FormControl control = FormControl.Of(e);
         switch (name)
         {
+            case "type" when state is { Checkedness: { } checkedness } && control is { Kind: ControlKind.Checkbox or ControlKind.Radio }:
+                control.Checked = checkedness;
+                state.Checkedness = null;
+                break;
             case "value" when state is not { DirtyValue: true } && control is { IsText: true }:
                 control.Value = Sanitize(InputType(e), e.GetAttribute(KnownAtoms.Value) ?? "");
                 break;
@@ -198,9 +207,12 @@ public static class HTMLInputElementImpl
 
     public static void set_checked(DomRealm dom, Element self, bool value)
     {
-        ControlState.Of(self).DirtyChecked = true;
-        if (FormControl.Of(self) is { } c)
-            c.Checked = value;
+        ControlState state = ControlState.Of(self);
+        state.DirtyChecked = true;
+        if (FormControl.Of(self) is not { } c)
+            return;
+        c.Checked = value;
+        state.Checkedness = c.Kind is ControlKind.Checkbox or ControlKind.Radio ? null : value;
     }
 
     public static bool get_indeterminate(DomRealm dom, Element self) => dom.Indeterminate.Contains(self);

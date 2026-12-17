@@ -94,7 +94,8 @@ dom/nodes/MutationObserver-childList.html	Range (r91) is created	PASS
 dom/nodes/MutationObserver-childList.html	childList Range.insertNode: children insertion mutation	PASS
 dom/nodes/MutationObserver-childList.html	Range (r100) is created	PASS
 dom/nodes/MutationObserver-childList.html	childList Range.surroundContents: children removal and addition mutation	PASS
-dom/nodes/MutationObserver-cross-realm-callback-report-exception.html	(harness)	ERROR
+dom/nodes/MutationObserver-cross-realm-callback-report-exception.html	(harness)	OK
+dom/nodes/MutationObserver-cross-realm-callback-report-exception.html	MutationObserver reports the exception from its callback in the callback's global object	FAIL
 dom/nodes/MutationObserver-disconnect.html	(harness)	OK
 dom/nodes/MutationObserver-disconnect.html	subtree mutations	PASS
 dom/nodes/MutationObserver-disconnect.html	disconnect discarded some mutations	PASS

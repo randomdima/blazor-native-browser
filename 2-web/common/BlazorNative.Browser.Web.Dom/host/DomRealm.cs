@@ -73,6 +73,15 @@ public interface IDomHost
 
     /// <summary>Whose <c>localStorage</c> the page uses beside its origin (a profile, a test's isolation); null for the browser's one.</summary>
     object StoragePartition => null;
+
+    /// <summary>The page's nested navigables and its own place among a tab's frames; null for a page with none.</summary>
+    IFrames Frames => null;
+
+    /// <summary>
+    /// The page's origin when its URL does not give it (an <c>about:blank</c> or <c>about:srcdoc</c> frame's is its
+    /// creator's, HTML §7.1.4); null to take it from the URL.
+    /// </summary>
+    string Origin => null;
 }
 
 /// <summary>Per document: what the DOM keeps beside the engine's document (DOM §4.5).</summary>
@@ -207,6 +216,7 @@ public sealed class DomRealm
     public static DomRealm Install(Realm realm, IDomHost host, bool worker = false)
     {
         var dom = new DomRealm(realm, host, worker);
+        ByRealm.AddOrUpdate(realm, dom);
         Bindings.InstallAll(dom);
         DOMExceptionImpl.Install(dom);
         WindowImpl.Install(dom);
@@ -222,6 +232,14 @@ public sealed class DomRealm
         }
         return dom;
     }
+
+    private static readonly ConditionalWeakTable<Realm, DomRealm> ByRealm = new ConditionalWeakTable<Realm, DomRealm>();
+
+    /// <summary>
+    /// The bindings of <paramref name="realm"/>; null for a realm with none. With <see cref="Realm.CurrentOrNull"/>, the
+    /// incumbent's (HTML §8.1.3.5 approximated: the realm whose script runs, as calls into another realm's functions keep it).
+    /// </summary>
+    public static DomRealm Of(Realm realm) => realm != null && ByRealm.TryGetValue(realm, out DomRealm dom) ? dom : null;
 
     /// <summary>The document new nodes of the window's constructors (<c>new Text()</c>) belong to: the page's, else one of the realm's own.</summary>
     public Document CurrentDocument => Host?.Document ?? (_own ??= new Document(new AtomTable()));
@@ -256,6 +274,9 @@ public sealed class DomRealm
             if (e.Tag == KnownAtoms.Base && e.Namespace == ElementNamespace.Html && e.GetAttribute(KnownAtoms.Href) is { } href)
                 return BlazorNative.Browser.Web.Url.WebUrl.Parse(href, url) is { } based && based.Scheme is not ("data" or "javascript") ? based : url;
         }
+        // An about:blank or about:srcdoc frame document's fallback base URL is its parent's (§2.4.1).
+        if (url?.Scheme == "about" && Host?.Document == document && Host.Frames?.Parent is { Host.Document: { } parent } container)
+            return container.BaseWebUrl(parent);
         return url;
     }
 

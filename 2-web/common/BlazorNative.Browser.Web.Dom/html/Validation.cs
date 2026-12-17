@@ -18,6 +18,12 @@ internal sealed class ControlState
     /// <summary>The checkedness was set by script or the user (§4.10.5.4's dirty checkedness flag).</summary>
     public bool DirtyChecked;
 
+    /// <summary>
+    /// The checkedness script set on an input that is not a checkbox or radio button: HTML keeps it across a change of
+    /// type, the engine's control only between checkable types (Vue sets <c>checked</c> before <c>type</c>).
+    /// </summary>
+    public bool? Checkedness;
+
     /// <summary>The value was last changed by a user edit: what <c>tooLong</c> and <c>tooShort</c> wait for (§4.10.18.3).</summary>
     public bool UserEdited;
 

@@ -42,6 +42,45 @@ public abstract class EventLoopHost
 }
 
 /// <summary>
+/// Work run on a host's thread whose awaits come back to it (a frame's document fetched, parsed and its scripts run while
+/// its page is shown): each continuation is posted to the host, so it runs there between the page's tasks, never beside them.
+/// </summary>
+internal sealed class HostSynchronizationContext(EventLoopHost host) : SynchronizationContext
+{
+    /// <summary>Starts <paramref name="work"/> on <paramref name="host"/>'s thread under such a context; an exception out of it goes to <paramref name="failed"/>.</summary>
+    public static void Run(EventLoopHost host, Func<Task> work, Action<Exception> failed)
+    {
+        var context = new HostSynchronizationContext(host);
+        host.Post(() => context.Invoke(_ =>
+        {
+            Task task = work();
+            if (!task.IsCompletedSuccessfully)
+                task.ContinueWith(t => failed(t.Exception?.InnerException), CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+        }, null));
+    }
+
+    public override void Post(SendOrPostCallback callback, object state) => host.Post(() => Invoke(callback, state));
+
+    public override void Send(SendOrPostCallback callback, object state) => throw new NotSupportedException("A host's work is only posted.");
+
+    public override SynchronizationContext CreateCopy() => this;
+
+    private void Invoke(SendOrPostCallback callback, object state)
+    {
+        SynchronizationContext previous = Current;
+        SetSynchronizationContext(this);
+        try
+        {
+            callback(state);
+        }
+        finally
+        {
+            SetSynchronizationContext(previous);
+        }
+    }
+}
+
+/// <summary>
 /// An event loop's own thread, for a page with no UI (the web-platform-tests runner, tests): work runs in the order
 /// posted, and frames come every <see cref="FrameMilliseconds"/> while one is asked for. Each frame runs its callbacks,
 /// then <see cref="Update"/>, then what <see cref="OnUpdated"/> registered; while anything is registered, work posted
