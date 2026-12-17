@@ -741,7 +741,9 @@ custom-elements/form-associated/form-upgrade-reactions.html	Detached upgrade, di
 custom-elements/form-associated/form-upgrade-reactions.html	Connected upgrade, enabled	FAIL
 custom-elements/form-associated/form-upgrade-reactions.html	Connected upgrade, disabled by attribute	FAIL
 custom-elements/form-associated/form-upgrade-reactions.html	Connected upgrade, disabled by fieldset	FAIL
-custom-elements/form-associated/label-delegatesFocus.html	(harness)	ERROR
+custom-elements/form-associated/label-delegatesFocus.html	(harness)	OK
+custom-elements/form-associated/label-delegatesFocus.html	Clicking on a label for a form associated custom element with delegatesFocus should focus the custom element's focus delegate.	FAIL
+custom-elements/form-associated/label-delegatesFocus.html	Clicking on a span in a label for a form associated custom element with delegatesFocus should focus the custom element's focus delegate.	FAIL
 custom-elements/form-associated/upgrade-pseudo-class-invalidation.html	(harness)	OK
 custom-elements/form-associated/upgrade-pseudo-class-invalidation.html	Upgrading connected elements invalidates :valid, :enabled, and :has(), while non-form custom elements stay unaffected	FAIL
 custom-elements/form-associated/upgrade-pseudo-class-invalidation.html	Style invalidation after upgrade works when constructor initializes validation cache and flushes style	FAIL

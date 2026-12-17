@@ -8,7 +8,8 @@ namespace BlazorNative.Browser.Web.Dom;
 /// target, added the first time it is set, that calls whatever the handler is then. A content attribute's text is
 /// compiled as a function of <c>event</c> (of <c>event, source, lineno, colno, error</c> for the window's
 /// <c>onerror</c>) the first time the handler is read or its event reaches the element; it sees the global scope only,
-/// not the element, its form and its document, which need <c>with</c> (JS7; Tech-Debt W11).
+/// not the element, its form and its document, which need <c>with</c> (JS7; Tech-Debt W11). On the body element, the
+/// window's handlers that HTML forwards (<see cref="ForwardedToWindow"/>) are the window's, attribute and IDL attribute alike.
 /// </summary>
 public static class EventHandlers
 {
@@ -27,11 +28,45 @@ public static class EventHandlers
             return Known.Contains(type);
     }
 
+    /// <summary>
+    /// The Window-reflecting body element event handler set and WindowEventHandlers (HTML §8.1.8.2): on the body element
+    /// these are the window's handlers, and its content attributes set them.
+    /// </summary>
+    internal static bool ForwardedToWindow(string type) => type is "blur" or "error" or "focus" or "load" or "resize" or "scroll"
+        or "afterprint" or "beforeprint" or "beforeunload" or "hashchange" or "languagechange" or "message" or "messageerror"
+        or "offline" or "online" or "pagehide" or "pagereveal" or "pageshow" or "pageswap" or "popstate" or "rejectionhandled"
+        or "storage" or "unhandledrejection" or "unload";
+
+    /// <summary>The page's body element (HTML's "the body element": the root's first body child), when it has attributes.</summary>
+    private static Element BodyWithAttributes(DomRealm dom)
+    {
+        for (Element e = dom.Host?.Document?.DocumentElement?.FirstElementChild; e != null; e = e.NextElementSibling)
+        {
+            if (e.Tag == KnownAtoms.Body)
+                return e.AttributeCount > 0 ? e : null;
+        }
+        return null;
+    }
+
+    private static bool IsTheBody(DomRealm dom, Element element)
+        => element.Tag == KnownAtoms.Body && dom.Host?.Document is { } document && element.Document == document && element.Parent == document.DocumentElement;
+
+    /// <summary>The window's handler of a forwarded type, its body's content attribute read first.</summary>
+    internal static void FromBody(DomRealm dom, JsObject window, string type)
+    {
+        if (ForwardedToWindow(type) && BodyWithAttributes(dom) is { } body)
+            FromAttribute(dom, window, body, type);
+    }
+
     public static JsValue Get(DomRealm dom, JsValue thisValue, string type)
     {
         JsObject target = Host.Target(dom, thisValue);
+        if (target is PlatformObject { Native: Element body } && ForwardedToWindow(type) && IsTheBody(dom, body))
+            target = dom.Global;
         if (target is PlatformObject { Native: Element element })
             FromAttribute(dom, target, element, type);
+        else if (target == dom.Global)
+            FromBody(dom, target, type);
         if (EventTargetData.Of(dom, target, make: false) is not { Handlers: { } handlers } || !handlers.TryGetValue(type, out EventHandler handler))
             return JsValue.Null;
         return Value(dom, target, type, handler) is { } value ? new JsValue(value) : JsValue.Null;
@@ -40,12 +75,15 @@ public static class EventHandlers
     public static void Set(DomRealm dom, JsValue thisValue, string type, JsValue value)
     {
         JsObject target = Host.Target(dom, thisValue);
+        if (target is PlatformObject { Native: Element body } && ForwardedToWindow(type) && IsTheBody(dom, body))
+            target = dom.Global;
         EventTargetData data = EventTargetData.Of(dom, target, make: true);
         EventHandler handler = Handler(data, type, first: false);
         handler.Value = value.O as JsObject;
         handler.Source = null;
         handler.Compiled = true;
-        handler.Seen = target is PlatformObject { Native: Element element } ? element.GetAttribute("on" + type) : null;
+        handler.Seen = target is PlatformObject { Native: Element element } ? element.GetAttribute("on" + type)
+            : target == dom.Global && ForwardedToWindow(type) ? BodyWithAttributes(dom)?.GetAttribute("on" + type) : null;
         // Setting a port's onmessage starts it (HTML §9.4.4).
         if (type == "message" && handler.Value != null && target is PlatformObject { Native: MessagePortNative port })
             MessagePortImpl.start(dom, port);
@@ -69,7 +107,7 @@ public static class EventHandlers
     /// <summary>The element's <c>on…</c> content attribute for <paramref name="type"/>, as its handler: set, changed or removed since last seen.</summary>
     internal static void FromAttribute(DomRealm dom, JsObject target, Element element, string type)
     {
-        if (!IsKnown(type))
+        if (!IsKnown(type) || target != dom.Global && ForwardedToWindow(type) && IsTheBody(dom, element))
             return;
         string text = element.GetAttribute("on" + type);
         EventTargetData data = EventTargetData.Of(dom, target, make: text != null);

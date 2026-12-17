@@ -328,7 +328,8 @@ xhr/formdata/set-formelement.html	testFormDataSetToFormString	PASS
 xhr/formdata/set-formelement.html	testFormDataSetToFormWrongPlatformObject	PASS
 xhr/formdata/set.any.js	(harness)	OK
 xhr/formdata/set.any.js	testFormDataSet1	PASS
-xhr/formdata/submitter-coordinate-value.html	(harness)	ERROR
+xhr/formdata/submitter-coordinate-value.html	(harness)	OK
+xhr/formdata/submitter-coordinate-value.html	dispatched event coordinates should match user intention coordinates	FAIL
 xhr/getallresponseheaders-after-reuse.html	(harness)	OK
 xhr/getallresponseheaders-after-reuse.html	getAllResponseHeaders() must not return the previous response's headers	FAIL
 xhr/getallresponseheaders-cookies.htm	(harness)	OK
@@ -565,6 +566,7 @@ xhr/overridemimetype-loading-state.htm	(harness)	OK
 xhr/overridemimetype-loading-state.htm	XMLHttpRequest: overrideMimeType() in LOADING state	PASS
 xhr/overridemimetype-open-state-force-utf-8.htm	(harness)	ERROR
 xhr/overridemimetype-open-state-force-xml.htm	(harness)	ERROR
+xhr/overridemimetype-open-state-force-xml.htm	XMLHttpRequest: overrideMimeType() in open state, XML MIME type with UTF-8 charset	TIMEOUT
 xhr/overridemimetype-unsent-state-force-shiftjis.any.js	(harness)	OK
 xhr/overridemimetype-unsent-state-force-shiftjis.any.js	XMLHttpRequest: overrideMimeType() in unsent state, enforcing Shift-JIS encoding	FAIL
 xhr/preserve-ua-header-on-redirect.htm	(harness)	OK
@@ -1009,7 +1011,7 @@ xhr/send-sync-response-event-order.htm	XMLHttpRequest: The send() method: event 
 xhr/send-sync-timeout.htm	(harness)	OK
 xhr/send-sync-timeout.htm	XMLHttpRequest: timeout during sync send() should not run	PASS
 xhr/send-timeout-events.htm	(harness)	TIMEOUT
-xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	TIMEOUT
+xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	FAIL
 xhr/send-usp.any.js	(harness)	OK
 xhr/send-usp.any.js	Overall fetch with URLSearchParams	PASS
 xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (0)	FAIL

@@ -1360,7 +1360,14 @@ html/canvas/element/manual/draw-element-image/animated-gif.tentative.html	Canvas
 html/canvas/element/manual/draw-element-image/backdrop-filter-bounds-expansion.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/backdrop-filter-bounds-expansion.tentative.html	drawElementImage applies backdrop-filter bounds beyond child drawable bounds	FAIL
 html/canvas/element/manual/draw-element-image/canvas-content-attribute-reflection.tentative.html	(harness)	ERROR
-html/canvas/element/manual/draw-element-image/canvas-transform-get-bounding-client-rect.tentative.html	(harness)	TIMEOUT
+html/canvas/element/manual/draw-element-image/canvas-transform-get-bounding-client-rect.tentative.html	(harness)	OK
+html/canvas/element/manual/draw-element-image/canvas-transform-get-bounding-client-rect.tentative.html	updateElementGeometry() affects getBoundingClientRect() on canvas child	FAIL
+html/canvas/element/manual/draw-element-image/canvas-transform-get-bounding-client-rect.tentative.html	updateElementGeometry() affects getBoundingClientRect() on an inline nested drawable	FAIL
+html/canvas/element/manual/draw-element-image/canvas-transform-get-bounding-client-rect.tentative.html	updateElementGeometry() affects getBoundingClientRect() on a fragmented inline nested drawable	FAIL
+html/canvas/element/manual/draw-element-image/canvas-transform-get-bounding-client-rect.tentative.html	updateElementGeometry() on ancestor and nested drawable	FAIL
+html/canvas/element/manual/draw-element-image/canvas-transform-get-bounding-client-rect.tentative.html	updateElementGeometry() affects getBoundingClientRect() on a block nested drawable	FAIL
+html/canvas/element/manual/draw-element-image/canvas-transform-get-bounding-client-rect.tentative.html	A non-drawable descendant inherits its ancestor's canvas transform	FAIL
+html/canvas/element/manual/draw-element-image/canvas-transform-get-bounding-client-rect.tentative.html	updateElementGeometry() does not affect getBoundingClientRect() outside canvas subtree	FAIL
 html/canvas/element/manual/draw-element-image/canvas-transform-get-set.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/canvas-transform-get-set.tentative.html	getElementTransform() defaults to identity DOMMatrix	FAIL
 html/canvas/element/manual/draw-element-image/canvas-transform-get-set.tentative.html	getElementTransform() returns a new DOMMatrix object each time	FAIL
@@ -1399,7 +1406,10 @@ html/canvas/element/manual/draw-element-image/captureElementImage.tentative.html
 html/canvas/element/manual/draw-element-image/captureElementImage.tentative.html	getElementImageDefaultSize updates when canvas pixel grid size changes	FAIL
 html/canvas/element/manual/draw-element-image/containment.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/containment.tentative.html	canvas child containment	FAIL
-html/canvas/element/manual/draw-element-image/content-drawable-no-hit-test.tentative.html	(harness)	ERROR
+html/canvas/element/manual/draw-element-image/content-drawable-no-hit-test.tentative.html	(harness)	OK
+html/canvas/element/manual/draw-element-image/content-drawable-no-hit-test.tentative.html	canvas elementFromPoint	FAIL
+html/canvas/element/manual/draw-element-image/content-drawable-no-hit-test.tentative.html	canvas mouseenter	FAIL
+html/canvas/element/manual/draw-element-image/content-drawable-no-hit-test.tentative.html	canvas click	FAIL
 html/canvas/element/manual/draw-element-image/css-backdrop-filter-with-mix-blend-mode-and-sibling.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/css-backdrop-filter-with-mix-blend-mode-and-sibling.tentative.html	drawElementImage preserves sibling content after CSS backdrop-filter with mix-blend-mode	FAIL
 html/canvas/element/manual/draw-element-image/display-contents.tentative.html	(harness)	ERROR
@@ -1495,8 +1505,12 @@ html/canvas/element/manual/draw-element-image/hit-test/elementsFromPoint.tentati
 html/canvas/element/manual/draw-element-image/hit-test/elementsFromPoint.tentative.html	Pointer-events: none and inert should be excluded from elementsFromPoint	FAIL
 html/canvas/element/manual/draw-element-image/hit-test/elementsFromPoint.tentative.html	CSS transform should be used for hit testing	FAIL
 html/canvas/element/manual/draw-element-image/hit-test/elementsFromPoint.tentative.html	Canvas transform should be used for hit testing	FAIL
-html/canvas/element/manual/draw-element-image/hit-test/low-dpi-hit-test.tentative.html	(harness)	ERROR
-html/canvas/element/manual/draw-element-image/hit-test/selection.tentative.html	(harness)	ERROR
+html/canvas/element/manual/draw-element-image/hit-test/low-dpi-hit-test.tentative.html	(harness)	OK
+html/canvas/element/manual/draw-element-image/hit-test/low-dpi-hit-test.tentative.html	single target	FAIL
+html/canvas/element/manual/draw-element-image/hit-test/low-dpi-hit-test.tentative.html	multiple targets, should only hit first	FAIL
+html/canvas/element/manual/draw-element-image/hit-test/low-dpi-hit-test.tentative.html	single target miss	FAIL
+html/canvas/element/manual/draw-element-image/hit-test/selection.tentative.html	(harness)	OK
+html/canvas/element/manual/draw-element-image/hit-test/selection.tentative.html	Double-clicking on canvas should be able to modify selection.	FAIL
 html/canvas/element/manual/draw-element-image/hit-test/z-index.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/hit-test/z-index.tentative.html	Draw order trumps z-index in hit testing.	FAIL
 html/canvas/element/manual/draw-element-image/intersection-observer-visibility.tentative.html	(harness)	OK
@@ -1511,8 +1525,10 @@ html/canvas/element/manual/draw-element-image/nested-content-drawable-canvas.ten
 html/canvas/element/manual/draw-element-image/nested-content-drawable-canvas.tentative.html	Nested content=drawable canvas should draw	FAIL
 html/canvas/element/manual/draw-element-image/nested-div-content-drawable-canvas.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/nested-div-content-drawable-canvas.tentative.html	drawElementImage should succeed if called on a nested canvas in a div	FAIL
-html/canvas/element/manual/draw-element-image/onpaint-after-scroll-2.tentative.html	(harness)	ERROR
-html/canvas/element/manual/draw-element-image/onpaint-after-scroll.tentative.html	(harness)	ERROR
+html/canvas/element/manual/draw-element-image/onpaint-after-scroll-2.tentative.html	(harness)	OK
+html/canvas/element/manual/draw-element-image/onpaint-after-scroll-2.tentative.html	onpaint should fire when the drawn element scrolls.	FAIL
+html/canvas/element/manual/draw-element-image/onpaint-after-scroll.tentative.html	(harness)	OK
+html/canvas/element/manual/draw-element-image/onpaint-after-scroll.tentative.html	onpaint should fire for scrolls	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-changedElements.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/onpaint-changedElements.tentative.html	CanvasPaintEvent constructor and [SameObject] changedElements	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-changedElements.tentative.html	onpaint event should have a list of changed elements	FAIL
@@ -1785,7 +1801,15 @@ html/canvas/element/manual/draw-element-image/top-layer-direct-child.tentative.h
 html/canvas/element/manual/draw-element-image/top-layer-direct-child.tentative.html	Always-block popover exit transition remains out-of-flow while overlay transitions	NOTRUN
 html/canvas/element/manual/draw-element-image/triple-nested-content-drawable-canvas.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/triple-nested-content-drawable-canvas.tentative.html	Triple-nested content=drawable canvas fires onpaint on all canvases when innermost child changes	FAIL
-html/canvas/element/manual/draw-element-image/update-element-geometry-get-bounding-client-rect.tentative.html	(harness)	TIMEOUT
+html/canvas/element/manual/draw-element-image/update-element-geometry-get-bounding-client-rect.tentative.html	(harness)	ERROR
+html/canvas/element/manual/draw-element-image/update-element-geometry-get-bounding-client-rect.tentative.html	canvas.updateElementGeometry and clearElementGeometry are defined	FAIL
+html/canvas/element/manual/draw-element-image/update-element-geometry-get-bounding-client-rect.tentative.html	updateElementGeometry throws InvalidStateError for ineligible elements	FAIL
+html/canvas/element/manual/draw-element-image/update-element-geometry-get-bounding-client-rect.tentative.html	clearElementGeometry throws InvalidStateError for ineligible elements	FAIL
+html/canvas/element/manual/draw-element-image/update-element-geometry-get-bounding-client-rect.tentative.html	updateElementGeometry() with canvasTransform affects getBoundingClientRect() on canvas child	FAIL
+html/canvas/element/manual/draw-element-image/update-element-geometry-get-bounding-client-rect.tentative.html	clearElementGeometry() unsets canvas transform on canvas child	FAIL
+html/canvas/element/manual/draw-element-image/update-element-geometry-get-bounding-client-rect.tentative.html	updateElementGeometry and clearElementGeometry accept ElementImage	FAIL
+html/canvas/element/manual/draw-element-image/update-element-geometry-get-bounding-client-rect.tentative.html	updateElementGeometry and clearElementGeometry throw InvalidStateError for ineligible ElementImage	FAIL
+html/canvas/element/manual/draw-element-image/update-element-geometry-get-bounding-client-rect.tentative.html	updateElementGeometry() with clip does not affect getBoundingClientRect()	FAIL
 html/canvas/element/manual/draw-element-image/video.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/video.tentative.html	drawElementImage repaints video frames	FAIL
 html/canvas/element/manual/drawing-images-to-the-canvas/desynchronized-crossorigin-snapshot-isolation.html	(harness)	OK

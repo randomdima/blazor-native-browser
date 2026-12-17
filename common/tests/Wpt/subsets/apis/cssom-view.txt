@@ -1,0 +1,7 @@
+# CSSOM View's hit testing and caret positions, and a range's rectangles (Jsfiddle-Plan JF3), laid out at 800 × 600 by the
+# engine (the runner's @layout). The rest of cssom-view (scrolling, geometry of elements) is not gated here.
+@layout
+css/cssom-view/elementFromPoint
+css/cssom-view/elementsFromPoint
+css/cssom-view/CaretPosition
+css/cssom-view/range-

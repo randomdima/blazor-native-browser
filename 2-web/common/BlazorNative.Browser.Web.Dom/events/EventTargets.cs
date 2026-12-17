@@ -229,6 +229,8 @@ public static class EventTargetImpl
     {
         if (at is PlatformObject { Native: Element element } && element.AttributeCount > 0)
             EventHandlers.FromAttribute(dom, at, element, e.Type);
+        else if (at == dom.Global)
+            EventHandlers.FromBody(dom, at, e.Type);
         if (EventTargetData.Of(dom, at, make: false) is not { Listeners.Count: > 0 } data)
             return;
         e.CurrentTarget = at;

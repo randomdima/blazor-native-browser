@@ -133,7 +133,7 @@ webmessaging/message-channels/worker.any.js	MessageChannel/MessagePort created a
 webmessaging/messageerror.html	(harness)	OK
 webmessaging/messageerror.html	The default value of onmessageerror is null	FAIL
 webmessaging/messageerror.html	The onmessageerror content attribute must be compiled into the onmessageerror property	FAIL
-webmessaging/messageerror.html	The onmessageerror content attribute must execute when an event is dispatched on the window	FAIL
+webmessaging/messageerror.html	The onmessageerror content attribute must execute when an event is dispatched on the window	PASS
 webmessaging/multi-globals/broadcastchannel-current.sub.html	(harness)	OK
 webmessaging/multi-globals/broadcastchannel-current.sub.html	The current page being cross-origin must prevent the BroadcastChannel message from being seen	FAIL
 webmessaging/multi-globals/broadcastchannel-incumbent.sub.html	(harness)	OK

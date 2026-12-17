@@ -9243,7 +9243,9 @@ dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts.html	Node.appe
 dom/nodes/insertion-removing-steps/blur-event.window.js	(harness)	OK
 dom/nodes/insertion-removing-steps/blur-event.window.js	<input> element does not fire blur event upon DOM removal	PASS
 dom/nodes/insertion-removing-steps/blur-event.window.js	<button> element does not fire blur/focusout events upon DOM removal	PASS
-dom/nodes/insertion-removing-steps/change-event.window.js	(harness)	ERROR
+dom/nodes/insertion-removing-steps/change-event.window.js	(harness)	OK
+dom/nodes/insertion-removing-steps/change-event.window.js	<input> element does not fire change event upon DOM removal	FAIL
+dom/nodes/insertion-removing-steps/change-event.window.js	<textarea> element does not fire change event upon DOM removal	FAIL
 dom/nodes/insertion-removing-steps/frame-post-connection-steps.html	(harness)	OK
 dom/nodes/insertion-removing-steps/frame-post-connection-steps.html	A script before frame and iframe elements observes post-connection order	FAIL
 dom/nodes/insertion-removing-steps/frame-post-connection-steps.html	A script after frame and iframe elements observes post-connection order	FAIL
@@ -9298,6 +9300,7 @@ dom/nodes/moveBefore/Node-moveBefore.html	No custom element callbacks are run du
 dom/nodes/moveBefore/Node-moveBefore.html	Invalid node hierarchy with null old parent does not crash	FAIL
 dom/nodes/moveBefore/Node-moveBefore.html	Move disconnected iframe does not crash	FAIL
 dom/nodes/moveBefore/active-style-update.html	(harness)	ERROR
+dom/nodes/moveBefore/active-style-update.html	Releasing the pointer after moving the pressed element clears :active everywhere	FAIL
 dom/nodes/moveBefore/child-style-preserve.html	(harness)	OK
 dom/nodes/moveBefore/child-style-preserve.html	child-style-preserve	FAIL
 dom/nodes/moveBefore/continue-css-animation-left.html	(harness)	TIMEOUT
@@ -9395,7 +9398,9 @@ dom/nodes/moveBefore/form-owner-after-move.html	Moving the cell containing a par
 dom/nodes/moveBefore/form-owner-after-move.html	Moving a parser-associated input type=image without its form resets the form owner	FAIL
 dom/nodes/moveBefore/form-owner-after-move.html	Moving a form away from an input type=image it was associated with by the parser resets the input's form owner	FAIL
 dom/nodes/moveBefore/fullscreen-preserve.html	(harness)	ERROR
-dom/nodes/moveBefore/hover-style-update.html	(harness)	ERROR
+dom/nodes/moveBefore/hover-style-update.html	(harness)	OK
+dom/nodes/moveBefore/hover-style-update.html	Element loses hover when moved to different position	FAIL
+dom/nodes/moveBefore/hover-style-update.html	Hover works immediately after moved	FAIL
 dom/nodes/moveBefore/iframe-document-preserve.window.js	(harness)	OK
 dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): about:blank iframe's document is preserved	FAIL
 dom/nodes/moveBefore/iframe-document-preserve.window.js	moveBefore(): simple same-origin document is preserved	FAIL
@@ -9543,7 +9548,8 @@ dom/nodes/moveBefore/nonce.html	(harness)	OK
 dom/nodes/moveBefore/nonce.html	Element nonce content attribute is not cleared after move	FAIL
 dom/nodes/moveBefore/object-crash-regression.html	(harness)	OK
 dom/nodes/moveBefore/object-crash-regression.html	Moving an object element does not crash	FAIL
-dom/nodes/moveBefore/pointer-events.html	(harness)	ERROR
+dom/nodes/moveBefore/pointer-events.html	(harness)	OK
+dom/nodes/moveBefore/pointer-events.html	Pointer capture should not be released when moving	FAIL
 dom/nodes/moveBefore/popover-preserve.html	(harness)	OK
 dom/nodes/moveBefore/popover-preserve.html	when reparenting an open popover, it shouldn't be closed automatically	FAIL
 dom/nodes/moveBefore/preserve-render-blocking-script.html	(harness)	ERROR
@@ -9551,14 +9557,21 @@ dom/nodes/moveBefore/preserve-render-blocking-style.html	(harness)	ERROR
 dom/nodes/moveBefore/relevant-mutations.html	(harness)	OK
 dom/nodes/moveBefore/relevant-mutations.html	Moving <source> out of <picture> triggers a relevant mutation on sibling <img>	FAIL
 dom/nodes/moveBefore/relevant-mutations.html	Moving <img> into a <picture> triggers a relevant mutation on the <img>, loading <source>	FAIL
-dom/nodes/moveBefore/role-updates-after-move.html	(harness)	ERROR
+dom/nodes/moveBefore/role-updates-after-move.html	(harness)	OK
+dom/nodes/moveBefore/role-updates-after-move.html	header elements role should become sectionheader when moved into a section	FAIL
 dom/nodes/moveBefore/script-move-before.html	(harness)	OK
 dom/nodes/moveBefore/script-move-before.html	Synchronous script execution in HTMLScriptElement during moveBefore should be blocked	FAIL
 dom/nodes/moveBefore/script-move-before.html	Synchronous script execution in SVGScriptElement during moveBefore should be blocked	FAIL
 dom/nodes/moveBefore/select-option-optgroup.html	(harness)	OK
 dom/nodes/moveBefore/select-option-optgroup.html	Option selectedness is updated on option and optgroup DOM moves	FAIL
 dom/nodes/moveBefore/select-option-optgroup.html	Selected index is updated when an option moves within the same select	FAIL
-dom/nodes/moveBefore/selection-preserve.html	(harness)	ERROR
+dom/nodes/moveBefore/selection-preserve.html	(harness)	OK
+dom/nodes/moveBefore/selection-preserve.html	moveBefore should not reset selection with preceding text	FAIL
+dom/nodes/moveBefore/selection-preserve.html	moveBefore resets selection that enters a subtree, when the whole selection is moved	FAIL
+dom/nodes/moveBefore/selection-preserve.html	moveBefore anchor node moved up to expand selection and absorb nodes	FAIL
+dom/nodes/moveBefore/selection-preserve.html	moveBefore move intersecting nodes out of a selection	FAIL
+dom/nodes/moveBefore/selection-preserve.html	moveBefore focus node moved up to shrink selection and exclude nodes; focus node gets reset	FAIL
+dom/nodes/moveBefore/selection-preserve.html	moveBefore selection is not preserved, especially when underlying range gets inverted	FAIL
 dom/nodes/moveBefore/slotchange-events.html	(harness)	OK
 dom/nodes/moveBefore/slotchange-events.html	Moving default content into a slot fires 'slotchange' event	FAIL
 dom/nodes/moveBefore/slotchange-events.html	Moving default content out of a slot fires 'slotchange' event	FAIL

@@ -86,6 +86,17 @@ public static partial class DocumentImpl
 
     public static RangeNative createRange(DomRealm dom, Document self) => RangeImpl.Make(dom, RangeImpl.New(self));
 
+    public static Element elementFromPoint(DomRealm dom, Document self, double x, double y) => HitTesting.ElementAt(dom, self, x, y);
+    public static Element[] elementsFromPoint(DomRealm dom, Document self, double x, double y) => [.. HitTesting.ElementsAt(dom, self, x, y)];
+    public static CaretPositionNative caretPositionFromPoint(DomRealm dom, Document self, double x, double y, Dict_CaretPositionFromPointOptions options) => HitTesting.CaretPosition(dom, self, x, y);
+
+    public static bool execCommand(DomRealm dom, Document self, string commandId, bool showUI, string value) => Editing.Execute(dom, self, commandId, value);
+    public static bool queryCommandEnabled(DomRealm dom, Document self, string commandId) => Editing.Enabled(dom, self, commandId);
+    public static bool queryCommandIndeterm(DomRealm dom, Document self, string commandId) => false;
+    public static bool queryCommandState(DomRealm dom, Document self, string commandId) => false;
+    public static bool queryCommandSupported(DomRealm dom, Document self, string commandId) => Editing.Supported(commandId);
+    public static string queryCommandValue(DomRealm dom, Document self, string commandId) => "";
+
     public static SelectionNative getSelection(DomRealm dom, Document self) => dom.StateOf(self).HasBrowsingContext ? SelectionNative.Of(dom, self) : null;
 
     /// <summary>CSSOM View's <c>scrollingElement</c>: the root element in standards mode, the body in quirks mode.</summary>

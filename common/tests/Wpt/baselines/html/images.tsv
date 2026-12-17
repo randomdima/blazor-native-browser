@@ -1648,7 +1648,7 @@ html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-ca
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded default src (1x) when srcset adds an uncached sub-1x candidate matching zoomed-out DPR	FAIL
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded higher-density srcset candidate when an uncached 1x candidate is added	FAIL
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded 2x srcset candidate when an uncached src (1x default source) is set	FAIL
-html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded wider w-descriptor candidate when sizes shrinks	FAIL
+html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded wider w-descriptor candidate when sizes shrinks	PASS
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	keeps element's already-loaded 2x candidate when iframe zoom decreases from 2 to 1	FAIL
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-zoom-change.optional.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/srcset/select-an-image-source-zoom-change.optional.html	dynamic zoom change on the iframe re-selects the x-descriptor image source	FAIL

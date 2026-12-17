@@ -1,0 +1,10 @@
+# Editing as editors use it (Jsfiddle-Plan JF3): execCommand's clipboard and text commands, the input events they fire,
+# and the clipboard events and their DataTransfer. Laid out, testdriver.js driving the engine's interaction. The
+# formatting commands and editing/run's matrices are out of scope (Tech-Debt W30).
+@layout
+editing/other/exec-command-
+editing/event.html
+input-events/input-events-exec-command.html
+input-events/input-events-cut-paste.html
+clipboard-apis/clipboard-events-synthetic.html
+clipboard-apis/dataTransfer-clearData.html

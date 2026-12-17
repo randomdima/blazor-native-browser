@@ -13,6 +13,35 @@ public static partial class ElementImpl
 {
     private static bool HtmlInHtml(DomRealm dom, Element e) => e.Namespace == ElementNamespace.Html && dom.StateOf(e.Document).IsHtml;
 
+    // ---- pointer capture (Pointer Events §10.1): one pointer, the mouse's or the primary touch's, id 1 (UiEvents)
+
+    private static BlazorNative.Interaction PointerOwner(DomRealm dom, Element e)
+        => dom.Host?.View is { } view && view.Document == e.Document ? view.Interaction : null;
+
+    private static void ActivePointer(DomRealm dom, int pointerId)
+    {
+        if (pointerId != UiEvents.PointerId)
+            throw DomError.NotFound(dom, $"No active pointer with the id {pointerId}.");
+    }
+
+    /// <summary>setPointerCapture: the pending capture set, taking effect (gotpointercapture) at the next pointer event; nothing without a button down.</summary>
+    public static void setPointerCapture(DomRealm dom, Element self, int pointerId)
+    {
+        ActivePointer(dom, pointerId);
+        if (!self.IsConnected)
+            throw DomError.InvalidState(dom, "The element is not connected.");
+        PointerOwner(dom, self)?.SetPointerCapture(self);
+    }
+
+    public static void releasePointerCapture(DomRealm dom, Element self, int pointerId)
+    {
+        ActivePointer(dom, pointerId);
+        PointerOwner(dom, self)?.ReleasePointerCapture(self);
+    }
+
+    public static bool hasPointerCapture(DomRealm dom, Element self, int pointerId)
+        => pointerId == UiEvents.PointerId && PointerOwner(dom, self) is { } owner && owner.HasPointerCapture(self);
+
     public static string Name(Element e) => e.Document.Atoms.Name(e.Tag);
 
     public static string get_namespaceURI(DomRealm dom, Element self) => Names.NamespaceOf(self.Namespace);

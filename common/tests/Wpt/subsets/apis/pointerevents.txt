@@ -1,0 +1,9 @@
+# Pointer Events' capture (Jsfiddle-Plan JF3), laid out and driven by testdriver.js through the engine's interaction (the
+# runner's vendor part); the constructor. Touch, pen and frame tests need what the engine's one pointer cannot give.
+@layout
+pointerevents/pointerevent_capture
+pointerevents/pointerevent_setpointercapture
+pointerevents/pointerevent_releasepointercapture
+pointerevents/pointerevent_element_haspointercapture
+pointerevents/pointerevent_lostpointercapture
+pointerevents/pointerevent_constructor

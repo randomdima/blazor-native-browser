@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using BlazorNative.Browser.JavaScript;
 using BlazorNative.Browser.Web.Dom;
@@ -15,7 +16,8 @@ namespace Wpt;
 /// A script test runs in a <see cref="ShellGlobal"/>, a window global with no <c>document</c>, so testharness.js takes its
 /// shell environment. A page test is parsed with its scripts by <see cref="PageScripting"/> and runs on the DOM's
 /// bindings, with no view; in a laid-out subset (<paramref name="layout"/>) with the engine's view of its document, laid out
-/// at <see cref="Viewport"/> at each frame of its loop, its sheets and images read from the suite.
+/// at <see cref="Viewport"/> at each frame of its loop, its sheets and images read from the suite, and the engine's
+/// interaction on it, which testdriver.js drives (<see cref="TestDriverVendor"/>).
 /// </remarks>
 sealed class Harness(string suite, bool layout = false)
 {
@@ -41,6 +43,82 @@ sealed class Harness(string suite, bool layout = false)
                 tests: tests.map(function (t) { return { name: t.name, status: t.status, message: t.message }; })
             }));
         });
+        """;
+
+    /// <summary>
+    /// testdriver.js's vendor part (served as <c>/resources/testdriver-vendor.js</c>, as the suite's runners substitute it):
+    /// clicks, keys and action sequences as the engine's input on the page's interaction (<see cref="InstallInput"/>), a
+    /// tick at a time with a task between; element origins at their in-view centre. With no interaction (a page not laid
+    /// out) the calls reject, as a vendor without the feature does.
+    /// </summary>
+    const string TestDriverVendor = """
+        (function () {
+            var named = { '\uE003': 'Backspace', '\uE004': 'Tab', '\uE006': 'Enter', '\uE007': 'Enter', '\uE00C': 'Escape', '\uE00D': 'Space',
+                '\uE00E': 'PageUp', '\uE00F': 'PageDown', '\uE010': 'End', '\uE011': 'Home', '\uE012': 'ArrowLeft', '\uE013': 'ArrowUp',
+                '\uE014': 'ArrowRight', '\uE015': 'ArrowDown', '\uE017': 'Delete' };
+            var modifier = { '\uE008': 'Shift', '\uE050': 'Shift', '\uE009': 'Control', '\uE051': 'Control', '\uE00A': 'Alt', '\uE052': 'Alt', '\uE03D': 'Meta', '\uE053': 'Meta' };
+            var held = [], px = 0, py = 0;
+            function key(down, value) {
+                var m = modifier[value];
+                if (m) {
+                    held = held.filter(function (h) { return h !== m; });
+                    if (down) held.push(m);
+                    __wptKey(down, m, 0, held.join('+'));
+                    return;
+                }
+                if (value === ' ') value = '\uE00D';
+                __wptKey(down, named[value] || '', named[value] ? 0 : value.codePointAt(0), held.join('+'));
+            }
+            function centre(e) {
+                var r = e.getClientRects()[0] || e.getBoundingClientRect();
+                return [r.left + r.width / 2, r.top + r.height / 2];
+            }
+            var internal = window.test_driver_internal;
+            internal.in_automation = true;
+            internal.click = async function (element, coords) {
+                await loaded();
+                __wptPointerType('mouse');
+                __wptPointer('move', coords.x, coords.y, 0);
+                __wptPointer('down', coords.x, coords.y, 0);
+                __wptPointer('up', coords.x, coords.y, 0);
+            };
+            internal.send_keys = async function (element, keys) {
+                await loaded();
+                element.focus();
+                for (var c of keys) { key(true, c); key(false, c); }
+            };
+            function loaded() {
+                return document.readyState === 'complete' ? Promise.resolve() : new Promise(function (resolve) { window.addEventListener('load', resolve); });
+            }
+            internal.action_sequence = async function (sources) {
+                await loaded();
+                var ticks = 0;
+                for (var s of sources) ticks = Math.max(ticks, s.actions.length);
+                for (var i = 0; i < ticks; i++) {
+                    var pause = 0;
+                    for (var s of sources) {
+                        var a = s.actions[i];
+                        if (!a) continue;
+                        if (a.type === 'pause') { pause = Math.max(pause, a.duration || 0); continue; }
+                        if (s.type === 'key') key(a.type === 'keyDown', a.value);
+                        else if (s.type === 'pointer' || s.type === 'wheel') {
+                            __wptPointerType(s.parameters && s.parameters.pointerType || 'mouse');
+                            if (a.type === 'pointerMove' || a.type === 'scroll') {
+                                var x = a.x || 0, y = a.y || 0;
+                                if (a.origin === 'pointer') { x += px; y += py; }
+                                else if (a.origin && a.origin !== 'viewport') { var c = centre(a.origin); x += c[0]; y += c[1]; }
+                                px = Math.floor(x); py = Math.floor(y);
+                                if (a.type === 'scroll') __wptWheel(px, py, a.deltaX || 0, a.deltaY || 0);
+                                else __wptPointer('move', px, py, 0);
+                                pause = Math.max(pause, a.duration || 0);
+                            } else if (a.type === 'pointerDown' || a.type === 'pointerUp')
+                                __wptPointer(a.type === 'pointerDown' ? 'down' : 'up', px, py, a.button || 0);
+                        }
+                    }
+                    await new Promise(function (resolve) { setTimeout(resolve, pause); });
+                }
+            };
+        })();
         """;
 
     public async Task<TestResult> RunAsync(WptTest test)
@@ -138,6 +216,9 @@ sealed class Harness(string suite, bool layout = false)
         var page = new PageScripting(url, parser, environment);
         keep(page);
         InstallReport(page.Realm, report);
+        var interaction = new StrongBox<BlazorNative.Interaction>();
+        if (layout)
+            InstallInput(page.Realm, interaction);
         parser.Append((markup ?? File.ReadAllText(Path.Combine(suite, test.Path))).AsSpan());
         parser.Close();
         using var timeout = new CancellationTokenSource(Normal);
@@ -145,7 +226,9 @@ sealed class Harness(string suite, bool layout = false)
         await page.FinishParsingAsync(timeout.Token);
         return thread.Invoke(() =>
         {
-            page.Shown(thread, layout ? LaidOut(page.Document, url, thread) : null);
+            BlazorNative.DocumentView view = layout ? LaidOut(page.Document, url, thread) : null;
+            interaction.Value = view == null ? null : new BlazorNative.Interaction(view, view.Style);
+            page.Shown(thread, view, view == null ? null : () => interaction.Value);
             return IsFunction(page.Realm, "add_completion_callback") ? null : "testharness.js did not start" + First(console);
         });
     }
@@ -188,6 +271,8 @@ sealed class Harness(string suite, bool layout = false)
             string file = Path.Combine(suite, path);
             if (path == "resources/testharnessreport.js")
                 return Task.FromResult(Respond(request, 200, "OK", "text/javascript", System.Text.Encoding.UTF8.GetBytes(Reporter)));
+            if (path == "resources/testdriver-vendor.js")
+                return Task.FromResult(Respond(request, 200, "OK", "text/javascript", System.Text.Encoding.UTF8.GetBytes(TestDriverVendor)));
             if (path.EndsWith(".py", StringComparison.Ordinal) || !File.Exists(file))
                 return Task.FromResult(Respond(request, 404, "Not Found", "text/plain", System.Text.Encoding.UTF8.GetBytes("not found")));
             string type = Path.GetExtension(file) switch
@@ -205,6 +290,8 @@ sealed class Harness(string suite, bool layout = false)
     {
         if (url.AbsolutePath == "/resources/testharnessreport.js")
             return Reporter;
+        if (url.AbsolutePath == "/resources/testdriver-vendor.js")
+            return TestDriverVendor;
         string file = Path.Combine(suite, url.AbsolutePath.TrimStart('/'));
         return File.Exists(file) ? File.ReadAllText(file) : throw new IOException($"404 {url.AbsolutePath}");
     }
@@ -217,6 +304,67 @@ sealed class Harness(string suite, bool layout = false)
         });
 
     static bool IsFunction(Realm realm, string name) => realm.GlobalObject.Get(name).O is JsFunction;
+
+    /// <summary>
+    /// The input <see cref="TestDriverVendor"/> sends, delivered to the page's interaction at once once it is shown (the vendor
+    /// waits for the page's load): a pointer's move, press and release at a point in CSS px (the ratio is 1), the wheel, and
+    /// a key by the engine's name or the character it types.
+    /// </summary>
+    static void InstallInput(Realm realm, StrongBox<BlazorNative.Interaction> shown)
+    {
+        BlazorNative.Interaction interaction = null;
+        void Shown() => interaction = shown.Value ?? throw JsException.TypeError("the page is not shown yet");
+        realm.Method(realm.GlobalObject, "__wptPointer", 4, (_, a) =>
+        {
+            Shown();
+            int x = (int)Conversions.ToNumber(Realm.Arg(a, 1)), y = (int)Conversions.ToNumber(Realm.Arg(a, 2)), button = (int)Conversions.ToNumber(Realm.Arg(a, 3));
+            switch (Conversions.ToString(Realm.Arg(a, 0)))
+            {
+                case "move":
+                    interaction.PointerMove(x, y);
+                    break;
+                case "down":
+                    interaction.PointerDown(button, x, y);
+                    break;
+                default:
+                    interaction.PointerUp(button, x, y);
+                    break;
+            }
+            return JsValue.Undefined;
+        });
+        realm.Method(realm.GlobalObject, "__wptPointerType", 1, (_, a) =>
+        {
+            Shown();
+            interaction.Touch = Conversions.ToString(Realm.Arg(a, 0)) == "touch";
+            return JsValue.Undefined;
+        });
+        realm.Method(realm.GlobalObject, "__wptWheel", 4, (_, a) =>
+        {
+            Shown();
+            int x = (int)Conversions.ToNumber(Realm.Arg(a, 0)), y = (int)Conversions.ToNumber(Realm.Arg(a, 1));
+            int notchesX = Math.Sign((int)Conversions.ToNumber(Realm.Arg(a, 2))), notchesY = Math.Sign((int)Conversions.ToNumber(Realm.Arg(a, 3)));
+            interaction.Wheel(notchesX, notchesY, x, y);
+            return JsValue.Undefined;
+        });
+        realm.Method(realm.GlobalObject, "__wptKey", 4, (_, a) =>
+        {
+            Shown();
+            bool down = Conversions.ToBoolean(Realm.Arg(a, 0));
+            string name = Conversions.ToString(Realm.Arg(a, 1));
+            int text = (int)Conversions.ToNumber(Realm.Arg(a, 2));
+            var modifiers = BlazorNative.UiModifiers.None;
+            foreach (string m in Conversions.ToString(Realm.Arg(a, 3)).Split('+', StringSplitOptions.RemoveEmptyEntries))
+                modifiers |= Enum.Parse<BlazorNative.UiModifiers>(m);
+            BlazorNative.UiKey key = Enum.TryParse(name, out BlazorNative.UiKey k) ? k : BlazorNative.UiKey.Other;
+            if (key == BlazorNative.UiKey.Space)
+                text = ' ';
+            if (down)
+                interaction.KeyDown(key, modifiers, text);
+            else
+                interaction.KeyUp(key, modifiers, text);
+            return JsValue.Undefined;
+        });
+    }
 
     static List<Subtest> Parse(string json)
     {

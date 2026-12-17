@@ -1,0 +1,140 @@
+# web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
+# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+css/cssom-view/CaretPosition-001.html	(harness)	OK
+css/cssom-view/CaretPosition-001.html	Element at (400, 100)	FAIL
+css/cssom-view/CaretPosition-001.html	Element at (400, 900)	PASS
+css/cssom-view/elementFromPoint-001.html	(harness)	OK
+css/cssom-view/elementFromPoint-001.html	CSSOM View - 5 - extensions to the Document interface	FAIL
+css/cssom-view/elementFromPoint-002.html	(harness)	OK
+css/cssom-view/elementFromPoint-002.html	Checking whether dynamic changes to visibility interact correctly with   table anonymous boxes	FAIL
+css/cssom-view/elementFromPoint-003.html	(harness)	OK
+css/cssom-view/elementFromPoint-003.html	Checking whether dynamic changes to visibility interact correctly with   table anonymous boxes	FAIL
+css/cssom-view/elementFromPoint-dynamic-anon-box.html	(harness)	OK
+css/cssom-view/elementFromPoint-dynamic-anon-box.html	Link should be clickable after hiding a scrollbox with an anonymous table inside	FAIL
+css/cssom-view/elementFromPoint-ellipsis-in-inline-box.html	(harness)	OK
+css/cssom-view/elementFromPoint-ellipsis-in-inline-box.html	elementFromPoint-ellipsis-in-inline-box	FAIL
+css/cssom-view/elementFromPoint-ellipsis-in-inline-box.html	elementFromPoint-ellipsis-in-inline-box 1	FAIL
+css/cssom-view/elementFromPoint-ellipsis-in-inline-box.html	elementFromPoint-ellipsis-in-inline-box 2	FAIL
+css/cssom-view/elementFromPoint-float-in-relative.html	(harness)	OK
+css/cssom-view/elementFromPoint-float-in-relative.html	elementFromPoint-float-in-relative	FAIL
+css/cssom-view/elementFromPoint-float-in-table.html	(harness)	OK
+css/cssom-view/elementFromPoint-float-in-table.html	float-in-div	FAIL
+css/cssom-view/elementFromPoint-float-in-table.html	float-in-table	FAIL
+css/cssom-view/elementFromPoint-list-001.html	(harness)	OK
+css/cssom-view/elementFromPoint-list-001.html	<li>Outside 1</li>	PASS
+css/cssom-view/elementFromPoint-list-001.html	<li>Outside 2</li>	PASS
+css/cssom-view/elementFromPoint-list-001.html	<li>Outside 3</li>	PASS
+css/cssom-view/elementFromPoint-list-001.html	<li>Image Outside 1</li>	PASS
+css/cssom-view/elementFromPoint-list-001.html	<li>Image Outside 2</li>	PASS
+css/cssom-view/elementFromPoint-list-001.html	<li>Inside 1</li>	PASS
+css/cssom-view/elementFromPoint-list-001.html	<li>Inside 2</li>	PASS
+css/cssom-view/elementFromPoint-list-001.html	<li>Inside 3</li>	PASS
+css/cssom-view/elementFromPoint-list-001.html	<li>Image Inside 1</li>	PASS
+css/cssom-view/elementFromPoint-list-001.html	<li>Image Inside 2</li>	PASS
+css/cssom-view/elementFromPoint-mixed-font-sizes.html	(harness)	OK
+css/cssom-view/elementFromPoint-mixed-font-sizes.html	document.elementFromPoint finds container SPAN in the empty region above a child SPAN with a smaller font size	FAIL
+css/cssom-view/elementFromPoint-negative-z-index-inline-overflow-clip.html	(harness)	OK
+css/cssom-view/elementFromPoint-negative-z-index-inline-overflow-clip.html	Hit testing respects single-axis overflow clipping with negative z-index children	FAIL
+css/cssom-view/elementFromPoint-negative-z-index-inline.html	(harness)	OK
+css/cssom-view/elementFromPoint-negative-z-index-inline.html	Negative z-index input inside a stacking context is hit	FAIL
+css/cssom-view/elementFromPoint-negative-z-index-inline.html	Negative z-index inline-block inside a stacking context is hit	FAIL
+css/cssom-view/elementFromPoint-negative-z-index-inline.html	A negative z-index child with pointer-events:none falls through to its stacking context	FAIL
+css/cssom-view/elementFromPoint-negative-z-index-inline.html	elementsFromPoint places a negative z-index child before its stacking context background	FAIL
+css/cssom-view/elementFromPoint-negative-z-index-inline.html	An inline ancestor remains above its negative z-index child	FAIL
+css/cssom-view/elementFromPoint-negative-z-index-inline.html	A first-line background stays above negative z-index children	FAIL
+css/cssom-view/elementFromPoint-negative-z-index-inline.html	A non-stacking block ancestor remains above a negative z-index child	FAIL
+css/cssom-view/elementFromPoint-negative-z-index-inline.html	Scrolling preserves hit testing of negative z-index inline content	FAIL
+css/cssom-view/elementFromPoint-parameters.html	(harness)	OK
+css/cssom-view/elementFromPoint-parameters.html	document.elementFromPoint: Parameters are mandatory.	PASS
+css/cssom-view/elementFromPoint-parameters.html	document.elementFromPoint: Parameters should be finite floating point values.	PASS
+css/cssom-view/elementFromPoint-parameters.html	document.elementsFromPoint: Parameters are mandatory.	PASS
+css/cssom-view/elementFromPoint-parameters.html	document.elementsFromPoint: Parameters should be finite floating point values.	PASS
+css/cssom-view/elementFromPoint-subpixel.html	(harness)	OK
+css/cssom-view/elementFromPoint-subpixel.html	Hit test top left corner of box	FAIL
+css/cssom-view/elementFromPoint-subpixel.html	Hit test top right corner of box	FAIL
+css/cssom-view/elementFromPoint-subpixel.html	Hit test bottom left corner of box	FAIL
+css/cssom-view/elementFromPoint-subpixel.html	Hit test lower left corner of box	FAIL
+css/cssom-view/elementFromPoint-visibility-hidden-resizer.html	(harness)	OK
+css/cssom-view/elementFromPoint-visibility-hidden-resizer.html	elementFromPoint on resizer area of an element with visibility:hidden	FAIL
+css/cssom-view/elementFromPoint.html	(harness)	OK
+css/cssom-view/elementFromPoint.html	Negative co-ordinates	PASS
+css/cssom-view/elementFromPoint.html	co-ordinates larger than the viewport	PASS
+css/cssom-view/elementFromPoint.html	co-ordinates larger than the viewport from in iframe	PASS
+css/cssom-view/elementFromPoint.html	Return first element that is the target for hit testing	PASS
+css/cssom-view/elementFromPoint.html	First element to get mouse events with pointer-events css	PASS
+css/cssom-view/elementFromPoint.html	SVG element at x,y	PASS
+css/cssom-view/elementFromPoint.html	transformed element at x,y	FAIL
+css/cssom-view/elementFromPoint.html	no hit target at x,y	PASS
+css/cssom-view/elementFromPoint.html	No viewport available	PASS
+css/cssom-view/elementFromPoint.html	Image Maps	FAIL
+css/cssom-view/elementFromPoint.html	Fieldsets	PASS
+css/cssom-view/elementsFromPoint-iframes.html	(harness)	OK
+css/cssom-view/elementsFromPoint-iframes.html	elementsFromPoint on the root document for points in iframe elements	PASS
+css/cssom-view/elementsFromPoint-iframes.html	elementsFromPoint on inner documents	FAIL
+css/cssom-view/elementsFromPoint-inline-htb-ltr.html	(harness)	OK
+css/cssom-view/elementsFromPoint-inline-htb-ltr.html	elementsFromPoint should return all elements under a point	FAIL
+css/cssom-view/elementsFromPoint-inline-htb-rtl.html	(harness)	OK
+css/cssom-view/elementsFromPoint-inline-htb-rtl.html	elementsFromPoint should return all elements under a point	FAIL
+css/cssom-view/elementsFromPoint-inline-nested.html	(harness)	OK
+css/cssom-view/elementsFromPoint-inline-nested.html	elementsFromPoint should return all elements under a point, including nested inline elements	FAIL
+css/cssom-view/elementsFromPoint-inline-self-painting.html	(harness)	OK
+css/cssom-view/elementsFromPoint-inline-self-painting.html	elementsFromPoint includes an inline whose only child is position: relative	FAIL
+css/cssom-view/elementsFromPoint-inline-self-painting.html	elementsFromPoint includes nested inline ancestors of a position: relative inline	FAIL
+css/cssom-view/elementsFromPoint-inline-self-painting.html	elementsFromPoint includes an inline whose position: relative child is followed by text	FAIL
+css/cssom-view/elementsFromPoint-inline-self-painting.html	elementsFromPoint includes an inline at its own text that follows a position: relative child	FAIL
+css/cssom-view/elementsFromPoint-inline-vlr-ltr.html	(harness)	OK
+css/cssom-view/elementsFromPoint-inline-vlr-ltr.html	elementsFromPoint should return all elements under a point	FAIL
+css/cssom-view/elementsFromPoint-inline-vlr-rtl.html	(harness)	OK
+css/cssom-view/elementsFromPoint-inline-vlr-rtl.html	elementsFromPoint should return all elements under a point	FAIL
+css/cssom-view/elementsFromPoint-inline-vrl-ltr.html	(harness)	OK
+css/cssom-view/elementsFromPoint-inline-vrl-ltr.html	elementsFromPoint should return all elements under a point	FAIL
+css/cssom-view/elementsFromPoint-inline-vrl-rtl.html	(harness)	OK
+css/cssom-view/elementsFromPoint-inline-vrl-rtl.html	elementsFromPoint should return all elements under a point	FAIL
+css/cssom-view/elementsFromPoint-invalid-cases.html	(harness)	OK
+css/cssom-view/elementsFromPoint-invalid-cases.html	The root element is the last element returned for otherwise empty queries within the viewport	FAIL
+css/cssom-view/elementsFromPoint-invalid-cases.html	The root element is the last element returned for valid queries	FAIL
+css/cssom-view/elementsFromPoint-invalid-cases.html	An empty sequence is returned for queries outside the viewport	PASS
+css/cssom-view/elementsFromPoint-shadowroot.html	(harness)	ERROR
+css/cssom-view/elementsFromPoint-simple.html	(harness)	OK
+css/cssom-view/elementsFromPoint-simple.html	elementsFromPoint for each corner of a simple div	FAIL
+css/cssom-view/elementsFromPoint-simple.html	elementsFromPoint for each corner of a div that has a pseudo-element	FAIL
+css/cssom-view/elementsFromPoint-simple.html	elementsFromPoint for each corner of a div that is between another div and its pseudo-element	FAIL
+css/cssom-view/elementsFromPoint-simple.html	elementsFromPoint for each corner of a div that has a margin	FAIL
+css/cssom-view/elementsFromPoint-simple.html	elementsFromPoint for each corner of a div with pointer-events:none	FAIL
+css/cssom-view/elementsFromPoint-simple.html	elementsFromPoint for each corner of a div with a 3d transform	FAIL
+css/cssom-view/elementsFromPoint-svg-text.html	(harness)	OK
+css/cssom-view/elementsFromPoint-svg-text.html	elementsFromPoint for a point inside a <text>	FAIL
+css/cssom-view/elementsFromPoint-svg-text.html	elementsFromPoint for a point inside a <tspan> nested in a <text> without content	FAIL
+css/cssom-view/elementsFromPoint-svg-text.html	elementsFromPoint for a point inside a <textPath> nested in a <text> without content	FAIL
+css/cssom-view/elementsFromPoint-svg-text.html	elementsFromPoint for a point inside an overlapping <tspan> nested in a <text>	FAIL
+css/cssom-view/elementsFromPoint-svg.html	(harness)	OK
+css/cssom-view/elementsFromPoint-svg.html	elementsFromPoint for a point inside two rects	FAIL
+css/cssom-view/elementsFromPoint-svg.html	elementsFromPoint for a point inside two rects that are inside an svg element with pointer-events: bounding-box	FAIL
+css/cssom-view/elementsFromPoint-svg.html	elementsFromPoint for a point inside two rects that are inside a <g>	FAIL
+css/cssom-view/elementsFromPoint-svg.html	elementsFromPoint for a point inside two images	FAIL
+css/cssom-view/elementsFromPoint-svg.html	elementsFromPoint for a point inside transformed rects and <g>	FAIL
+css/cssom-view/elementsFromPoint-svg.html	elementsFromPoint for a point inside a foreignObject	FAIL
+css/cssom-view/elementsFromPoint-table.html	(harness)	ERROR
+css/cssom-view/elementsFromPoint.html	(harness)	OK
+css/cssom-view/elementsFromPoint.html	Negative co-ordinates	PASS
+css/cssom-view/elementsFromPoint.html	co-ordinates larger than the viewport	PASS
+css/cssom-view/elementsFromPoint.html	co-ordinates larger than the viewport from in iframe	PASS
+css/cssom-view/elementsFromPoint.html	Return first element that is the target for hit testing	PASS
+css/cssom-view/elementsFromPoint.html	First element to get mouse events with pointer-events css	PASS
+css/cssom-view/elementsFromPoint.html	SVG element at x,y	PASS
+css/cssom-view/elementsFromPoint.html	transformed element at x,y	FAIL
+css/cssom-view/elementsFromPoint.html	no hit target at x,y	FAIL
+css/cssom-view/elementsFromPoint.html	No viewport available	PASS
+css/cssom-view/range-bounding-client-rect-rtl-ligature-split.html	(harness)	OK
+css/cssom-view/range-bounding-client-rect-rtl-ligature-split.html	Caret positions in a RTL run that begins inside a ligature	FAIL
+css/cssom-view/range-bounding-client-rect-with-display-contents.html	(harness)	OK
+css/cssom-view/range-bounding-client-rect-with-display-contents.html	the space between elements using a range should be the same as using another method	FAIL
+css/cssom-view/range-bounding-client-rect-with-nested-text.html	(harness)	OK
+css/cssom-view/range-bounding-client-rect-with-nested-text.html	getClientRects should return non-empty rectangles for nested text nodes	FAIL
+css/cssom-view/range-bounding-client-rect-with-shadow-dom.html	(harness)	OK
+css/cssom-view/range-bounding-client-rect-with-shadow-dom.html	getBoundingClientRect returns a zero rect for a range crossing a shadow boundary	PASS
+css/cssom-view/range-bounding-client-rect-with-shadow-dom.html	ranges entirely inside a shadow tree return client rects	FAIL
+css/cssom-view/range-bounding-client-rect-with-shadow-dom.html	ranges in a detached tree return empty rects	PASS
+css/cssom-view/range-bounding-client-rect-with-shadow-dom.html	a collapsed range at a text node returns client rects	FAIL
+css/cssom-view/range-client-rects-surrogate-indexing.html	(harness)	OK
+css/cssom-view/range-client-rects-surrogate-indexing.html	Range.getClientRects should correct indexing into trailing surrogates	FAIL

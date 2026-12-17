@@ -17,13 +17,13 @@ webstorage/document-domain.html	(harness)	TIMEOUT
 webstorage/document-domain.html	localStorage and document.domain	TIMEOUT
 webstorage/event_basic.html	(harness)	OK
 webstorage/event_basic.html	sessionStorage mutations fire StorageEvents that are caught by the event listener set via window.onstorage.	FAIL
-webstorage/event_basic.html	localStorage mutations fire StorageEvents that are caught by the event listener set via window.onstorage.	FAIL
+webstorage/event_basic.html	localStorage mutations fire StorageEvents that are caught by the event listener set via window.onstorage.	PASS
 webstorage/event_body_attribute.html	(harness)	OK
 webstorage/event_body_attribute.html	sessionStorage mutations fire StorageEvents that are caught by the event listener specified as an attribute on the body.	FAIL
-webstorage/event_body_attribute.html	localStorage mutations fire StorageEvents that are caught by the event listener specified as an attribute on the body.	FAIL
+webstorage/event_body_attribute.html	localStorage mutations fire StorageEvents that are caught by the event listener specified as an attribute on the body.	PASS
 webstorage/event_case_sensitive.html	(harness)	OK
 webstorage/event_case_sensitive.html	sessionStorage storage events fire even when only the case of the value changes.	FAIL
-webstorage/event_case_sensitive.html	localStorage storage events fire even when only the case of the value changes.	FAIL
+webstorage/event_case_sensitive.html	localStorage storage events fire even when only the case of the value changes.	PASS
 webstorage/event_constructor.window.js	(harness)	OK
 webstorage/event_constructor.window.js	StorageEvent constructor called as normal function	PASS
 webstorage/event_constructor.window.js	constructor with no arguments	PASS
@@ -76,7 +76,7 @@ webstorage/event_session_window_open_scope.html	(harness)	OK
 webstorage/event_session_window_open_scope.html	sessionStorage events from a new window opened via window.open() should not fire in the opener	FAIL
 webstorage/event_setattribute.html	(harness)	OK
 webstorage/event_setattribute.html	sessionStorage mutations fire StorageEvents that are caught by the event listener attached via setattribute.	FAIL
-webstorage/event_setattribute.html	localStorage mutations fire StorageEvents that are caught by the event listener attached via setattribute.	FAIL
+webstorage/event_setattribute.html	localStorage mutations fire StorageEvents that are caught by the event listener attached via setattribute.	PASS
 webstorage/inherited-origin.window.js	(harness)	TIMEOUT
 webstorage/inherited-origin.window.js	localStorage set by its parent can be read in a null frame	FAIL
 webstorage/inherited-origin.window.js	localStorage set in a null frame can be read by its parent	FAIL

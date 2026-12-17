@@ -33,6 +33,69 @@ public static class Geometry
         return Host.Make(dom, new DomRectNative { X = rect.X, Y = rect.Y, Width = rect.Width, Height = rect.Height }, InterfaceIds.DOMRect);
     }
 
+    /// <summary>
+    /// A range's rectangles (CSSOM View §6.2's <c>getClientRects</c> for a range), in CSS px: the border boxes of the
+    /// elements it selects whose parents it does not, and each piece of the text it selects or partly selects, a line at a
+    /// time from the painted glyphs (a caret's place, with no width, for a collapsed range in text).
+    /// </summary>
+    internal static List<(float X, float Y, float Width, float Height)> RangeRects(DomRealm dom, RangeNative range)
+    {
+        var rects = new List<(float X, float Y, float Width, float Height)>();
+        if (dom.Host?.View is not { } view || view.Document != range.StartContainer.Document && range.StartContainer != view.Document)
+            return rects;
+        view.EnsurePainted();
+        Node common = RangeImpl.get_commonAncestorContainer(dom, range);
+        for (Node n = common; n != null; n = Tree.Next(n, common))
+        {
+            if (n is TextNode text)
+            {
+                bool start = n == range.StartContainer, end = n == range.EndContainer;
+                if (start || end || BoundaryPoints.Contains(range, n))
+                    view.TextRects(text, start ? range.StartOffset : 0, end ? range.EndOffset : text.Data.Length, rects);
+            }
+            else if (n is Element e && BoundaryPoints.Contains(range, e) && !(e.Parent is { } parent && BoundaryPoints.Contains(range, parent))
+                && view.TryGetBoundingClientRect(e, out var box))
+            {
+                float scale = view.DeviceScale;
+                rects.Add((box.X * scale, box.Y * scale, box.Width * scale, box.Height * scale));
+            }
+        }
+        float css = view.DeviceScale;
+        for (int i = 0; i < rects.Count; i++)
+            rects[i] = (rects[i].X / css, rects[i].Y / css, rects[i].Width / css, rects[i].Height / css);
+        return rects;
+    }
+
+    public static DomRectListNative RangeClientRects(DomRealm dom, RangeNative range)
+    {
+        var list = new DomRectListNative();
+        foreach ((float x, float y, float width, float height) in RangeRects(dom, range))
+            list.Rects.Add(Host.Make(dom, new DomRectNative { X = x, Y = y, Width = width, Height = height }, InterfaceIds.DOMRect));
+        return Host.Make(dom, list, InterfaceIds.DOMRectList);
+    }
+
+    /// <summary>A range's bounding rectangle (§6.2): the union of its rectangles that are not empty, else the first, else an empty one.</summary>
+    public static DomRectNative RangeBoundingClientRect(DomRealm dom, RangeNative range)
+    {
+        List<(float X, float Y, float Width, float Height)> rects = RangeRects(dom, range);
+        (float X, float Y, float Width, float Height) bounds = rects.Count > 0 ? rects[0] : default;
+        bool any = false;
+        foreach (var r in rects)
+        {
+            if (r.Width == 0 && r.Height == 0)
+                continue;
+            if (!any)
+            {
+                (bounds, any) = (r, true);
+                continue;
+            }
+            float left = Math.Min(bounds.X, r.X), top = Math.Min(bounds.Y, r.Y);
+            float right = Math.Max(bounds.X + bounds.Width, r.X + r.Width), bottom = Math.Max(bounds.Y + bounds.Height, r.Y + r.Height);
+            bounds = (left, top, right - left, bottom - top);
+        }
+        return Host.Make(dom, new DomRectNative { X = bounds.X, Y = bounds.Y, Width = bounds.Width, Height = bounds.Height }, InterfaceIds.DOMRect);
+    }
+
     public static DomRectListNative ClientRects(DomRealm dom, Element e)
     {
         var list = new DomRectListNative();

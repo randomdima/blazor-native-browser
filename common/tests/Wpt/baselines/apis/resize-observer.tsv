@@ -8,9 +8,12 @@ resize-observer/change-layout-in-error.html	(harness)	OK
 resize-observer/change-layout-in-error.html	Changing layout in window error handler should not result in lifecyle loop when resize observer loop limit is reached.	FAIL
 resize-observer/entry-size-arrays-cached.html	(harness)	OK
 resize-observer/entry-size-arrays-cached.html	ResizeObserver entry arrays are cached	FAIL
-resize-observer/eventloop.html	(harness)	TIMEOUT
+resize-observer/eventloop.html	(harness)	OK
 resize-observer/eventloop.html	ResizeObserver implemented	PASS
-resize-observer/eventloop.html	guard	NOTRUN
+resize-observer/eventloop.html	guard	PASS
+resize-observer/eventloop.html	test0: multiple notifications inside same event loop	PASS
+resize-observer/eventloop.html	test1: depths of shadow roots	PASS
+resize-observer/eventloop.html	test2: move target in dom while inside event loop	PASS
 resize-observer/fragments.html	(harness)	OK
 resize-observer/fragments.html	Single fragment	PASS
 resize-observer/fragments.html	Adding 2nd fragment	FAIL

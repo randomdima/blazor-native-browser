@@ -100,6 +100,28 @@ public static class CustomEventImpl
 
 public static class UIEventImpl
 {
+    /// <summary>EventModifierInit's other modifiers (UI Events §5.1.1.1), kept by the names <c>getModifierState</c> takes.</summary>
+    internal static void Modifiers(UIEventNative e, Dict_EventModifierInit init)
+    {
+        (bool On, string Name)[] others = [(init.ModifierAltGraph, "AltGraph"), (init.ModifierCapsLock, "CapsLock"), (init.ModifierFn, "Fn"), (init.ModifierFnLock, "FnLock"),
+            (init.ModifierHyper, "Hyper"), (init.ModifierNumLock, "NumLock"), (init.ModifierScrollLock, "ScrollLock"), (init.ModifierSuper, "Super"),
+            (init.ModifierSymbol, "Symbol"), (init.ModifierSymbolLock, "SymbolLock")];
+        foreach ((bool on, string name) in others)
+        {
+            if (on)
+                (e.OtherModifiers ??= new HashSet<string>(StringComparer.Ordinal)).Add(name);
+        }
+    }
+
+    internal static bool ModifierState(UIEventNative e, bool ctrl, bool shift, bool alt, bool meta, string key) => key switch
+    {
+        "Control" => ctrl,
+        "Shift" => shift,
+        "Alt" => alt,
+        "Meta" => meta,
+        _ => e.OtherModifiers?.Contains(key) == true,
+    };
+
     internal static T Init<T>(T e, string type, Dict_UIEventInit init) where T : UIEventNative
     {
         e.Init(type, init.Bubbles, init.Cancelable);
@@ -133,6 +155,7 @@ public static class MouseEventImpl
         (e.ScreenX, e.ScreenY, e.ClientX, e.ClientY) = (init.ScreenX, init.ScreenY, init.ClientX, init.ClientY);
         (e.Button, e.Buttons, e.RelatedTarget) = (init.Button, init.Buttons, init.RelatedTarget);
         (e.CtrlKey, e.ShiftKey, e.AltKey, e.MetaKey) = (init.CtrlKey, init.ShiftKey, init.AltKey, init.MetaKey);
+        UIEventImpl.Modifiers(e, init);
         return e;
     }
 
@@ -156,7 +179,7 @@ public static class MouseEventImpl
     public static JsObject get_relatedTarget(DomRealm dom, MouseEventNative self) => self.RelatedTarget;
 
     public static bool getModifierState(DomRealm dom, MouseEventNative self, string key)
-        => key switch { "Control" => self.CtrlKey, "Shift" => self.ShiftKey, "Alt" => self.AltKey, "Meta" => self.MetaKey, _ => false };
+        => UIEventImpl.ModifierState(self, self.CtrlKey, self.ShiftKey, self.AltKey, self.MetaKey, key);
 
     public static void initMouseEvent(DomRealm dom, MouseEventNative self, string type, bool bubbles, bool cancelable, JsObject view, int detail,
         int screenX, int screenY, int clientX, int clientY, bool ctrlKey, bool altKey, bool shiftKey, bool metaKey, short button, JsObject relatedTarget)
@@ -216,6 +239,7 @@ public static class KeyboardEventImpl
         KeyboardEventNative e = UIEventImpl.Init(new KeyboardEventNative(), type, init);
         (e.Key, e.Code, e.Location, e.Repeat, e.IsComposing) = (init.Key, init.Code, init.Location, init.Repeat, init.IsComposing);
         (e.CtrlKey, e.ShiftKey, e.AltKey, e.MetaKey, e.CharCode, e.KeyCode) = (init.CtrlKey, init.ShiftKey, init.AltKey, init.MetaKey, init.CharCode, init.KeyCode);
+        UIEventImpl.Modifiers(e, init);
         return e;
     }
 
@@ -232,7 +256,7 @@ public static class KeyboardEventImpl
     public static uint get_keyCode(DomRealm dom, KeyboardEventNative self) => self.KeyCode;
 
     public static bool getModifierState(DomRealm dom, KeyboardEventNative self, string key)
-        => key switch { "Control" => self.CtrlKey, "Shift" => self.ShiftKey, "Alt" => self.AltKey, "Meta" => self.MetaKey, _ => false };
+        => UIEventImpl.ModifierState(self, self.CtrlKey, self.ShiftKey, self.AltKey, self.MetaKey, key);
 }
 
 public static class FocusEventImpl
@@ -252,9 +276,11 @@ public static class InputEventImpl
     public static InputEventNative Construct(DomRealm dom, string type, Dict_InputEventInit init)
     {
         InputEventNative e = UIEventImpl.Init(new InputEventNative(), type, init);
-        (e.Data, e.IsComposing, e.InputType) = (init.Data, init.IsComposing, init.InputType);
+        (e.Data, e.IsComposing, e.InputType, e.DataTransfer) = (init.Data, init.IsComposing, init.InputType, init.DataTransfer);
         return e;
     }
+
+    public static DataTransferNative get_dataTransfer(DomRealm dom, InputEventNative self) => self.DataTransfer;
 
     public static string get_data(DomRealm dom, InputEventNative self) => self.Data;
     public static bool get_isComposing(DomRealm dom, InputEventNative self) => self.IsComposing;

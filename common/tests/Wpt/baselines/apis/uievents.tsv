@@ -1,0 +1,36 @@
+# web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
+# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+uievents/constructors/event-getmodifierstate.html	(harness)	OK
+uievents/constructors/event-getmodifierstate.html	KeyboardEvent.getModifierState() returns false for every modifier when none are set	PASS
+uievents/constructors/event-getmodifierstate.html	KeyboardEvent.getModifierState('Control') reflects ctrlKey in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	KeyboardEvent.getModifierState('Shift') reflects shiftKey in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	KeyboardEvent.getModifierState('Alt') reflects altKey in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	KeyboardEvent.getModifierState('Meta') reflects metaKey in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	KeyboardEvent.getModifierState('AltGraph') reflects modifierAltGraph in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	KeyboardEvent.getModifierState('CapsLock') reflects modifierCapsLock in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	KeyboardEvent.getModifierState() reports every modifier when all are set	PASS
+uievents/constructors/event-getmodifierstate.html	MouseEvent.getModifierState() returns false for every modifier when none are set	PASS
+uievents/constructors/event-getmodifierstate.html	MouseEvent.getModifierState('Control') reflects ctrlKey in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	MouseEvent.getModifierState('Shift') reflects shiftKey in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	MouseEvent.getModifierState('Alt') reflects altKey in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	MouseEvent.getModifierState('Meta') reflects metaKey in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	MouseEvent.getModifierState('AltGraph') reflects modifierAltGraph in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	MouseEvent.getModifierState('CapsLock') reflects modifierCapsLock in isolation	PASS
+uievents/constructors/event-getmodifierstate.html	MouseEvent.getModifierState() reports every modifier when all are set	PASS
+uievents/constructors/inputevent-constructor.html	(harness)	OK
+uievents/constructors/inputevent-constructor.html	InputEvent constructor without InputEventInit.	PASS
+uievents/constructors/inputevent-constructor.html	InputEvent construtor with InputEventInit where data is null	PASS
+uievents/constructors/inputevent-constructor.html	InputEvent construtor with InputEventInit where data is empty string	PASS
+uievents/constructors/inputevent-constructor.html	InputEvent construtor with InputEventInit where data is non empty string	PASS
+uievents/constructors/inputevent-constructor.html	InputEvent constructor with an explicit inputType	PASS
+uievents/constructors/inputevent-constructor.html	InputEvent constructor with InputEventInit where targetRanges is empty	FAIL
+uievents/constructors/inputevent-constructor.html	InputEvent constructor with InputEventInit where targetRanges has one item	FAIL
+uievents/keyboard/keyboardevent-composed.html	(harness)	ERROR
+uievents/keyboard/keyboardevent-legacy.html	(harness)	OK
+uievents/keyboard/keyboardevent-legacy.html	KeyboardEvent constructor should initialize legacy keyCode and charCode	PASS
+uievents/keyboard/keydown-input-events.html	(harness)	OK
+uievents/keyboard/keydown-input-events.html	keyDown performs character insertion before completing	PASS
+uievents/keyboard/keydown-input-events.html	Canceling keydown suppresses its editing default action	PASS
+uievents/keyboard/keypress-not-fired-for-modifier-shortcuts.html	(harness)	ERROR
+uievents/keyboard/modifier-keys-combinations.html	(harness)	ERROR
+uievents/keyboard/modifier-keys.html	(harness)	ERROR

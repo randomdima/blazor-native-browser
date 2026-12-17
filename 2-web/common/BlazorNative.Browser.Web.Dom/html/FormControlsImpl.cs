@@ -198,7 +198,14 @@ public static class FormControlsImpl
         c.SelectRange(selStart, selEnd);
     }
 
-    internal static string Direction(Element e) => ControlState.Find(e)?.Direction ?? "none";
+    /// <summary>The selection's direction: backward while the engine's focus is before its anchor (a selection the user extended to the left), else as last set.</summary>
+    internal static string Direction(Element e)
+    {
+        string set = ControlState.Find(e)?.Direction ?? "none";
+        if (FormControl.Of(e) is not { } c)
+            return set;
+        return c.Anchor > c.Focus ? "backward" : set == "backward" ? "forward" : set;
+    }
 }
 
 public static class HTMLInputElementImpl

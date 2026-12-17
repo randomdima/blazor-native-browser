@@ -125,7 +125,8 @@ intersection-observer/multiple-thresholds.html	document.scrollingElement.scrollT
 intersection-observer/multiple-thresholds.html	document.scrollingElement.scrollTop = window.innerHeight + 140	FAIL
 intersection-observer/multiple-thresholds.html	document.scrollingElement.scrollTop = window.innerHeight + 160	FAIL
 intersection-observer/multiple-thresholds.html	document.scrollingElement.scrollTop = window.innerHeight + 200	FAIL
-intersection-observer/nested-cross-origin-iframe.sub.html	(harness)	ERROR
+intersection-observer/nested-cross-origin-iframe.sub.html	(harness)	OK
+intersection-observer/nested-cross-origin-iframe.sub.html	IntersectionObserver with `implicit root` in a nested cross-origin iframe works	FAIL
 intersection-observer/not-in-containing-block-chain.html	(harness)	OK
 intersection-observer/not-in-containing-block-chain.html	IntersectionObserver reports a (non-intersecting) entry even if not in the containing block chain	PASS
 intersection-observer/observe-after-unobserve.html	(harness)	OK

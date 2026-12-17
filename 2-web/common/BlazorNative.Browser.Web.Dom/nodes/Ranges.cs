@@ -7,7 +7,7 @@ namespace BlazorNative.Browser.Web.Dom;
 /// <summary>
 /// A <c>Range</c> or a <c>StaticRange</c> (DOM §5): two boundary points, each a node and an offset into it. A live range is
 /// not updated by later mutations of its tree (Tech-Debt W30): one held across a removal can point past its node's end,
-/// which the algorithms below clamp.
+/// which the algorithms below clamp. Its rectangles are the painted text's and boxes' (<see cref="Geometry.RangeRects"/>).
 /// </summary>
 public sealed class RangeNative : DomNative
 {
@@ -432,14 +432,9 @@ public static class RangeImpl
         return result;
     }
 
-    public static DomRectListNative getClientRects(DomRealm dom, RangeNative self)
-        => get_commonAncestorContainer(dom, self) is Element e ? Geometry.ClientRects(dom, e) : Geometry.ClientRects(dom, (self.StartContainer.Parent as Element)!);
+    public static DomRectListNative getClientRects(DomRealm dom, RangeNative self) => Geometry.RangeClientRects(dom, self);
 
-    public static DomRectNative getBoundingClientRect(DomRealm dom, RangeNative self)
-    {
-        Node common = get_commonAncestorContainer(dom, self);
-        return Geometry.BoundingClientRect(dom, common as Element ?? common.Parent as Element ?? common.Document.DocumentElement);
-    }
+    public static DomRectNative getBoundingClientRect(DomRealm dom, RangeNative self) => Geometry.RangeBoundingClientRect(dom, self);
 }
 
 /// <summary>

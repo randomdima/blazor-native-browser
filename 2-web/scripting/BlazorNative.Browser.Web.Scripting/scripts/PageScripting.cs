@@ -197,6 +197,9 @@ public sealed class PageScripting : IDomHost, IDisposable
         (_view, _interaction) = (view, interaction);
         Loop.Attach(host);
         Document.EventHost = new UiEvents(_window.Dom) { RunScript = RunAsScript };
+        // What script focused while the page was parsed is the engine's focus from now on (its events fired then).
+        if (_window.Dom.ScriptFocus is { } focused)
+            interaction?.Invoke()?.RequestFocus(focused, preventScroll: true);
         // The entries script made while the page loaded, given to the session history once the page has its own entry.
         Loop.Queue(_navigable.Flush);
         Frames.PageShown();

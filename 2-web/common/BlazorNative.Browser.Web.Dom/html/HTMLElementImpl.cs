@@ -97,9 +97,13 @@ public static class HTMLOrSVGOrMathMLElementImpl
     public static void set_tabIndex(DomRealm dom, Element self, int value) => Mutations.SetAttribute(self, KnownAtoms.Tabindex, value.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
     /// <summary>focus() (§6.6.6): through the page's interaction when it is shown; else the focus is kept for script and its events fired here.</summary>
+    /// <summary>
+    /// focus() (§6.6.6): through the page's interaction once it is shown, which refuses an element that is not focusable or
+    /// not rendered; before, the bindings keep the focus themselves, with its events.
+    /// </summary>
     public static void focus(DomRealm dom, Element self, Dict_FocusOptions options)
     {
-        if (dom.Host != null && dom.Host.Focus(self))
+        if (dom.Host != null && dom.Host.Focus(self) || dom.Host?.View != null)
             return;
         if (!self.IsConnected || dom.ScriptFocus == self || self.IsDisabled)
             return;
@@ -117,7 +121,7 @@ public static class HTMLOrSVGOrMathMLElementImpl
 
     public static void blur(DomRealm dom, Element self)
     {
-        if (dom.Host?.View != null)
+        if (dom.Host?.View != null && dom.ScriptFocus != self)
         {
             dom.Host.Blur(self);
             return;

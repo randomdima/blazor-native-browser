@@ -1,0 +1,5 @@
+# UI Events' keyboard events and constructors (Jsfiddle-Plan JF3), laid out and driven by testdriver.js through the
+# engine's interaction (the runner's vendor part).
+@layout
+uievents/keyboard/
+uievents/constructors/

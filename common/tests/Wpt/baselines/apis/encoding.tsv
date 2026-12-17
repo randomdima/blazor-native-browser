@@ -50,7 +50,10 @@ encoding/json-document-utf8.html	application/json;charset=utf-8 is decoded as UT
 encoding/json-document-utf8.html	text/json with no charset is decoded as UTF-8	FAIL
 encoding/json-document-utf8.html	APPLICATION/JSON with no charset is decoded as UTF-8	FAIL
 encoding/json-document-utf8.html	application/json;charset=windows-1251 is decoded as UTF-8	FAIL
-encoding/remove-only-one-bom.html	(harness)	TIMEOUT
+encoding/remove-only-one-bom.html	(harness)	OK
+encoding/remove-only-one-bom.html	Should have removed only one BOM from frame 0	PASS
+encoding/remove-only-one-bom.html	Should have removed only one BOM from frame 1	PASS
+encoding/remove-only-one-bom.html	Should have removed only one BOM from frame 2	PASS
 encoding/replacement-encodings.any.js	(harness)	OK
 encoding/replacement-encodings.any.js	csiso2022kr - non-empty input decodes to one replacement character.	PASS
 encoding/replacement-encodings.any.js	csiso2022kr - empty input decodes to empty output.	PASS

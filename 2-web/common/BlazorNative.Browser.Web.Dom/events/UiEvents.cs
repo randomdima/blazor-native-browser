@@ -12,8 +12,17 @@ namespace BlazorNative.Browser.Web.Dom;
 /// </summary>
 public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
 {
+    /// <summary>The one pointer's id: the engine has one pointer, a mouse or the primary touch (Pointer Events §4.1.3: the mouse's is 1).</summary>
+    public const int PointerId = 1;
+
     /// <summary>Runs a dispatch as script (the page's event loop: the realm current, a microtask checkpoint after); the caller's own when null.</summary>
     public Action<Action> RunScript { get; set; }
+
+    /// <summary>The element script focused before the page was shown, whose focus the engine has just taken over: its focusin is not fired again.</summary>
+    private Element _handedOver;
+
+    /// <summary>The edit a key's <c>beforeinput</c> announced, which the engine's <see cref="UiEventType.Input"/> then reports.</summary>
+    private (string InputType, string Data)? _edit;
 
     public void Dispatch(UiEventArgs e)
     {
@@ -35,6 +44,9 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
     private bool DispatchNow(UiEventArgs e)
     {
         JsObject target = Host.WrapperOf(dom, e.Target);
+        // Activation-triggering input (HTML §6.4.1): a key that is not Escape nor a modifier alone, a press.
+        if (e.Type == UiEventType.PointerDown || e.Type == UiEventType.KeyDown && e.Key != UiKey.Escape && (e.Key != UiKey.Other || e.Text != 0))
+            dom.ActivatedAt = System.Diagnostics.Stopwatch.GetTimestamp();
         switch (e.Type)
         {
             case UiEventType.PointerDown:
@@ -62,19 +74,32 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
                 (wheel.DeltaX, wheel.DeltaY) = (e.DeltaX * 100, e.DeltaY * 100);
                 return EventTargetImpl.Dispatch(dom, target, wheel);
             case UiEventType.KeyDown:
-                bool down = EventTargetImpl.Dispatch(dom, target, Key(e, "keydown"));
-                if (down && (e.Text >= ' ' || e.Key == UiKey.Enter) && (e.Modifiers & (UiModifiers.Control | UiModifiers.Alt | UiModifiers.Meta)) == 0)
-                    down = EventTargetImpl.Dispatch(dom, target, Key(e, "keypress"));
-                if (down && e.Key == UiKey.Enter && e.Target.Tag == KnownAtoms.Input && FormSubmission.BlocksImplicitSubmission(FormControlsImpl.InputType(e.Target)))
-                    FormSubmission.ImplicitSubmit(dom, e.Target);
-                return down;
+                return KeyDown(e, target);
             case UiEventType.KeyUp:
                 return EventTargetImpl.Dispatch(dom, target, Key(e, "keyup"));
             case UiEventType.Focus:
+                if (dom.ScriptFocus is { } before)
+                {
+                    // Focused by script before the page was shown: handed to the engine as it is shown (its events
+                    // fired then already), or losing the focus to another element now.
+                    dom.ScriptFocus = null;
+                    if (before == e.Target)
+                    {
+                        _handedOver = before;
+                        return true;
+                    }
+                    FireFocus(dom, before, "blur", e.Target);
+                    FireFocus(dom, before, "focusout", e.Target);
+                }
                 return FireFocus(dom, e.Target, "focus", null);
             case UiEventType.Blur:
                 return FireFocus(dom, e.Target, "blur", null);
             case UiEventType.FocusIn:
+                if (_handedOver == e.Target)
+                {
+                    _handedOver = null;
+                    return true;
+                }
                 return FireFocus(dom, e.Target, "focusin", null);
             case UiEventType.FocusOut:
                 return FireFocus(dom, e.Target, "focusout", null);
@@ -88,8 +113,45 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
                     (state.DirtyValue, state.UserEdited) = (true, true);
                 else
                     state.DirtyChecked = true;
-                return FireInput(dom, e.Target, "insertText");
+                (string inputType, string data) = _edit ?? ("insertText", null);
+                _edit = null;
+                return FireInput(dom, e.Target, inputType, data);
         }
+        return true;
+    }
+
+    /// <summary>
+    /// A key going down (UI Events §5.3, Input Events 2): <c>keydown</c>; <c>keypress</c> for a key that types; then, in an
+    /// editable text control, <c>beforeinput</c> for the edit the engine is about to make, which a listener can cancel; and
+    /// Ctrl+C, X and V as the clipboard's events (Clipboard API §7.1), the engine's own clipboard work left to it or prevented.
+    /// </summary>
+    private bool KeyDown(UiEventArgs e, JsObject target)
+    {
+        _edit = null;
+        bool down = EventTargetImpl.Dispatch(dom, target, Key(e, "keydown"));
+        bool command = (e.Modifiers & (UiModifiers.Control | UiModifiers.Alt | UiModifiers.Meta)) != 0;
+        if (down && (e.Text >= ' ' || e.Key == UiKey.Enter) && !command)
+            down = EventTargetImpl.Dispatch(dom, target, Key(e, "keypress"));
+        if (!down)
+            return false;
+        bool shortcut = (e.Modifiers & (UiModifiers.Control | UiModifiers.Meta)) != 0 && (e.Modifiers & UiModifiers.Alt) == 0;
+        switch (shortcut ? e.Text : 0)
+        {
+            case 'c' or 'C' or 'x' or 'X':
+                bool proceed = Editing.CopyKey(dom, e.Target, cut: e.Text is 'x' or 'X', out _edit);
+                return proceed;
+            case 'v' or 'V':
+                Editing.PasteKey(dom, e.Target);
+                return false;
+        }
+        if (Editing.EditableControl(e.Target) is { } control && Editing.EditOf(e.Key, e.Modifiers, e.Text, control) is { } edit)
+        {
+            if (!Editing.FireBeforeInput(dom, e.Target, edit.InputType, edit.Data))
+                return false;
+            _edit = edit;
+        }
+        if (e.Key == UiKey.Enter && e.Target.Tag == KnownAtoms.Input && FormSubmission.BlocksImplicitSubmission(FormControlsImpl.InputType(e.Target)))
+            FormSubmission.ImplicitSubmit(dom, e.Target);
         return true;
     }
 
@@ -115,10 +177,20 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
         m.View = dom.Global;
         (m.ClientX, m.ClientY, m.ScreenX, m.ScreenY) = (e.X, e.Y, e.X, e.Y);
         m.Button = (short)Math.Max(0, e.Button);
-        m.Buttons = (ushort)(e.Type == UiEventType.PointerDown ? 1 << Math.Max(0, e.Button) : 0);
+        if (e.Type == UiEventType.PointerDown)
+            _buttons |= ButtonsBit(e.Button);
+        else if (e.Type == UiEventType.PointerUp)
+            _buttons &= (ushort)~ButtonsBit(e.Button);
+        m.Buttons = _buttons;
         (m.CtrlKey, m.ShiftKey, m.AltKey, m.MetaKey) = Modifiers(e.Modifiers);
         return m;
     }
+
+    /// <summary>The buttons held down, as <c>buttons</c> reports them during a drag (UI Events §3.4.1): a press sets its bit, a release clears it.</summary>
+    private ushort _buttons;
+
+    /// <summary>A button's bit in <c>buttons</c>: primary 1, secondary 2, auxiliary (middle) 4, back 8, forward 16.</summary>
+    private static ushort ButtonsBit(int button) => button switch { 0 => 1, 1 => 4, 2 => 2, 3 => 8, 4 => 16, _ => 0 };
 
     private static (bool, bool, bool, bool) Modifiers(UiModifiers m)
         => ((m & UiModifiers.Control) != 0, (m & UiModifiers.Shift) != 0, (m & UiModifiers.Alt) != 0, (m & UiModifiers.Meta) != 0);
@@ -128,7 +200,7 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
     {
         bool cancelable = bubbles && pointerType is not ("pointerover" or "pointerout" or "gotpointercapture" or "lostpointercapture");
         PointerEventNative p = Mouse(new PointerEventNative(), InterfaceIds.PointerEvent, e, pointerType, bubbles, cancelable);
-        (p.PointerId, p.PointerType, p.IsPrimary, p.Detail) = (1, e.Touch ? "touch" : "mouse", true, detail);
+        (p.PointerId, p.PointerType, p.IsPrimary, p.Detail) = (PointerId, e.Touch ? "touch" : "mouse", true, detail);
         p.Pressure = e.Type == UiEventType.PointerDown || p.Buttons != 0 ? 0.5f : 0;
         bool proceed = EventTargetImpl.Dispatch(dom, target, p);
         if (mouseType == null || !proceed && pointerType == "pointerdown")
@@ -172,6 +244,11 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
         return k;
     }
 
+    /// <summary>
+    /// A typed character's <c>key</c>, and the <c>code</c> and <c>keyCode</c> of the key that types it on a US layout (UI
+    /// Events KeyboardEvent code values §4.1, keyCode as Chromium gives it): platforms report the character, not the
+    /// physical key (Tech-Debt W22). Others have no code and keyCode 0.
+    /// </summary>
     private static (string, string, uint) Printable(int text)
     {
         string key = char.ConvertFromUtf32(text);
@@ -181,6 +258,27 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
             >= 'a' and <= 'z' => (key, "Key" + char.ToUpperInvariant(c), (uint)char.ToUpperInvariant(c)),
             >= 'A' and <= 'Z' => (key, "Key" + c, c),
             >= '0' and <= '9' => (key, "Digit" + c, c),
+            ')' => (key, "Digit0", 48u),
+            '!' => (key, "Digit1", 49u),
+            '@' => (key, "Digit2", 50u),
+            '#' => (key, "Digit3", 51u),
+            '$' => (key, "Digit4", 52u),
+            '%' => (key, "Digit5", 53u),
+            '^' => (key, "Digit6", 54u),
+            '&' => (key, "Digit7", 55u),
+            '*' => (key, "Digit8", 56u),
+            '(' => (key, "Digit9", 57u),
+            ';' or ':' => (key, "Semicolon", 186u),
+            '=' or '+' => (key, "Equal", 187u),
+            ',' or '<' => (key, "Comma", 188u),
+            '-' or '_' => (key, "Minus", 189u),
+            '.' or '>' => (key, "Period", 190u),
+            '/' or '?' => (key, "Slash", 191u),
+            '`' or '~' => (key, "Backquote", 192u),
+            '[' or '{' => (key, "BracketLeft", 219u),
+            '\\' or '|' => (key, "Backslash", 220u),
+            ']' or '}' => (key, "BracketRight", 221u),
+            '\'' or '"' => (key, "Quote", 222u),
             _ => (key, "", 0u),
         };
     }
@@ -188,10 +286,10 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
     public static bool Fire(DomRealm dom, Element target, string type, bool bubbles = false, bool cancelable = false)
         => EventTargetImpl.Dispatch(dom, Host.WrapperOf(dom, target), EventImpl.Make(dom, new EventNative(), InterfaceIds.Event, type, bubbles, cancelable));
 
-    public static bool FireInput(DomRealm dom, Element target, string inputType = "")
+    public static bool FireInput(DomRealm dom, Element target, string inputType = "", string data = null)
     {
         InputEventNative e = EventImpl.Make(dom, new InputEventNative(), InterfaceIds.InputEvent, "input", bubbles: true);
-        (e.Composed, e.InputType, e.View) = (true, inputType, dom.Global);
+        (e.Composed, e.InputType, e.Data, e.View) = (true, inputType, data, dom.Global);
         return EventTargetImpl.Dispatch(dom, Host.WrapperOf(dom, target), e);
     }
 

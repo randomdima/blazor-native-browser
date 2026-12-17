@@ -51,6 +51,9 @@ internal sealed class TestPage : IDisposable
     /// <summary>The engine's view of the page when it was loaded with a viewport; else null.</summary>
     public BlazorNative.DocumentView View { get; private set; }
 
+    /// <summary>The pointer and keys on <see cref="View"/>, in device px (the ratio is 1), driven on <see cref="Thread"/>; null without a viewport.</summary>
+    public BlazorNative.Interaction Interaction { get; private set; }
+
     public IReadOnlyList<string> Console
     {
         get
@@ -80,8 +83,10 @@ internal sealed class TestPage : IDisposable
                 page.View = BlazorNative.DocumentLoader.Load("http://test.invalid/page.html", page.Parser.Document, text, new NoResources(), new BlazorNative.Diagnostics());
                 page.Thread.Update = () => page.View.Update(size.Width, size.Height);
                 page.Thread.Update();
+                page.Interaction = new BlazorNative.Interaction(page.View, page.View.Style);
             }
-            page.Scripting.Shown(page.Thread, page.View);
+            BlazorNative.Interaction interaction = page.Interaction;
+            page.Scripting.Shown(page.Thread, page.View, interaction == null ? null : () => interaction);
             return 0;
         });
         return page;

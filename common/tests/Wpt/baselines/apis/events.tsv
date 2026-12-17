@@ -132,7 +132,16 @@ dom/events/Event-dispatch-multiple-stopPropagation.html	(harness)	OK
 dom/events/Event-dispatch-multiple-stopPropagation.html	 Multiple dispatchEvent() and stopPropagation() 	PASS
 dom/events/Event-dispatch-omitted-capture.html	(harness)	OK
 dom/events/Event-dispatch-omitted-capture.html	EventTarget.addEventListener with the capture argument omitted	PASS
-dom/events/Event-dispatch-on-disabled-elements.html	(harness)	ERROR
+dom/events/Event-dispatch-on-disabled-elements.html	(harness)	TIMEOUT
+dom/events/Event-dispatch-on-disabled-elements.html	Can dispatch untrusted 'click' Events at disabled HTML elements.	PASS
+dom/events/Event-dispatch-on-disabled-elements.html	Can dispatch untrusted Events at disabled HTML elements.	PASS
+dom/events/Event-dispatch-on-disabled-elements.html	Can dispatch CustomEvents at disabled HTML elements.	PASS
+dom/events/Event-dispatch-on-disabled-elements.html	Calling click() on disabled elements must not dispatch events.	PASS
+dom/events/Event-dispatch-on-disabled-elements.html	CSS Transitions transitionrun, transitionstart, transitionend events fire on disabled form elements	TIMEOUT
+dom/events/Event-dispatch-on-disabled-elements.html	CSS Transitions transitioncancel event fires on disabled form elements	NOTRUN
+dom/events/Event-dispatch-on-disabled-elements.html	CSS Animation animationstart, animationiteration, animationend fire on disabled form elements	NOTRUN
+dom/events/Event-dispatch-on-disabled-elements.html	CSS Animation's animationcancel event fires on disabled form elements	NOTRUN
+dom/events/Event-dispatch-on-disabled-elements.html	Real clicks on disabled elements must not dispatch events.	NOTRUN
 dom/events/Event-dispatch-order-at-target.html	(harness)	OK
 dom/events/Event-dispatch-order-at-target.html	Listeners are invoked in correct order (AT_TARGET phase) on Element	PASS
 dom/events/Event-dispatch-order-at-target.html	Listeners are invoked in correct order (AT_TARGET phase) on EventTarget	PASS
@@ -145,7 +154,11 @@ dom/events/Event-dispatch-other-document.html	(harness)	OK
 dom/events/Event-dispatch-other-document.html	Custom event on an element in another document	PASS
 dom/events/Event-dispatch-propagation-stopped.html	(harness)	OK
 dom/events/Event-dispatch-propagation-stopped.html	 Calling stopPropagation() prior to dispatchEvent() 	FAIL
-dom/events/Event-dispatch-redispatch.html	(harness)	ERROR
+dom/events/Event-dispatch-redispatch.html	(harness)	OK
+dom/events/Event-dispatch-redispatch.html	Redispatching DOMContentLoaded event after being dispatched	PASS
+dom/events/Event-dispatch-redispatch.html	Redispatching mouseup event whose default action dispatches a click event	FAIL
+dom/events/Event-dispatch-redispatch.html	Redispatching event which is being dispatched	PASS
+dom/events/Event-dispatch-redispatch.html	Synthesizing click on button...	PASS
 dom/events/Event-dispatch-reenter.html	(harness)	OK
 dom/events/Event-dispatch-reenter.html	 Dispatch additional events inside an event listener 	PASS
 dom/events/Event-dispatch-single-activation-behavior.html	(harness)	OK
@@ -374,12 +387,12 @@ dom/events/Event-subclasses-constructors.html	KeyboardEvent constructor (null ar
 dom/events/Event-subclasses-constructors.html	KeyboardEvent constructor (empty argument)	PASS
 dom/events/Event-subclasses-constructors.html	KeyboardEvent constructor (argument with default values)	PASS
 dom/events/Event-subclasses-constructors.html	KeyboardEvent constructor (argument with non-default values)	PASS
-dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (no argument)	FAIL
-dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (undefined argument)	FAIL
-dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (null argument)	FAIL
-dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (empty argument)	FAIL
-dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (argument with default values)	FAIL
-dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (argument with non-default values)	FAIL
+dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (no argument)	PASS
+dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (undefined argument)	PASS
+dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (null argument)	PASS
+dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (empty argument)	PASS
+dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (argument with default values)	PASS
+dom/events/Event-subclasses-constructors.html	CompositionEvent constructor (argument with non-default values)	PASS
 dom/events/Event-subclasses-constructors.html	SubclassedEvent constructor (no argument)	PASS
 dom/events/Event-subclasses-constructors.html	SubclassedEvent constructor (undefined argument)	PASS
 dom/events/Event-subclasses-constructors.html	SubclassedEvent constructor (null argument)	PASS
@@ -491,7 +504,8 @@ dom/events/KeyEvent-initKeyEvent.html	(harness)	OK
 dom/events/KeyEvent-initKeyEvent.html	KeyboardEvent.initKeyEvent shouldn't be defined (created by createEvent("KeyboardEvent")	PASS
 dom/events/KeyEvent-initKeyEvent.html	KeyboardEvent.initKeyEvent shouldn't be defined (created by constructor)	PASS
 dom/events/KeyEvent-initKeyEvent.html	KeyboardEvent.prototype.initKeyEvent shouldn't be defined	PASS
-dom/events/click-on-absolute-pseudo.html	(harness)	ERROR
+dom/events/click-on-absolute-pseudo.html	(harness)	OK
+dom/events/click-on-absolute-pseudo.html	Click on pseudo-element that disappears on mousedown	FAIL
 dom/events/element-click.html	(harness)	OK
 dom/events/element-click.html	static querySelectorAll	PASS
 dom/events/element-click.html	dynamic querySelectorAll, toggle sync	PASS
@@ -566,57 +580,102 @@ dom/events/event-listener-not-fully-active-target.html	Abort listeners on an Abo
 dom/events/event-listener-not-fully-active-target.html	It is the target's global that matters, not the event's	FAIL
 dom/events/event-src-element-nullable.html	(harness)	OK
 dom/events/event-src-element-nullable.html	Event srcElement should be nullable	PASS
-dom/events/focus-event-document-move.html	(harness)	ERROR
+dom/events/focus-event-document-move.html	(harness)	TIMEOUT
+dom/events/focus-event-document-move.html	Moving a node during mousedown should not crash	TIMEOUT
 dom/events/handler-count.html	(harness)	ERROR
+dom/events/handler-count.html	Test addEventListener/removeEventListener on the window.	TIMEOUT
+dom/events/handler-count.html	Test setting onanimationstart handler on the window.	NOTRUN
 dom/events/label-default-action.html	(harness)	OK
 dom/events/label-default-action.html	Label default action should not trigger when clicked button removes itself	PASS
 dom/events/legacy-pre-activation-behavior.window.js	(harness)	OK
 dom/events/legacy-pre-activation-behavior.window.js	Use NONE phase during legacy-pre-activation behavior	PASS
 dom/events/mouse-event-retarget.html	(harness)	OK
 dom/events/mouse-event-retarget.html	offsetX is correctly adjusted	FAIL
-dom/events/no-focus-events-at-clicking-editable-content-in-link.html	(harness)	ERROR
+dom/events/no-focus-events-at-clicking-editable-content-in-link.html	(harness)	OK
+dom/events/no-focus-events-at-clicking-editable-content-in-link.html	Click editable element in link	FAIL
+dom/events/no-focus-events-at-clicking-editable-content-in-link.html	Click editable link	FAIL
 dom/events/non-cancelable-when-passive/generic-events-stay-cancelable.html	(harness)	OK
 dom/events/non-cancelable-when-passive/generic-events-stay-cancelable.html	A generic event with only passive listeners remains cancelable	PASS
-dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-body.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-div.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-document.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-root.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-window.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-body.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-div.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-document.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-root.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-window.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-body.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-div.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-document.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-root.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-window.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-body.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-div.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-document.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-root.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-window.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-body.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-div.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-document.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-root.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-window.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-body.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-div.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-document.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-root.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-window.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-body.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-div.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-document.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-root.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-window.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-body.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-div.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-document.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-root.html	(harness)	ERROR
-dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-window.html	(harness)	ERROR
+dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-body.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-body.html	non-passive mousewheel event listener on body	FAIL
+dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-div.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-div.html	non-passive mousewheel event listener on div	FAIL
+dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-document.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-document.html	non-passive mousewheel event listener on document	FAIL
+dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-root.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-root.html	non-passive mousewheel event listener on root	FAIL
+dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-window.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-mousewheel-event-listener-on-window.html	non-passive mousewheel event listener on window	FAIL
+dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-body.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-body.html	non-passive touchmove event listener on body	FAIL
+dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-div.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-div.html	non-passive touchmove event listener on div	FAIL
+dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-document.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-document.html	non-passive touchmove event listener on document	FAIL
+dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-root.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-root.html	non-passive touchmove event listener on root	FAIL
+dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-window.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-touchmove-event-listener-on-window.html	non-passive-touchmove-event-listener-on-window	FAIL
+dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-body.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-body.html	non-passive touchstart event listener on body	FAIL
+dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-div.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-div.html	non-passive touchstart event listener on div	FAIL
+dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-document.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-document.html	non-passive touchstart event listener on document	FAIL
+dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-root.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-root.html	non-passive touchstart event listener on root	FAIL
+dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-window.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-touchstart-event-listener-on-window.html	non-passive touchstart event listener on window	FAIL
+dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-body.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-body.html	non-passive wheel event listener on body	FAIL
+dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-div.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-div.html	non-passive wheel event listener on div	FAIL
+dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-document.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-document.html	non-passive wheel event listener on document	FAIL
+dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-root.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-root.html	non-passive wheel event listener on root	FAIL
+dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-window.html	(harness)	OK
+dom/events/non-cancelable-when-passive/non-passive-wheel-event-listener-on-window.html	non-passive wheel event listener on window	FAIL
+dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-body.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-body.html	passive mousewheel event listener on body	FAIL
+dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-div.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-div.html	passive mousewheel event listener on div	FAIL
+dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-document.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-document.html	passive mousewheel event listener on document	FAIL
+dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-root.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-root.html	passive mousewheel event listener on root	FAIL
+dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-window.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-mousewheel-event-listener-on-window.html	passive mousewheel event listener on window	FAIL
+dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-body.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-body.html	passive touchmove event listener on body	FAIL
+dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-div.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-div.html	passive touchmove event listener on div	FAIL
+dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-document.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-document.html	passive touchmove event listener on document	FAIL
+dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-root.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-root.html	passive touchmove event listener on root	FAIL
+dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-window.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-touchmove-event-listener-on-window.html	passive touchmove event listener on window	FAIL
+dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-body.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-body.html	passive touchstart event listener on body	FAIL
+dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-div.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-div.html	passive touchstart event listener on div	FAIL
+dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-document.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-document.html	passive touchstart event listener on document	FAIL
+dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-root.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-root.html	passive touchstart event listener on root	FAIL
+dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-window.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-touchstart-event-listener-on-window.html	passive touchstart event listener on window	FAIL
+dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-body.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-body.html	passive wheel event listener on body	FAIL
+dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-div.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-div.html	passive wheel event listener on div	FAIL
+dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-document.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-document.html	passive wheel event listener on document	FAIL
+dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-root.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-root.html	passive wheel event listener on root	FAIL
+dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-window.html	(harness)	OK
+dom/events/non-cancelable-when-passive/passive-wheel-event-listener-on-window.html	passive wheel event listener on window	FAIL
 dom/events/non-cancelable-when-passive/synthetic-events-cancelable.html	(harness)	OK
 dom/events/non-cancelable-when-passive/synthetic-events-cancelable.html	Synthetic wheel event with interface WheelEvent is not cancelable	PASS
 dom/events/non-cancelable-when-passive/synthetic-events-cancelable.html	Synthetic wheel event with interface Event is not cancelable	PASS
@@ -734,7 +793,8 @@ dom/events/passive-by-default.html	touchend listener is non-passive by default f
 dom/events/passive-by-default.html	touchend listener is non-passive with {passive:undefined} for HTMLDivElement	PASS
 dom/events/passive-by-default.html	touchend listener is non-passive with {passive:false} for HTMLDivElement	PASS
 dom/events/passive-by-default.html	touchend listener is passive with {passive:true} for HTMLDivElement	PASS
-dom/events/pointer-event-document-move.html	(harness)	ERROR
+dom/events/pointer-event-document-move.html	(harness)	OK
+dom/events/pointer-event-document-move.html	Moving a node to new document should move the registered event listeners together	FAIL
 dom/events/preventDefault-during-activation-behavior.html	(harness)	OK
 dom/events/preventDefault-during-activation-behavior.html	behavior of preventDefault during activation behavior	PASS
 dom/events/relatedTarget.window.js	(harness)	OK
@@ -747,12 +807,16 @@ dom/events/relatedTarget.window.js	Reset targets before activation behavior	FAIL
 dom/events/remove-all-listeners.html	(harness)	OK
 dom/events/remove-all-listeners.html	Removing all listeners and then adding a new one should work.	PASS
 dom/events/remove-all-listeners.html	Nested usage of once listeners should work.	PASS
-dom/events/scrolling/iframe-chains.html	(harness)	ERROR
+dom/events/scrolling/iframe-chains.html	(harness)	OK
+dom/events/scrolling/iframe-chains.html	Wheel scroll in iframe chains to containing element.	FAIL
 dom/events/scrolling/input-text-scroll-event-when-using-arrow-keys.html	(harness)	ERROR
+dom/events/scrolling/input-text-scroll-event-when-using-arrow-keys.html	Scroll event fired for <input> element.	TIMEOUT
+dom/events/scrolling/input-text-scroll-event-when-using-arrow-keys.html	Scroll event fired for <textarea> element.	NOTRUN
 dom/events/scrolling/save-iframe-scroll-offset-when-display-none.html	(harness)	TIMEOUT
 dom/events/scrolling/save-iframe-scroll-offset-when-display-none.html	Ensure that the scroll position is not lost when the local iframe is set to display:none and shown again.	FAIL
 dom/events/scrolling/save-iframe-scroll-offset-when-display-none.html	Ensure that the scroll position is not lost when the remote iframe is set to display:none and shown again.	TIMEOUT
-dom/events/scrolling/scroll-cross-origin-iframes.html	(harness)	ERROR
+dom/events/scrolling/scroll-cross-origin-iframes.html	(harness)	TIMEOUT
+dom/events/scrolling/scroll-cross-origin-iframes.html	Verify sibling cross-origin iframes can wheel-scroll.	TIMEOUT
 dom/events/scrolling/scroll-event-fired-to-element.html	(harness)	OK
 dom/events/scrolling/scroll-event-fired-to-element.html	scrollTop and scrollLeft should fire scroll event.	FAIL
 dom/events/scrolling/scroll-event-fired-to-element.html	scrollTop and scrollLeft being set with the same value.	PASS
@@ -773,22 +837,49 @@ dom/events/scrolling/scrollend-event-fired-after-instant-scroll-in-microtask.htm
 dom/events/scrolling/scrollend-event-fired-after-instant-scroll-in-microtask.html	scrolling state is false at the end of the test	TIMEOUT
 dom/events/scrolling/scrollend-event-fired-after-layout-clamping.html	(harness)	OK
 dom/events/scrolling/scrollend-event-fired-after-layout-clamping.html	scrollend event fires when layout clamps scroll offset	FAIL
-dom/events/scrolling/scrollend-event-fired-after-sequence-of-scrolls.tentative.html	(harness)	ERROR
-dom/events/scrolling/scrollend-event-fired-after-snap.html	(harness)	ERROR
-dom/events/scrolling/scrollend-event-fired-for-mandatory-snap-point-after-load.html	(harness)	ERROR
+dom/events/scrolling/scrollend-event-fired-after-sequence-of-scrolls.tentative.html	(harness)	OK
+dom/events/scrolling/scrollend-event-fired-after-sequence-of-scrolls.tentative.html	Move down, up and down again, receive scrollend event only once	FAIL
+dom/events/scrolling/scrollend-event-fired-after-sequence-of-scrolls.tentative.html	Move right, left and right again, receive scrollend event only once	FAIL
+dom/events/scrolling/scrollend-event-fired-after-snap.html	(harness)	OK
+dom/events/scrolling/scrollend-event-fired-after-snap.html	Tests that scrollend is fired after scroll snap animation completion.	FAIL
+dom/events/scrolling/scrollend-event-fired-after-snap.html	Tests that scrollend is fired after fling snap animation completion.	FAIL
+dom/events/scrolling/scrollend-event-fired-for-mandatory-snap-point-after-load.html	(harness)	OK
+dom/events/scrolling/scrollend-event-fired-for-mandatory-snap-point-after-load.html	scrollend event fired after load for mandatory snap point	FAIL
 dom/events/scrolling/scrollend-event-fired-for-programmatic-scroll.html	(harness)	ERROR
 dom/events/scrolling/scrollend-event-fired-for-scroll-attr-change.html	(harness)	ERROR
-dom/events/scrolling/scrollend-event-fired-for-scrollIntoView.html	(harness)	ERROR
-dom/events/scrolling/scrollend-event-fired-to-document.html	(harness)	ERROR
+dom/events/scrolling/scrollend-event-fired-for-scrollIntoView.html	(harness)	TIMEOUT
+dom/events/scrolling/scrollend-event-fired-for-scrollIntoView.html	Tests scrollend event for scrollIntoView with behavior 'auto' on subframe.	FAIL
+dom/events/scrolling/scrollend-event-fired-for-scrollIntoView.html	Tests scrollend event for scrollIntoView with behavior 'smooth' on subframe.	FAIL
+dom/events/scrolling/scrollend-event-fired-for-scrollIntoView.html	Tests scrollend event for scrollIntoView with behavior 'auto' on root.	FAIL
+dom/events/scrolling/scrollend-event-fired-for-scrollIntoView.html	Tests scrollend event for scrollIntoView with behavior 'smooth' on root.	FAIL
+dom/events/scrolling/scrollend-event-fired-for-scrollIntoView.html	Tests scrollend event for nested scrollIntoView.	TIMEOUT
+dom/events/scrolling/scrollend-event-fired-to-document.html	(harness)	OK
+dom/events/scrolling/scrollend-event-fired-to-document.html	testing, vertical	FAIL
+dom/events/scrolling/scrollend-event-fired-to-document.html	testing, horizontal	FAIL
 dom/events/scrolling/scrollend-event-fired-to-element-with-overscroll-behavior.html	(harness)	ERROR
-dom/events/scrolling/scrollend-event-fired-to-window.html	(harness)	ERROR
-dom/events/scrolling/scrollend-event-fires-for-repeat-key-ending-after-scroll-container-end-is-reached.html	(harness)	ERROR
+dom/events/scrolling/scrollend-event-fired-to-window.html	(harness)	TIMEOUT
+dom/events/scrolling/scrollend-event-fired-to-window.html	testing, vertical	TIMEOUT
+dom/events/scrolling/scrollend-event-fires-for-repeat-key-ending-after-scroll-container-end-is-reached.html	(harness)	OK
+dom/events/scrolling/scrollend-event-fires-for-repeat-key-ending-after-scroll-container-end-is-reached.html	scrollend event is fired after repeated Page Down key presses reach the end of the scroll region.	FAIL
 dom/events/scrolling/scrollend-event-fires-on-visual-viewport.html	(harness)	ERROR
 dom/events/scrolling/scrollend-event-fires-to-iframe-window.html	(harness)	ERROR
-dom/events/scrolling/scrollend-event-for-user-scroll.html	(harness)	ERROR
-dom/events/scrolling/scrollend-event-handler-content-attributes.html	(harness)	ERROR
-dom/events/scrolling/scrollend-event-not-fired-after-removing-scroller.tentative.html	(harness)	ERROR
-dom/events/scrolling/scrollend-event-not-fired-on-no-scroll.html	(harness)	ERROR
+dom/events/scrolling/scrollend-event-for-user-scroll.html	(harness)	OK
+dom/events/scrolling/scrollend-event-for-user-scroll.html	Tests that the target_div gets scrollend event when touch dragging.	FAIL
+dom/events/scrolling/scrollend-event-for-user-scroll.html	Tests that the target_div gets scrollend event when clicking scrollbar.	PASS
+dom/events/scrolling/scrollend-event-for-user-scroll.html	Tests that the target_div gets scrollend event when dragging the scrollbar thumb.	PASS
+dom/events/scrolling/scrollend-event-for-user-scroll.html	Tests that the target_div gets scrollend event when mouse wheel scrolling.	FAIL
+dom/events/scrolling/scrollend-event-for-user-scroll.html	Tests that the target_div gets scrollend event when sending DOWN key to the target.	FAIL
+dom/events/scrolling/scrollend-event-handler-content-attributes.html	(harness)	TIMEOUT
+dom/events/scrolling/scrollend-event-handler-content-attributes.html	Tests scrollend event is handled by event handler content attribute.	TIMEOUT
+dom/events/scrolling/scrollend-event-handler-content-attributes.html	Tests scrollend event is not fired to document body event handler content attribute.	NOTRUN
+dom/events/scrolling/scrollend-event-handler-content-attributes.html	Tests scrollend event is fired to document event handler property	NOTRUN
+dom/events/scrolling/scrollend-event-handler-content-attributes.html	Tests scrollend event is fired to element event handler property	NOTRUN
+dom/events/scrolling/scrollend-event-not-fired-after-removing-scroller.tentative.html	(harness)	TIMEOUT
+dom/events/scrolling/scrollend-event-not-fired-on-no-scroll.html	(harness)	OK
+dom/events/scrolling/scrollend-event-not-fired-on-no-scroll.html	No scroll via wheel on div shouldn't fire scrollend.	FAIL
+dom/events/scrolling/scrollend-event-not-fired-on-no-scroll.html	No scroll via keys on div shouldn't fire scrollend.	FAIL
+dom/events/scrolling/scrollend-event-not-fired-on-no-scroll.html	No scroll via wheel on document shouldn't fire scrollend.	FAIL
+dom/events/scrolling/scrollend-event-not-fired-on-no-scroll.html	No scroll via keys on document shouldn't fire scrollend.	FAIL
 dom/events/scrolling/scrollend-fires-to-text-input.html	(harness)	TIMEOUT
 dom/events/scrolling/scrollend-fires-to-text-input.html	scrolled input field should receive scrollend when setting scrollLeft.	TIMEOUT
 dom/events/scrolling/scrollend-fires-to-text-input.html	scrolled input field should receive scrollend with scrollBy({ behavior: 'smooth' }).	NOTRUN
@@ -797,15 +888,27 @@ dom/events/scrolling/scrollend-fires-to-text-input.html	scrolled input field sho
 dom/events/scrolling/scrollend-fires-to-text-input.html	scrolled input field should receive scrollend with scrollTo({ behavior: 'instant' }).	NOTRUN
 dom/events/scrolling/scrollend-with-snap-on-fractional-offset.html	(harness)	ERROR
 dom/events/scrolling/visibility-hidden-scrolls.html	(harness)	ERROR
+dom/events/scrolling/visibility-hidden-scrolls.html	Scrolling should chain to a visibility: hidden element.	FAIL
+dom/events/scrolling/visibility-hidden-scrolls.html	Scrolling over a visibility: visible child should scroll a visibility: hidden scroller.	FAIL
 dom/events/scrolling/wheel-event-composed.html	(harness)	ERROR
-dom/events/scrolling/wheel-event-no-scroll-after-prevent-default.html	(harness)	ERROR
+dom/events/scrolling/wheel-event-composed.html	wheel event must be composed	TIMEOUT
+dom/events/scrolling/wheel-event-no-scroll-after-prevent-default.html	(harness)	OK
+dom/events/scrolling/wheel-event-no-scroll-after-prevent-default.html	When `preventDefault` is called on a WheelEvent, scrolling should be prevented.	FAIL
 dom/events/scrolling/wheel-event-transactions-basic.html	(harness)	ERROR
-dom/events/scrolling/wheel-event-transactions-multiple-action-chains.html	(harness)	ERROR
-dom/events/scrolling/wheel-event-transactions-target-display-change.html	(harness)	ERROR
-dom/events/scrolling/wheel-event-transactions-target-elements.html	(harness)	ERROR
-dom/events/scrolling/wheel-event-transactions-target-move.html	(harness)	ERROR
-dom/events/scrolling/wheel-event-transactions-target-removal.html	(harness)	ERROR
-dom/events/scrolling/wheel-event-transactions-target-resize.html	(harness)	ERROR
+dom/events/scrolling/wheel-event-transactions-multiple-action-chains.html	(harness)	OK
+dom/events/scrolling/wheel-event-transactions-multiple-action-chains.html	Two separate webdriver action chains should have different wheel event transactions	FAIL
+dom/events/scrolling/wheel-event-transactions-target-display-change.html	(harness)	OK
+dom/events/scrolling/wheel-event-transactions-target-display-change.html	Modify the initial wheel event target to display:none	FAIL
+dom/events/scrolling/wheel-event-transactions-target-display-change.html	Modify the initial wheel event target to display:contents	FAIL
+dom/events/scrolling/wheel-event-transactions-target-elements.html	(harness)	OK
+dom/events/scrolling/wheel-event-transactions-target-elements.html	Wheel event transactions target elements	FAIL
+dom/events/scrolling/wheel-event-transactions-target-move.html	(harness)	OK
+dom/events/scrolling/wheel-event-transactions-target-move.html	Move the initial wheel event target.	FAIL
+dom/events/scrolling/wheel-event-transactions-target-removal.html	(harness)	OK
+dom/events/scrolling/wheel-event-transactions-target-removal.html	Remove the initial wheel event target.	FAIL
+dom/events/scrolling/wheel-event-transactions-target-resize.html	(harness)	OK
+dom/events/scrolling/wheel-event-transactions-target-resize.html	Resize the initial target and use a passive:false listener	FAIL
+dom/events/scrolling/wheel-event-transactions-target-resize.html	Resize the initial target and use a passive:true listener	FAIL
 dom/events/shadow-relatedTarget.html	(harness)	ERROR
 dom/events/webkit-animation-end-event.html	(harness)	ERROR
 dom/events/webkit-animation-iteration-event.html	(harness)	ERROR

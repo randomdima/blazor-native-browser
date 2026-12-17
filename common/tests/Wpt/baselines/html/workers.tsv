@@ -325,7 +325,9 @@ workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	3-level 
 workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	3-level tree teardown (last-client-disconnect) terminates child and grandchild and releases locks	FAIL
 workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	Child dedicated worker calling self.close() terminates grandchild and releases locks without terminating SharedWorker	FAIL
 workers/dedicated-worker-in-shared-worker-tree-teardown.https.window.js	Busy-looping child dedicated worker is forcibly terminated on child-terminate	FAIL
-workers/dedicated-worker-in-shared-worker.window.js	(harness)	ERROR
+workers/dedicated-worker-in-shared-worker.window.js	(harness)	OK
+workers/dedicated-worker-in-shared-worker.window.js	A shared worker keeps its classic dedicated worker when the first window closes	FAIL
+workers/dedicated-worker-in-shared-worker.window.js	A shared worker keeps its module dedicated worker when the first window closes	FAIL
 workers/dedicated-worker-parse-error-failure.html	(harness)	OK
 workers/dedicated-worker-parse-error-failure.html	Classic worker construction for script with syntax error should dispatch an event named error.	FAIL
 workers/dedicated-worker-parse-error-failure.html	Static import on classic worker should dispatch an event named error.	FAIL
@@ -789,12 +791,18 @@ workers/same-origin-check.sub.html	Worker: same-origin-to-cross-origin-to-same-o
 workers/same-origin-check.sub.html	SharedWorker: same-origin-to-cross-origin-to-same-origin-redirect (classic)	PASS
 workers/same-origin-check.sub.html	Worker: same-origin-to-cross-origin-to-same-origin-redirect (module)	PASS
 workers/same-origin-check.sub.html	SharedWorker: same-origin-to-cross-origin-to-same-origin-redirect (module)	PASS
-workers/same-site-cookies/first-party.all.tentative.https.window.js	(harness)	ERROR
-workers/same-site-cookies/first-party.default.tentative.https.window.js	(harness)	ERROR
-workers/same-site-cookies/first-party.none.tentative.https.window.js	(harness)	ERROR
-workers/same-site-cookies/third-party.all.tentative.sub.https.window.js	(harness)	ERROR
-workers/same-site-cookies/third-party.default.tentative.sub.https.window.js	(harness)	ERROR
-workers/same-site-cookies/third-party.none.tentative.sub.https.window.js	(harness)	ERROR
+workers/same-site-cookies/first-party.all.tentative.https.window.js	(harness)	OK
+workers/same-site-cookies/first-party.all.tentative.https.window.js	Check SharedWorker sameSiteCookies option all for first-party	FAIL
+workers/same-site-cookies/first-party.default.tentative.https.window.js	(harness)	OK
+workers/same-site-cookies/first-party.default.tentative.https.window.js	Check SharedWorker sameSiteCookies option default for first-party	FAIL
+workers/same-site-cookies/first-party.none.tentative.https.window.js	(harness)	OK
+workers/same-site-cookies/first-party.none.tentative.https.window.js	Check SharedWorker sameSiteCookies option none for first-party	FAIL
+workers/same-site-cookies/third-party.all.tentative.sub.https.window.js	(harness)	OK
+workers/same-site-cookies/third-party.all.tentative.sub.https.window.js	Check SharedWorker sameSiteCookies option all for third-party	FAIL
+workers/same-site-cookies/third-party.default.tentative.sub.https.window.js	(harness)	OK
+workers/same-site-cookies/third-party.default.tentative.sub.https.window.js	Check SharedWorker sameSiteCookies option default for third-party	FAIL
+workers/same-site-cookies/third-party.none.tentative.sub.https.window.js	(harness)	OK
+workers/same-site-cookies/third-party.none.tentative.sub.https.window.js	Check SharedWorker sameSiteCookies option none for third-party	FAIL
 workers/semantics/encodings/001.html	(harness)	OK
 workers/semantics/encodings/001.html	encoding, dedicated worker	PASS
 workers/semantics/encodings/002.html	(harness)	OK

@@ -40,6 +40,9 @@ public class UIEventNative : EventNative
     public JsObject View;
     public int Detail;
     public uint Which;
+
+    /// <summary>The modifiers beyond Control, Shift, Alt and Meta an event was made with (EventModifierInit's <c>modifier…</c>), by name.</summary>
+    public HashSet<string> OtherModifiers;
 }
 
 public class MouseEventNative : UIEventNative
@@ -83,6 +86,61 @@ public sealed class InputEventNative : UIEventNative
     public string Data;
     public bool IsComposing;
     public string InputType = "";
+    public DataTransferNative DataTransfer;
+}
+
+public sealed class CompositionEventNative : UIEventNative
+{
+    public string Data = "";
+}
+
+public sealed class ClipboardEventNative : EventNative
+{
+    public DataTransferNative ClipboardData;
+}
+
+/// <summary>
+/// A <c>DataTransfer</c> (HTML §6.11.3) as the clipboard events carry it: string items by format, in the order set;
+/// <see cref="Writable"/> while a copy or cut event is dispatched (its drag data store's read/write mode), else read-only
+/// once given to an event, as a paste's is.
+/// </summary>
+public sealed class DataTransferNative : DomNative
+{
+    public readonly List<(string Format, string Data)> Items = new List<(string Format, string Data)>();
+    public string DropEffect = "none", EffectAllowed = "none";
+    public bool Writable = true;
+    internal DataTransferItemListNative ItemList;
+}
+
+/// <summary>A data transfer's <c>items</c> (HTML §6.11.4): a view of its store, an item object per format as long as it is there.</summary>
+public sealed class DataTransferItemListNative : LegacyNative
+{
+    public DataTransferNative Owner;
+    public DomRealm Dom;
+    private readonly Dictionary<string, DataTransferItemNative> _items = new Dictionary<string, DataTransferItemNative>();
+
+    public override bool HasIndexedProperties => true;
+    public override int Length => Owner.Items.Count;
+
+    public override bool TryGetIndexed(uint index, out JsValue value)
+    {
+        value = index < Owner.Items.Count ? new JsValue(Item(Owner.Items[(int)index].Format).Wrapper) : default;
+        return index < Owner.Items.Count;
+    }
+
+    public DataTransferItemNative Item(string format)
+    {
+        if (!_items.TryGetValue(format, out DataTransferItemNative item))
+            _items[format] = item = Host.Make(Dom, new DataTransferItemNative { Owner = Owner, Format = format }, InterfaceIds.DataTransferItem);
+        return item;
+    }
+}
+
+/// <summary>One string item of a data transfer's store (HTML §6.11.5), by its format; one whose format is gone reads as removed.</summary>
+public sealed class DataTransferItemNative : DomNative
+{
+    public DataTransferNative Owner;
+    public string Format;
 }
 
 public sealed class ErrorEventNative : EventNative

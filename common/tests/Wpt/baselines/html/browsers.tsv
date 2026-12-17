@@ -16,12 +16,12 @@ html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsi
 html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-01.html	The window's length must return the number of child browsing contexts(in iframe)	FAIL
 html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-01.html	The window's length must return zero if it has no child browsing context	PASS
 html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-01.html	The window's length must return the number of child browsing contexts	PASS
-html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-02.html	(harness)	TIMEOUT
-html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-02.html	Accessing child browsing contexts 1	NOTRUN
-html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-02.html	Accessing child browsing contexts 2	NOTRUN
-html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-02.html	Accessing child browsing contexts 3	NOTRUN
-html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-03.html	(harness)	TIMEOUT
-html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-03.html	Indexed child browsing contexts	NOTRUN
+html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-02.html	(harness)	OK
+html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-02.html	Accessing child browsing contexts 1	FAIL
+html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-02.html	Accessing child browsing contexts 2	FAIL
+html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-02.html	Accessing child browsing contexts 3	FAIL
+html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-03.html	(harness)	OK
+html/browsers/the-window-object/accessing-other-browsing-contexts/indexed-browsing-contexts-03.html	Indexed child browsing contexts	FAIL
 html/browsers/the-window-object/accessing-other-browsing-contexts/iterator.html	(harness)	OK
 html/browsers/the-window-object/accessing-other-browsing-contexts/iterator.html	window[@@iterator]	PASS
 html/browsers/the-window-object/accessing-other-browsing-contexts/window_length.html	(harness)	OK
@@ -538,8 +538,8 @@ html/browsers/windows/browsing-context-names/choose-_top-003.html	choosing _top 
 html/browsers/windows/browsing-context-names/choose-default-001.html	(harness)	OK
 html/browsers/windows/browsing-context-names/choose-default-001.html	A embedded browsing context has empty-string default name	FAIL
 html/browsers/windows/browsing-context-names/choose-default-001.html	A browsing context which is opened by window.open() method with '_blank' parameter has empty-string default name	FAIL
-html/browsers/windows/browsing-context-names/choose-default-002.html	(harness)	TIMEOUT
-html/browsers/windows/browsing-context-names/choose-default-002.html	The current browsing context must be chosen if the given name is empty string	TIMEOUT
+html/browsers/windows/browsing-context-names/choose-default-002.html	(harness)	OK
+html/browsers/windows/browsing-context-names/choose-default-002.html	The current browsing context must be chosen if the given name is empty string	PASS
 html/browsers/windows/browsing-context-names/choose-existing-001.html	(harness)	TIMEOUT
 html/browsers/windows/browsing-context-names/choose-existing-001.html	An existing browsing context must be chosen if the given name is the same as its name	TIMEOUT
 html/browsers/windows/browsing-context-names/choose-existing-unpaired-surrogate.html	(harness)	OK
@@ -567,8 +567,11 @@ html/browsers/windows/clear-window-name.https.html	Window.name is set by the win
 html/browsers/windows/clear-window-name.https.html	Window.name is reset at the first cross-origin navigation	FAIL
 html/browsers/windows/clear-window-name.https.html	window.name is not reset after navigating to an about:blank page from a non-about:blank page	FAIL
 html/browsers/windows/clear-window-name.https.html	Window.name is not reset if the document.domain is set to the parent domain	FAIL
-html/browsers/windows/consume-user-activation/window-open-multi-global.html	(harness)	ERROR
-html/browsers/windows/consume-user-activation/window-open.html	(harness)	ERROR
+html/browsers/windows/consume-user-activation/window-open-multi-global.html	(harness)	OK
+html/browsers/windows/consume-user-activation/window-open-multi-global.html	window.open() and consuming user activation with multiple globals in play	FAIL
+html/browsers/windows/consume-user-activation/window-open.html	(harness)	OK
+html/browsers/windows/consume-user-activation/window-open.html	Opening a new window should consume user activation	FAIL
+html/browsers/windows/consume-user-activation/window-open.html	Opening an existing window should not consume user activation	FAIL
 html/browsers/windows/dangling-markup-window-name.html	(harness)	OK
 html/browsers/windows/dangling-markup-window-name.html	Dangling Markup in target is not reset when set by window.open	FAIL
 html/browsers/windows/dangling-markup-window-name.html	Dangling Markup with "\n" in target is reset when set by <a> tag	FAIL
@@ -826,8 +829,10 @@ html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navi
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation-2.html	Frames without `allow-top-navigation` should not be able to navigate the top frame.	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation-3.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation-3.html	Frames with `allow-top-navigation` should be able to navigate the top frame even when `allow-top-navigation-by-user-activation` is set.	FAIL
-html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation_by_user_activation_with_user_gesture.html	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation_by_user_activation_without_user_gesture.html	(harness)	ERROR
+html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation_by_user_activation_with_user_gesture.html	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation_by_user_activation_with_user_gesture.html	iframe_sandbox_allow_top_navigation_by_user_activation_with_user_gesture	FAIL
+html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation_by_user_activation_without_user_gesture.html	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation_by_user_activation_without_user_gesture.html	iframe_sandbox_allow_top_navigation_by_user_activation_without_user_gesture	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_anchor_download_allow_downloads.tentative.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_anchor_download_allow_downloads.tentative.html	<a  > triggered download in sandbox is allowed by allow-downloads.	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_anchor_download_allow_downloads.tentative.html	<a  download> triggered download in sandbox is allowed by allow-downloads.	FAIL
@@ -893,7 +898,8 @@ html/semantics/embedded-content/the-iframe-element/iframe_sandbox_window_open_do
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_window_open_download_block_downloads.tentative.html	window.open(download, ) triggering download in sandbox is blocked.	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_window_open_download_block_downloads.tentative.html	window.open(download, "_blank") triggering download in sandbox is blocked.	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_window_open_download_block_downloads.tentative.html	window.open(download, "_blank", "noopener") triggering download in sandbox is blocked.	FAIL
-html/semantics/embedded-content/the-iframe-element/move-node-local-root-events-still-fire.html	(harness)	ERROR
+html/semantics/embedded-content/the-iframe-element/move-node-local-root-events-still-fire.html	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/move-node-local-root-events-still-fire.html	Event handler-bearing node moved across local roots and its event listeners still work	FAIL
 html/semantics/embedded-content/the-iframe-element/move-node-local-root.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/move-node-local-root.html	Event handler-bearing node moved across local roots in the same tab/page	FAIL
 html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_01.html	(harness)	TIMEOUT
@@ -996,8 +1002,11 @@ html/semantics/embedded-content/the-iframe-element/srcdoc-anchor.html	(harness)	
 html/semantics/embedded-content/the-iframe-element/srcdoc-anchor.html	Verify srcdoc content loads when src is about:srcdoc#foo.	FAIL
 html/semantics/embedded-content/the-iframe-element/srcdoc-attribute-reset.html	(harness)	ERROR
 html/semantics/embedded-content/the-iframe-element/srcdoc-attribute-reset.html	Verify that the frame reloads with empty body after we remove srcdoc.	FAIL
-html/semantics/embedded-content/the-iframe-element/srcdoc-lifecycle-crash-crbug-1472607.https.html	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/srcdoc_change_hash.html	(harness)	ERROR
+html/semantics/embedded-content/the-iframe-element/srcdoc-lifecycle-crash-crbug-1472607.https.html	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/srcdoc-lifecycle-crash-crbug-1472607.https.html	common setup	FAIL
+html/semantics/embedded-content/the-iframe-element/srcdoc-lifecycle-crash-crbug-1472607.https.html	requestStorageAccess() from about:blank Document before it gets replaced with a srcdoc resource does not crash the host process	FAIL
+html/semantics/embedded-content/the-iframe-element/srcdoc_change_hash.html	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/srcdoc_change_hash.html	same-document navigation inside an srcdoc iframe using location.hash	FAIL
 html/semantics/embedded-content/the-iframe-element/srcdoc_process_attributes.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/srcdoc_process_attributes.html	Adding `srcdoc` attribute triggers attributes processing	FAIL
 html/semantics/embedded-content/the-iframe-element/srcdoc_process_attributes.html	Setting `srcdoc` (via property) triggers attributes processing	FAIL
