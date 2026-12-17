@@ -734,8 +734,8 @@ dom/events/scrolling/scroll-events-fired-once-per-frame-across-display-none.html
 dom/events/scrolling/scroll-events-fired-once-per-frame-across-display-none.html	Only one scroll event fires when scrolling, toggling display: none, and scrolling again in the same frame	FAIL
 dom/events/scrolling/scroll-events-fired-once-per-frame-across-display-none.html	Only one scrollend event fires when scrolling, toggling display: none, and scrolling again in the same frame	FAIL
 dom/events/scrolling/scrollIntoView-in-onscroll-to-sticky.html	(harness)	ERROR
-dom/events/scrolling/scrollend-event-fired-after-instant-scroll-in-microtask.html	(harness)	OK
-dom/events/scrolling/scrollend-event-fired-after-instant-scroll-in-microtask.html	scrolling state is false at the end of the test	FAIL
+dom/events/scrolling/scrollend-event-fired-after-instant-scroll-in-microtask.html	(harness)	TIMEOUT
+dom/events/scrolling/scrollend-event-fired-after-instant-scroll-in-microtask.html	scrolling state is false at the end of the test	TIMEOUT
 dom/events/scrolling/scrollend-event-fired-after-layout-clamping.html	(harness)	OK
 dom/events/scrolling/scrollend-event-fired-after-layout-clamping.html	scrollend event fires when layout clamps scroll offset	FAIL
 dom/events/scrolling/scrollend-event-fired-after-sequence-of-scrolls.tentative.html	(harness)	ERROR

@@ -420,7 +420,8 @@ sealed class Emitter
             _impl++;
             string implSelf = isStatic ? "dom" : "dom, self";
             string call = $"{Impl(b, a)}.{(isStatic ? "static_" : "")}get_{Id(a.Name)}({implSelf})";
-            if (a.Has("SameObject") && !isStatic)
+            // The window is not a platform object, so a [SameObject] attribute of it keeps its object in its hand-written getter.
+            if (a.Has("SameObject") && !isStatic && !b.IsGlobal)
                 get = $"Host.SameObject(thisValue, {SameObjectIndex(b, a)}, dom, static (dom, w) => {_types.ToJs(t, $"{Impl(b, a)}.get_{Id(a.Name)}(dom, ({Types.NativeType(b)})w.Native)")})";
             else
                 get = _types.ToJs(t, call);

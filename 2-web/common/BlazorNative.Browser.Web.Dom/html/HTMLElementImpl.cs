@@ -77,6 +77,13 @@ public static class HTMLElementImpl
     public static int get_offsetLeft(DomRealm dom, Element self) => Geometry.Offset(dom, self).Left;
     public static int get_offsetWidth(DomRealm dom, Element self) => Geometry.Offset(dom, self).Width;
     public static int get_offsetHeight(DomRealm dom, Element self) => Geometry.Offset(dom, self).Height;
+
+    /// <summary>An img and a link with an href drag by default; any other element when its draggable attribute is "true" (§6.11.7).</summary>
+    public static bool get_draggable(DomRealm dom, Element self) => self.GetAttribute("draggable") is { } v
+        ? Ascii.Lower(v) == "true"
+        : self.Tag == KnownAtoms.Img || self.Tag == KnownAtoms.A && self.GetAttribute(KnownAtoms.Href) != null;
+
+    public static void set_draggable(DomRealm dom, Element self, bool value) => Mutations.SetAttribute(self, "draggable", value ? "true" : "false");
 }
 
 /// <summary>HTMLOrSVGOrMathMLElement (§3.2.8): <c>dataset</c>, <c>tabIndex</c>, <c>focus</c>, <c>blur</c>.</summary>
@@ -121,4 +128,45 @@ public static class HTMLOrSVGOrMathMLElementImpl
         UiEvents.FireFocus(dom, self, "blur", null);
         UiEvents.FireFocus(dom, self, "focusout", null);
     }
+}
+
+/// <summary>ElementContentEditable (HTML §6.8.1): the attribute's states as script reads them; the engine does not edit such elements yet (Tech-Debt W30).</summary>
+public static class ElementContentEditableImpl
+{
+    private static string EditableState(Element e) => e.GetAttribute("contenteditable") is not { } v ? null : Ascii.Lower(v) switch
+    {
+        "" or "true" => "true",
+        "false" => "false",
+        "plaintext-only" => "plaintext-only",
+        _ => null,
+    };
+
+    public static string get_contentEditable(DomRealm dom, Element self) => EditableState(self) ?? "inherit";
+
+    public static void set_contentEditable(DomRealm dom, Element self, string value)
+    {
+        switch (Ascii.Lower(value))
+        {
+            case "inherit":
+                Mutations.RemoveAttribute(self, "contenteditable");
+                break;
+            case "true" or "false" or "plaintext-only":
+                Mutations.SetAttribute(self, "contenteditable", Ascii.Lower(value));
+                break;
+            default:
+                throw DomError.Syntax(dom, $"'{value}' is not 'true', 'false', 'plaintext-only' or 'inherit'.");
+        }
+    }
+
+    /// <summary>Whether the nearest element with a contenteditable state says true or plaintext-only.</summary>
+    public static bool get_isContentEditable(DomRealm dom, Element self)
+    {
+        for (Element e = self; e != null; e = e.Parent as Element)
+        {
+            if (EditableState(e) is { } state)
+                return state != "false";
+        }
+        return false;
+    }
+
 }

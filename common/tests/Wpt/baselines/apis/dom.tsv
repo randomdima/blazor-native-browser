@@ -4263,10 +4263,10 @@ dom/nodes/Element-closest.html	Element.closest with context node 'test10' and se
 dom/nodes/Element-closest.html	Element.closest with context node 'test11' and selector ':last-child'	PASS
 dom/nodes/Element-closest.html	Element.closest with context node 'test12' and selector ':first-child'	PASS
 dom/nodes/Element-closest.html	Element.closest with context node 'test11' and selector ':invalid'	FAIL
-dom/nodes/Element-closest.html	Element.closest with context node 'test4' and selector ':scope'	FAIL
-dom/nodes/Element-closest.html	Element.closest with context node 'test4' and selector 'select > :scope'	FAIL
-dom/nodes/Element-closest.html	Element.closest with context node 'test4' and selector 'div > :scope'	FAIL
-dom/nodes/Element-closest.html	Element.closest with context node 'test4' and selector ':has(> :scope)'	FAIL
+dom/nodes/Element-closest.html	Element.closest with context node 'test4' and selector ':scope'	PASS
+dom/nodes/Element-closest.html	Element.closest with context node 'test4' and selector 'select > :scope'	PASS
+dom/nodes/Element-closest.html	Element.closest with context node 'test4' and selector 'div > :scope'	PASS
+dom/nodes/Element-closest.html	Element.closest with context node 'test4' and selector ':has(> :scope)'	PASS
 dom/nodes/Element-firstElementChild-namespace.html	(harness)	OK
 dom/nodes/Element-firstElementChild-namespace.html	firstElementChild with namespaces	PASS
 dom/nodes/Element-firstElementChild.html	(harness)	OK
@@ -4484,20 +4484,20 @@ dom/nodes/MutationObserver-childList.html	childList Node.replaceChild: self inte
 dom/nodes/MutationObserver-childList.html	childList ParentNode.replaceChildren: move an existing child	PASS
 dom/nodes/MutationObserver-childList.html	childList ParentNode.replaceChildren: self replacement of only child	PASS
 dom/nodes/MutationObserver-childList.html	childList Node.removeChild: removal mutation	PASS
-dom/nodes/MutationObserver-childList.html	Range (r70) is created	FAIL
-dom/nodes/MutationObserver-childList.html	childList Range.deleteContents: child removal mutation	FAIL
-dom/nodes/MutationObserver-childList.html	Range (r71) is created	FAIL
-dom/nodes/MutationObserver-childList.html	childList Range.deleteContents: child and data removal mutation	FAIL
-dom/nodes/MutationObserver-childList.html	Range (r80) is created	FAIL
-dom/nodes/MutationObserver-childList.html	childList Range.extractContents: child removal mutation	FAIL
-dom/nodes/MutationObserver-childList.html	Range (r81) is created	FAIL
-dom/nodes/MutationObserver-childList.html	childList Range.extractContents: child and data removal mutation	FAIL
-dom/nodes/MutationObserver-childList.html	Range (r90) is created	FAIL
-dom/nodes/MutationObserver-childList.html	childList Range.insertNode: child insertion mutation	FAIL
-dom/nodes/MutationObserver-childList.html	Range (r91) is created	FAIL
-dom/nodes/MutationObserver-childList.html	childList Range.insertNode: children insertion mutation	FAIL
-dom/nodes/MutationObserver-childList.html	Range (r100) is created	FAIL
-dom/nodes/MutationObserver-childList.html	childList Range.surroundContents: children removal and addition mutation	FAIL
+dom/nodes/MutationObserver-childList.html	Range (r70) is created	PASS
+dom/nodes/MutationObserver-childList.html	childList Range.deleteContents: child removal mutation	PASS
+dom/nodes/MutationObserver-childList.html	Range (r71) is created	PASS
+dom/nodes/MutationObserver-childList.html	childList Range.deleteContents: child and data removal mutation	PASS
+dom/nodes/MutationObserver-childList.html	Range (r80) is created	PASS
+dom/nodes/MutationObserver-childList.html	childList Range.extractContents: child removal mutation	PASS
+dom/nodes/MutationObserver-childList.html	Range (r81) is created	PASS
+dom/nodes/MutationObserver-childList.html	childList Range.extractContents: child and data removal mutation	PASS
+dom/nodes/MutationObserver-childList.html	Range (r90) is created	PASS
+dom/nodes/MutationObserver-childList.html	childList Range.insertNode: child insertion mutation	PASS
+dom/nodes/MutationObserver-childList.html	Range (r91) is created	PASS
+dom/nodes/MutationObserver-childList.html	childList Range.insertNode: children insertion mutation	PASS
+dom/nodes/MutationObserver-childList.html	Range (r100) is created	PASS
+dom/nodes/MutationObserver-childList.html	childList Range.surroundContents: children removal and addition mutation	PASS
 dom/nodes/MutationObserver-cross-realm-callback-report-exception.html	(harness)	ERROR
 dom/nodes/MutationObserver-disconnect.html	(harness)	OK
 dom/nodes/MutationObserver-disconnect.html	subtree mutations	PASS
@@ -5111,12 +5111,12 @@ dom/nodes/ParentNode-querySelector-All-comma-selector.html	Repeated identical qu
 dom/nodes/ParentNode-querySelector-All-multiple-not.html	(harness)	OK
 dom/nodes/ParentNode-querySelector-All-multiple-not.html	:not() with multiple selectors in the list	PASS
 dom/nodes/ParentNode-querySelector-All-scope.html	(harness)	OK
-dom/nodes/ParentNode-querySelector-All-scope.html	querySelector	FAIL
-dom/nodes/ParentNode-querySelector-All-scope.html	querySelectorAll	FAIL
-dom/nodes/ParentNode-querySelector-All-scope.html	querySelector comma separated	FAIL
-dom/nodes/ParentNode-querySelector-All-scope.html	querySelectorAll comma separated	FAIL
-dom/nodes/ParentNode-querySelector-All-scope.html	querySelector with :scope > child should not match descendants	FAIL
-dom/nodes/ParentNode-querySelector-All-scope.html	querySelectorAll with :scope > child should only match direct children	FAIL
+dom/nodes/ParentNode-querySelector-All-scope.html	querySelector	PASS
+dom/nodes/ParentNode-querySelector-All-scope.html	querySelectorAll	PASS
+dom/nodes/ParentNode-querySelector-All-scope.html	querySelector comma separated	PASS
+dom/nodes/ParentNode-querySelector-All-scope.html	querySelectorAll comma separated	PASS
+dom/nodes/ParentNode-querySelector-All-scope.html	querySelector with :scope > child should not match descendants	PASS
+dom/nodes/ParentNode-querySelector-All-scope.html	querySelectorAll with :scope > child should only match direct children	PASS
 dom/nodes/ParentNode-querySelector-All-scope.html	querySelectorAll with :scope in unattached svg document	PASS
 dom/nodes/ParentNode-querySelector-All-scope.html	querySelectorAll with :scope in document where element moved	FAIL
 dom/nodes/ParentNode-querySelector-All.html	(harness)	TIMEOUT
@@ -5271,11 +5271,11 @@ dom/nodes/ParentNode-querySelector-orphan-scope.html	querySelectorAll descendant
 dom/nodes/ParentNode-querySelector-parent-context.html	(harness)	OK
 dom/nodes/ParentNode-querySelector-parent-context.html	querySelector with ancestor context in selector	PASS
 dom/nodes/ParentNode-querySelector-scope-in-not.html	(harness)	OK
-dom/nodes/ParentNode-querySelector-scope-in-not.html	:scope nested in :not should select one element per [data-main] scope	FAIL
+dom/nodes/ParentNode-querySelector-scope-in-not.html	:scope nested in :not should select one element per [data-main] scope	PASS
 dom/nodes/ParentNode-querySelector-scope.html	(harness)	OK
-dom/nodes/ParentNode-querySelector-scope.html	querySelector with :scope	FAIL
+dom/nodes/ParentNode-querySelector-scope.html	querySelector with :scope	PASS
 dom/nodes/ParentNode-querySelector-scope.html	querySelector with id and sibling	PASS
-dom/nodes/ParentNode-querySelector-scope.html	querySelectorAll with :scope	FAIL
+dom/nodes/ParentNode-querySelector-scope.html	querySelectorAll with :scope	PASS
 dom/nodes/ParentNode-querySelector-scope.html	querySelectorAll with id and sibling	PASS
 dom/nodes/ParentNode-querySelector-shadowroot-nth-child.html	(harness)	OK
 dom/nodes/ParentNode-querySelector-shadowroot-nth-child.html	div:nth-child(2) should select #first when preceded by a style inside shadow root	PASS
@@ -5306,8 +5306,8 @@ dom/nodes/ParentNode-querySelectorAll-removed-elements.html	querySelectorAll mus
 dom/nodes/ParentNode-querySelectorAll-scope-change.html	(harness)	OK
 dom/nodes/ParentNode-querySelectorAll-scope-change.html	Change the scope of querySelectorAll	FAIL
 dom/nodes/ParentNode-querySelectorAll-scope-colon-id-class.html	(harness)	OK
-dom/nodes/ParentNode-querySelectorAll-scope-colon-id-class.html	:scope child selector on element with colon-prefixed class	FAIL
-dom/nodes/ParentNode-querySelectorAll-scope-colon-id-class.html	:scope selector on element with colon-prefixed ID	FAIL
+dom/nodes/ParentNode-querySelectorAll-scope-colon-id-class.html	:scope child selector on element with colon-prefixed class	PASS
+dom/nodes/ParentNode-querySelectorAll-scope-colon-id-class.html	:scope selector on element with colon-prefixed ID	PASS
 dom/nodes/ParentNode-querySelectorAll-svg-append.html	(harness)	OK
 dom/nodes/ParentNode-querySelectorAll-svg-append.html	Sanity check with div	PASS
 dom/nodes/ParentNode-querySelectorAll-svg-append.html	Append child nodes to svg	PASS

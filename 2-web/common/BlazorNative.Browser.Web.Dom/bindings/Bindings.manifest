@@ -35,7 +35,7 @@ interface AbortSignal native=AbortSignalNative
 interface Event native=EventNative
 interface CustomEvent native=CustomEventNative
 interface Node native=BlazorNative.Dom.Node
-interface Document native=BlazorNative.Dom.Document specs=dom,html,cssom-1,css-font-loading-3 members=constructor,domain,adoptedStyleSheets,fonts,implementation,URL,documentURI,compatMode,characterSet,charset,inputEncoding,contentType,doctype,documentElement,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,createElement,createElementNS,createDocumentFragment,createTextNode,createComment,importNode,adoptNode,createAttribute,createEvent,createNodeIterator,createTreeWalker,readyState,title,body,head,getElementsByName,currentScript,write,writeln,location,referrer,forms,links,images,cookie,defaultView,hasFocus,hidden,visibilityState,getElementById,activeElement,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,handlers
+interface Document native=BlazorNative.Dom.Document specs=dom,html,cssom-1,cssom-view-1,css-font-loading-3,selection-api members=createRange,getSelection,scrollingElement,constructor,domain,adoptedStyleSheets,fonts,implementation,URL,documentURI,compatMode,characterSet,charset,inputEncoding,contentType,doctype,documentElement,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,createElement,createElementNS,createDocumentFragment,createTextNode,createComment,importNode,adoptNode,createAttribute,createEvent,createNodeIterator,createTreeWalker,readyState,title,body,head,getElementsByName,currentScript,write,writeln,location,referrer,forms,links,images,cookie,defaultView,hasFocus,hidden,visibilityState,getElementById,activeElement,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,handlers
 interface DocumentFragment native=BlazorNative.Dom.DocumentFragment skip=moveBefore
 interface DocumentType native=BlazorNative.Dom.DocumentType
 interface Element native=BlazorNative.Dom.Element specs=dom,html,cssom-view-1 members=attachShadow,shadowRoot,assignedSlot,namespaceURI,prefix,localName,tagName,id,className,classList,slot,hasAttributes,attributes,getAttributeNames,getAttribute,getAttributeNS,setAttribute,setAttributeNS,removeAttribute,removeAttributeNS,toggleAttribute,hasAttribute,hasAttributeNS,getAttributeNode,setAttributeNode,removeAttributeNode,closest,matches,webkitMatchesSelector,getElementsByTagName,getElementsByTagNameNS,getElementsByClassName,insertAdjacentElement,insertAdjacentText,getClientRects,getBoundingClientRect,scrollIntoView,scroll,scrollTo,scrollBy,scrollTop,scrollLeft,scrollWidth,scrollHeight,clientTop,clientLeft,clientWidth,clientHeight,innerHTML,outerHTML,insertAdjacentHTML,children,firstElementChild,lastElementChild,childElementCount,prepend,append,replaceChildren,querySelector,querySelectorAll,previousElementSibling,nextElementSibling,before,after,replaceWith,remove
@@ -47,13 +47,18 @@ interface NamedNodeMap native=NamedNodeMapNative
 interface NodeList native=NodeListNative
 interface HTMLCollection native=HtmlCollectionNative
 interface DOMTokenList native=DOMTokenListNative
+interface AbstractRange native=RangeNative
+interface NodeRange native=RangeNative
+interface StaticRange native=RangeNative
+interface Range native=RangeNative specs=dom,html,cssom-view-1
+interface Selection native=SelectionNative skip=getComposedRanges,modify
 interface DOMImplementation native=DomImplementationNative
 interface TreeWalker native=TreeWalkerNative
 interface NodeIterator native=NodeIteratorNative
 interface NodeFilter native=NodeFilterNative members=
 
 # ---- HTML: elements (by tag, from webref's element table), the window, parsing, events
-interface HTMLElement native=BlazorNative.Dom.Element specs=html,cssom-1,cssom-view-1,pointerevents4 members=reflect,handlers,hidden,click,innerText,offsetParent,offsetTop,offsetLeft,offsetWidth,offsetHeight,style,dataset,tabIndex,focus,blur
+interface HTMLElement native=BlazorNative.Dom.Element specs=html,cssom-1,cssom-view-1,pointerevents4 members=reflect,handlers,hidden,click,innerText,contentEditable,isContentEditable,draggable,offsetParent,offsetTop,offsetLeft,offsetWidth,offsetHeight,style,dataset,tabIndex,focus,blur
 interface HTMLUnknownElement native=BlazorNative.Dom.Element
 interface HTMLHtmlElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLHeadElement native=BlazorNative.Dom.Element
@@ -103,7 +108,9 @@ interface HTMLTemplateElement native=BlazorNative.Dom.Element members=content
 interface HTMLCanvasElement native=BlazorNative.Dom.Element members=width,height
 interface DOMStringMap native=DOMStringMapNative
 interface DOMParser native=DomParserNative
-interface Window native=global specs=html,dom,cssom-1,cssom-view-1,pointerevents4,fetch,requestidlecallback members=document,matchMedia,customElements,location,history,structuredClone,atob,btoa,fetch,localStorage,sessionStorage,postMessage,requestIdleCallback,cancelIdleCallback,getComputedStyle,innerWidth,innerHeight,scrollX,scrollY,pageXOffset,pageYOffset,devicePixelRatio,scroll,scrollTo,scrollBy,event,handlers,name,length,frameElement,opener,closed,focus,blur
+interface Screen native=ScreenNative
+interface SVGAnimatedString native=SvgAnimatedStringNative specs=SVG2
+interface Window native=global specs=html,dom,cssom-1,cssom-view-1,pointerevents4,fetch,requestidlecallback,selection-api members=getSelection,screen,outerWidth,outerHeight,screenX,screenY,screenLeft,screenTop,origin,isSecureContext,alert,confirm,prompt,print,document,matchMedia,customElements,location,history,structuredClone,atob,btoa,fetch,localStorage,sessionStorage,postMessage,requestIdleCallback,cancelIdleCallback,getComputedStyle,innerWidth,innerHeight,scrollX,scrollY,pageXOffset,pageYOffset,devicePixelRatio,scroll,scrollTo,scrollBy,event,handlers,name,length,frameElement,opener,closed,focus,blur
 interface ErrorEvent native=ErrorEventNative
 interface PromiseRejectionEvent native=PromiseRejectionEventNative
 interface HashChangeEvent native=HashChangeEventNative

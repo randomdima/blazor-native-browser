@@ -115,7 +115,18 @@ public static class DOMTokenListImpl
         return true;
     }
 
-    public static bool supports(DomRealm dom, DOMTokenListNative self, string token) => throw JsException.TypeError("This DOMTokenList has no supported tokens.");
+    /// <summary>"The supported tokens" of the attribute (HTML §4.6.6, §4.8.5): a link's, an anchor's or a form's <c>rel</c>, an iframe's <c>sandbox</c>; ASCII case-insensitive.</summary>
+    public static bool supports(DomRealm dom, DOMTokenListNative self, string token)
+    {
+        string[] supported = (self.Element.Tag, self.AttributeName) switch
+        {
+            (KnownAtoms.Link, "rel") => ["alternate", "dns-prefetch", "expect", "icon", "manifest", "modulepreload", "next", "pingback", "preconnect", "prefetch", "preload", "search", "stylesheet"],
+            (KnownAtoms.A or KnownAtoms.Area or KnownAtoms.Form, "rel") => ["noreferrer", "noopener", "opener"],
+            (KnownAtoms.Iframe, "sandbox") => ["allow-downloads", "allow-forms", "allow-modals", "allow-orientation-lock", "allow-pointer-lock", "allow-popups", "allow-popups-to-escape-sandbox", "allow-presentation", "allow-same-origin", "allow-scripts", "allow-top-navigation", "allow-top-navigation-by-user-activation", "allow-top-navigation-to-custom-protocols"],
+            _ => throw JsException.TypeError("This DOMTokenList has no supported tokens."),
+        };
+        return Array.IndexOf(supported, Ascii.Lower(token)) >= 0;
+    }
 
     public static string get_value(DomRealm dom, DOMTokenListNative self) => self.Value;
     public static void set_value(DomRealm dom, DOMTokenListNative self, string value) => Reflection.SetString(self.Element, self.Atom, self.AttributeName, value);

@@ -87,6 +87,29 @@ internal sealed class WindowGlobal
         EventTargetImpl.Dispatch(Dom, target, EventImpl.Make(Dom, new EventNative(), InterfaceIds.Event, type, bubbles));
     }
 
+    // ---- the async clipboard (Clipboard API §6): text written is kept for this realm; reading is refused, as without permission
+
+    private JsObject Clipboard()
+    {
+        JsObject clipboard = _realm.NewObject();
+        string text = "";
+        JsValue Settled(Action<PromiseCapability> settle)
+        {
+            PromiseCapability capability = Promises.NewPromiseCapability(_realm);
+            settle(capability);
+            return new JsValue(capability.Promise);
+        }
+        _realm.Method(clipboard, "writeText", 1, (_, a) =>
+        {
+            text = Conversions.ToString(Realm.Arg(a, 0));
+            return Settled(c => c.Resolve(JsValue.Undefined));
+        });
+        _realm.Method(clipboard, "readText", 0, (_, _) => Settled(c => c.Reject(DomError.Make(Dom, "NotAllowedError", "Reading the clipboard is not allowed.").GetValue(_realm))));
+        _realm.Method(clipboard, "write", 1, (_, _) => Settled(c => c.Resolve(JsValue.Undefined)));
+        _realm.Method(clipboard, "read", 0, (_, _) => Settled(c => c.Reject(DomError.Make(Dom, "NotAllowedError", "Reading the clipboard is not allowed.").GetValue(_realm))));
+        return clipboard;
+    }
+
     // ---- Web Crypto's random numbers (§10.1): getRandomValues and randomUUID; no SubtleCrypto (Tech-Debt W25)
 
     private JsObject Crypto()
@@ -108,9 +131,13 @@ internal sealed class WindowGlobal
 
     // ---- User Timing: marks and measures kept as plain entries, enough for pages that time themselves (BR1's targets)
 
+    private static readonly HashSet<string> TimingPoints = ["navigationStart", "unloadEventStart", "unloadEventEnd", "redirectStart", "redirectEnd", "fetchStart", "domainLookupStart", "domainLookupEnd", "connectStart", "connectEnd", "secureConnectionStart", "requestStart", "responseStart", "responseEnd", "domLoading", "domInteractive", "domContentLoadedEventStart", "domContentLoadedEventEnd", "domComplete", "loadEventStart", "loadEventEnd"];
+
     private void InstallUserTiming(JsObject performance)
     {
         var entries = new List<JsObject>();
+        var observers = new PerformanceObservers(_realm, _loop, ReportException);
+        Window.FastSet("PerformanceObserver", observers.Install(() => entries), PropertyFlags.Hidden);
         JsObject Entry(string name, string type, double start, double duration)
         {
             JsObject entry = _realm.NewObject();
@@ -120,6 +147,7 @@ internal sealed class WindowGlobal
             entry.CreateDataProperty("duration", duration);
             entry.CreateDataProperty("detail", JsValue.Null);
             entries.Add(entry);
+            observers.Deliver(entry, type);
             return entry;
         }
         double Time(JsValue mark, double fallback)
@@ -127,7 +155,14 @@ internal sealed class WindowGlobal
             if (mark.IsUndefined)
                 return fallback;
             if (mark.O is string name)
-                return entries.LastOrDefault(e => e.Get("name").O as string == name) is { } found ? Conversions.ToNumber(found.Get("startTime")) : throw JsException.SyntaxError($"The mark '{name}' does not exist.");
+            {
+                if (entries.LastOrDefault(e => e.Get("name").O as string == name && e.Get("entryType").O as string == "mark") is { } found)
+                    return Conversions.ToNumber(found.Get("startTime"));
+                // A PerformanceTiming attribute's name (User Timing §4.3, "convert a name to a timestamp"): every point is at the time origin here.
+                if (TimingPoints.Contains(name))
+                    return 0;
+                throw JsException.SyntaxError($"The mark '{name}' does not exist.");
+            }
             return Conversions.ToNumber(mark);
         }
         JsValue List(Func<JsObject, bool> keep)
@@ -342,6 +377,29 @@ internal sealed class WindowGlobal
         navigator.CreateDataProperty("languages", languages);
         navigator.CreateDataProperty("onLine", true);
         navigator.CreateDataProperty("cookieEnabled", true);
+        navigator.CreateDataProperty("platform", OperatingSystem.IsWindows() ? "Win32" : OperatingSystem.IsMacOS() ? "MacIntel" : "Linux x86_64");
+        navigator.CreateDataProperty("vendor", "");
+        navigator.CreateDataProperty("product", "Gecko");
+        navigator.CreateDataProperty("appName", "Netscape");
+        navigator.CreateDataProperty("maxTouchPoints", 0);
+        navigator.CreateDataProperty("hardwareConcurrency", Environment.ProcessorCount);
+        navigator.CreateDataProperty("webdriver", false);
+        navigator.CreateDataProperty("pdfViewerEnabled", false);
+        // Beacon (§3.2): an HTTP(S) URL or a TypeError; the data sent as a POST through the page's fetcher, nothing waited for; true as queued.
+        _realm.Method(navigator, "sendBeacon", 1, (_, a) =>
+        {
+            var parsed = BlazorNative.Browser.Web.Url.WebUrl.Parse(Conversions.ToString(Realm.Arg(a, 0)), Dom.BaseWebUrl(Dom.CurrentDocument));
+            if (parsed is not { Scheme: "http" or "https" } || parsed.ToUri() is not { } url)
+                throw JsException.TypeError("Failed to execute 'sendBeacon' on 'Navigator': the URL is not an HTTP(S) URL.");
+            if (Dom.Host?.Fetcher is not { } fetcher)
+                return false;
+            JsValue data = Realm.Arg(a, 1);
+            byte[] body = data.IsNullish ? [] : data.O is string or JsObject { BuiltinTag: "URLSearchParams" } ? System.Text.Encoding.UTF8.GetBytes(Conversions.ToString(data)) : [];
+            var request = new FetchRequest(url) { Method = "POST", Body = body, Headers = [new("Content-Type", "text/plain;charset=UTF-8")], Mode = "no-cors", Credentials = "include", Client = Navigation.UrlOf(Dom) };
+            fetcher.FetchAsync(request, CancellationToken.None).ContinueWith(static t => t.Exception?.Handle(_ => true), TaskScheduler.Default);
+            return true;
+        });
+        navigator.CreateDataProperty("clipboard", Clipboard());
         return navigator;
     }
 }

@@ -84,6 +84,23 @@ public static partial class DocumentImpl
     public static HtmlCollectionNative getElementsByTagNameNS(DomRealm dom, Document self, string ns, string name) => HtmlCollectionNative.ByTagNameNS(dom, self, ns, name);
     public static HtmlCollectionNative getElementsByClassName(DomRealm dom, Document self, string names) => HtmlCollectionNative.ByClassName(dom, self, names);
 
+    public static RangeNative createRange(DomRealm dom, Document self) => RangeImpl.Make(dom, RangeImpl.New(self));
+
+    public static SelectionNative getSelection(DomRealm dom, Document self) => dom.StateOf(self).HasBrowsingContext ? SelectionNative.Of(dom, self) : null;
+
+    /// <summary>CSSOM View's <c>scrollingElement</c>: the root element in standards mode, the body in quirks mode.</summary>
+    public static Element get_scrollingElement(DomRealm dom, Document self)
+    {
+        if (self.Mode != DocumentMode.Quirks)
+            return self.DocumentElement;
+        for (Element e = self.DocumentElement?.FirstElementChild; e != null; e = e.NextElementSibling)
+        {
+            if (e.Tag == KnownAtoms.Body && e.Namespace == ElementNamespace.Html)
+                return e;
+        }
+        return null;
+    }
+
     public static Element createElement(DomRealm dom, Document self, string localName, Union_DOMString_or_ElementCreationOptions options)
     {
         if (!Names.IsValidElementLocalName(localName))

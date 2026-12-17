@@ -783,8 +783,8 @@ custom-elements/pseudo-class-defined-customized-builtins.html	(harness)	TIMEOUT
 custom-elements/pseudo-class-defined.html	(harness)	TIMEOUT
 custom-elements/pseudo-class-defined.html	this.matches(:defined) should not match during an upgrade	PASS
 custom-elements/range-and-constructors.html	(harness)	OK
-custom-elements/range-and-constructors.html	Range.cloneContents should invoke constructor in tree order	FAIL
-custom-elements/range-and-constructors.html	Range.extractContents should invoke constructor in tree order	FAIL
+custom-elements/range-and-constructors.html	Range.cloneContents should invoke constructor in tree order	PASS
+custom-elements/range-and-constructors.html	Range.extractContents should invoke constructor in tree order	PASS
 custom-elements/reaction-enqueued-after-nested-reactions-customized-builtins.html	(harness)	OK
 custom-elements/reaction-enqueued-after-nested-reactions-customized-builtins.html	attributeChangedCallback runs for an attribute set without [CEReactions] after a nested reaction on the same element	FAIL
 custom-elements/reaction-order-with-nested-reactions.html	(harness)	OK
@@ -1037,8 +1037,8 @@ custom-elements/reactions/Element.html	outerHTML on Element must enqueue a disco
 custom-elements/reactions/Element.html	insertAdjacentHTML on Element must enqueue a connected reaction for a newly constructed custom element	PASS
 custom-elements/reactions/Element.html	insertAdjacentHTML on Element must enqueue a attributeChanged reaction for a newly constructed custom element	PASS
 custom-elements/reactions/ElementContentEditable.html	(harness)	OK
-custom-elements/reactions/ElementContentEditable.html	contentEditable on ElementContentEditable must enqueue an attributeChanged reaction when adding contenteditable content attribute	FAIL
-custom-elements/reactions/ElementContentEditable.html	contentEditable on ElementContentEditable must enqueue an attributeChanged reaction when replacing an existing attribute	FAIL
+custom-elements/reactions/ElementContentEditable.html	contentEditable on ElementContentEditable must enqueue an attributeChanged reaction when adding contenteditable content attribute	PASS
+custom-elements/reactions/ElementContentEditable.html	contentEditable on ElementContentEditable must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
 custom-elements/reactions/HTMLAnchorElement.html	(harness)	TIMEOUT
 custom-elements/reactions/HTMLAnchorElement.html	text on HTMLAnchorElement must enqueue disconnectedCallback when removing a custom element	TIMEOUT
 custom-elements/reactions/HTMLElement.html	(harness)	OK
@@ -1056,8 +1056,8 @@ custom-elements/reactions/HTMLElement.html	tabIndex on HTMLElement must enqueue 
 custom-elements/reactions/HTMLElement.html	tabIndex on HTMLElement must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
 custom-elements/reactions/HTMLElement.html	accessKey on HTMLElement must enqueue an attributeChanged reaction when adding accesskey content attribute	PASS
 custom-elements/reactions/HTMLElement.html	accessKey on HTMLElement must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
-custom-elements/reactions/HTMLElement.html	draggable on HTMLElement must enqueue an attributeChanged reaction when adding draggable content attribute	FAIL
-custom-elements/reactions/HTMLElement.html	draggable on HTMLElement must enqueue an attributeChanged reaction when replacing an existing attribute	FAIL
+custom-elements/reactions/HTMLElement.html	draggable on HTMLElement must enqueue an attributeChanged reaction when adding draggable content attribute	PASS
+custom-elements/reactions/HTMLElement.html	draggable on HTMLElement must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
 custom-elements/reactions/HTMLElement.html	spellcheck on HTMLElement must enqueue an attributeChanged reaction when adding spellcheck content attribute	FAIL
 custom-elements/reactions/HTMLElement.html	spellcheck on HTMLElement must enqueue an attributeChanged reaction when replacing an existing attribute	FAIL
 custom-elements/reactions/HTMLElement.html	popover on HTMLElement must enqueue an attributeChanged reaction when adding popover content attribute	PRECONDITION_FAILED
@@ -1139,18 +1139,18 @@ custom-elements/reactions/ParentNode.html	prepend on ParentNode must enqueue a d
 custom-elements/reactions/ParentNode.html	append on ParentNode must enqueue a connected reaction	PASS
 custom-elements/reactions/ParentNode.html	append on ParentNode must enqueue a disconnected reaction, an adopted reaction, and a connected reaction when the custom element was in another document	FAIL
 custom-elements/reactions/Range.html	(harness)	OK
-custom-elements/reactions/Range.html	deleteContents on Range must enqueue a disconnected reaction	FAIL
+custom-elements/reactions/Range.html	deleteContents on Range must enqueue a disconnected reaction	PASS
 custom-elements/reactions/Range.html	extractContents on Range must enqueue a disconnected reaction	FAIL
-custom-elements/reactions/Range.html	cloneContents on Range must enqueue an attributeChanged reaction when cloning an element with an observed attribute	FAIL
-custom-elements/reactions/Range.html	cloneContents on Range must not enqueue an attributeChanged reaction when cloning an element with an unobserved attribute	FAIL
-custom-elements/reactions/Range.html	cloneContents on Range must enqueue an attributeChanged reaction when cloning an element only for observed attributes	FAIL
-custom-elements/reactions/Range.html	insertNode on Range must enqueue a connected reaction	FAIL
+custom-elements/reactions/Range.html	cloneContents on Range must enqueue an attributeChanged reaction when cloning an element with an observed attribute	PASS
+custom-elements/reactions/Range.html	cloneContents on Range must not enqueue an attributeChanged reaction when cloning an element with an unobserved attribute	PASS
+custom-elements/reactions/Range.html	cloneContents on Range must enqueue an attributeChanged reaction when cloning an element only for observed attributes	PASS
+custom-elements/reactions/Range.html	insertNode on Range must enqueue a connected reaction	PASS
 custom-elements/reactions/Range.html	insertNode on Range must enqueue a disconnected reaction, an adopted reaction, and a connected reaction when the custom element was in another document	FAIL
-custom-elements/reactions/Range.html	surroundContents on Range must enqueue a connected reaction	FAIL
+custom-elements/reactions/Range.html	surroundContents on Range must enqueue a connected reaction	PASS
 custom-elements/reactions/Range.html	surroundContents on Range must enqueue a disconnected reaction, an adopted reaction, and a connected reaction when the custom element was in another document	FAIL
 custom-elements/reactions/Range.html	createContextualFragment on Range must construct a custom element	FAIL
 custom-elements/reactions/Selection.html	(harness)	OK
-custom-elements/reactions/Selection.html	deleteFromDocument on Selection must enqueue a disconnected reaction	FAIL
+custom-elements/reactions/Selection.html	deleteFromDocument on Selection must enqueue a disconnected reaction	PASS
 custom-elements/reactions/ShadowRoot.html	(harness)	TIMEOUT
 custom-elements/reactions/ShadowRoot.html	innerHTML on ShadowRoot must upgrade a custom element	TIMEOUT
 custom-elements/reactions/ShadowRoot.html	innerHTML on ShadowRoot must enqueue connectedCallback on newly upgraded custom elements when the shadow root is connected	NOTRUN

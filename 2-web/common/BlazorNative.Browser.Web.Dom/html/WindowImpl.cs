@@ -94,4 +94,65 @@ public static partial class WindowImpl
     public static JsValue scrollTo(DomRealm dom, JsObject self, double x, double y) => Geometry.Scrolled(dom, () => ScrollToNow(dom, self, x, y));
     public static JsValue scrollBy(DomRealm dom, JsObject self, Dict_ScrollToOptions options) => Geometry.Scrolled(dom, () => ScrollByNow(dom, self, options));
     public static JsValue scrollBy(DomRealm dom, JsObject self, double x, double y) => Geometry.Scrolled(dom, () => ScrollByNow(dom, self, x, y));
+
+    public static SelectionNative getSelection(DomRealm dom, JsObject self) => dom.Host?.Document is { } document ? SelectionNative.Of(dom, document) : null;
+
+    // The simple dialogs (HTML §8.8.1): no dialog is drawn; the message goes to the console, and the answers are a
+    // person's dismissal (confirm false, prompt null), so a page waiting on one goes on (Tech-Debt W30).
+    public static void alert(DomRealm dom, JsObject self) => alert(dom, self, "");
+    public static void alert(DomRealm dom, JsObject self, string message) => dom.Host?.Warn("alert: " + message);
+
+    public static bool confirm(DomRealm dom, JsObject self, string message)
+    {
+        dom.Host?.Warn("confirm (answered no): " + message);
+        return false;
+    }
+
+    public static string prompt(DomRealm dom, JsObject self, string message, string defaultValue)
+    {
+        dom.Host?.Warn("prompt (dismissed): " + message);
+        return null;
+    }
+
+    public static void print(DomRealm dom, JsObject self)
+    {
+    }
+
+    public static ScreenNative get_screen(DomRealm dom, JsObject self) => dom.Screen ??= Host.Make(dom, new ScreenNative(), InterfaceIds.Screen);
+
+    // The window is the whole screen: no frame, at the screen's origin (CSSOM View §4).
+    public static int get_outerWidth(DomRealm dom, JsObject self) => get_innerWidth(dom, self);
+    public static int get_outerHeight(DomRealm dom, JsObject self) => get_innerHeight(dom, self);
+    public static int get_screenX(DomRealm dom, JsObject self) => 0;
+    public static int get_screenY(DomRealm dom, JsObject self) => 0;
+    public static int get_screenLeft(DomRealm dom, JsObject self) => 0;
+    public static int get_screenTop(DomRealm dom, JsObject self) => 0;
+}
+
+/// <summary>The window's <c>screen</c> (CSSOM View §4.3): the view's size in CSS px (1280 × 800 for a page not shown), 24-bit colour.</summary>
+public sealed class ScreenNative : DomNative
+{
+}
+
+public static class ScreenImpl
+{
+    public static int get_width(DomRealm dom, ScreenNative self) => WindowImpl.get_innerWidth(dom, dom.Global) is > 0 and var w ? w : 1280;
+    public static int get_height(DomRealm dom, ScreenNative self) => WindowImpl.get_innerHeight(dom, dom.Global) is > 0 and var h ? h : 800;
+    public static int get_availWidth(DomRealm dom, ScreenNative self) => get_width(dom, self);
+    public static int get_availHeight(DomRealm dom, ScreenNative self) => get_height(dom, self);
+    public static uint get_colorDepth(DomRealm dom, ScreenNative self) => 24;
+    public static uint get_pixelDepth(DomRealm dom, ScreenNative self) => 24;
+}
+
+/// <summary>SVG's <c>SVGAnimatedString</c> (SVG 2 §4.4): bound so that pages' checks of an SVG element's <c>className</c> find the interface; no element gives one yet (SVG's DOM is not bound).</summary>
+public sealed class SvgAnimatedStringNative : DomNative
+{
+    public string Value = "";
+}
+
+public static class SVGAnimatedStringImpl
+{
+    public static string get_baseVal(DomRealm dom, SvgAnimatedStringNative self) => self.Value;
+    public static void set_baseVal(DomRealm dom, SvgAnimatedStringNative self, string value) => self.Value = value;
+    public static string get_animVal(DomRealm dom, SvgAnimatedStringNative self) => self.Value;
 }

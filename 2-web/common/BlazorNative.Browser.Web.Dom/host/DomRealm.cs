@@ -175,6 +175,7 @@ public sealed class DomRealm
 
     /// <summary>The window's <c>location</c> and <c>history</c>, made on first use.</summary>
     internal LocationNative Location;
+    internal ScreenNative Screen;
     internal HistoryNative History;
 
     /// <summary>The page's document's wrapper.</summary>

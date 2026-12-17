@@ -307,6 +307,16 @@ internal static class DataUrls
 /// <summary><c>fetch</c> (Fetch §5.6) through the page's <see cref="IFetcher"/>, the response read whole before the promise settles.</summary>
 public static partial class WindowOrWorkerGlobalScopeImpl
 {
+    /// <summary>The global's origin, serialized (HTML §8.1.3.3): its document's, or a worker's script's.</summary>
+    public static string get_origin(DomRealm dom, JsObject self) => BlazorNative.Browser.Web.Url.WebUrl.Parse(Navigation.UrlOf(dom).AbsoluteUri)?.Origin ?? "null";
+
+    /// <summary>A secure context (Secure Contexts §3.1, the URL's part only): https, wss, file, or a loopback host.</summary>
+    public static bool get_isSecureContext(DomRealm dom, JsObject self)
+    {
+        Uri url = Navigation.UrlOf(dom);
+        return url.Scheme is "https" or "wss" or "file" || url.IsLoopback || url.Host == "localhost" || url.Host.EndsWith(".localhost", StringComparison.Ordinal);
+    }
+
     public static JsValue fetch(DomRealm dom, JsObject self, Union_Request_or_USVString input, Dict_RequestInit init)
     {
         PromiseCapability capability = Promises.NewPromiseCapability(dom.Realm);

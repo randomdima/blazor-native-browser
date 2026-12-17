@@ -137,7 +137,7 @@ shadow-dom/Node-prototype-cloneNode.html	cloneNode on a shadow root in closed mo
 shadow-dom/Node-prototype-cloneNode.html	cloneNode on an element with an open shadow root should not clone its shadow root	PASS
 shadow-dom/Node-prototype-cloneNode.html	cloneNode on an element with a closed shadow root should not clone its shadow root	PASS
 shadow-dom/Range-prototype-insertNode.html	(harness)	OK
-shadow-dom/Range-prototype-insertNode.html	Test if Range.prototype.insertNode() should accept ShadowRoot input.	FAIL
+shadow-dom/Range-prototype-insertNode.html	Test if Range.prototype.insertNode() should accept ShadowRoot input.	PASS
 shadow-dom/ShadowRoot-interface.html	(harness)	OK
 shadow-dom/ShadowRoot-interface.html	Check the existence of ShadowRoot interface	PASS
 shadow-dom/ShadowRoot-interface.html	ShadowRoot must inherit from DocumentFragment	PASS
