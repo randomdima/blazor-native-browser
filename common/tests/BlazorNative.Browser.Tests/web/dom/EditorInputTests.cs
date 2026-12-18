@@ -131,6 +131,73 @@ public class EditorInputTests
         Assert.Equal("\"A;\"", page.Text("JSON.stringify(t.value)"));
     }
 
+    /// <summary>
+    /// Text typed as a window delivers it (Blazor Native's Wayland platform through xkbcommon): Shift pressed alone, with no
+    /// character and before its modifier applies; the shifted key with its character on its press and its release; Shift
+    /// released with the modifier still on; a held key's repeats as presses without releases.
+    /// </summary>
+    private static void TypeAsAWindowDoes(BlazorNative.Interaction i)
+    {
+        const BlazorNative.UiKey Other = BlazorNative.UiKey.Other;
+        i.KeyDown(Other, BlazorNative.UiModifiers.None, 0);
+        i.KeyDown(Other, BlazorNative.UiModifiers.Shift, 'H');
+        i.KeyUp(Other, BlazorNative.UiModifiers.Shift, 'H');
+        i.KeyUp(Other, BlazorNative.UiModifiers.Shift, 0);
+        i.KeyDown(Other, BlazorNative.UiModifiers.None, 'i');
+        i.KeyDown(Other, BlazorNative.UiModifiers.None, 'i');
+        i.KeyUp(Other, BlazorNative.UiModifiers.None, 'i');
+    }
+
+    /// <summary>
+    /// A person's typing at a window at ratio 2 (Jsfiddle-Plan §9, JF5's follow-up): a text field, a text area, and an
+    /// editor's hidden 0 × 0 text area whose page draws the text itself in a content layer 2²⁴ px wide, as code editors
+    /// make it, take the keys, and the editor's line is drawn. At ratio 2 the layer was 2³¹ layout units, wrapped to a
+    /// negative size that clipped the line away (Blazor Native's LayoutUnits.MaxLength).
+    /// </summary>
+    [Fact]
+    public async Task TypingAtAWindowAtRatioTwoReachesFieldsAndAnEditorAndIsDrawn()
+    {
+        using TestPage page = await TestPage.LoadAsync("""
+            <!doctype html><html><body style="margin:0;font:16px monospace">
+            <input id="t" style="height:34px;line-height:normal;padding:0;border:0;width:200px">
+            <textarea id="a" style="display:block;width:200px;height:40px"></textarea>
+            <div style="position:relative;width:300px;height:60px;overflow:hidden">
+              <div style="position:absolute;overflow:hidden;left:0;top:0;width:16777216px;height:16777216px">
+                <textarea id="h" style="position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0"></textarea>
+                <div id="line" style="position:absolute;left:4px;top:4px;white-space:pre"></div>
+              </div>
+            </div>
+            </body></html>
+            """, viewport: (800, 600), ratio: 2);
+        page.Evaluate("""
+            window.keys = [];
+            var h = document.getElementById('h'), line = document.getElementById('line');
+            h.addEventListener('keydown', e => keys.push(e.key));
+            h.addEventListener('input', () => line.textContent = h.value);
+            document.getElementById('t').focus();
+            """);
+        Input(page, TypeAsAWindowDoes);
+        page.Evaluate("document.getElementById('a').focus()");
+        Input(page, TypeAsAWindowDoes);
+        page.Evaluate("h.focus()");
+        Input(page, TypeAsAWindowDoes);
+        Assert.Equal("Hii|Hii|Hii|Unidentified,H,i,i", page.Text("[document.getElementById('t').value, document.getElementById('a').value, h.value, keys].join('|')"));
+        page.Thread.Invoke(() =>
+        {
+            page.Thread.Update();
+            return 0;
+        });
+        Assert.Equal("2|true|LINE", page.Text("""
+            (() => {
+                var r = document.createRange(), rects;
+                r.selectNodeContents(line);
+                rects = r.getClientRects();
+                var box = line.getBoundingClientRect();
+                return [devicePixelRatio, rects.length > 0 && rects[0].width > 10, document.elementFromPoint(box.x + 2, box.y + box.height / 2).id.toUpperCase()].join('|');
+            })()
+            """));
+    }
+
     [Fact]
     public async Task CopyAndPasteGoThroughTheClipboardEvents()
     {

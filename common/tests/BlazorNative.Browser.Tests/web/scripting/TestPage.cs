@@ -51,7 +51,7 @@ internal sealed class TestPage : IDisposable
     /// <summary>The engine's view of the page when it was loaded with a viewport; else null.</summary>
     public BlazorNative.DocumentView View { get; private set; }
 
-    /// <summary>The pointer and keys on <see cref="View"/>, in device px (the ratio is 1), driven on <see cref="Thread"/>; null without a viewport.</summary>
+    /// <summary>The pointer and keys on <see cref="View"/>, in device px (CSS px times the ratio), driven on <see cref="Thread"/>; null without a viewport.</summary>
     public BlazorNative.Interaction Interaction { get; private set; }
 
     public IReadOnlyList<string> Console
@@ -65,9 +65,10 @@ internal sealed class TestPage : IDisposable
 
     /// <summary>
     /// Parses <paramref name="markup"/> whole with its scripts, then shows the page; <paramref name="files"/> are its external
-    /// scripts by path. With <paramref name="viewport"/> (CSS px), shown with a view laid out at that size at each frame.
+    /// scripts by path. With <paramref name="viewport"/> (CSS px), shown with a view laid out at that size at each frame, at
+    /// the device pixel <paramref name="ratio"/>.
     /// </summary>
-    public static async Task<TestPage> LoadAsync(string markup, Dictionary<string, (string Text, int DelayMs)> files = null, IFetcher fetcher = null, (int Width, int Height)? viewport = null)
+    public static async Task<TestPage> LoadAsync(string markup, Dictionary<string, (string Text, int DelayMs)> files = null, IFetcher fetcher = null, (int Width, int Height)? viewport = null, float ratio = 1)
     {
         var page = new TestPage(new Uri("http://test.invalid/page.html"), files ?? [], fetcher);
         page.Parser.Append(markup.AsSpan());
@@ -81,7 +82,8 @@ internal sealed class TestPage : IDisposable
             {
                 var text = BlazorNative.Text.TextPort.Load(Path.Combine(AppContext.BaseDirectory, "fonts"));
                 page.View = BlazorNative.DocumentLoader.Load("http://test.invalid/page.html", page.Parser.Document, text, new NoResources(), new BlazorNative.Diagnostics());
-                page.Thread.Update = () => page.View.Update(size.Width, size.Height);
+                page.View.DeviceScale = ratio;
+                page.Thread.Update = () => page.View.Update(size.Width * ratio, size.Height * ratio);
                 page.Thread.Update();
                 page.Interaction = new BlazorNative.Interaction(page.View, page.View.Style);
             }
