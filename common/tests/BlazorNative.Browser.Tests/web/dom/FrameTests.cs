@@ -251,4 +251,16 @@ public sealed class FrameTests
             [b, e.checked, [...new FormData(f)].map(p => p.join('=')).join()].join('|')
             """));
     }
+
+    /// <summary>A frame's <c>History.prototype.pushState</c> called on the page's own <c>history</c> (a pristine copy, as libraries take one) changes the page's entry, not the frame's.</summary>
+    [Fact]
+    public async Task AnotherRealmsHistoryMethodActsOnTheHistoryItIsCalledOn()
+    {
+        using TestPage page = await LoadAsync("<!DOCTYPE html><title>page</title><iframe id=b></iframe>", new PageFetcher([]));
+        Assert.Equal("http://test.invalid/next?q=1|7|about:blank", page.Text("""
+            var push = b.contentWindow.History.prototype.pushState;
+            push.call(history, { n: 7 }, '', '/next?q=1');
+            [location.href, history.state.n, b.contentDocument.URL].join('|')
+            """));
+    }
 }

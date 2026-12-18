@@ -122,4 +122,18 @@ public class RenderingObserverTests
         Assert.Equal(0, allocated);
         Assert.Equal("intersection,resize", page.Text("log.slice().sort().join()"));
     }
+
+    /// <summary>
+    /// The resize steps: a page's script sees no viewport while it is parsed, so once shown the window gets a
+    /// <c>resize</c> for the viewport it has, and no other while the size stays.
+    /// </summary>
+    [Fact]
+    public async Task TheWindowGetsAResizeForTheViewportItIsShownIn()
+    {
+        using TestPage page = await LaidOutAsync("""<script>window.log = ['parsed ' + innerWidth]; addEventListener('resize', () => log.push('resize ' + innerWidth + 'x' + innerHeight));</script>""");
+        await page.WaitForAsync("log.length >= 2");
+        page.Evaluate("document.body.style.height = '2000px'");
+        await Task.Delay(200);
+        Assert.Equal("parsed 0|resize 800x600", page.Text("log.join('|')"));
+    }
 }

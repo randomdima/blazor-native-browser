@@ -1,5 +1,5 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
-# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+# wpt unknown
 dom/collections/HTMLCollection-as-prototype.html	(harness)	OK
 dom/collections/HTMLCollection-as-prototype.html	HTMLCollection as a prototype should not allow getting .length on the base object	PASS
 dom/collections/HTMLCollection-as-prototype.html	HTMLCollection as a prototype and setting own properties	FAIL
@@ -6064,7 +6064,7 @@ dom/nodes/Node-cloneNode.html	createElement(track)	FAIL
 dom/nodes/Node-cloneNode.html	createElement(u)	PASS
 dom/nodes/Node-cloneNode.html	createElement(ul)	PASS
 dom/nodes/Node-cloneNode.html	createElement(var)	PASS
-dom/nodes/Node-cloneNode.html	createElement(video)	FAIL
+dom/nodes/Node-cloneNode.html	createElement(video)	PASS
 dom/nodes/Node-cloneNode.html	createElement(unknown)	PASS
 dom/nodes/Node-cloneNode.html	createElement(wbr)	PASS
 dom/nodes/Node-cloneNode.html	createDocumentFragment	PASS
@@ -9255,7 +9255,7 @@ dom/nodes/insertion-removing-steps/insertion-removing-steps-iframe.window.js	Rem
 dom/nodes/insertion-removing-steps/insertion-removing-steps-iframe.window.js	Removing steps (replaceChildren): script does not run synchronously during iframe destruction	FAIL
 dom/nodes/insertion-removing-steps/insertion-removing-steps-iframe.window.js	Removing steps (remove): script does not run synchronously during iframe destruction	FAIL
 dom/nodes/insertion-removing-steps/insertion-removing-steps-script.window.js	(harness)	OK
-dom/nodes/insertion-removing-steps/insertion-removing-steps-script.window.js	Script execution happens after all batched DOM insertions complete through post-connection steps	FAIL
+dom/nodes/insertion-removing-steps/insertion-removing-steps-script.window.js	Script execution happens after all batched DOM insertions complete through post-connection steps	PASS
 dom/nodes/insertion-removing-steps/later-script-removed-by-earlier-script.html	(harness)	OK
 dom/nodes/insertion-removing-steps/later-script-removed-by-earlier-script.html	A later-inserted script removed by an earlier-inserted script in the same document fragment should not run	PASS
 dom/nodes/insertion-removing-steps/later-script-removed-by-earlier-script.html	A later-inserted script removed by an earlier-inserted script in the same append() call should not run	PASS

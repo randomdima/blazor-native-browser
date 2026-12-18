@@ -196,6 +196,38 @@ public class HtmlCollectionNative : LegacyNative
     }
 }
 
+/// <summary>
+/// <c>document.all</c> (HTML §2.6.2.1): every element of the document, with [[IsHTMLDDA]], so it is falsy, <c>typeof</c>
+/// "undefined" and <c>== undefined</c> as in browsers, while <c>=== undefined</c> is false (a sanitizer tells a missing value
+/// from <c>document.all</c> that way). Not callable (Tech-Debt W12).
+/// </summary>
+public sealed class HtmlAllCollectionNative(Document document) : HtmlCollectionNative(document, static _ => true, childrenOnly: false)
+{
+    public static HtmlAllCollectionNative Of(DomRealm dom, Document document)
+    {
+        HtmlAllCollectionNative all = Host.Make(dom, new HtmlAllCollectionNative(document), InterfaceIds.HTMLAllCollection);
+        all.Wrapper.MarkHtmlDda();
+        return all;
+    }
+}
+
+public static class HTMLAllCollectionImpl
+{
+    public static uint get_length(DomRealm dom, HtmlAllCollectionNative self) => (uint)self.Length;
+
+    /// <summary>A name or an array index; null for none.</summary>
+    public static Union_HTMLCollection_or_Element_Nullable item(DomRealm dom, HtmlAllCollectionNative self, string nameOrIndex)
+    {
+        Element e = nameOrIndex == null ? null : uint.TryParse(nameOrIndex, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out uint index) && index.ToString(System.Globalization.CultureInfo.InvariantCulture) == nameOrIndex ? self.Item(index) : self.Named(nameOrIndex);
+        return Found(e);
+    }
+
+    public static Union_HTMLCollection_or_Element_Nullable namedItem(DomRealm dom, HtmlAllCollectionNative self, string name) => Found(self.Named(name));
+
+    private static Union_HTMLCollection_or_Element_Nullable Found(Element e)
+        => e == null ? new Union_HTMLCollection_or_Element_Nullable { Which = -1 } : new Union_HTMLCollection_or_Element_Nullable { Which = 1, V1 = e };
+}
+
 public static class HTMLCollectionImpl
 {
     public static uint get_length(DomRealm dom, HtmlCollectionNative self) => (uint)self.Length;

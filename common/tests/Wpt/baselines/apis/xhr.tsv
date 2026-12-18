@@ -566,7 +566,6 @@ xhr/overridemimetype-loading-state.htm	(harness)	OK
 xhr/overridemimetype-loading-state.htm	XMLHttpRequest: overrideMimeType() in LOADING state	PASS
 xhr/overridemimetype-open-state-force-utf-8.htm	(harness)	ERROR
 xhr/overridemimetype-open-state-force-xml.htm	(harness)	ERROR
-xhr/overridemimetype-open-state-force-xml.htm	XMLHttpRequest: overrideMimeType() in open state, XML MIME type with UTF-8 charset	TIMEOUT
 xhr/overridemimetype-unsent-state-force-shiftjis.any.js	(harness)	OK
 xhr/overridemimetype-unsent-state-force-shiftjis.any.js	XMLHttpRequest: overrideMimeType() in unsent state, enforcing Shift-JIS encoding	FAIL
 xhr/preserve-ua-header-on-redirect.htm	(harness)	OK
@@ -692,7 +691,31 @@ xhr/responseurl.html	Redirected response has proper responseURL	FAIL
 xhr/responsexml-basic.htm	(harness)	OK
 xhr/responsexml-basic.htm	XMLHttpRequest: responseXML basic test	FAIL
 xhr/responsexml-basic.htm	responseXML on empty response documents	PASS
-xhr/responsexml-document-properties.htm	(harness)	ERROR
+xhr/responsexml-document-properties.htm	(harness)	OK
+xhr/responsexml-document-properties.htm	domain	FAIL
+xhr/responsexml-document-properties.htm	URL	FAIL
+xhr/responsexml-document-properties.htm	documentURI	FAIL
+xhr/responsexml-document-properties.htm	baseURI	FAIL
+xhr/responsexml-document-properties.htm	referrer	FAIL
+xhr/responsexml-document-properties.htm	title	FAIL
+xhr/responsexml-document-properties.htm	contentType	FAIL
+xhr/responsexml-document-properties.htm	readyState	FAIL
+xhr/responsexml-document-properties.htm	location	FAIL
+xhr/responsexml-document-properties.htm	defaultView	FAIL
+xhr/responsexml-document-properties.htm	body	FAIL
+xhr/responsexml-document-properties.htm	doctype	FAIL
+xhr/responsexml-document-properties.htm	all	FAIL
+xhr/responsexml-document-properties.htm	cookie	FAIL
+xhr/responsexml-document-properties.htm	Test document URL properties after redirect	FAIL
+xhr/responsexml-document-properties.htm	Test document URL properties of document with <base> after redirect	FAIL
+xhr/responsexml-document-properties.htm	lastModified set to time of response if no HTTP header provided	FAIL
+xhr/responsexml-document-properties.htm	lastModified set to related HTTP header if provided	FAIL
+xhr/responsexml-document-properties.htm	cookie (after setting it)	FAIL
+xhr/responsexml-document-properties.htm	styleSheets should be an object	FAIL
+xhr/responsexml-document-properties.htm	implementation should be an object	FAIL
+xhr/responsexml-document-properties.htm	images should be an object	FAIL
+xhr/responsexml-document-properties.htm	forms should be an object	FAIL
+xhr/responsexml-document-properties.htm	links should be an object	FAIL
 xhr/responsexml-get-twice.htm	(harness)	OK
 xhr/responsexml-get-twice.htm	Getting response, then response	FAIL
 xhr/responsexml-get-twice.htm	Getting responseXML, then responseXML	FAIL
@@ -1013,7 +1036,7 @@ xhr/send-sync-response-event-order.htm	XMLHttpRequest: The send() method: event 
 xhr/send-sync-timeout.htm	(harness)	OK
 xhr/send-sync-timeout.htm	XMLHttpRequest: timeout during sync send() should not run	PASS
 xhr/send-timeout-events.htm	(harness)	TIMEOUT
-xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	TIMEOUT
+xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	FAIL
 xhr/send-usp.any.js	(harness)	OK
 xhr/send-usp.any.js	Overall fetch with URLSearchParams	PASS
 xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (0)	FAIL

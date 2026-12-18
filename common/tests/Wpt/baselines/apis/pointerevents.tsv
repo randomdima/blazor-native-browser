@@ -1,5 +1,5 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
-# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+# wpt unknown
 pointerevents/pointerevent_capture_mouse.html	(harness)	ERROR
 pointerevents/pointerevent_capture_mouse.html	gotpointercapture event received	NOTRUN
 pointerevents/pointerevent_capture_mouse.html	lostpointercapture event received	NOTRUN
@@ -24,15 +24,15 @@ pointerevents/pointerevent_element_haspointercapture_release_pending_capture.htm
 pointerevents/pointerevent_lostpointercapture_for_disconnected_node.html	(harness)	TIMEOUT
 pointerevents/pointerevent_lostpointercapture_for_disconnected_node.html	lostpointercapture event received	NOTRUN
 pointerevents/pointerevent_lostpointercapture_for_disconnected_node.html	Lostpointercapture fires on document when target is removed	PASS
-pointerevents/pointerevent_lostpointercapture_for_disconnected_node_in_shadow_dom.html	(harness)	TIMEOUT
-pointerevents/pointerevent_lostpointercapture_for_disconnected_node_in_shadow_dom.html	lostpointercapture is dispatched on the document when shadow dom capturing element is removed	TIMEOUT
+pointerevents/pointerevent_lostpointercapture_for_disconnected_node_in_shadow_dom.html	(harness)	OK
+pointerevents/pointerevent_lostpointercapture_for_disconnected_node_in_shadow_dom.html	lostpointercapture is dispatched on the document when shadow dom capturing element is removed	FAIL
 pointerevents/pointerevent_lostpointercapture_for_disconnected_shadow_host.html	(harness)	OK
 pointerevents/pointerevent_lostpointercapture_for_disconnected_shadow_host.html	lostpointercapture is dispatched on the document when shadow host is removed	FAIL
 pointerevents/pointerevent_lostpointercapture_is_first.html	(harness)	OK
 pointerevents/pointerevent_lostpointercapture_is_first.html	lostpointercapture is dispatched prior to subsequent events	PASS
 pointerevents/pointerevent_lostpointercapture_remove_setcapture_node.html	(harness)	ERROR
 pointerevents/pointerevent_lostpointercapture_remove_setcapture_node.html	setPointerCapture target removed by lostpointercapture	FAIL
-pointerevents/pointerevent_releasepointercapture_events_to_original_target.html	(harness)	TIMEOUT
+pointerevents/pointerevent_releasepointercapture_events_to_original_target.html	(harness)	ERROR
 pointerevents/pointerevent_releasepointercapture_events_to_original_target.html	 got/lost pointercapture: subsequent events to target	NOTRUN
 pointerevents/pointerevent_releasepointercapture_invalid_pointerid.html	(harness)	OK
 pointerevents/pointerevent_releasepointercapture_invalid_pointerid.html	releasePointerCapture: DOMException NotFoundError	PASS

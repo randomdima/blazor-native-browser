@@ -126,4 +126,29 @@ public sealed class ShadowAndCustomElementTests
             r.join('|')
             """));
     }
+
+    /// <summary>
+    /// A clone's custom elements are upgraded once the whole clone exists, as [CEReactions] run them (a constructor sees its
+    /// children and parent), and none in a document with no browsing context.
+    /// </summary>
+    [Fact]
+    public async Task ClonesAreUpgradedOnceCompleteAndNotInDocumentsWithoutABrowsingContext()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body></body>");
+        Assert.Equal("ctor 2 DIV|attr 1 2|imported|ctor 2 DIV|attr 1 2|cloned|HTMLElement|false", page.Text("""
+            var log = [];
+            customElements.define('x-c', class extends HTMLElement {
+                constructor() { super(); log.push('ctor ' + this.childNodes.length + ' ' + (this.parentNode && this.parentNode.nodeName)); }
+                static get observedAttributes() { return ['data']; }
+                attributeChangedCallback(n, o, v) { log.push('attr ' + v + ' ' + this.childNodes.length); } });
+            var t = document.createElement('template');
+            t.innerHTML = '<div><x-c data="1"><i></i><b></b></x-c></div>';
+            var imported = document.importNode(t.content, true); log.push('imported');
+            imported.firstChild.cloneNode(true); log.push('cloned');
+            var other = document.implementation.createHTMLDocument('');
+            var made = other.createElement('x-c');
+            log.push(made.constructor.name, other.importNode(imported.firstChild, true).firstChild.matches(':defined') && log.length > 7);
+            log.join('|')
+            """));
+    }
 }

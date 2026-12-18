@@ -76,8 +76,10 @@ public static class CustomElements
         return isValue != null && registry.ByName.TryGetValue(isValue, out CustomElementDefinition builtIn) && builtIn.LocalName == localName ? builtIn : null;
     }
 
+    /// <summary>"Look up a custom element definition" (HTML §4.13.4): none in a document with no browsing context (DOMParser's, createHTMLDocument's, a template's contents owner).</summary>
     private static CustomElementDefinition LookUp(DomRealm dom, Element element)
-        => element.Namespace != ElementNamespace.Html ? null : LookUp(dom, element.Document.Atoms.Name(element.Tag), element.GetAttribute("is"));
+        => element.Namespace != ElementNamespace.Html || !dom.StateOf(element.Document).HasBrowsingContext ? null
+            : LookUp(dom, element.Document.Atoms.Name(element.Tag), element.GetAttribute("is"));
 
     // ---- define, get, whenDefined, upgrade
 

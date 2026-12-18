@@ -119,8 +119,21 @@ public static class NodeImpl
         return Clone(dom, self, self is Document d ? d : self.Document, deep);
     }
 
-    /// <summary>"Clone a node" (§4.4) into <paramref name="document"/>.</summary>
+    /// <summary>
+    /// "Clone a node" (§4.4) into <paramref name="document"/>. Its elements are made with the synchronous custom elements
+    /// flag unset, so their upgrades are reactions run once the whole copy exists, in tree order, as the [CEReactions] of
+    /// <c>cloneNode</c> and <c>importNode</c> run them: a constructor sees its element's children and parent.
+    /// </summary>
     public static Node Clone(DomRealm dom, Node node, Document document, bool deep)
+    {
+        var made = new List<Element>();
+        Node copy = Clone(node, document, deep, made, dom);
+        foreach (Element element in made)
+            CustomElements.Created(dom, element);
+        return copy;
+    }
+
+    private static Node Clone(Node node, Document document, bool deep, List<Element> made, DomRealm dom)
     {
         Node copy;
         switch (node)
@@ -131,7 +144,8 @@ public static class NodeImpl
                     element.SetAttribute(e.Document.Atoms.Name(e.AttributeName(i)), e.AttributeValue(i));
                 FormControlsImpl.CloneState(e, element);
                 HTMLScriptElementImpl.Cloned(e, element);
-                copy = CustomElements.Created(dom, element);
+                made.Add(element);
+                copy = element;
                 break;
             case TextNode t:
                 copy = document.CreateText(t.Data);
@@ -158,7 +172,7 @@ public static class NodeImpl
         if (deep && node is ParentNode parent)
         {
             for (Node child = parent.FirstChild; child != null; child = child.NextSibling)
-                ((ParentNode)copy).InsertBefore(Clone(dom, child, document, true), null);
+                ((ParentNode)copy).InsertBefore(Clone(child, document, true, made, dom), null);
         }
         return copy;
     }

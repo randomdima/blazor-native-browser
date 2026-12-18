@@ -958,7 +958,7 @@ shadow-dom/leaktests/get-elements.html	getElementsByTagName() should not leak no
 shadow-dom/leaktests/get-elements.html	getElementsByTagNameNS() should not leak nodes in shadow tree	PASS
 shadow-dom/leaktests/html-collection.html	(harness)	OK
 shadow-dom/leaktests/html-collection.html	document.scripts should not contain shadow nodes	PASS
-shadow-dom/leaktests/html-collection.html	document.all should not contain shadow nodes	FAIL
+shadow-dom/leaktests/html-collection.html	document.all should not contain shadow nodes	PASS
 shadow-dom/leaktests/html-collection.html	document.forms should not contain shadow nodes	PASS
 shadow-dom/leaktests/html-collection.html	document.images should not contain shadow nodes	PASS
 shadow-dom/leaktests/html-collection.html	document.links should not contain shadow nodes	PASS
@@ -1309,7 +1309,7 @@ shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessor
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's "scripts" attribute.	PASS
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's getElementsByName() method.	PASS
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's "anchors" attribute.	FAIL
-shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's "all" attribute.	FAIL
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's "all" attribute.	PASS
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's getElementsByTagName() method.	PASS
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's getElementsByTagNameNS() method.	FAIL
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's getElementById() method.	PASS

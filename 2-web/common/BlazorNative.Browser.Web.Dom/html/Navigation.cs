@@ -448,24 +448,39 @@ public sealed class HistoryNative : DomNative
 {
 }
 
+/// <remarks>
+/// Each member acts on the window its <c>History</c> belongs to, not on the realm of the function called: a page may call
+/// another realm's <c>History.prototype.pushState</c> on its own <c>history</c> (a pristine copy taken from a frame).
+/// </remarks>
 public static class HistoryImpl
 {
-    public static uint get_length(DomRealm dom, HistoryNative self) => (uint)Math.Max(1, dom.Host?.Navigable?.HistoryLength ?? 1);
+    private static DomRealm Own(DomRealm dom, HistoryNative self) => self.Wrapper?.Info.Dom ?? dom;
 
-    public static string get_scrollRestoration(DomRealm dom, HistoryNative self) => Navigation.Page(dom) is { } page ? dom.StateOf(page).ScrollRestoration : "auto";
+    public static uint get_length(DomRealm dom, HistoryNative self) => (uint)Math.Max(1, Own(dom, self).Host?.Navigable?.HistoryLength ?? 1);
+
+    public static string get_scrollRestoration(DomRealm dom, HistoryNative self)
+    {
+        dom = Own(dom, self);
+        return Navigation.Page(dom) is { } page ? dom.StateOf(page).ScrollRestoration : "auto";
+    }
 
     public static void set_scrollRestoration(DomRealm dom, HistoryNative self, string value)
     {
+        dom = Own(dom, self);
         if (Navigation.Page(dom) is { } page)
             dom.StateOf(page).ScrollRestoration = value;
     }
 
-    public static JsValue get_state(DomRealm dom, HistoryNative self) => Navigation.Page(dom) is { } page ? dom.StateOf(page).HistoryState : JsValue.Null;
+    public static JsValue get_state(DomRealm dom, HistoryNative self)
+    {
+        dom = Own(dom, self);
+        return Navigation.Page(dom) is { } page ? dom.StateOf(page).HistoryState : JsValue.Null;
+    }
 
     /// <summary>go (§7.4.3): 0 reloads; any other delta traverses, later.</summary>
     public static void go(DomRealm dom, HistoryNative self, int delta)
     {
-        if (dom.Host?.Navigable is not { } navigable)
+        if (Own(dom, self).Host?.Navigable is not { } navigable)
             return;
         if (delta == 0)
             navigable.Reload();
@@ -475,8 +490,8 @@ public static class HistoryImpl
 
     public static void back(DomRealm dom, HistoryNative self) => go(dom, self, -1);
     public static void forward(DomRealm dom, HistoryNative self) => go(dom, self, 1);
-    public static void pushState(DomRealm dom, HistoryNative self, JsValue data, string unused, string url) => PushOrReplace(dom, data, url, replace: false);
-    public static void replaceState(DomRealm dom, HistoryNative self, JsValue data, string unused, string url) => PushOrReplace(dom, data, url, replace: true);
+    public static void pushState(DomRealm dom, HistoryNative self, JsValue data, string unused, string url) => PushOrReplace(Own(dom, self), data, url, replace: false);
+    public static void replaceState(DomRealm dom, HistoryNative self, JsValue data, string unused, string url) => PushOrReplace(Own(dom, self), data, url, replace: true);
 
     /// <summary>"The shared history push/replace state steps" (§7.4.3): the state serialized, the URL checked, then the entry and the document's URL and state updated.</summary>
     private static void PushOrReplace(DomRealm dom, JsValue data, string url, bool replace)

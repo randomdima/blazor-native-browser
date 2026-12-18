@@ -834,7 +834,7 @@ custom-elements/parser/parser-uses-registry-of-owner-document.html	HTML parser m
 custom-elements/parser/parser-uses-registry-of-owner-document.html	HTML parser must not instantiate a custom element defined inside an frame in frame element's owner document	PASS
 custom-elements/parser/parser-uses-registry-of-owner-document.html	HTML parser must use the registry of window.document in a document created by DOMParser	PASS
 custom-elements/parser/parser-uses-registry-of-owner-document.html	HTML parser must use the registry of window.document in a document created by document.implementation.createXHTMLDocument()	FAIL
-custom-elements/parser/parser-uses-registry-of-owner-document.html	HTML parser must use the registry of window.document in a document created by new Document	FAIL
+custom-elements/parser/parser-uses-registry-of-owner-document.html	HTML parser must use the registry of window.document in a document created by new Document	PASS
 custom-elements/parser/parser-uses-registry-of-owner-document.html	HTML parser must use the registry of window.document in a document created by XMLHttpRequest	FAIL
 custom-elements/parser/parser-uses-registry-of-owner-document.html	document.write() must not instantiate a custom element without a defined insertion point	FAIL
 custom-elements/parser/parser-uses-registry-of-owner-document.html	document.writeln() must not instantiate a custom element without a defined insertion point	FAIL
@@ -877,8 +877,8 @@ custom-elements/pseudo-class-defined.html	createElementNS("http://www.w3.org/199
 custom-elements/pseudo-class-defined.html	createElementNS("http://www.w3.org/2000/svg", "a-a") should be :defined	FAIL
 custom-elements/pseudo-class-defined.html	Upgraded createElement("a-a") should be :defined	FAIL
 custom-elements/pseudo-class-defined.html	Upgraded createElementNS("http://www.w3.org/1999/xhtml", "a-a") should be :defined	FAIL
-custom-elements/pseudo-class-defined.html	Without browsing context: createElement("a-a") should not be :defined	FAIL
-custom-elements/pseudo-class-defined.html	Without browsing context: createElementNS("http://www.w3.org/1999/xhtml", "a-a") should not be :defined	FAIL
+custom-elements/pseudo-class-defined.html	Without browsing context: createElement("a-a") should not be :defined	PASS
+custom-elements/pseudo-class-defined.html	Without browsing context: createElementNS("http://www.w3.org/1999/xhtml", "a-a") should not be :defined	PASS
 custom-elements/pseudo-class-defined.html	Without browsing context: createElementNS("http://www.w3.org/2000/svg", "a-a") should be :defined	PASS
 custom-elements/pseudo-class-defined.html	<font-face> should be :defined	FAIL
 custom-elements/pseudo-class-defined.html	createElement("font-face") should be :defined	FAIL
@@ -1081,7 +1081,7 @@ custom-elements/reactions/DOMTokenList.html	the stringifier of DOMTokenList must
 custom-elements/reactions/DOMTokenList.html	the stringifier of DOMTokenList must not enqueue an attributeChanged reaction when mutating the value of an unobserved attribute	PASS
 custom-elements/reactions/DOMTokenList.html	the stringifier of DOMTokenList must enqueue an attributeChanged reaction when the setter is called with the original value of the attribute	PASS
 custom-elements/reactions/Document.html	(harness)	OK
-custom-elements/reactions/Document.html	importNode on Document must not construct a new custom element when importing a custom element into a window-less document	FAIL
+custom-elements/reactions/Document.html	importNode on Document must not construct a new custom element when importing a custom element into a window-less document	PASS
 custom-elements/reactions/Document.html	importNode on Document must construct a new custom element when importing a custom element from a template	PASS
 custom-elements/reactions/Document.html	adoptNode on Document must enqueue an adopted reaction when importing a custom element	FAIL
 custom-elements/reactions/Document.html	execCommand on Document must enqueue a disconnected reaction when deleting a custom element from a contenteditable element	FAIL
@@ -2066,14 +2066,14 @@ custom-elements/upgrading.html	(harness)	OK
 custom-elements/upgrading.html	Creating an element in the document of the template elements must not enqueue a custom element upgrade reaction because the document does not have a browsing context	FAIL
 custom-elements/upgrading.html	Creating an element in the document of the template elements and inserting into the document must not enqueue a custom element upgrade reaction	FAIL
 custom-elements/upgrading.html	Creating an element in the document of the template elements and adopting back to a document with browsing context must enqueue a custom element upgrade reaction	PASS
-custom-elements/upgrading.html	Creating an element in a new document must not enqueue a custom element upgrade reaction because the document does not have a browsing context	FAIL
-custom-elements/upgrading.html	Creating an element in a new document and inserting into the document must not enqueue a custom element upgrade reaction	FAIL
+custom-elements/upgrading.html	Creating an element in a new document must not enqueue a custom element upgrade reaction because the document does not have a browsing context	PASS
+custom-elements/upgrading.html	Creating an element in a new document and inserting into the document must not enqueue a custom element upgrade reaction	PASS
 custom-elements/upgrading.html	Creating an element in a new document and adopting back to a document with browsing context must enqueue a custom element upgrade reaction	PASS
-custom-elements/upgrading.html	Creating an element in a cloned document must not enqueue a custom element upgrade reaction because the document does not have a browsing context	FAIL
-custom-elements/upgrading.html	Creating an element in a cloned document and inserting into the document must not enqueue a custom element upgrade reaction	FAIL
+custom-elements/upgrading.html	Creating an element in a cloned document must not enqueue a custom element upgrade reaction because the document does not have a browsing context	PASS
+custom-elements/upgrading.html	Creating an element in a cloned document and inserting into the document must not enqueue a custom element upgrade reaction	PASS
 custom-elements/upgrading.html	Creating an element in a cloned document and adopting back to a document with browsing context must enqueue a custom element upgrade reaction	PASS
-custom-elements/upgrading.html	Creating an element in a document created by createHTMLDocument must not enqueue a custom element upgrade reaction because the document does not have a browsing context	FAIL
-custom-elements/upgrading.html	Creating an element in a document created by createHTMLDocument and inserting into the document must not enqueue a custom element upgrade reaction	FAIL
+custom-elements/upgrading.html	Creating an element in a document created by createHTMLDocument must not enqueue a custom element upgrade reaction because the document does not have a browsing context	PASS
+custom-elements/upgrading.html	Creating an element in a document created by createHTMLDocument and inserting into the document must not enqueue a custom element upgrade reaction	PASS
 custom-elements/upgrading.html	Creating an element in a document created by createHTMLDocument and adopting back to a document with browsing context must enqueue a custom element upgrade reaction	PASS
 custom-elements/upgrading.html	Creating an element in an HTML document created by createDocument must not enqueue a custom element upgrade reaction because the document does not have a browsing context	FAIL
 custom-elements/upgrading.html	Creating an element in an HTML document created by createDocument and inserting into the document must not enqueue a custom element upgrade reaction	FAIL
@@ -2105,7 +2105,7 @@ custom-elements/upgrading/Node-cloneNode.html	Node.prototype.cloneNode(false) mu
 custom-elements/upgrading/Node-cloneNode.html	Node.prototype.cloneNode(false) must preserve the namespace prefix of a custom element	FAIL
 custom-elements/upgrading/Node-cloneNode.html	Node.prototype.cloneNode(false) must be able to clone a custom element inside an iframe	PASS
 custom-elements/upgrading/Node-cloneNode.html	Node.prototype.cloneNode(true) must be able to clone a descendent custom element	PASS
-custom-elements/upgrading/Node-cloneNode.html	Node.prototype.cloneNode(true) must set parentNode, previousSibling, and nextSibling before upgrading custom elements	FAIL
+custom-elements/upgrading/Node-cloneNode.html	Node.prototype.cloneNode(true) must set parentNode, previousSibling, and nextSibling before upgrading custom elements	PASS
 custom-elements/upgrading/Node-cloneNode.html	HTMLElement constructor must throw an TypeError when the top of the construction stack is marked AlreadyConstructed due to a custom element constructor constructing itself after super() call	FAIL
 custom-elements/upgrading/Node-cloneNode.html	HTMLElement constructor must throw an TypeError when the top of the construction stack is marked AlreadyConstructed due to a custom element constructor constructing itself before super() call	FAIL
 custom-elements/upgrading/Node-cloneNode.html	Upgrading a custom element must throw TypeError when the custom element's constructor returns another element	PASS

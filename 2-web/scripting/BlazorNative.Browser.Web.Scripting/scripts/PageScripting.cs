@@ -67,7 +67,8 @@ public sealed class PageScripting : IDomHost, IDisposable
         _window = new WindowGlobal(Realm, Loop, url, this, environment.Console, environment.UserAgent);
         DomRealm dom = _window.Dom;
         Action<Action> runScript = Loop.RunScript;     // one delegate, not one per update
-        Loop.RenderingSteps = () => RenderingObservers.Update(dom, runScript);
+        Action fireResize = () => _window.Fire("resize", atDocument: false);
+        Loop.RenderingSteps = () => ResizeSteps(runScript, fireResize) | RenderingObservers.Update(dom, runScript);
         _window.Dom.LoadDelaysEnded = QueueLoadIfDone;
         _modules = new ModuleScripts(Realm, Loop, environment, BaseUrl, _fetches.Token);
         Realm.ModuleLoader = _modules;
@@ -210,6 +211,28 @@ public sealed class PageScripting : IDomHost, IDisposable
         Loop.Queue(_navigable.Flush);
         Frames.PageShown();
         QueueLoadIfDone();
+        // The resize steps follow every update from now on: the first sees the viewport change from the 0 × 0 that
+        // script read while the page had no view.
+        if (view != null)
+            Loop.RequestRendering();
+    }
+
+    private (int Width, int Height) _resizedFor;
+
+    /// <summary>
+    /// "Run the resize steps" (CSSOM View §13.1): a <c>resize</c> at the window when the viewport's size changed since they
+    /// last ran; true when it fired. Allocates nothing while the size stays.
+    /// </summary>
+    private bool ResizeSteps(Action<Action> runScript, Action fireResize)
+    {
+        if (_view == null)
+            return false;
+        (int Width, int Height) size = (WindowImpl.get_innerWidth(_window.Dom, _window.Dom.Global), WindowImpl.get_innerHeight(_window.Dom, _window.Dom.Global));
+        if (size == _resizedFor)
+            return false;
+        _resizedFor = size;
+        runScript(fireResize);
+        return true;
     }
 
     /// <summary>The engine's input dispatched as script: the realm current, the microtask checkpoint after.</summary>

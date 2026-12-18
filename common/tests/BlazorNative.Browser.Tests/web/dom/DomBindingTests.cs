@@ -298,4 +298,16 @@ public sealed class DomBindingTests
              g('p').getPropertyValue('--none'), g('p').getPropertyValue('--W')].join('|')
             """)));
     }
+
+    /// <summary><c>document.all</c> is the one falsy object ([[IsHTMLDDA]]): a sanitizer tells a missing value from it by <c>!== document.all</c>.</summary>
+    [Fact]
+    public async Task DocumentAllIsAnUndefinedLikeCollection()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><p id=x></p></body>");
+        Assert.Equal("undefined|true|true|false|true|P|P||true|[object HTMLAllCollection]", Text(page.Evaluate("""
+            var a = document.all, u;
+            [typeof a, !a, a == undefined, a === undefined, !u && u !== a, a.x.nodeName, a.item('x').nodeName, a.namedItem('none'),
+             a === document.all && a.length === document.getElementsByTagName('*').length, Object.prototype.toString.call(a)].join('|')
+            """)));
+    }
 }
