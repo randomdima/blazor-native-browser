@@ -199,6 +199,7 @@ Planned in os.net, each verified on the device:
    - set the `AppContext` switch `BlazorNative.Browser.JavaScript.RuntimeTiersDynamicMethods` to true (its runtime config or `AppContext.SetSwitch` before the first compile), which turns the engine's own tier 0 off: os.net's runtime tiers `DynamicMethod`s already, and the engine's tiers cost it (§7, J22);
    - `AssemblyLoadContext.LoadFromStream` with a collectible context: a load throws `EntryPointNotFoundException`, so the code cache stays off there (Tech-Debt J26).
    - re-tested at Jsfiddle-Plan JF6 on the device (2026-12-18): with the engine's tiers on, jsfiddle.net held its page for 29.4 s after it was shown, against 9.7 s with them off, since every tier-0 batch's type is a new assembly on os.net (its Tech-Debt E56). The switch stays set until those types are cheap, and background promotions, which need tier 0, do not run there.
+   - re-tested at Jsfiddle-Plan JF7 on the device (2026-12-18), after os.net's E56 fix: with the tiers jsfiddle.net's block was 7.4–7.9 s, without them 5.3–6.1 s, and a long session ran out of memory with them in QEMU (Tech-Debt J38). The switch stays set.
 9. **Found at Jsfiddle-Plan JF5 (2026-12-17):**
    - the native heap's trim: jsfiddle.net panicked the device in 3 boots of 3, 5–10 s after it was shown, each right after a trim of 16–42 MiB, in a JIT compilation's allocation (os.net's Tech-Debt R46), so jsfiddle cannot be used there;
    - a key's release carries no character on os.net's platform, so `keyup` has `key` "Unidentified" (Tech-Debt W41);
