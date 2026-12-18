@@ -25,6 +25,12 @@ public sealed class CompileOptions
     /// <summary>With <see cref="Tier0"/>, functions with loops start at tier 0 too; otherwise they are compiled optimised
     /// from the start, as a long loop in tier-0 code is not promoted until the next call.</summary>
     public bool Tier0Loops { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_TIER0_LOOPS") == "1";
+    /// <summary>With <see cref="Tier0"/>, a hot function's promotion is emitted and compiled by the JIT on a background
+    /// thread, the function running its tier-0 method until the optimised one is ready (J22), as CoreCLR's own tier-1
+    /// compiles run beside the code they replace; otherwise on the thread that made it hot.</summary>
+    /// <remarks>The environment variable <c>BNB_JS_BACKGROUND_PROMOTION=0</c> turns it off, for measuring; the test262
+    /// gate's tier pass does, so its promotions at every first call run what they compile.</remarks>
+    public bool BackgroundPromotion { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_BACKGROUND_PROMOTION") != "0";
     /// <summary>Keep locals that only ever hold numbers as <c>double</c> IL locals.</summary>
     public bool InferNumbers { get; init; } = true;
     /// <summary>Emit async functions' bodies as runtime-async methods instead of state machines. Off: measured slower

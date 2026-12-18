@@ -12,7 +12,8 @@
        space-separated, e.g. "language/expressions built-ins/Array"), Test262Accept (true: record this run as the
        baseline instead of comparing with it), Test262PromoteAt (the engine tiers' promotion heat, for the gate's tier
        pass: 1 compiles every tier-0 function again optimised at its first call or loop back edge, so promotion runs in
-       every test; compared with the same baselines), Test262CodeCache (before or after: the code cache forced on every
+       every test, on the test's thread: background promotion is off for it, so each test runs what was promoted;
+       compared with the same baselines), Test262CodeCache (before or after: the code cache forced on every
        script, as common/tests/Test262/CompileEngine.cs describes; compared with the same baselines), Test262Lazy (true:
        compile with the lazy pre-parse, as pages are, against baselines of its own, lazy/ENGINE-SUBSET.tsv: early errors
        inside skipped functions surface only at their first call, Tech-Debt J1).
@@ -32,7 +33,7 @@
     <_Test262Baselines>$(MSBuildThisFileDirectory)../tests/test262-baselines/</_Test262Baselines>
     <_Test262Compare Condition="'$(Test262Filter)' == ''">true</_Test262Compare>
     <_Test262Accept Condition="'$(Test262Accept)' == 'true'"> --accept</_Test262Accept>
-    <_Test262Environment Condition="'$(Test262PromoteAt)' != ''">BNB_JS_TIER0_PROMOTE_AT=$(Test262PromoteAt)</_Test262Environment>
+    <_Test262Environment Condition="'$(Test262PromoteAt)' != ''">BNB_JS_TIER0_PROMOTE_AT=$(Test262PromoteAt);BNB_JS_BACKGROUND_PROMOTION=0</_Test262Environment>
     <_Test262Environment Condition="'$(Test262Lazy)' == 'true'">$(_Test262Environment);BNB_TEST262_LAZY=1</_Test262Environment>
     <_Test262BaselineDir>eager/</_Test262BaselineDir>
     <_Test262BaselineDir Condition="'$(Test262Lazy)' == 'true'">lazy/</_Test262BaselineDir>

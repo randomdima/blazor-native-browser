@@ -74,14 +74,19 @@ public static class BrowserStartup
             builder.Services.AddSingleton<IPageScripts, NoPageScripts>();
         builder.Services.AddSingleton<IContentAreas, NativeContentAreas>();
         bool measureTabs = configuration.GetValue("Browser:MeasureTabs", false);
-        builder.Services.AddSingleton<IBrowserLog>(services => new ConsoleBrowserLog(measureTabs ? services.GetRequiredService<IPageScripts>() as PageScripts : null));
+        builder.Services.AddSingleton<IBrowserLog>(services => new ConsoleBrowserLog(measureTabs ? services.GetRequiredService<IPageScripts>() as PageScripts : null,
+            services.GetService<UiWindow>()));
     }
 }
 
 /// <summary>Navigations on stdout, one line each: what a headless run and os.net's log show.</summary>
 /// <param name="measured">With <c>--Browser:MeasureTabs=true</c>: the scripts whose live realms each tab's close reports, with the managed heap after a full collection (Browser-Plan BR2's gate).</param>
-public sealed class ConsoleBrowserLog(PageScripts measured = null) : IBrowserLog
+/// <param name="window">The window whose first frame presented after a page is shown is logged as the page drawn: the
+/// scripts a page runs once shown can hold the UI thread past "shown" (Jsfiddle-Plan JF6).</param>
+public sealed class ConsoleBrowserLog(PageScripts measured = null, UiWindow window = null) : IBrowserLog
 {
+    private Action<BlazorNative.App.FrameCosts> _drawn;
+
     public void TabClosed(int open)
     {
         if (measured == null)
@@ -102,5 +107,20 @@ public sealed class ConsoleBrowserLog(PageScripts measured = null) : IBrowserLog
         Console.WriteLine(line);
         foreach (string diagnostic in browser.Error?.Diagnostics ?? [])
             Console.WriteLine($"browser:   {diagnostic}");
+        if (browser.State == PageState.Shown && window?.Page is { } page)
+            LogDrawn(page, browser.Url, System.Diagnostics.Stopwatch.GetTimestamp() - (long)(browser.LoadTime.TotalSeconds * System.Diagnostics.Stopwatch.Frequency));
+    }
+
+    private void LogDrawn(BlazorNative.App.UiPage page, Uri url, long opened)
+    {
+        if (_drawn != null)
+            page.Presented -= _drawn;
+        _drawn = _ =>
+        {
+            page.Presented -= _drawn;
+            _drawn = null;
+            Console.WriteLine($"browser: drawn {url} {System.Diagnostics.Stopwatch.GetElapsedTime(opened).TotalMilliseconds:F0} ms after it was opened");
+        };
+        page.Presented += _drawn;
     }
 }

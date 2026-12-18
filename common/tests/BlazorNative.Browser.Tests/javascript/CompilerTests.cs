@@ -88,6 +88,33 @@ public class CompilerTests
         Assert.Equal("12", Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, "a(0) + b()", options)));
     }
 
+    /// <summary>
+    /// A hot tier-0 function is promoted off the thread that runs it (J22, Jsfiddle-Plan JF6): its calls go on in its
+    /// tier-0 method, with the same results, until the optimised method is compiled and installed. A script's top level
+    /// with a loop runs once, so it is a tier-0 method and is never promoted (jsfiddle's module body, 991 KB of IL, was a
+    /// full-optimisation compile).
+    /// </summary>
+    [Fact]
+    public void HotFunctionsArePromotedInTheBackgroundAndTopLevelLoopsStayAtTier0()
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        var options = new CompileOptions { Lazy = true, Tier0 = true, BackgroundPromotion = true };
+        var script = ScriptCompiler.Compile(realm, "var t = 0; for (var i = 0; i < 3; i++) t += i; function sq(x) { return x * x; } sq", options);
+        var sq = (ScriptFunction)script.Run().O;
+        Assert.Equal(1, script.Statistics.Batches);
+        Assert.Equal(0, script.Statistics.Promotions);
+        static bool Optimised(ScriptFunction f) => f.Code.Delegate?.Method.DeclaringType is null;
+        var sum = ScriptCompiler.Compile(realm, "var s = 0; for (let i = 0; i < 100; i++) s += sq(i); s", options);
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        do
+            Assert.Equal("328350", Conversions.ToDisplayString(sum.Run()));
+        while (!Optimised(sq) && stopwatch.ElapsedMilliseconds < 10_000);
+        Assert.True(Optimised(sq));
+        Assert.Equal(1, script.Statistics.Promotions);
+        Assert.Equal("328350", Conversions.ToDisplayString(sum.Run()));
+    }
+
     /// <summary>The batch around a failed promotion stays usable: GitHub's four InvalidProgramExceptions were tier-0
     /// methods of a batch emitted while a callee in it had been half promoted (the case above, then the caller called
     /// again by the next event).</summary>

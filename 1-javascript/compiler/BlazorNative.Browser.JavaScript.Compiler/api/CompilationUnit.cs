@@ -33,6 +33,10 @@ sealed class CompilationUnit
     readonly Lock gate = new();
     int depth;
 
+    /// <summary>What every parse, analysis and emission of the unit holds: a background promotion emits from its analysis
+    /// while the page's thread may prepare more of it (a cached script's fallback).</summary>
+    internal Lock Gate => gate;
+
     /// <summary>A literal's pattern is checked by the engine's own parser (Browser-Plan §3.6), its early errors reported as
     /// the script's: the hook replaces Acornima's validation.</summary>
     static readonly ParserOptions ParserOptions = new() { EcmaVersion = EcmaVersion.Latest, OnRegExp = ValidateRegExp };
@@ -73,6 +77,10 @@ sealed class CompilationUnit
     {
         Statistics = statistics ?? new();
         Realm = realm;
+        // Every root shape an object literal's allocation site may take, made here on the realm's thread: an emission
+        // off it (a background promotion) only reads them (Shape.Root writes the prototype's table at first).
+        foreach (int capacity in PresetObjects.Capacities)
+            Shape.Root(realm.ObjectPrototype, capacity);
         Source = source;
         Options = options;
         parser = new Parser(ParserOptions);
@@ -408,7 +416,7 @@ sealed class CompilationUnit
             var method = type.DefineMethod(name + "#" + batchMethods++, MethodAttributes.Public | MethodAttributes.Static, typeof(JsValue), R.ParameterTypes(signature));
             method.SetImplementationFlags(MethodImplAttributes.NoOptimization);
             info.Method = method;
-            info.Code.Promoter = Promote;
+            info.Code.Promoter = RunsOnce(info) ? null : Options.BackgroundPromotion ? QueuePromotion : Promote;
         }
         else
         {
@@ -489,8 +497,18 @@ sealed class CompilationUnit
     /// <summary>Whether <paramref name="info"/> starts at tier 0 (J22): not a generator or async function (a suspended
     /// one resumes in its own body method), and, unless <see cref="CompileOptions.Tier0Loops"/>, without loops, as a
     /// loop running long in a tier-0 method is promoted only at the next call.</summary>
-    bool UsesTier0(FunctionInfo info) => Options.Tier0 && promoting == 0 && EmittedAssembliesSupported && !info.IsSuspending && !IsEvalCode(info)
-        && (Options.Tier0Loops || !HasLoop(info.Node));
+    /// <remarks>A script's or module's top level runs once, so it is compiled at tier 0 whatever it holds, never promoted,
+    /// and where the engine's tiers are off too (a runtime that tiers dynamic methods may still compile one with loops
+    /// fully optimised: jsfiddle's module body, 991 KB of IL, took os.net's JIT 2.3 s and 350 MiB, Jsfiddle-Plan JF6).</remarks>
+    bool UsesTier0(FunctionInfo info) => promoting == 0 && !info.IsSuspending && !IsEvalCode(info) && EmittedAssembliesSupportedFor(info)
+        && (RunsOnce(info) || Options.Tier0 && (Options.Tier0Loops || !HasLoop(info.Node)));
+
+    /// <summary>A script's or module's top level: called once, so never worth an optimised compile.</summary>
+    static bool RunsOnce(FunctionInfo info) => info.Kind is FunctionKind.Script or FunctionKind.Module;
+
+    /// <summary><see cref="EmittedAssembliesSupported"/>, asked only for what may use them, so a runtime with the engine's
+    /// tiers off makes no assembly for functions it compiles as <see cref="DynamicMethod"/>s anyway.</summary>
+    bool EmittedAssembliesSupportedFor(FunctionInfo info) => (Options.Tier0 || RunsOnce(info)) && EmittedAssembliesSupported;
 
     /// <summary>Eval code's own top level: run once, often tiny and often many (test262's files eval 65,536 scripts), it
     /// costs less as an optimised method than as a batch of its own.</summary>
@@ -543,6 +561,66 @@ sealed class CompilationUnit
                 if (depth == 0)
                     Abandon();
                 throw;
+            }
+        }
+    }
+
+    /// <summary>Promotions emitted off the page's thread, waiting to be compiled and installed; null when promoting on it.</summary>
+    List<(FunctionCode Code, DynamicMethod Method, Delegate Delegate)> deferredInstalls;
+
+    /// <summary>A hot tier-0 function's promoter with <see cref="CompileOptions.BackgroundPromotion"/>: the promotion is
+    /// queued for <see cref="BackgroundPromotions"/>' thread, and the function runs its tier-0 method meanwhile.</summary>
+    internal void QueuePromotion(FunctionCode code)
+    {
+        if (code.Promoter is null)
+            return;
+        if (HasDynamicScopes)
+        {
+            // Direct eval code is analysed against this unit's scopes on the page's thread, outside its lock.
+            Promote(code);
+            return;
+        }
+        code.Promoter = null;
+        BackgroundPromotions.Enqueue(() => PromoteQueued(code));
+    }
+
+    /// <summary>
+    /// A queued promotion, on <see cref="BackgroundPromotions"/>' thread: emitted under the unit's lock as on the page's
+    /// thread, then its optimised methods (the function's and those of the tier-0 callees promoted with it) compiled by
+    /// the JIT there, and only then made the functions' entries, so the page's thread never waits for a full-optimisation
+    /// compile (GitHub's load spent 4.5 s in them, jsfiddle's first keys up to 2.6 s: J22, Jsfiddle-Plan JF6).
+    /// </summary>
+    void PromoteQueued(FunctionCode code)
+    {
+        List<(FunctionCode Code, DynamicMethod Method, Delegate Delegate)> installs = [];
+        lock (gate)
+        {
+            if (code.Pending is not FunctionInfo info || code.Constants is null || info.Lazy is not null && !TryPrepare(info))
+                return;
+            deferredInstalls = installs;
+            try
+            {
+                PromoteNow(code, info);
+            }
+            catch
+            {
+                if (depth == 0)
+                    Abandon();
+                return;
+            }
+            finally
+            {
+                deferredInstalls = null;
+            }
+        }
+        foreach (var (_, method, _) in installs)
+            BackgroundPromotions.Compile(method);
+        lock (gate)
+        {
+            foreach (var (promotedCode, _, promotedDelegate) in installs)
+            {
+                promotedCode.Delegate = promotedDelegate;
+                promotedCode.Pending = null;
             }
         }
     }
@@ -831,8 +909,15 @@ sealed class CompilationUnit
         started.Clear();
         foreach (var f in promoted)
         {
-            f.Code.Delegate = ((DynamicMethod)f.Method).CreateDelegate(R.DelegateType(f.Code.Signature));
+            var promotedDelegate = ((DynamicMethod)f.Method).CreateDelegate(R.DelegateType(f.Code.Signature));
             ErrorStacks.Register(f.Method, f.Code);
+            if (deferredInstalls is not null)
+            {
+                // Installed once compiled, off the page's thread (PromoteQueued).
+                deferredInstalls.Add((f.Code, (DynamicMethod)f.Method, promotedDelegate));
+                continue;
+            }
+            f.Code.Delegate = promotedDelegate;
             f.Code.Pending = null;
         }
         promoted.Clear();

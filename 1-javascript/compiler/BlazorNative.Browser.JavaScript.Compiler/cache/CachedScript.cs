@@ -70,14 +70,34 @@ sealed class CachedScript
     void PromoteCached(FunctionCode code)
     {
         code.Promoter = null;
-        code.Delegate = image.Method(functions[code].Optimized).CreateDelegate(R.DelegateType(code.Signature));
+        var method = image.Method(functions[code].Optimized);
+        if (!options.BackgroundPromotion)
+        {
+            code.Delegate = method.CreateDelegate(R.DelegateType(code.Signature));
+            return;
+        }
+        // The image's optimised method compiled by the JIT off the page's thread, its tier-0 method running meanwhile
+        // (GitHub's repeat visit spent 4.5 s in those compiles on its thread, J22).
+        BackgroundPromotions.Enqueue(() =>
+        {
+            var promoted = method.CreateDelegate(R.DelegateType(code.Signature));
+            BackgroundPromotions.Compile(method);
+            code.Delegate = promoted;
+        });
     }
 
+    /// <remarks>The script is analysed on the page's thread (a unit is made there, as its realm's shapes are), the
+    /// promotion emitted and compiled off it with <see cref="CompileOptions.BackgroundPromotion"/>.</remarks>
     void PromoteFallback(FunctionCode code)
     {
         var unit = Prepare(code);
         Interlocked.Increment(ref ScriptCompiler.CodeCacheStatistics.Fallbacks);
-        unit.Promote(code);
+        if (!options.BackgroundPromotion)
+        {
+            unit.Promote(code);
+            return;
+        }
+        unit.QueuePromotion(code);
     }
 
     Delegate CompileFallback(FunctionCode code)
@@ -99,10 +119,13 @@ sealed class CachedScript
                 unit.AnalyzeForCache(Root as ModuleCode);
                 fallback = unit;
             }
-            while (code.Pending is not FunctionInfo)
+            lock (fallback.Gate)
             {
-                var outer = Enclosing(fallback.Script, code) ?? throw new InvalidOperationException($"code cache: no function encloses {code.Name} at {code.SourceStart}");
-                fallback.Prepare(outer);
+                while (code.Pending is not FunctionInfo)
+                {
+                    var outer = Enclosing(fallback.Script, code) ?? throw new InvalidOperationException($"code cache: no function encloses {code.Name} at {code.SourceStart}");
+                    fallback.Prepare(outer);
+                }
             }
             return fallback;
         }
