@@ -365,7 +365,7 @@ public sealed class DomRealm
     private int ElementInterface(Element e)
     {
         if (e.Namespace == ElementNamespace.Svg)
-            return InterfaceIds.SVGElement;
+            return Bindings.SvgElements.TryGetValue(e.Document.Atoms.Name(e.Tag), out int svg) ? svg : InterfaceIds.SVGElement;
         if (e.Namespace != ElementNamespace.Html)
             return InterfaceIds.Element;
         int tag = e.Tag;

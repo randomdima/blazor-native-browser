@@ -1,0 +1,1035 @@
+# web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
+# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+css/geometry/DOMMatrix-001.html	(harness)	OK
+css/geometry/DOMMatrix-001.html	new DOMMatrix()	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(undefined)	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(new DOMMatrix())	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("none")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(" none")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("none ")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("NONE")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("none/**/")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("/**/none")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(float32Array) 16 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(float32Array) 6 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(float64Array) 16 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix((float64Array) 6 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(sequence) 16 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(sequence) 6 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("scale(2) translateX(5px) translateY(5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("scale(2, 2) translateX(5px) translateY(5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("scale(2)translateX(5px)translateY(5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("scale(2) translateX(calc(2 * 2.5px)) translateY(5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("scale(2) translateX(5px) translateY(5px) rotate(5deg) rotate(-5deg)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX    (5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("scale(2 2) translateX(5) translateY(5)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("scale(2, 2), translateX(5)  ,translateY(5)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("scale(sign(1em))")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("scale(sibling-index())")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5em)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5ex)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5ch)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5rem)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5cqw)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5cqh)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5cqb)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5cqi)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5cqmin)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5cqmax)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5vw)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5vh)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5vb)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5vi)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5vmin)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5vmax)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(5%)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(calc(10px * sign(1em - 10px)))")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("translateX(calc(10px * sibling-index()))")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("rotate(5)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("rotate(5, 5, 5)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("rotate(5, 5px, 5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("rotate(5deg, 5px, 5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("rotate(calc(5deg * sign(1em - 10px)))")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("rotate(calc(5deg * sibling-index()))")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(" ")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("/**/")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("\0")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(";")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("none;")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("null")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(null)	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("undefined")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("inherit")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("initial")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("unset")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(sequence)	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(matrix)	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix("scale(2, 2), translateX(5px) translateY(5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrix(sequence) 17 elements	PASS
+css/geometry/DOMMatrix-001.html	new DOMMatrix(sequence) 15 elements	PASS
+css/geometry/DOMMatrix-001.html	new DOMMatrix(sequence) 5 elements	PASS
+css/geometry/DOMMatrix-001.html	new DOMMatrix(sequence) 0 elements	PASS
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly()	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(undefined)	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(new DOMMatrixReadOnly())	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("none")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(" none")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("none ")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("NONE")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("none/**/")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("/**/none")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(float32Array) 16 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(float32Array) 6 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(float64Array) 16 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly((float64Array) 6 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(sequence) 16 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(sequence) 6 elements	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("scale(2) translateX(5px) translateY(5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("scale(2, 2) translateX(5px) translateY(5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("scale(2)translateX(5px)translateY(5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("scale(2) translateX(calc(2 * 2.5px)) translateY(5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("scale(2) translateX(5px) translateY(5px) rotate(5deg) rotate(-5deg)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX    (5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("scale(2 2) translateX(5) translateY(5)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("scale(2, 2), translateX(5)  ,translateY(5)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("scale(sign(1em))")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("scale(sibling-index())")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5em)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5ex)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5ch)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5rem)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5cqw)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5cqh)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5cqb)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5cqi)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5cqmin)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5cqmax)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5vw)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5vh)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5vb)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5vi)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5vmin)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5vmax)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(5%)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(calc(10px * sign(1em - 10px)))")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("translateX(calc(10px * sibling-index()))")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("rotate(5)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("rotate(5, 5, 5)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("rotate(5, 5px, 5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("rotate(5deg, 5px, 5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("rotate(calc(5deg * sign(1em - 10px)))")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("rotate(calc(5deg * sibling-index()))")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(" ")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("/**/")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("\0")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(";")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("none;")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("null")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(null)	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("undefined")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("inherit")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("initial")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("unset")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(sequence)	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(matrix)	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly("scale(2, 2), translateX(5px) translateY(5px)")	FAIL
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(sequence) 17 elements	PASS
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(sequence) 15 elements	PASS
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(sequence) 5 elements	PASS
+css/geometry/DOMMatrix-001.html	new DOMMatrixReadOnly(sequence) 0 elements	PASS
+css/geometry/DOMMatrix-002.html	(harness)	OK
+css/geometry/DOMMatrix-002.html	test translate() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test scale() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test scaleNonUniform() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test scale3d() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test rotate() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test rotateFromVector() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test rotateAxisAngle() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test skewX() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test skewY() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test multiply() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test flipX() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test flipY() doesn't mutate	FAIL
+css/geometry/DOMMatrix-002.html	test inverse() doesn't mutate	FAIL
+css/geometry/DOMMatrix-003.html	(harness)	OK
+css/geometry/DOMMatrix-003.html	test translate()	FAIL
+css/geometry/DOMMatrix-003.html	test scale() without offsets	FAIL
+css/geometry/DOMMatrix-003.html	test scale() with offsets	FAIL
+css/geometry/DOMMatrix-003.html	test scale() with identity scale and nonzero originZ	FAIL
+css/geometry/DOMMatrix-003.html	test scaleNonUniform()	FAIL
+css/geometry/DOMMatrix-003.html	test scaleNonUniform() with sx	FAIL
+css/geometry/DOMMatrix-003.html	test scaleNonUniform() with sx, sy	FAIL
+css/geometry/DOMMatrix-003.html	test scale3d()	FAIL
+css/geometry/DOMMatrix-003.html	test rotate() 2d	FAIL
+css/geometry/DOMMatrix-003.html	test rotate()	FAIL
+css/geometry/DOMMatrix-003.html	test rotate() order	FAIL
+css/geometry/DOMMatrix-003.html	test rotateFromVector()	FAIL
+css/geometry/DOMMatrix-003.html	test rotateFromVector() with x being zero	FAIL
+css/geometry/DOMMatrix-003.html	test rotateFromVector() with y being zero	FAIL
+css/geometry/DOMMatrix-003.html	test rotateFromVector() with two zeros	FAIL
+css/geometry/DOMMatrix-003.html	test rotateAxisAngle() 	FAIL
+css/geometry/DOMMatrix-003.html	test rotateAxisAngle() on 2D matrix with 2D rotation	FAIL
+css/geometry/DOMMatrix-003.html	test skewX()	FAIL
+css/geometry/DOMMatrix-003.html	test skewY()	FAIL
+css/geometry/DOMMatrix-003.html	test multiply with inverse is identity	FAIL
+css/geometry/DOMMatrix-003.html	test flipX()	FAIL
+css/geometry/DOMMatrix-003.html	test flipY()	FAIL
+css/geometry/DOMMatrix-003.html	test transformPoint() - 2d matrix	FAIL
+css/geometry/DOMMatrix-003.html	test transformPoint() - 3d matrix	FAIL
+css/geometry/DOMMatrix-a-f-alias.html	(harness)	OK
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting a with throwing getter for m11	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting m11 with throwing getter for a	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting a with throwing setter for m11	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting m11 with throwing setter for a	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting b with throwing getter for m12	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting m12 with throwing getter for b	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting b with throwing setter for m12	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting m12 with throwing setter for b	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting c with throwing getter for m21	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting m21 with throwing getter for c	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting c with throwing setter for m21	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting m21 with throwing setter for c	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting d with throwing getter for m22	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting m22 with throwing getter for d	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting d with throwing setter for m22	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting m22 with throwing setter for d	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting e with throwing getter for m41	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting m41 with throwing getter for e	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting e with throwing setter for m41	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting m41 with throwing setter for e	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting f with throwing getter for m42	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix getting m42 with throwing getter for f	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting f with throwing setter for m42	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrix setting m42 with throwing setter for f	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting a with throwing getter for m11	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting m11 with throwing getter for a	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting b with throwing getter for m12	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting m12 with throwing getter for b	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting c with throwing getter for m21	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting m21 with throwing getter for c	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting d with throwing getter for m22	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting m22 with throwing getter for d	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting e with throwing getter for m41	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting m41 with throwing getter for e	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting f with throwing getter for m42	PASS
+css/geometry/DOMMatrix-a-f-alias.html	DOMMatrixReadOnly getting m42 with throwing getter for f	PASS
+css/geometry/DOMMatrix-attributes.html	(harness)	OK
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.a	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.b	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.c	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.d	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.e	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.f	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m11	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m12	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m21	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m22	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m41	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m42	PASS
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m13	FAIL
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m14	FAIL
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m23	FAIL
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m24	FAIL
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m31	FAIL
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m32	FAIL
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m34	FAIL
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m43	FAIL
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m33	FAIL
+css/geometry/DOMMatrix-attributes.html	DOMMatrix.m44	FAIL
+css/geometry/DOMMatrix-invert-invertible.html	(harness)	OK
+css/geometry/DOMMatrix-invert-invertible.html	identity	PASS
+css/geometry/DOMMatrix-invert-invertible.html	translate	PASS
+css/geometry/DOMMatrix-invert-invertible.html	translate3d	FAIL
+css/geometry/DOMMatrix-invert-invertible.html	scale	PASS
+css/geometry/DOMMatrix-invert-invertible.html	scale3d	FAIL
+css/geometry/DOMMatrix-invert-invertible.html	complex	FAIL
+css/geometry/DOMMatrix-invert-non-invertible.html	(harness)	OK
+css/geometry/DOMMatrix-invert-non-invertible.html	invertSelf()	FAIL
+css/geometry/DOMMatrix-invert-non-invertible.html	inverse()	FAIL
+css/geometry/DOMMatrix-invert-preserves-2d.html	(harness)	OK
+css/geometry/DOMMatrix-invert-preserves-2d.html	scale	FAIL
+css/geometry/DOMMatrix-invert-preserves-2d.html	rotate	FAIL
+css/geometry/DOMMatrix-invertSelf.html	(harness)	OK
+css/geometry/DOMMatrix-invertSelf.html	new DOMMatrix([0,0,0,0,0,0]).invertSelf()	FAIL
+css/geometry/DOMMatrix-invertSelf.html	new DOMMatrix([1,1,1,1,1,1]).invertSelf()	FAIL
+css/geometry/DOMMatrix-invertSelf.html	new DOMMatrix([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]).invertSelf()	FAIL
+css/geometry/DOMMatrix-invertSelf.html	new DOMMatrix([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]).invertSelf()	PASS
+css/geometry/DOMMatrix-newobject.html	(harness)	OK
+css/geometry/DOMMatrix-newobject.html	DOMMatrix translate	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrix scale	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrix scale3d	FAIL
+css/geometry/DOMMatrix-newobject.html	DOMMatrix rotate	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrix rotateFromVector	FAIL
+css/geometry/DOMMatrix-newobject.html	DOMMatrix rotateAxisAngle	FAIL
+css/geometry/DOMMatrix-newobject.html	DOMMatrix skewX	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrix skewY	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrix multiply	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrix flipX	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrix flipY	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrix inverse	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrix transformPoint	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrix toFloat32Array	FAIL
+css/geometry/DOMMatrix-newobject.html	DOMMatrix toFloat64Array	FAIL
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly translate	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly scale	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly scale3d	FAIL
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly rotate	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly rotateFromVector	FAIL
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly rotateAxisAngle	FAIL
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly skewX	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly skewY	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly multiply	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly flipX	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly flipY	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly inverse	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly transformPoint	PASS
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly toFloat32Array	FAIL
+css/geometry/DOMMatrix-newobject.html	DOMMatrixReadOnly toFloat64Array	FAIL
+css/geometry/DOMMatrix-stringifier.html	(harness)	OK
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: identity (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: identity (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: NaN (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: NaN (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: Infinity (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: Infinity (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: -Infinity (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: -Infinity (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: 1/3 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: 1/3 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: 1/300000 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: 1/300000 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: 1/300000000 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: 1/300000000 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: 100000 + (1/3) (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: 100000 + (1/3) (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: Math.pow(2, 53) + 1 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: Math.pow(2, 53) + 1 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: Math.pow(2, 53) + 2 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: Math.pow(2, 53) + 2 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: Number.MAX_VALUE (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: Number.MAX_VALUE (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: Number.MIN_VALUE (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: Number.MIN_VALUE (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: throwing getters (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrix stringifier: throwing getters (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: identity (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: identity (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: NaN (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: NaN (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: Infinity (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: Infinity (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: -Infinity (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: -Infinity (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: 1/3 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: 1/3 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: 1/300000 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: 1/300000 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: 1/300000000 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: 1/300000000 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: 100000 + (1/3) (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: 100000 + (1/3) (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: Math.pow(2, 53) + 1 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: Math.pow(2, 53) + 1 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: Math.pow(2, 53) + 2 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: Math.pow(2, 53) + 2 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: Number.MAX_VALUE (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: Number.MAX_VALUE (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: Number.MIN_VALUE (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: Number.MIN_VALUE (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: throwing getters (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	DOMMatrixReadOnly stringifier: throwing getters (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: identity (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: identity (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: NaN (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: NaN (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: Infinity (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: Infinity (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: -Infinity (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: -Infinity (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: 1/3 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: 1/3 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: 1/300000 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: 1/300000 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: 1/300000000 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: 1/300000000 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: 100000 + (1/3) (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: 100000 + (1/3) (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: Math.pow(2, 53) + 1 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: Math.pow(2, 53) + 1 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: Math.pow(2, 53) + 2 (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: Math.pow(2, 53) + 2 (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: Number.MAX_VALUE (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: Number.MAX_VALUE (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: Number.MIN_VALUE (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: Number.MIN_VALUE (3d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: throwing getters (2d)	FAIL
+css/geometry/DOMMatrix-stringifier.html	WebKitCSSMatrix stringifier: throwing getters (3d)	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	(harness)	OK
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({a: 1, m11: 2}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({a: 1, m11: 2}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({b: 0, m12: -1}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({b: 0, m12: -1}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({c: Infinity, m21: -Infinity}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({c: Infinity, m21: -Infinity}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({d: 0, m22: NaN}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({d: 0, m22: NaN}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({e: 1, m41: 1.00000001}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({e: 1, m41: 1.00000001}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({f: 0, m42: 5e-324}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({f: 0, m42: 5e-324}) (invalid)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform (Sanity check without dictionary)	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath (Sanity check without second parameter)	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({is2D: undefined})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({is2D: undefined})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({a: 1, m11: 1})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({a: 1, m11: 1})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({b: 0, m12: undefined})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({b: 0, m12: undefined})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({c: 0, m21: 0})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({c: 0, m21: 0})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({c: 0, m21: -0})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({c: 0, m21: -0})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({c: -0, m21: 0})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({c: -0, m21: 0})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({c: -0, m21: -0})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({c: -0, m21: -0})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({d: Infinity, m22: Infinity})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({d: Infinity, m22: Infinity})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({e: -Infinity, m41: -Infinity})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({e: -Infinity, m41: -Infinity})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({f: NaN, m42: NaN})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({f: NaN, m42: NaN})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({f: NaN, m42: NaN, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({f: NaN, m42: NaN, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({f: 0, m42: null})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({f: 0, m42: null})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({f: -0, m42: null})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({f: -0, m42: null})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({a: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({a: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({b: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({b: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({c: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({c: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({d: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({d: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({e: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({e: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({f: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({f: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({a: -0, b: -0, c: -0, d: -0, e: -0, f: -0})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({a: -0, b: -0, c: -0, d: -0, e: -0, f: -0})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({a: -0, b: -0, c: -0, d: -0, e: -0, f: -0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({a: -0, b: -0, c: -0, d: -0, e: -0, f: -0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m11: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m11: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m12: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m12: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m21: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m21: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m22: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m22: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m41: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m41: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m42: 2})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m42: 2})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m11: -0, m12: -0, m21: -0, m22: -0, m41: -0, m42: -0})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m11: -0, m12: -0, m21: -0, m22: -0, m41: -0, m42: -0})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m11: -0, m12: -0, m21: -0, m22: -0, m41: -0, m42: -0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m11: -0, m12: -0, m21: -0, m22: -0, m41: -0, m42: -0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m13: 0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m13: 0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m13: -0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m13: -0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m14: 0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m14: 0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m14: -0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m14: -0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m23: 0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m23: 0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m23: -0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m23: -0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m24: 0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m24: 0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m24: -0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m24: -0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m31: 0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m31: 0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m31: -0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m31: -0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m32: 0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m32: 0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m32: -0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m32: -0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m33: 1, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m33: 1, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m34: 0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m34: 0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m34: -0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m34: -0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m43: 0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m43: 0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m43: -0, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m43: -0, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({m44: 1, is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({m44: 1, is2D: true})	PASS
+css/geometry/DOMMatrix2DInit-validate-fixup.html	setTransform({is2D: true})	FAIL
+css/geometry/DOMMatrix2DInit-validate-fixup.html	addPath({is2D: true})	PASS
+css/geometry/DOMMatrixInit-validate-fixup.html	(harness)	OK
+css/geometry/DOMMatrixInit-validate-fixup.html	{a: 1, m11: 2} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{b: 0, m12: -1} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{c: Infinity, m21: -Infinity} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{d: 0, m22: NaN} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{e: 1, m41: 1.00000001} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{f: 0, m42: 5e-324} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m13: 1, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m14: 1, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m23: 1, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m24: 1, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m31: 1, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m32: 1, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m33: 0, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m33: -0, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m33: -1, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m34: 1, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m43: 1, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m44: 0, is2D: true} (invalid)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{is2D: undefined} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{a: 1, m11: 1} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{b: 0, m12: undefined} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{c: 0, m21: 0} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{c: 0, m21: -0} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{c: -0, m21: 0} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{c: -0, m21: -0} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{d: Infinity, m22: Infinity} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{e: -Infinity, m41: -Infinity} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{f: NaN, m42: NaN} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{f: NaN, m42: NaN, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{f: 0, m42: null} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{f: -0, m42: null} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{a: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{b: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{c: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{d: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{e: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{f: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{a: -0, b: -0, c: -0, d: -0, e: -0, f: -0} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{a: -0, b: -0, c: -0, d: -0, e: -0, f: -0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m11: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m12: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m21: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m22: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m41: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m42: 2} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m11: -0, m12: -0, m21: -0, m22: -0, m41: -0, m42: -0} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m11: -0, m12: -0, m21: -0, m22: -0, m41: -0, m42: -0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m13: 0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m13: -0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m14: 0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m14: -0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m23: 0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m23: -0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m24: 0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m24: -0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m31: 0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m31: -0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m32: 0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m32: -0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m33: 1, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m34: 0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m34: -0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m43: 0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m43: -0, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m44: 1, is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{is2D: true} (2d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m13: 1, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m14: 1, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m23: 1, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m24: 1, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m31: 1, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m32: 1, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m33: 0, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m33: -0, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m33: -1, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m34: 1, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m43: 1, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m44: 0, is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m13: 1} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m14: 1} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m23: 1} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m24: 1} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m31: 1} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m32: 1} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m33: 0} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m34: 1} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m43: 1} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{m44: 0} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{is2D: false} (3d)	FAIL
+css/geometry/DOMMatrixInit-validate-fixup.html	{is2D: null} (3d)	FAIL
+css/geometry/DOMPoint-001.html	(harness)	OK
+css/geometry/DOMPoint-001.html	testConstructor0	PASS
+css/geometry/DOMPoint-001.html	testConstructor1	PASS
+css/geometry/DOMPoint-001.html	testConstructor2	PASS
+css/geometry/DOMPoint-001.html	testConstructor3	PASS
+css/geometry/DOMPoint-001.html	testConstructor4	PASS
+css/geometry/DOMPoint-001.html	testConstructor5	PASS
+css/geometry/DOMPoint-001.html	testConstructorDictionary0	PASS
+css/geometry/DOMPoint-001.html	testConstructorDictionary1	PASS
+css/geometry/DOMPoint-001.html	testConstructorDictionary2	PASS
+css/geometry/DOMPoint-001.html	testConstructor2undefined	PASS
+css/geometry/DOMPoint-001.html	testConstructorUndefined1	PASS
+css/geometry/DOMPoint-001.html	testConstructorUndefined2	PASS
+css/geometry/DOMPoint-001.html	DOMPointReadOnly constructor with no values	PASS
+css/geometry/DOMPoint-001.html	DOMPointReadOnly constructor with 4 values	PASS
+css/geometry/DOMPoint-001.html	testAttributesUndefined	PASS
+css/geometry/DOMPoint-001.html	testAttributesNaNInfinity	PASS
+css/geometry/DOMPoint-002.html	(harness)	OK
+css/geometry/DOMPoint-002.html	test DOMPoint Constructor no args	PASS
+css/geometry/DOMPoint-002.html	test DOMPoint Constructor one args	PASS
+css/geometry/DOMPoint-002.html	test DOMPoint Constructor two args	PASS
+css/geometry/DOMPoint-002.html	test DOMPoint Constructor three args	PASS
+css/geometry/DOMPoint-002.html	test DOMPoint Constructor four args	PASS
+css/geometry/DOMPoint-002.html	test DOMPoint Constructor more then four args	PASS
+css/geometry/DOMPoint-002.html	test DOMPoint Constructor with undefined	PASS
+css/geometry/DOMPoint-002.html	test DOMPoint Constructor with string	PASS
+css/geometry/DOMPoint-002.html	test DOMPoint Constructor with empty object	PASS
+css/geometry/DOMPoint-002.html	test DOMPoint fromPoint with empty object	FAIL
+css/geometry/DOMPoint-002.html	test DOMPoint fromPoint with x	FAIL
+css/geometry/DOMPoint-002.html	test DOMPoint fromPoint with x, y	FAIL
+css/geometry/DOMPoint-002.html	test DOMPoint fromPoint with x, y, z	FAIL
+css/geometry/DOMPoint-002.html	test DOMPoint fromPoint with x, y, z, w	FAIL
+css/geometry/DOMPoint-002.html	test DOMPoint fromPoint with x, y, z, w, v	FAIL
+css/geometry/DOMPoint-002.html	test DOMPoint fromPoint with x, z	FAIL
+css/geometry/DOMPoint-002.html	test DOMPoint fromPoint with undefined value	FAIL
+css/geometry/DOMPoint-002.html	test DOMPoint matrixTransform	FAIL
+css/geometry/DOMPoint-002.html	test DOMPoint matrixTransform with inconsistent input	FAIL
+css/geometry/DOMPoint-002.html	test DOMPoint Attributes undefined	PASS
+css/geometry/DOMPoint-002.html	test DOMPoint Attributes NaN Infinity	PASS
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly Constructor no args	PASS
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly Constructor one args	PASS
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly Constructor two args	PASS
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly Constructor three args	PASS
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly Constructor four args	PASS
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly Constructor more then four args	PASS
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly Constructor with undefined	PASS
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly Constructor with string	PASS
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly Constructor with object	PASS
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly fromPoint with empty object	FAIL
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly fromPoint with x	FAIL
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly fromPoint with x, y	FAIL
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly fromPoint with x, y, z	FAIL
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly fromPoint with x, y, z, w	FAIL
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly fromPoint with x, y, z, w, v	FAIL
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly fromPoint with x, z	FAIL
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly fromPoint with undefined value	FAIL
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly matrixTransform	FAIL
+css/geometry/DOMPoint-002.html	test DOMPointReadOnly Attributes undefined	PASS
+css/geometry/DOMPoint-matrixTransform-translation-w.html	(harness)	OK
+css/geometry/DOMPoint-matrixTransform-translation-w.html	DOMPoint.matrixTransform by a translation matrix scales the translation by w	FAIL
+css/geometry/DOMPoint-matrixTransform-translation-w.html	DOMMatrix.transformPoint by a translation matrix scales the translation by w	FAIL
+css/geometry/DOMPoint-matrixTransform-translation-w.html	DOMMatrix.transformPoint by a translation matrix leaves a w=0 point untranslated	FAIL
+css/geometry/DOMPoint-matrixTransform-translation-w.html	DOMMatrix.transformPoint by the identity matrix preserves the point	PASS
+css/geometry/DOMQuad-001.html	(harness)	OK
+css/geometry/DOMQuad-001.html	testConstructor0: points	FAIL
+css/geometry/DOMQuad-001.html	testConstructor0: bounds	FAIL
+css/geometry/DOMQuad-001.html	testConstructor1	FAIL
+css/geometry/DOMQuad-001.html	testConstructor2	FAIL
+css/geometry/DOMQuad-001.html	testConstructor3	FAIL
+css/geometry/DOMQuad-001.html	testConstructor4	FAIL
+css/geometry/DOMQuad-001.html	fromRect() method on DOMQuad: points	FAIL
+css/geometry/DOMQuad-001.html	fromRect() method on DOMQuad: bounds	FAIL
+css/geometry/DOMQuad-001.html	fromRect() method on DOMQuad with negatives: points	FAIL
+css/geometry/DOMQuad-001.html	fromRect() method on DOMQuad with negatives: bounds	FAIL
+css/geometry/DOMQuad-001.html	fromRect() method on DOMQuad with Infinity: points	FAIL
+css/geometry/DOMQuad-001.html	fromRect() method on DOMQuad with Infinity: bounds	FAIL
+css/geometry/DOMQuad-001.html	testConstructor8: points	FAIL
+css/geometry/DOMQuad-001.html	testConstructor8: bounds	FAIL
+css/geometry/DOMQuad-001.html	testConstructor9: points	FAIL
+css/geometry/DOMQuad-001.html	testConstructor9: bounds	FAIL
+css/geometry/DOMQuad-001.html	testConstructor10: points	FAIL
+css/geometry/DOMQuad-001.html	testConstructor10: bounds	FAIL
+css/geometry/DOMQuad-001.html	testConstructor11: points	FAIL
+css/geometry/DOMQuad-001.html	testConstructor11: bounds	FAIL
+css/geometry/DOMQuad-001.html	testConstructor12: points	FAIL
+css/geometry/DOMQuad-001.html	testConstructor12: bounds	FAIL
+css/geometry/DOMQuad-001.html	testConstructor13: points	FAIL
+css/geometry/DOMQuad-001.html	testConstructor13: bounds	FAIL
+css/geometry/DOMQuad-001.html	testConstructor14: points	FAIL
+css/geometry/DOMQuad-001.html	testConstructor14: bounds	FAIL
+css/geometry/DOMQuad-001.html	testConstructor15	FAIL
+css/geometry/DOMQuad-001.html	testConstructor16: points	FAIL
+css/geometry/DOMQuad-001.html	testConstructor16: bounds	FAIL
+css/geometry/DOMQuad-001.html	p1Top4Attributes0: points	FAIL
+css/geometry/DOMQuad-001.html	p1Top4Attributes0: bounds	FAIL
+css/geometry/DOMQuad-001.html	p1Top4Attributes1: points	FAIL
+css/geometry/DOMQuad-001.html	p1Top4Attributes1: bounds	FAIL
+css/geometry/DOMQuad-002.html	(harness)	OK
+css/geometry/DOMQuad-002.html	test Constructor no args	FAIL
+css/geometry/DOMQuad-002.html	test Constructor with one init DOMPoint arg	FAIL
+css/geometry/DOMQuad-002.html	test Constructor with two init DOMPoint args	FAIL
+css/geometry/DOMQuad-002.html	test Constructor with three init DOMPoint args	FAIL
+css/geometry/DOMQuad-002.html	test Constructor with four init DOMPoint args	FAIL
+css/geometry/DOMQuad-002.html	test Constructor with one DOMPoint arg	FAIL
+css/geometry/DOMQuad-002.html	test Constructor with two DOMPoint args	FAIL
+css/geometry/DOMQuad-002.html	test Constructor with three DOMPoint args	FAIL
+css/geometry/DOMQuad-002.html	test Constructor with four DOMPoint args	FAIL
+css/geometry/DOMQuad-002.html	test Constructor with invaild integer args	FAIL
+css/geometry/DOMQuad-002.html	test Constructor with invaild string args	FAIL
+css/geometry/DOMQuad-002.html	test Constructor with NaN	FAIL
+css/geometry/DOMQuad-002.html	test fromRect	FAIL
+css/geometry/DOMQuad-002.html	test fromRect with Infinity	FAIL
+css/geometry/DOMQuad-002.html	test fromQuad	FAIL
+css/geometry/DOMQuad-002.html	test p1, p2, p3, p4 are readonly	FAIL
+css/geometry/DOMQuad-002.html	test getBounds	FAIL
+css/geometry/DOMQuad-nan.html	(harness)	OK
+css/geometry/DOMQuad-nan.html	Setting DOMQuad's p1.x to NaN	FAIL
+css/geometry/DOMQuad-nan.html	Setting DOMQuad's p1.y to NaN	FAIL
+css/geometry/DOMQuad-nan.html	Setting DOMQuad's p2.x to NaN	FAIL
+css/geometry/DOMQuad-nan.html	Setting DOMQuad's p2.y to NaN	FAIL
+css/geometry/DOMQuad-nan.html	Setting DOMQuad's p3.x to NaN	FAIL
+css/geometry/DOMQuad-nan.html	Setting DOMQuad's p3.y to NaN	FAIL
+css/geometry/DOMQuad-nan.html	Setting DOMQuad's p4.x to NaN	FAIL
+css/geometry/DOMQuad-nan.html	Setting DOMQuad's p4.y to NaN	FAIL
+css/geometry/DOMRect-001.html	(harness)	OK
+css/geometry/DOMRect-001.html	testConstructor0	PASS
+css/geometry/DOMRect-001.html	testConstructor1	PASS
+css/geometry/DOMRect-001.html	testConstructor2	PASS
+css/geometry/DOMRect-001.html	testConstructor3	PASS
+css/geometry/DOMRect-001.html	testConstructor4	PASS
+css/geometry/DOMRect-001.html	testConstructor5	PASS
+css/geometry/DOMRect-001.html	testConstructorNegativeWidth	PASS
+css/geometry/DOMRect-001.html	testConstructorNegativeHeight	PASS
+css/geometry/DOMRect-001.html	testConstructorNegativeWidthHeight	PASS
+css/geometry/DOMRect-001.html	testConstructorUndefined1	PASS
+css/geometry/DOMRect-001.html	testConstructorUndefined2	PASS
+css/geometry/DOMRect-001.html	testConstructorString1	PASS
+css/geometry/DOMRect-001.html	testConstructorString2	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructor0	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructor1	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructor2	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructor3	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructor4	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructor5	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructorNegativeWidth	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructorNegativeHeight	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructorNegativeWidthHeight	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructorUndefined1	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructorUndefined2	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructorString1	PASS
+css/geometry/DOMRect-001.html	testReadOnlyConstructorString2	PASS
+css/geometry/DOMRect-001.html	testSetReadOnlyAttributes	PASS
+css/geometry/DOMRect-001.html	testSetAttributes	PASS
+css/geometry/DOMRect-001.html	testReadOnlySetReadOnlyAttributes	PASS
+css/geometry/DOMRect-001.html	testReadOnlySetAttributes	PASS
+css/geometry/DOMRect-002.html	(harness)	OK
+css/geometry/DOMRect-002.html	DOMRect constructor without parameter	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with one parameter	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with two parameters	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with three parameters	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with four parameters	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with five parameters	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with negative width	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with negative height	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with negative width and height	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with undefined	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with NaN and infinity and null	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with number string	PASS
+css/geometry/DOMRect-002.html	DOMRect constructor with character string	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor without parameter	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with one parameter	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with two parameters	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with three parameters	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with four parameters	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with five parameters	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with negative width	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with negative height	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with negative width and height	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with undefined	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with NaN and infinity and null	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with number string	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly constructor with character string	PASS
+css/geometry/DOMRect-002.html	DOMRect: set top/right/bottom/left	PASS
+css/geometry/DOMRect-002.html	DOMRect: set x/y/width/height	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly: set top/right/bottom/left	PASS
+css/geometry/DOMRect-002.html	DOMRectReadOnly: set x/y/width/height	PASS
+css/geometry/DOMRect-002.html	DOMRect.fromRect	FAIL
+css/geometry/DOMRect-002.html	DOMRectReadOnly.fromRect	FAIL
+css/geometry/DOMRect-nan.html	(harness)	OK
+css/geometry/DOMRect-nan.html	DOMRect's x coordinate is NaN	PASS
+css/geometry/DOMRect-nan.html	DOMRect's y coordinate is NaN	PASS
+css/geometry/DOMRect-nan.html	DOMRect's width is NaN	PASS
+css/geometry/DOMRect-nan.html	DOMRect's height is NaN	PASS
+css/geometry/DOMRect-nan.html	DOMRectReadOnly's x coordinate is NaN	PASS
+css/geometry/DOMRect-nan.html	DOMRectReadOnly's y coordinate is NaN	PASS
+css/geometry/DOMRect-nan.html	DOMRectReadOnly's width is NaN	PASS
+css/geometry/DOMRect-nan.html	DOMRectReadOnly's height is NaN	PASS
+css/geometry/DOMRectList.html	(harness)	OK
+css/geometry/DOMRectList.html	DOMRectList is exposed	PASS
+css/geometry/DOMRectList.html	DOMRectList is not [LegacyArrayClass]	PASS
+css/geometry/DOMRectList.html	DOMRectList length	FAIL
+css/geometry/DOMRectList.html	DOMRectList indexed getter	FAIL
+css/geometry/DOMRectList.html	DOMRectList item()	FAIL
+css/geometry/WebKitCSSMatrix.html	(harness)	OK
+css/geometry/WebKitCSSMatrix.html	Equivalence test	FAIL
+css/geometry/WebKitCSSMatrix.html	Property descriptor for WebKitCSSMatrix	FAIL
+css/geometry/WebKitCSSMatrix.html	Property descriptor for DOMMatrix	PASS
+css/geometry/historical.html	(harness)	OK
+css/geometry/historical.html	DOMMatrix scaleNonUniformSelf must be nuked	PASS
+css/geometry/historical.html	DOMMatrix multiplyBy must be nuked	PASS
+css/geometry/historical.html	DOMMatrix preMultiplyBy must be nuked	PASS
+css/geometry/historical.html	DOMMatrix translateBy must be nuked	PASS
+css/geometry/historical.html	DOMMatrix scaleBy must be nuked	PASS
+css/geometry/historical.html	DOMMatrix scale3dBy must be nuked	PASS
+css/geometry/historical.html	DOMMatrix scaleNonUniformBy must be nuked	PASS
+css/geometry/historical.html	DOMMatrix rotateBy must be nuked	PASS
+css/geometry/historical.html	DOMMatrix rotateFromVectorBy must be nuked	PASS
+css/geometry/historical.html	DOMMatrix rotateAxisAngleBy must be nuked	PASS
+css/geometry/historical.html	DOMMatrix skewXBy must be nuked	PASS
+css/geometry/historical.html	DOMMatrix skewYBy must be nuked	PASS
+css/geometry/historical.html	DOMQuad bounds must be nuked	FAIL
+css/geometry/historical.html	DOMMatrix fromString static member must be nuked	PASS
+css/geometry/historical.html	DOMMatrixReadOnly fromString static member must be nuked	PASS
+css/geometry/historical.html	DOMMatrixReadOnly scale number of required arguments	PASS
+css/geometry/historical.html	DOMMatrix scaleSelf number of required arguments	PASS
+css/geometry/historical.html	DOMMatrixReadOnly translate number of required arguments	PASS
+css/geometry/historical.html	DOMMatrixReadOnly scale3d number of required arguments	FAIL
+css/geometry/historical.html	DOMMatrixReadOnly rotateFromVector number of required arguments	FAIL
+css/geometry/historical.html	DOMMatrixReadOnly rotateAxisAngle number of required arguments	FAIL
+css/geometry/historical.html	DOMMatrixReadOnly skewX number of required arguments	PASS
+css/geometry/historical.html	DOMMatrixReadOnly skewY number of required arguments	PASS
+css/geometry/historical.html	DOMMatrix translateSelf number of required arguments	PASS
+css/geometry/historical.html	DOMMatrix scale3dSelf number of required arguments	FAIL
+css/geometry/historical.html	DOMMatrix rotateFromVectorSelf number of required arguments	FAIL
+css/geometry/historical.html	DOMMatrix rotateAxisAngleSelf number of required arguments	FAIL
+css/geometry/historical.html	DOMMatrix skewXSelf number of required arguments	PASS
+css/geometry/historical.html	DOMMatrix skewYSelf number of required arguments	PASS
+css/geometry/historical.html	DOMPointReadOnly matrixTransform number of required arguments	PASS
+css/geometry/historical.html	DOMMatrixReadOnly multiply number of required arguments	PASS
+css/geometry/historical.html	DOMMatrix multiplySelf number of required arguments	PASS
+css/geometry/historical.html	DOMMatrix preMultiplySelf number of required arguments	PASS
+css/geometry/historical.html	CSSMatrix must be nuked	PASS
+css/geometry/historical.html	DOMMatrixImmutable must be nuked	PASS
+css/geometry/historical.html	ClientRect must be nuked	PASS
+css/geometry/historical.html	ClientRectList must be nuked	PASS
+css/geometry/historical.html	WebKitPoint must be nuked	PASS
+css/geometry/historical.html	MSCSSMatrix must be nuked	PASS
+css/geometry/idlharness.any.js	(harness)	ERROR
+css/geometry/spec-examples.html	(harness)	OK
+css/geometry/spec-examples.html	matrixTransform	PASS
+css/geometry/spec-examples.html	DOMQuad	FAIL
+css/geometry/spec-examples.html	DOMQuad irregular	FAIL
+css/geometry/spec-examples.html	DOMMatrix 2D transformation	FAIL
+css/geometry/spec-examples.html	DOMMatrix 3D transformation	FAIL
+css/geometry/spec-examples.html	DOMMatrix NaN	FAIL
+css/geometry/spec-examples.html	DOMMatrix mutable	PASS
+css/geometry/structured-serialization.html	(harness)	OK
+css/geometry/structured-serialization.html	DOMPointReadOnly clone: basic	FAIL
+css/geometry/structured-serialization.html	DOMPointReadOnly clone: custom property	FAIL
+css/geometry/structured-serialization.html	DOMPointReadOnly clone: throwing getters	FAIL
+css/geometry/structured-serialization.html	DOMPointReadOnly clone: non-initial values	FAIL
+css/geometry/structured-serialization.html	DOMPoint clone: basic	FAIL
+css/geometry/structured-serialization.html	DOMPoint clone: custom property	FAIL
+css/geometry/structured-serialization.html	DOMPoint clone: throwing getters	FAIL
+css/geometry/structured-serialization.html	DOMPoint clone: non-initial values	FAIL
+css/geometry/structured-serialization.html	DOMRectReadOnly clone: basic	FAIL
+css/geometry/structured-serialization.html	DOMRectReadOnly clone: custom property	FAIL
+css/geometry/structured-serialization.html	DOMRectReadOnly clone: throwing getters	FAIL
+css/geometry/structured-serialization.html	DOMRectReadOnly clone: non-initial values	FAIL
+css/geometry/structured-serialization.html	DOMRect clone: basic	FAIL
+css/geometry/structured-serialization.html	DOMRect clone: custom property	FAIL
+css/geometry/structured-serialization.html	DOMRect clone: throwing getters	FAIL
+css/geometry/structured-serialization.html	DOMRect clone: non-initial values	FAIL
+css/geometry/structured-serialization.html	DOMQuad clone: basic	FAIL
+css/geometry/structured-serialization.html	DOMQuad clone: custom property	FAIL
+css/geometry/structured-serialization.html	DOMQuad clone: throwing getters	FAIL
+css/geometry/structured-serialization.html	DOMQuad clone: non-initial values	FAIL
+css/geometry/structured-serialization.html	DOMMatrixReadOnly clone: basic	FAIL
+css/geometry/structured-serialization.html	DOMMatrixReadOnly clone: custom property	FAIL
+css/geometry/structured-serialization.html	DOMMatrixReadOnly clone: throwing getters	FAIL
+css/geometry/structured-serialization.html	DOMMatrixReadOnly clone: non-initial values (2d)	FAIL
+css/geometry/structured-serialization.html	DOMMatrixReadOnly clone: non-initial values (3d)	FAIL
+css/geometry/structured-serialization.html	DOMMatrix clone: basic	FAIL
+css/geometry/structured-serialization.html	DOMMatrix clone: custom property	FAIL
+css/geometry/structured-serialization.html	DOMMatrix clone: throwing getters	FAIL
+css/geometry/structured-serialization.html	DOMMatrix clone: non-initial values (2d)	FAIL
+css/geometry/structured-serialization.html	DOMMatrix clone: non-initial values (3d)	FAIL
+css/geometry/structured-serialization.html	DOMRectList clone	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	getBBox on detached element	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	getBBox on polygon with no points attribute	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	getBBox on polyline with no points attribute	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	getBBox on path with no d attribute	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	getBBox on path with no valid path segments in d attribute	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	getBBox on polygon with no valid point in the points attribute	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	getBBox on polyline with no valid point in the points attribute	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	polygon doesn't contribute to parent bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	group with hidden child	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	path doesn't contribute to parent bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	path with only invalid segments doesn't contribute to parent bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	polyline doesn't contribute to parent bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	polygon with no valid points doesn't contribute to parent bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	polyline with no valid points doesn't contribute to parent bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	getBBox on path with no height	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	path with no height should contribute to parent bbox	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	arc bbox should be tight	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	empty foreignObject does not contribute to parent bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-01.html	empty image does not contribute to parent bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-02.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getBBox-02.html	SVGGraphicsElement.prototype.getBBox on <tspan>	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	rect1	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	rect2	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	circle	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	ellipse1	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	ellipse2	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	ellipse3	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	ellipse4	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	image3	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	image4	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	foreign1	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	foreign2	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-03.html	SVGGraphicsElement.prototype.getBBox for elements with negative sizes	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-04.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getBBox-04.html	SVGGraphicsElement.prototype.getBBox for containers that have children added/removed	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	text with fill	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	text with fill, stroke, markers and clipping	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	text with clipping	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	image with fill, stroke, markers and clipping	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	image with fill	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	path with fill, stroke, markers and clipping	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	path with fill and clipping	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	path with fill	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	path with stroke	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	path with markers	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	use with fill	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	use with fill, stroke, markers and clipping	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	foreignObject with fill	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	foreignObject with fill, stroke, markers and clipping	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-05.html	masking-path-07-b.html with fill, stroke, markers and clipping	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-06.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getBBox-06.html	symbol: the non-rendered container reports zero	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-06.html	symbol: the rect child reports the geometry it would have if rendered	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-06.html	display:none <g>: the non-rendered container reports zero	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-06.html	display:none <g>: the rect child reports the geometry it would have if rendered	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-06.html	display:none <rect> returns zero bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	rect with zero width	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	rect with zero height	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	rect with zero width and height	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	rect with no width/height attributes (default auto resolves to 0)	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	rect with no attributes at all	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	circle with zero radius	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	circle with no r attribute (default 0)	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	circle with no attributes at all	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	ellipse with zero rx (not rendered)	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	ellipse with zero ry (not rendered)	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	ellipse with zero rx and ry	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	ellipse with no attributes (rx/ry auto both → 0)	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	line with identical start and end points (zero-length)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	horizontal line (zero height)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	vertical line (zero width)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	line with no attributes (all default to 0)	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	rect with both width and height negative	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	ellipse with both rx and ry negative	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	path with only a MoveTo command	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	path with multiple MoveTo commands (last moveto position)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	path with LineTo to the same point as MoveTo	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	path with zero-length vertical line	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	path with MoveTo then close (no drawing)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	path drawing a horizontal line (zero height)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	path drawing a vertical line (zero width)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	path with degenerate cubic bezier (all points identical)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	path with degenerate quadratic bezier (all points identical)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	path with arc with zero radii (treated as line to endpoint)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	path with arc to same point (zero-length arc)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	polygon with a single point	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	polyline with a single point	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	polygon with repeated identical points	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	polyline with horizontal segment (zero height)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	polygon with vertical segment (zero width)	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	polygon with empty points attribute	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	polyline with empty points attribute	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	empty group element	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	group with only zero-dimension children has zero bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	group with zero-dim and normal children: zero-dim child does not affect bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	use element with unresolved href returns zero bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	use element referencing zero-dimension rect returns zero bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	getBBox on rect inside defs returns the rect it would have if rendered	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	getBBox on circle inside defs returns the circle it would have if rendered	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	getBBox on rect inside group inside defs returns the rect it would have if rendered	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	getBBox on rect inside clipPath returns the rect it would have if rendered	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	getBBox on rect inside mask returns the rect it would have if rendered	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	display:none rect with negative width does not throw and returns zero bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	visibility:hidden rect has normal bbox	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-07.html	opacity:0 rect has normal bbox	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	image with zero width	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	image with zero height	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	image with zero width and height	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	image with no width/height attributes	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	foreignObject with zero width	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	foreignObject with zero height	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	foreignObject with zero width and height	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	foreignObject with no width/height attributes	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	empty nested SVG element	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	empty nested SVG with no attributes	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	empty nested SVG with zero width and height	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	anchor element wrapping zero-dimension rect	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	anchor element with zero-dim and normal child: zero-dim child does not affect bbox	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	zero-dim rect with translate transform	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	rect with negative width and scale(2) (not rendered)	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	zero-dim rect inside rotated group (not rendered)	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	zero-width rect with scale(3) (not rendered)	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	zero-radius circle with translate (not rendered)	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	group with translate transform — bbox in group's local coords	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-08.html	rotated group with zero-dim child — bbox is zero	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-length line: fill bbox is zero-area at the point	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked horizontal line: fill bbox has zero height	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked vertical line: fill bbox has zero width	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-width rect: not rendered, fill bbox is all zeros	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-height rect: not rendered, fill bbox is all zeros	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-dim rect: not rendered, fill bbox is all zeros	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-radius circle: not rendered, fill bbox is all zeros	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked path with only MoveTo: fill bbox is zero-area at the point	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-length line: stroke bbox same as fill bbox	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked horizontal line: stroke-width wide	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked vertical line: stroke-width wide	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-width rect: not rendered, stroke bbox is all zeros	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-height rect: not rendered, stroke bbox is all zeros	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-dim rect: not rendered, stroke bbox is all zeros	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-radius circle: not rendered, stroke bbox is all zeros	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked path MoveTo only with round linecap: stroke bbox same as fill bbox	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-length path segment with round linecap: stroke-width wide	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked ellipse with zero rx: not rendered, stroke bbox is all zeros	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked horizontal path with butt linecap: stroke-width wide	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	stroked zero-length line: fill+stroke bbox same as fill bbox	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	zero-length line with fill:false stroke:false returns empty bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	empty text element has zero-area bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	positioned empty text element has zero-area bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-09.html	display:none text element returns zero bbox	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-10.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getBBox-10.html	text with zoom	PASS
+svg/types/scripted/SVGGraphicsElement.getBBox-10.html	image with zoom	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-10.html	path with zoom	FAIL
+svg/types/scripted/SVGGraphicsElement.getBBox-10.html	foreignObject with zoom	FAIL
+svg/types/scripted/SVGGraphicsElement.getCTM-empty-viewBox.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getCTM-empty-viewBox.html	getCTM	FAIL
+svg/types/scripted/SVGGraphicsElement.getCTM-empty-viewBox.html	getScreenCTM	FAIL
+svg/types/scripted/SVGGraphicsElement.getScreenCTM.html	(harness)	OK
+svg/types/scripted/SVGGraphicsElement.getScreenCTM.html	<svg> should give correct screen CTM for transform:translate(...) on ancestor elem, combined with margin on <body>	FAIL
+svg/types/scripted/SVGGraphicsElement.getScreenCTM.html	<rect> should give correct screen CTM for transform:translate(...) on ancestor elem, combined with margin on <body>	FAIL
+svg/types/scripted/SVGGraphicsElement.getScreenCTM.html	<svg> should give correct screen CTM for transform:scale(2,1) on ancestor	FAIL
+svg/types/scripted/SVGGraphicsElement.getScreenCTM.html	<svg> should give correct screen CTM for transform:scale(0.5) on self	FAIL
+svg/types/scripted/SVGGraphicsElement.getScreenCTM.html	<svg> should give correct screen CTM with many forms of offsets on ancestor and self	FAIL
+svg/types/scripted/SVGGraphicsElement.getScreenCTM.html	<svg> should give identity screen CTM with friendly rotations on ancestor and self that add up to 360deg	FAIL
+svg/types/scripted/SVGGraphicsElement.getScreenCTM.html	<svg> should give correct screen CTM with many forms of offsets on self, and rotated self	FAIL
+svg/types/scripted/SVGGraphicsElement.getScreenCTM.html	<svg> should give correct screen CTM with many forms of offsets on self, and rotated ancestor	FAIL
+svg/types/scripted/SVGPoint.html	(harness)	OK
+svg/types/scripted/SVGPoint.html	SVGPoint interface, 'x' and 'y' attributes	FAIL

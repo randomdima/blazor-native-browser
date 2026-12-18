@@ -1,0 +1,7 @@
+# SVG's geometry for script (Blazor Native's SVG-Plan SV4): SVGGraphicsElement's getBBox, getCTM and getScreenCTM, SVGPoint,
+# and Geometry Interfaces' DOMMatrix, DOMPoint and DOMRect, laid out at 800 × 600 by the engine (the runner's @layout).
+# DOMMatrix is bound in 2D only, so its 3D tests fail; SVG's animated values (SVGAnimated*, SVG lists) are not bound.
+@layout
+svg/types/scripted/SVGGraphicsElement.
+svg/types/scripted/SVGPoint.html
+css/geometry/

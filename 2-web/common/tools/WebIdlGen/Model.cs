@@ -213,6 +213,16 @@ sealed class IdlModel
             if (model.Defs.TryGetValue(partial.Name, out Definition main))
                 main.Members.AddRange(partial.Members);
         }
+        // A [LegacyWindowAlias] names the interface too, and other specs' IDL uses the old name as a type: SVG 2's SVGMatrix,
+        // SVGPoint and SVGRect are Geometry's DOMMatrix, DOMPoint and DOMRect. Each alias resolves as a typedef of it.
+        foreach (Definition d in model.Defs.Values.Where(d => d.Kind == "interface").ToList())
+        {
+            foreach (ExtAttr a in d.ExtAttrs.Where(a => a.Name == "LegacyWindowAlias"))
+            {
+                foreach (string alias in a.Rhs != null ? [a.Rhs] : a.RhsList)
+                    model.Defs.TryAdd(alias, new Definition { Kind = "typedef", Name = alias, Spec = d.Spec, Type = new IdlType { Name = d.Name } });
+            }
+        }
         return model;
     }
 

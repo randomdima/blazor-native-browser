@@ -326,10 +326,19 @@ public static class ResizeObserverImpl
 
     /// <summary>
     /// "Calculate box size" (§3.5.3) from the last layout, in CSS px (device px for the device-pixel box): 0 × 0 for an
-    /// element with no box of its own (not rendered, or a non-replaced inline). Horizontal writing modes only.
+    /// element with no box of its own (not rendered, or a non-replaced inline). An element inside an svg has its bounding
+    /// box as every box (§3.5.3's SVG step, Blazor Native's SVG-Plan SV4). Horizontal writing modes only.
     /// </summary>
     internal static (double Inline, double Block) SizeOf(DomRealm dom, Element target, ResizeBox box)
     {
+        if (BlazorNative.Images.SvgScene.IsInside(target))
+        {
+            if (Geometry.ViewOf(dom) is not { } svgView || svgView.Document != target.Document || !svgView.TryGetSvgBox(target, out var bbox))
+                return (0, 0);
+            return box == ResizeBox.DevicePixelContent
+                ? (Math.Round(bbox.Width * svgView.DeviceScale), Math.Round(bbox.Height * svgView.DeviceScale))
+                : (bbox.Width, bbox.Height);
+        }
         if (Geometry.LaidOutBox(dom, target) is not ({ } b, { } view))
             return (0, 0);
         double device = LayoutUnits.PerPixel, css = device * view.DeviceScale;

@@ -184,7 +184,7 @@ interface MessagePort native=MessagePortNative
 interface IdleDeadline native=IdleDeadlineNative
 interface MutationObserver native=MutationObserverNative
 interface MutationRecord native=MutationRecordNative
-interface SVGElement native=BlazorNative.Dom.Element specs=SVG2,html,cssom-1 members=handlers,dataset,tabIndex,focus,blur,style
+interface SVGElement native=BlazorNative.Dom.Element specs=SVG2,html,cssom-1 members=handlers,dataset,tabIndex,focus,blur,style,ownerSVGElement,viewportElement
 
 # ---- WP5: dedicated workers. A worker's realm installs only what is [Exposed] to workers; its global is a
 # DedicatedWorkerGlobalScope (importScripts, navigator, the timers and console are the scripting slice's).
@@ -218,3 +218,33 @@ interface CanvasPattern native=CanvasPatternNative skip=setTransform
 interface TextMetrics native=TextMetricsNative
 interface Path2D native=Path2DNative
 interface ImageData native=ImageDataNative
+
+# ---- Blazor Native's SVG-Plan SV4: SVG elements' geometry over the engine's scene (Tech-Debt W44), each element by its own
+# interface (webref's ed/elements/SVG2.json); DOMPoint and DOMMatrix in 2D for createSVGPoint, createSVGMatrix and the CTMs.
+# Interfaces bound with members=reflect only give the chain its links: their SVGAnimated* attributes are not bound.
+# SVGImageElement is not: bound, it would rename CanvasImageSource's union (HTMLOrSVGImageElement) the canvas binds.
+interface SVGGraphicsElement native=BlazorNative.Dom.Element specs=SVG2 members=getBBox,getCTM,getScreenCTM
+interface SVGGeometryElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGSVGElement native=BlazorNative.Dom.Element specs=SVG2 members=createSVGPoint,createSVGMatrix,createSVGRect
+interface SVGGElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGDefsElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGSymbolElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGUseElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGSwitchElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGAElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGForeignObjectElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGPathElement native=BlazorNative.Dom.Element specs=svg-paths members=reflect
+interface SVGRectElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGCircleElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGEllipseElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGLineElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGPolylineElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGPolygonElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGTextContentElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGTextPositioningElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGTextElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface SVGTSpanElement native=BlazorNative.Dom.Element specs=SVG2 members=reflect
+interface DOMPointReadOnly native=DomPointNative specs=geometry-1 members=constructor,x,y,z,w,matrixTransform,toJSON
+interface DOMPoint native=DomPointNative specs=geometry-1 members=constructor,x,y,z,w
+interface DOMMatrixReadOnly native=DomMatrixNative specs=geometry-1 members=constructor,a,b,c,d,e,f,m11,m12,m21,m22,m41,m42,is2D,isIdentity,translate,scale,rotate,skewX,skewY,multiply,flipX,flipY,inverse,transformPoint,toJSON
+interface DOMMatrix native=DomMatrixNative specs=geometry-1 members=constructor,a,b,c,d,e,f,m11,m12,m21,m22,m41,m42,multiplySelf,preMultiplySelf,translateSelf,scaleSelf,rotateSelf,skewXSelf,skewYSelf,invertSelf

@@ -114,15 +114,19 @@ sealed class Emitter
 
     private string ElementTable()
     {
-        var sb = new StringBuilder("    /// <summary>HTML's element-to-interface table (webref's ed/elements/html.json), for the bound interfaces.</summary>\n");
-        sb.AppendLine("    public static readonly Dictionary<string, int> HtmlElements = new Dictionary<string, int>(StringComparer.Ordinal)\n    {");
-        foreach ((string element, string iface) in ElementInterfaces.Where(e => _bound.ContainsKey(e.Interface)))
-            sb.AppendLine($"        [\"{element}\"] = InterfaceIds.{iface},");
-        sb.AppendLine("    };");
+        var sb = new StringBuilder();
+        foreach ((string name, string file, List<(string Element, string Interface)> table) in new[] { ("HtmlElements", "html.json", ElementInterfaces), ("SvgElements", "SVG2.json", SvgElementInterfaces) })
+        {
+            sb.AppendLine($"    /// <summary>The element-to-interface table of webref's ed/elements/{file}, for the bound interfaces.</summary>");
+            sb.AppendLine($"    public static readonly Dictionary<string, int> {name} = new Dictionary<string, int>(StringComparer.Ordinal)\n    {{");
+            foreach ((string element, string iface) in table.Where(e => _bound.ContainsKey(e.Interface)))
+                sb.AppendLine($"        [\"{element}\"] = InterfaceIds.{iface},");
+            sb.AppendLine("    };");
+        }
         return sb.ToString();
     }
 
-    public List<(string Element, string Interface)> ElementInterfaces = [];
+    public List<(string Element, string Interface)> ElementInterfaces = [], SvgElementInterfaces = [];
 
     // ---- one interface
 
