@@ -245,6 +245,10 @@ public static class EventTargetImpl
                 e.InPassiveListener = true;
             if (at == dom.Global)
                 dom.CurrentEvent = new JsValue(e.Wrapper);
+            // Web IDL's "call a user object's operation" prepares to run script in the callback's realm: a dispatch
+            // from host code (a fetch's completion, the engine's notifications) may have none entered.
+            Realm previous = Realm.CurrentOrNull;
+            Realm.Current = !listener.IsHandler && listener.Callback is JsFunction { Realm: { } own } ? own : dom.Realm;
             try
             {
                 if (listener.IsHandler)
@@ -255,6 +259,10 @@ public static class EventTargetImpl
             catch (Exception ex)
             {
                 dom.ReportException(ex);
+            }
+            finally
+            {
+                Realm.Current = previous;
             }
             e.InPassiveListener = false;
             if (e.StopImmediate)

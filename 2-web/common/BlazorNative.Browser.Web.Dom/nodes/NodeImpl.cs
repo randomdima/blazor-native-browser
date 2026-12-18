@@ -355,6 +355,12 @@ public static class CommentImpl
     public static Comment Construct(DomRealm dom, string data) => dom.CurrentDocument.CreateComment(data);
 }
 
+/// <summary>The interface without nodes (Tech-Debt W12): no engine node is a processing instruction, so no receiver passes its brand check.</summary>
+public static class ProcessingInstructionImpl
+{
+    public static string get_target(DomRealm dom, Node self) => "";
+}
+
 public static class DocumentTypeImpl
 {
     public static string get_name(DomRealm dom, DocumentType self) => self.Name;

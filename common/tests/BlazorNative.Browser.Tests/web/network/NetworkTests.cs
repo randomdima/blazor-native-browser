@@ -221,6 +221,20 @@ public sealed class NetworkTests(Xunit.Abstractions.ITestOutputHelper output) : 
         Assert.Equal("1 fr", (await Get(page, french)).Body);
     }
 
+    [Fact]
+    public async Task ARequestsContentHeadersReachTheServerWithItsBody()
+    {
+        WebTestServer server = await Serve(context => Text(context,
+            $"{context.Request.Headers.ContentEncoding}|{context.Request.Headers.ContentLanguage}|{context.Request.ContentType}"));
+        var post = new WebRequest(server["post"])
+        {
+            Method = "POST",
+            Body = ([0x1f, 0x8b], "application/json"),
+            Headers = [new("Content-Encoding", "gzip"), new("Content-Language", "pl")],
+        };
+        Assert.Equal("gzip|pl|application/json", (await Get(post.Url, post)).Body);
+    }
+
     /// <summary>
     /// NET1's measurement (printed; Browser-Plan NET1's results): a page of 30 resources behind a server answering after
     /// 20 ms, loaded cold, again (fresh hits and revalidations) and on Reload, six at a time.

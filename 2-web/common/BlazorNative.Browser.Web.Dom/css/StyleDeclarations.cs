@@ -49,13 +49,26 @@ public sealed class CssStyleDeclarationNative : LegacyNative
     public string Get(DomRealm dom, string property)
     {
         if (Computed)
-            return ResolvedValue(dom, property) ?? ComputedValues.Get(Element, property, dom.Host?.View?.DeviceScale ?? 1);
+            return property.StartsWith("--", StringComparison.Ordinal) ? CustomValue(property)
+                : ResolvedValue(dom, property) ?? ComputedValues.Get(Element, property, dom.Host?.View?.DeviceScale ?? 1);
         foreach (InlineDeclaration d in Declarations())
         {
             if (d.Name == property)
                 return d.Value;
         }
         return "";
+    }
+
+    /// <summary>
+    /// A custom property's computed value as the engine's style holds it, trimmed of white space as browsers serialize it;
+    /// empty when the element is not styled or the property is not set. The declaration's index does not list them.
+    /// </summary>
+    private string CustomValue(string property)
+    {
+        if (Element.CustomProperties is not { } custom)
+            return "";
+        int name = Element.Document.Atoms.Find(property);
+        return name == AtomTable.None ? "" : custom.Get(name)?.Trim() ?? "";
     }
 
     /// <summary>

@@ -125,8 +125,17 @@ public sealed class WebNetwork : IDisposable
             cache.CountMiss();
 
         using var message = new HttpRequestMessage(new HttpMethod(request.Method), url) { Version = HttpVersion.Version11, VersionPolicy = HttpVersionPolicy.RequestVersionOrLower };
+        if (request.Body is { } body)
+        {
+            message.Content = new ByteArrayContent(body.Content);
+            if (body.MediaType != null)
+                message.Content.Headers.TryAddWithoutValidation("Content-Type", body.MediaType);
+        }
+        // .NET refuses content headers (Content-Encoding, Content-Language, …) on the message: they go on its content,
+        // and without a body there is none to carry them.
         foreach ((string name, string value) in headers)
-            message.Headers.TryAddWithoutValidation(name, value);
+            if (!message.Headers.TryAddWithoutValidation(name, value) && message.Content != null)
+                message.Content.Headers.TryAddWithoutValidation(name, value);
         if (_options.Cookies.HeaderFor(url, request) is { } cookies)
             message.Headers.TryAddWithoutValidation("Cookie", cookies);
         if (Referer(request) is { } referer)
@@ -137,12 +146,6 @@ public sealed class WebNetwork : IDisposable
             message.Headers.TryAddWithoutValidation("If-None-Match", etag);
         if (stored?.LastModified is { } modified)
             message.Headers.TryAddWithoutValidation("If-Modified-Since", modified);
-        if (request.Body is { } body)
-        {
-            message.Content = new ByteArrayContent(body.Content);
-            if (body.MediaType != null)
-                message.Content.Headers.TryAddWithoutValidation("Content-Type", body.MediaType);
-        }
 
         DateTimeOffset requested = cache.Now;
         HttpResponseMessage response = await SendAsync(message, cancellation).ConfigureAwait(false);

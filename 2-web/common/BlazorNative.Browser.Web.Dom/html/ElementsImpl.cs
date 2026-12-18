@@ -604,6 +604,13 @@ public static class HTMLAudioElementImpl
     }
 }
 
+/// <summary>The video element as an element only (Tech-Debt W28): nothing is decoded, so it has no intrinsic size.</summary>
+public static class HTMLVideoElementImpl
+{
+    public static uint get_videoWidth(DomRealm dom, Element self) => 0;
+    public static uint get_videoHeight(DomRealm dom, Element self) => 0;
+}
+
 public static class HTMLTemplateElementImpl
 {
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Element, DocumentFragment> Contents = new System.Runtime.CompilerServices.ConditionalWeakTable<Element, DocumentFragment>();

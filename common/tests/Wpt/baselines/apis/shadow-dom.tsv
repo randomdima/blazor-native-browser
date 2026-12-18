@@ -1,5 +1,5 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
-# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+# wpt unknown
 shadow-dom/Document-caretPositionFromPoint-input-type-change.tentative.html	(harness)	OK
 shadow-dom/Document-caretPositionFromPoint-input-type-change.tentative.html	offsetNode stays the input when the input type changes	FAIL
 shadow-dom/Document-caretPositionFromPoint.tentative.html	(harness)	OK
@@ -957,7 +957,7 @@ shadow-dom/leaktests/get-elements.html	getElementsByName() should not leak nodes
 shadow-dom/leaktests/get-elements.html	getElementsByTagName() should not leak nodes in shadow tree	PASS
 shadow-dom/leaktests/get-elements.html	getElementsByTagNameNS() should not leak nodes in shadow tree	PASS
 shadow-dom/leaktests/html-collection.html	(harness)	OK
-shadow-dom/leaktests/html-collection.html	document.scripts should not contain shadow nodes	FAIL
+shadow-dom/leaktests/html-collection.html	document.scripts should not contain shadow nodes	PASS
 shadow-dom/leaktests/html-collection.html	document.all should not contain shadow nodes	FAIL
 shadow-dom/leaktests/html-collection.html	document.forms should not contain shadow nodes	PASS
 shadow-dom/leaktests/html-collection.html	document.images should not contain shadow nodes	PASS
@@ -1306,7 +1306,7 @@ shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessor
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's "plugins" attribute.	FAIL
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's "links" attribute.	PASS
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's "forms" attribute.	PASS
-shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's "scripts" attribute.	FAIL
+shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's "scripts" attribute.	PASS
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's getElementsByName() method.	PASS
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's "anchors" attribute.	FAIL
 shadow-dom/untriaged/shadow-trees/upper-boundary-encapsulation/dom-tree-accessors-001.html	Elements in a shadow tree should not be accessible from owner document's "all" attribute.	FAIL

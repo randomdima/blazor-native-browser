@@ -38,6 +38,12 @@ public interface IDomHost
     /// <summary>Queues a task on the page's event loop (HTML §8.1.7.1, a global task).</summary>
     void QueueTask(Action task);
 
+    /// <summary>
+    /// Queues <paramref name="task"/> once the page's next frame was rendered, behind the tasks waiting then: where an idle
+    /// period may start (Cooperative Scheduling of Background Tasks §5.4). At once for a host with no frames.
+    /// </summary>
+    void QueueTaskAfterFrame(Action task) => QueueTask(task);
+
     /// <summary>The navigable the page is shown in; null for none.</summary>
     INavigable Navigable { get; }
 

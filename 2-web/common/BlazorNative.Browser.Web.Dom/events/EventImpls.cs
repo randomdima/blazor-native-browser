@@ -271,6 +271,36 @@ public static class FocusEventImpl
     public static JsObject get_relatedTarget(DomRealm dom, FocusEventNative self) => self.RelatedTarget;
 }
 
+/// <summary>CSS Animations' AnimationEvent: constructible only, as the engine runs no CSS animations that would fire one.</summary>
+public static class AnimationEventImpl
+{
+    public static AnimationEventNative Construct(DomRealm dom, string type, Dict_AnimationEventInit init)
+    {
+        AnimationEventNative e = EventImpl.Init(new AnimationEventNative(), type, init);
+        (e.Name, e.ElapsedTime, e.PseudoElement) = (init.AnimationName, init.ElapsedTime, init.PseudoElement);
+        return e;
+    }
+
+    public static string get_animationName(DomRealm dom, AnimationEventNative self) => self.Name;
+    public static double get_elapsedTime(DomRealm dom, AnimationEventNative self) => self.ElapsedTime;
+    public static string get_pseudoElement(DomRealm dom, AnimationEventNative self) => self.PseudoElement;
+}
+
+/// <summary>CSS Transitions' TransitionEvent: constructible only, as the engine fires no transition events.</summary>
+public static class TransitionEventImpl
+{
+    public static TransitionEventNative Construct(DomRealm dom, string type, Dict_TransitionEventInit init)
+    {
+        TransitionEventNative e = EventImpl.Init(new TransitionEventNative(), type, init);
+        (e.Name, e.ElapsedTime, e.PseudoElement) = (init.PropertyName, init.ElapsedTime, init.PseudoElement);
+        return e;
+    }
+
+    public static string get_propertyName(DomRealm dom, TransitionEventNative self) => self.Name;
+    public static double get_elapsedTime(DomRealm dom, TransitionEventNative self) => self.ElapsedTime;
+    public static string get_pseudoElement(DomRealm dom, TransitionEventNative self) => self.PseudoElement;
+}
+
 public static class InputEventImpl
 {
     public static InputEventNative Construct(DomRealm dom, string type, Dict_InputEventInit init)

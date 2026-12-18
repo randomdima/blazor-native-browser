@@ -1,5 +1,5 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
-# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+# wpt unknown
 xhr/XMLHttpRequest-withCredentials.any.js	(harness)	OK
 xhr/XMLHttpRequest-withCredentials.any.js	default value is false, set value is true	PASS
 xhr/abort-after-receive.any.js	(harness)	OK
@@ -566,6 +566,7 @@ xhr/overridemimetype-loading-state.htm	(harness)	OK
 xhr/overridemimetype-loading-state.htm	XMLHttpRequest: overrideMimeType() in LOADING state	PASS
 xhr/overridemimetype-open-state-force-utf-8.htm	(harness)	ERROR
 xhr/overridemimetype-open-state-force-xml.htm	(harness)	ERROR
+xhr/overridemimetype-open-state-force-xml.htm	XMLHttpRequest: overrideMimeType() in open state, XML MIME type with UTF-8 charset	TIMEOUT
 xhr/overridemimetype-unsent-state-force-shiftjis.any.js	(harness)	OK
 xhr/overridemimetype-unsent-state-force-shiftjis.any.js	XMLHttpRequest: overrideMimeType() in unsent state, enforcing Shift-JIS encoding	FAIL
 xhr/preserve-ua-header-on-redirect.htm	(harness)	OK
@@ -1011,8 +1012,8 @@ xhr/send-sync-response-event-order.htm	(harness)	OK
 xhr/send-sync-response-event-order.htm	XMLHttpRequest: The send() method: event order when synchronous flag is set	FAIL
 xhr/send-sync-timeout.htm	(harness)	OK
 xhr/send-sync-timeout.htm	XMLHttpRequest: timeout during sync send() should not run	PASS
-xhr/send-timeout-events.htm	(harness)	OK
-xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	FAIL
+xhr/send-timeout-events.htm	(harness)	TIMEOUT
+xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	TIMEOUT
 xhr/send-usp.any.js	(harness)	OK
 xhr/send-usp.any.js	Overall fetch with URLSearchParams	PASS
 xhr/send-usp.any.js	XMLHttpRequest.send(URLSearchParams) (0)	FAIL

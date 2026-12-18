@@ -1,5 +1,5 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
-# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+# wpt unknown
 custom-elements/CustomElementRegistry-constructor-and-callbacks-are-held-strongly.html	(harness)	OK
 custom-elements/CustomElementRegistry-constructor-and-callbacks-are-held-strongly.html	constructor	PASS
 custom-elements/CustomElementRegistry-constructor-and-callbacks-are-held-strongly.html	connectedCallback	FAIL
@@ -536,7 +536,10 @@ custom-elements/builtin-coverage.html	var: Define a customized built-in element	
 custom-elements/builtin-coverage.html	var: Operator 'new' should instantiate a customized built-in element	PASS
 custom-elements/builtin-coverage.html	var: document.createElement() should instantiate a customized built-in element	PASS
 custom-elements/builtin-coverage.html	var: innerHTML should instantiate a customized built-in element	PASS
-custom-elements/builtin-coverage.html	video: Define a customized built-in element	FAIL
+custom-elements/builtin-coverage.html	video: Define a customized built-in element	PASS
+custom-elements/builtin-coverage.html	video: Operator 'new' should instantiate a customized built-in element	PASS
+custom-elements/builtin-coverage.html	video: document.createElement() should instantiate a customized built-in element	PASS
+custom-elements/builtin-coverage.html	video: innerHTML should instantiate a customized built-in element	PASS
 custom-elements/builtin-coverage.html	wbr: Define a customized built-in element	PASS
 custom-elements/builtin-coverage.html	wbr: Operator 'new' should instantiate a customized built-in element	PASS
 custom-elements/builtin-coverage.html	wbr: document.createElement() should instantiate a customized built-in element	PASS
@@ -613,7 +616,7 @@ custom-elements/custom-element-reaction-queue.html	Mutating a undefined custom e
 custom-elements/custom-element-reaction-queue.html	Mutating another custom element inside adopted callback must invoke all pending callbacks on the mutated element	FAIL
 custom-elements/customized-built-in-constructor-exceptions.html	(harness)	OK
 custom-elements/customized-built-in-constructor-exceptions.html	Appending children in customized built-in constructor should work	PASS
-custom-elements/customized-built-in-constructor-exceptions.html	Throwing exception in customized built-in constructor should not crash and should return correct element type (video)	FAIL
+custom-elements/customized-built-in-constructor-exceptions.html	Throwing exception in customized built-in constructor should not crash and should return correct element type (video)	PASS
 custom-elements/customized-built-in-constructor-exceptions.html	Throwing exception in customized built-in constructor should not crash and should return correct element type (form)	PASS
 custom-elements/customized-built-in-constructor-exceptions.html	Make sure customized <input> element doesnt crash	PASS
 custom-elements/customized-built-in-constructor-exceptions.html	Make sure customized <input> element that sets attributes doesnt crash	PASS
@@ -1351,7 +1354,35 @@ custom-elements/reactions/customized-builtins/HTMLLabelElement.html	(harness)	OK
 custom-elements/reactions/customized-builtins/HTMLLabelElement.html	htmlFor on HTMLLabelElement must enqueue an attributeChanged reaction when adding a new attribute	PASS
 custom-elements/reactions/customized-builtins/HTMLLabelElement.html	htmlFor on HTMLLabelElement must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
 custom-elements/reactions/customized-builtins/HTMLMapElement.html	(harness)	ERROR
-custom-elements/reactions/customized-builtins/HTMLMediaElement.html	(harness)	ERROR
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	(harness)	OK
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	src on HTMLMediaElement in audio must enqueue an attributeChanged reaction when adding src content attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	src on HTMLMediaElement in audio must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	crossOrigin on HTMLMediaElement in audio must enqueue an attributeChanged reaction when adding a new attribute	FAIL
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	crossOrigin on HTMLMediaElement in audio must enqueue an attributeChanged reaction when replacing an existing attribute	FAIL
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	preload on HTMLMediaElement in audio must enqueue an attributeChanged reaction when adding a new attribute	FAIL
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	preload on HTMLMediaElement in audio must enqueue an attributeChanged reaction when replacing an existing attribute	FAIL
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	autoplay on HTMLMediaElement in audio must enqueue an attributeChanged reaction when adding a new attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	autoplay on HTMLMediaElement in audio must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	loop on HTMLMediaElement in audio must enqueue an attributeChanged reaction when adding a new attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	loop on HTMLMediaElement in audio must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	controls on HTMLMediaElement in audio must enqueue an attributeChanged reaction when adding a new attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	controls on HTMLMediaElement in audio must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	defaultMuted on HTMLMediaElement in audio must enqueue an attributeChanged reaction when adding a new attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	defaultMuted on HTMLMediaElement in audio must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	src on HTMLMediaElement in video must enqueue an attributeChanged reaction when adding src content attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	src on HTMLMediaElement in video must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	crossOrigin on HTMLMediaElement in video must enqueue an attributeChanged reaction when adding a new attribute	FAIL
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	crossOrigin on HTMLMediaElement in video must enqueue an attributeChanged reaction when replacing an existing attribute	FAIL
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	preload on HTMLMediaElement in video must enqueue an attributeChanged reaction when adding a new attribute	FAIL
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	preload on HTMLMediaElement in video must enqueue an attributeChanged reaction when replacing an existing attribute	FAIL
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	autoplay on HTMLMediaElement in video must enqueue an attributeChanged reaction when adding a new attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	autoplay on HTMLMediaElement in video must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	loop on HTMLMediaElement in video must enqueue an attributeChanged reaction when adding a new attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	loop on HTMLMediaElement in video must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	controls on HTMLMediaElement in video must enqueue an attributeChanged reaction when adding a new attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	controls on HTMLMediaElement in video must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	defaultMuted on HTMLMediaElement in video must enqueue an attributeChanged reaction when adding a new attribute	PASS
+custom-elements/reactions/customized-builtins/HTMLMediaElement.html	defaultMuted on HTMLMediaElement in video must enqueue an attributeChanged reaction when replacing an existing attribute	PASS
 custom-elements/reactions/customized-builtins/HTMLMetaElement.html	(harness)	OK
 custom-elements/reactions/customized-builtins/HTMLMetaElement.html	name on HTMLMetaElement must enqueue an attributeChanged reaction when adding a new attribute	PASS
 custom-elements/reactions/customized-builtins/HTMLMetaElement.html	name on HTMLMetaElement must enqueue an attributeChanged reaction when replacing an existing attribute	PASS

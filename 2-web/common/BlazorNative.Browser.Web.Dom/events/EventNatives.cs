@@ -94,6 +94,22 @@ public sealed class CompositionEventNative : UIEventNative
     public string Data = "";
 }
 
+/// <summary>An AnimationEvent or TransitionEvent: the name is the animation's or the transitioned property's.</summary>
+public abstract class CssTimedEventNative : EventNative
+{
+    public string Name = "";
+    public double ElapsedTime;
+    public string PseudoElement = "";
+}
+
+public sealed class AnimationEventNative : CssTimedEventNative
+{
+}
+
+public sealed class TransitionEventNative : CssTimedEventNative
+{
+}
+
 public sealed class ClipboardEventNative : EventNative
 {
     public DataTransferNative ClipboardData;

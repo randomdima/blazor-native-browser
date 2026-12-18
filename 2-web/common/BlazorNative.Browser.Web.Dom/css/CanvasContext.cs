@@ -134,7 +134,7 @@ public static class CanvasFillStrokeStylesImpl
     /// <c>createPattern()</c>: SyntaxError for a repetition not of the four (null and "" are "repeat"); null for an image
     /// with nothing to draw yet.
     /// </summary>
-    public static CanvasPatternNative createPattern(DomRealm dom, Context2DNative self, Union_HTMLImageElement_or_HTMLCanvasElement image, string repetition)
+    public static CanvasPatternNative createPattern(DomRealm dom, Context2DNative self, Union_HTMLImageElement_or_HTMLVideoElement_or_HTMLCanvasElement image, string repetition)
     {
         CanvasRepetition repeat = repetition switch
         {
@@ -224,13 +224,16 @@ public static class CanvasDrawImageImpl
     /// <summary>
     /// What a canvas draws from an image argument: an img's decoded pixels (null while it is not available, or in a format
     /// the engine does not decode), or a canvas's bitmap as it is now; InvalidStateError for a broken image or a canvas
-    /// with no pixels (§4.12.5.1.14's "check the usability of the image argument").
+    /// with no pixels (§4.12.5.1.14's "check the usability of the image argument"). A video never has a frame (Tech-Debt
+    /// W28), so it is always "bad" and draws nothing.
     /// </summary>
-    internal static CanvasImageSource Source(DomRealm dom, in Union_HTMLImageElement_or_HTMLCanvasElement image)
+    internal static CanvasImageSource Source(DomRealm dom, in Union_HTMLImageElement_or_HTMLVideoElement_or_HTMLCanvasElement image)
     {
         if (image.Which == 1)
+            return null;
+        if (image.Which == 2)
         {
-            CanvasBitmap bitmap = HTMLCanvasElementImpl.SurfaceOf(image.V1).Bitmap;
+            CanvasBitmap bitmap = HTMLCanvasElementImpl.SurfaceOf(image.V2).Bitmap;
             if (bitmap.Width == 0 || bitmap.Height == 0)
                 throw DomError.InvalidState(dom, "The image argument is a canvas element with a width or height of 0.");
             return CanvasImageSource.From(bitmap);
@@ -240,19 +243,19 @@ public static class CanvasDrawImageImpl
         return HTMLImageElementImpl.Decoded(image.V0) is { } decoded ? CanvasImageSource.From(decoded) : null;
     }
 
-    public static void drawImage(DomRealm dom, Context2DNative self, Union_HTMLImageElement_or_HTMLCanvasElement image, double dx, double dy)
+    public static void drawImage(DomRealm dom, Context2DNative self, Union_HTMLImageElement_or_HTMLVideoElement_or_HTMLCanvasElement image, double dx, double dy)
     {
         if (Source(dom, image) is { } source)
             self.Context.DrawImage(source, 0, 0, source.Width, source.Height, (float)dx, (float)dy, source.Width, source.Height);
     }
 
-    public static void drawImage(DomRealm dom, Context2DNative self, Union_HTMLImageElement_or_HTMLCanvasElement image, double dx, double dy, double dw, double dh)
+    public static void drawImage(DomRealm dom, Context2DNative self, Union_HTMLImageElement_or_HTMLVideoElement_or_HTMLCanvasElement image, double dx, double dy, double dw, double dh)
     {
         if (Source(dom, image) is { } source)
             self.Context.DrawImage(source, 0, 0, source.Width, source.Height, (float)dx, (float)dy, (float)dw, (float)dh);
     }
 
-    public static void drawImage(DomRealm dom, Context2DNative self, Union_HTMLImageElement_or_HTMLCanvasElement image, double sx, double sy, double sw, double sh, double dx, double dy, double dw, double dh)
+    public static void drawImage(DomRealm dom, Context2DNative self, Union_HTMLImageElement_or_HTMLVideoElement_or_HTMLCanvasElement image, double sx, double sy, double sw, double sh, double dx, double dy, double dw, double dh)
     {
         if (Source(dom, image) is { } source)
             self.Context.DrawImage(source, (float)sx, (float)sy, (float)sw, (float)sh, (float)dx, (float)dy, (float)dw, (float)dh);

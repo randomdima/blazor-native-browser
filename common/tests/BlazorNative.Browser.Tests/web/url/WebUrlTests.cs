@@ -24,6 +24,28 @@ public sealed class WebUrlTests
         => Assert.Equal(expected, (baseUrl == null ? WebUrl.Parse(input) : WebUrl.Parse(input, baseUrl))?.Href);
 
     [Theory]
+    [InlineData("data:a b ?q#f", "data:a b%20?q#f")]
+    [InlineData("data:a\u0001b#x y\u0001z", "data:a%01b#x%20y%01z")]
+    [InlineData("data:a#", "data:a#")]
+    public void AnOpaquePathAndAFragmentAreEncodedAsTheyWere(string input, string expected) => Assert.Equal(expected, WebUrl.Parse(input).Href);
+
+    /// <summary>
+    /// A megabyte <c>data:</c> URL and fragment parse in linear time: appended a code point at a time to the URL's strings,
+    /// a 270 K one took 4.2 s.
+    /// </summary>
+    [Fact]
+    public void LongOpaquePathsAndFragmentsParseInLinearTime()
+    {
+        string payload = new('A', 1 << 20);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        WebUrl url = WebUrl.Parse("data:application/json;base64," + payload + "#" + payload);
+        clock.Stop();
+        Assert.Equal("application/json;base64," + payload, url.Pathname);
+        Assert.Equal("#" + payload, url.Hash);
+        Assert.True(clock.ElapsedMilliseconds < 2000, $"{clock.ElapsedMilliseconds} ms");
+    }
+
+    [Theory]
     [InlineData("http://a b/")]
     [InlineData("http://[::1/")]
     [InlineData("http://1.2.3.256/")]

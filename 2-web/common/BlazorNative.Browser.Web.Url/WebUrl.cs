@@ -144,6 +144,9 @@ public sealed class WebUrl
         bool overridden = stateOverride != UrlState.None;
         UrlState state = overridden ? stateOverride : UrlState.SchemeStart;
         var buffer = new StringBuilder();
+        // The opaque path and the fragment are built here and stored when their state ends: appending to the
+        // URL's strings a code point at a time is quadratic, and data: URLs run to megabytes.
+        StringBuilder opaquePath = null, fragment = null;
         bool atSignSeen = false, insideBrackets = false, passwordTokenSeen = false;
         int At(int i) => i >= 0 && i < codePoints.Length ? codePoints[i] : -1;
 
@@ -571,6 +574,12 @@ public sealed class WebUrl
                     break;
 
                 case UrlState.OpaquePath:
+                    opaquePath ??= new StringBuilder(url.OpaquePath);
+                    if (c is '?' or '#' or -1)
+                    {
+                        url.OpaquePath = opaquePath.ToString();
+                        opaquePath = null;
+                    }
                     if (c == '?')
                     {
                         url.Query = "";
@@ -582,13 +591,9 @@ public sealed class WebUrl
                         state = UrlState.Fragment;
                     }
                     else if (c == ' ')
-                        url.OpaquePath += At(pointer + 1) is '?' or '#' ? "%20" : " ";
+                        opaquePath.Append(At(pointer + 1) is '?' or '#' ? "%20" : " ");
                     else if (c != -1)
-                    {
-                        var piece = new StringBuilder();
-                        PercentEncoding.Append(piece, c, PercentEncodeSet.C0Control);
-                        url.OpaquePath += piece.ToString();
-                    }
+                        PercentEncoding.Append(opaquePath, c, PercentEncodeSet.C0Control);
                     break;
 
                 case UrlState.Query:
@@ -608,12 +613,11 @@ public sealed class WebUrl
                     break;
 
                 case UrlState.Fragment:
+                    fragment ??= new StringBuilder(url.Fragment);
                     if (c != -1)
-                    {
-                        var piece = new StringBuilder();
-                        PercentEncoding.Append(piece, c, PercentEncodeSet.Fragment);
-                        url.Fragment += piece.ToString();
-                    }
+                        PercentEncoding.Append(fragment, c, PercentEncodeSet.Fragment);
+                    else
+                        url.Fragment = fragment.ToString();
                     break;
             }
         }

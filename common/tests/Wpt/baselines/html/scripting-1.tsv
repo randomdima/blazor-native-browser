@@ -1,5 +1,5 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
-# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+# wpt unknown
 html/semantics/scripting-1/the-noscript-element/non-html-noscript.html	(harness)	OK
 html/semantics/scripting-1/the-noscript-element/non-html-noscript.html	Non-HTML <noscript> element shouldn't be undisplayed by a UA rule	PASS
 html/semantics/scripting-1/the-script-element/async_001.htm	(harness)	OK
@@ -221,8 +221,10 @@ html/semantics/scripting-1/the-script-element/execution-timing/099.html	 schedul
 html/semantics/scripting-1/the-script-element/execution-timing/101.html	(harness)	OK
 html/semantics/scripting-1/the-script-element/execution-timing/101.html	 scheduler: defer script after initial onload event	FAIL
 html/semantics/scripting-1/the-script-element/execution-timing/102.html	(harness)	ERROR
-html/semantics/scripting-1/the-script-element/execution-timing/103.html	(harness)	ERROR
-html/semantics/scripting-1/the-script-element/execution-timing/104.html	(harness)	ERROR
+html/semantics/scripting-1/the-script-element/execution-timing/103.html	(harness)	OK
+html/semantics/scripting-1/the-script-element/execution-timing/103.html	 scheduler: removing defer attribute at runtime	PASS
+html/semantics/scripting-1/the-script-element/execution-timing/104.html	(harness)	OK
+html/semantics/scripting-1/the-script-element/execution-timing/104.html	 scheduler: adding defer attribute at runtime	PASS
 html/semantics/scripting-1/the-script-element/execution-timing/105.html	(harness)	OK
 html/semantics/scripting-1/the-script-element/execution-timing/105.html	 scheduler: adding async attribute at runtime	PASS
 html/semantics/scripting-1/the-script-element/execution-timing/106-defer-import.html	(harness)	OK

@@ -1,5 +1,6 @@
 using BlazorNative.Browser.JavaScript;
 using BlazorNative.Browser.Tests.Web.Scripting;
+using BlazorNative.Browser.Web.Dom;
 
 namespace BlazorNative.Browser.Tests.Web.Dom;
 
@@ -216,5 +217,85 @@ public sealed class DomBindingTests
         await page.WaitForAsync("window.done === true");
         Assert.Contains(page.Console, line => line.Contains("Uncaught ParseFailure: bad input (not an Error:", StringComparison.Ordinal));
         Assert.Contains(page.Console, line => line.Contains("Uncaught SyntaxError: '::nonsense' is not a valid selector.", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Interfaces scripts patch or test before they run (polyfills, decorators, feature checks): those of nodes the engine
+    /// cannot make, the video element with no playback, the CSS event interfaces, and <c>document.scripts</c>.
+    /// </summary>
+    [Fact]
+    public async Task InterfacesPolyfillsPatchExistWithTheirPrototypes()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><head><script>window.n = document.scripts.length;</script></head><body><video id=v width=320 poster=p.png></video><script></script></body>");
+        Assert.Equal("true|true|function|1|2|true|true|320|http://test.invalid/p.png|0|true", Text(page.Evaluate("""
+            var v = document.getElementById('v');
+            [Object.getPrototypeOf(CDATASection.prototype) === Text.prototype,
+             Object.getPrototypeOf(ProcessingInstruction.prototype) === CharacterData.prototype,
+             typeof Object.getOwnPropertyDescriptor(ProcessingInstruction.prototype, 'target').get,
+             n, document.scripts.length, document.scripts[0] instanceof HTMLScriptElement,
+             v instanceof HTMLVideoElement && v instanceof HTMLMediaElement && document.createElement('video') instanceof HTMLVideoElement,
+             v.width, v.poster, v.videoWidth, Array.from(document.scripts).length === 2].join('|')
+            """)));
+        Assert.Equal("a|1.5|::before|AnimationEvent|width|0|TransitionEvent|true", Text(page.Evaluate("""
+            var a = new AnimationEvent('animationend', { animationName: 'a', elapsedTime: 1.5, pseudoElement: '::before' });
+            var t = new TransitionEvent('transitionend', { propertyName: 'width', bubbles: true });
+            [a.animationName, a.elapsedTime, a.pseudoElement, a.constructor.name, t.propertyName, t.elapsedTime, t.constructor.name, t.bubbles].join('|')
+            """)));
+    }
+
+    /// <summary>A listener called by host code that entered no realm (a fetch's completion, the engine's notifications) runs in its own.</summary>
+    [Fact]
+    public async Task AListenerDispatchedFromHostCodeRunsInItsRealm()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body></body>");
+        page.Evaluate("document.addEventListener('ping', () => window.r = (5).toFixed(1) + 'abc'.length)");
+        var document = (JsObject)page.Evaluate("document").O;
+        DomRealm dom = DomRealm.Of(page.Scripting.Realm);
+        page.Thread.Invoke(() =>
+        {
+            Realm previous = Realm.CurrentOrNull;
+            Realm.Current = null;
+            try
+            {
+                return EventTargetImpl.Dispatch(dom, document, EventImpl.Make(dom, new EventNative(), InterfaceIds.Event, "ping"));
+            }
+            finally
+            {
+                Realm.Current = previous;
+            }
+        });
+        Assert.Equal("5.03", page.Text("window.r"));
+        Assert.DoesNotContain(page.Console, line => line.Contains("Uncaught", StringComparison.Ordinal));
+    }
+
+    /// <summary>An idle callback that asks again runs in the next idle period, after a frame: not once a task, which spun 865,191 times in 2 s.</summary>
+    [Fact]
+    public async Task AnIdleCallbackThatAsksAgainRunsOncePerFrame()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body></body>");
+        page.Evaluate("""
+            window.idle = 0; window.drawn = 0;
+            (function again(d) { idle++; if (d.timeRemaining() > 50) idle = -1e9; requestIdleCallback(again); })({ timeRemaining: () => 0 });
+            (function frame() { drawn++; requestAnimationFrame(frame); })();
+            """);
+        await Task.Delay(300);
+        string[] counts = page.Text("[idle, drawn].join()").Split(',');
+        (int idle, int frames) = (int.Parse(counts[0]), int.Parse(counts[1]));
+        Assert.InRange(idle, 2, frames + 2);
+    }
+
+    [Fact]
+    public async Task ComputedStyleGivesCustomProperties()
+    {
+        using TestPage page = await TestPage.LoadAsync("""
+            <!DOCTYPE html><html><head><style>:root { --ratio:  16 ; } #a { --w: 9px; } #a.x { --ratio: 4; }</style></head>
+            <body><div id=a class=x><p id=p style="--inline: calc(1px + 2px)">t</p></div></body></html>
+            """, viewport: (800, 600));
+        Assert.Equal("16|4|9px|4|calc(1px + 2px)||", Text(page.Evaluate("""
+            var g = id => getComputedStyle(document.getElementById(id));
+            [getComputedStyle(document.documentElement).getPropertyValue('--ratio'), g('a').getPropertyValue('--ratio'),
+             g('p').getPropertyValue('--w'), g('p').getPropertyValue('--ratio'), g('p').getPropertyValue('--inline'),
+             g('p').getPropertyValue('--none'), g('p').getPropertyValue('--W')].join('|')
+            """)));
     }
 }

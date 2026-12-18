@@ -271,8 +271,9 @@ public static partial class WindowImpl
     private const double IdlePeriodMs = 50;
 
     /// <summary>
-    /// requestIdleCallback (§5.1): the callback runs in the next idle period, a task queued behind the tasks waiting now;
-    /// the callbacks asked for during a period wait for the next.
+    /// requestIdleCallback (§5.1): the callback runs in the next idle period, a task queued behind the tasks waiting
+    /// after the page's next frame; the callbacks asked for during a period wait for the next, so a callback that asks
+    /// again runs once a frame, not once a task.
     /// </summary>
     public static uint requestIdleCallback(DomRealm dom, JsObject self, JsFunction callback, Dict_IdleRequestOptions options)
     {
@@ -282,7 +283,7 @@ public static partial class WindowImpl
         if (!idle.PeriodQueued)
         {
             idle.PeriodQueued = true;
-            dom.Host?.QueueTask(() => RunIdlePeriod(dom, idle));
+            dom.Host?.QueueTaskAfterFrame(() => RunIdlePeriod(dom, idle));
         }
         return id;
     }
@@ -320,7 +321,7 @@ public static partial class WindowImpl
         if (idle.Pending.Count > 0 && !idle.PeriodQueued)
         {
             idle.PeriodQueued = true;
-            dom.Host?.QueueTask(() => RunIdlePeriod(dom, idle));
+            dom.Host?.QueueTaskAfterFrame(() => RunIdlePeriod(dom, idle));
         }
     }
 }

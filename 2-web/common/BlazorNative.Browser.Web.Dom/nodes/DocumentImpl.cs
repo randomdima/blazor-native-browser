@@ -66,6 +66,7 @@ public static partial class DocumentImpl
 
     public static HtmlCollectionNative get_forms(DomRealm dom, Document self) => HtmlCollectionNative.Filtered(dom, self, static e => e.Tag == KnownAtoms.Form && e.Namespace == ElementNamespace.Html);
     public static HtmlCollectionNative get_images(DomRealm dom, Document self) => HtmlCollectionNative.Filtered(dom, self, static e => e.Tag == KnownAtoms.Img && e.Namespace == ElementNamespace.Html);
+    public static HtmlCollectionNative get_scripts(DomRealm dom, Document self) => HtmlCollectionNative.Filtered(dom, self, static e => e.Tag == KnownAtoms.Script && e.Namespace == ElementNamespace.Html);
     public static HtmlCollectionNative get_links(DomRealm dom, Document self) => HtmlCollectionNative.Filtered(dom, self, static e => e.Tag is KnownAtoms.A or KnownAtoms.Area && e.Namespace == ElementNamespace.Html && e.GetAttribute(KnownAtoms.Href) != null);
 
     public static DomImplementationNative get_implementation(DomRealm dom, Document self) => Host.Make(dom, new DomImplementationNative { Document = self }, InterfaceIds.DOMImplementation);

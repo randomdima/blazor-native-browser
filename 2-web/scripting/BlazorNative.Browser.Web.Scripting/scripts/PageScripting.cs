@@ -576,6 +576,12 @@ public sealed class PageScripting : IDomHost, IDisposable
             Loop.Queue(task);
     }
 
+    void IDomHost.QueueTaskAfterFrame(Action task)
+    {
+        if (!Loop.IsDisposed)
+            Loop.RequestAnimationFrame(_ => Loop.Queue(task));
+    }
+
     INavigable IDomHost.Navigable => _unloaded ? null : _navigable;
 
     Uri IDomHost.Referrer => _environment.Referrer;
