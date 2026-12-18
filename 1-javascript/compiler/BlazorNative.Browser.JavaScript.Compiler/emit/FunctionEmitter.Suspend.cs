@@ -182,7 +182,7 @@ sealed partial class FunctionEmitter
         var returnCase = il.DefineLabel();
         var awaitCase = il.DefineLabel();
         il.MarkLabel(loop);
-        InterruptCheck();
+        InterruptCheck(null);
         il.Emit(OpCodes.Ldloc, state);
         il.Emit(OpCodes.Ldarg_3);
         Call(nameof(Op.YieldStarStep));

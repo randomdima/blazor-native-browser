@@ -115,6 +115,99 @@ public class CompilerTests
         Assert.Equal("328350", Conversions.ToDisplayString(sum.Run()));
     }
 
+    /// <summary>
+    /// A tier-0 function's loop that keeps running at its first call leaves for an entry method of the optimised function
+    /// at the loop's head (J23's on-stack replacement, Jsfiddle-Plan JF7), its storage handed over: number and value
+    /// locals, a parameter written to, an environment captured per iteration, <c>this</c> and <c>arguments</c>; from an
+    /// inner loop, with the outer one going on in the entry. A loop inside <c>try</c> or <c>for-in</c> stays at tier 0.
+    /// A tier-0 caller reaches a function with loops through its delegate, so the promoted callee is what it calls next.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HotLoopsLeaveTier0ForOptimisedCode(bool background)
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        var options = new CompileOptions { Lazy = true, Tier0 = true, Tier0Loops = true, Osr = true, BackgroundPromotion = background };
+        var script = ScriptCompiler.Compile(realm, """
+            var o = { name: 'o' };
+            function f(n, step) {
+              var sum = 0, s = '', fs = [];
+              let k = 3;
+              for (let i = 0; i < n; i++) {
+                sum += i * k;
+                if (i % 1000 === 0) { s += i + ';'; fs.push(() => i + k); }
+                step = step + 1;
+              }
+              var j = 0, inner = 0;
+              while (j < 30) { j++; do { inner += j; } while (inner % 7 !== 0); }
+              var t = 0;
+              try { for (var q = 0; q < 3000; q++) t += q; } catch (e) {}
+              for (var key in { a: 1, b: 2 }) for (var r = 0; r < 2000; r++) t += r;
+              return [sum, s, fs.map(g => g()).join(':'), step, inner, t, this.name, arguments.length].join();
+            }
+            function h(m) { var acc = 0; for (var a = 0; a < 3; a++) { var b = 0; while (b < m) { acc += b * a; b++; } } return acc; }
+            function d(m) { var x = 0, y = 0; do { x += y; y++; } while (y < m); return x; }
+            function runIteration() { return f.call(o, 5000, 10, 'extra') + '|' + h(2000) + '|' + d(3000); }
+            runIteration();
+            """, options);
+        const string expected = "37492500,0;1000;2000;3000;4000;,3:1003:2003:3003:4003,5010,2835,8496500,o,3|5997000|4498500";
+        Assert.Equal(expected, Conversions.ToDisplayString(script.Run()));
+        if (!background)
+            Assert.Equal(3, script.Statistics.OsrEntries);
+        // The tier-0 runIteration calls f through its delegate: the optimised method once promoted (in the background,
+        // installed by a compiling thread at its own pace).
+        var f = (ScriptFunction)realm.GlobalObject.Get("f").O;
+        static bool Optimised(ScriptFunction f) => f.Code.Delegate.Method.DeclaringType is null;
+        var again = ScriptCompiler.Compile(realm, "runIteration()", options);
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        do
+            Assert.Equal(expected, Conversions.ToDisplayString(again.Run()));
+        while ((script.Statistics.OsrEntries == 0 || !Optimised(f)) && stopwatch.ElapsedMilliseconds < 10_000);
+        Assert.True(script.Statistics.OsrEntries >= 1);
+        Assert.True(Optimised(f));
+    }
+
+    /// <summary>A generator starts at tier 0 and is promoted with its body (J35); one suspended in the tier-0 body resumes
+    /// there after the promotion, and those started later run the optimised body.</summary>
+    [Fact]
+    public void GeneratorsSuspendedAtTier0ResumeInTheirOwnBody()
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        var options = new CompileOptions { Lazy = true, Tier0 = true, Tier0Suspending = true, BackgroundPromotion = false };
+        var script = ScriptCompiler.Compile(realm, """
+            function* g(n) { let a = n; for (let i = 0; i < 3; i++) { const x = yield a + i; a += x; } return a; }
+            var first = g(1);
+            var log = [first.next().value, first.next(10).value];
+            for (var c = 0; c < 40; c++) [...g(c)];
+            log.push(first.next(20).value, first.next(30).value);
+            var late = g(2);
+            log.push(late.next().value, late.next(1).value, late.next(1).value, late.next(1).value);
+            log.join();
+            """, options);
+        Assert.Equal("1,12,33,61,2,4,6,5", Conversions.ToDisplayString(script.Run()));
+        Assert.Equal(1, script.Statistics.Promotions);
+        var g = (ScriptFunction)realm.GlobalObject.Get("g").O;
+        Assert.Null(g.Code.Body.Method.DeclaringType);
+    }
+
+    /// <summary>A realm's tier-0 batches go into a new collectible assembly every 512 types: a type load's cost grows with
+    /// the types its module holds (J37, 0.25 ms a batch in jsfiddle's 10,000).</summary>
+    [Fact]
+    public void BatchesMoveToANewAssemblyEvery512Types()
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        var options = new CompileOptions { Lazy = true, Tier0 = true };
+        ScriptCompiler.Evaluate(realm, "var fs = []; for (var i = 0; i < 600; i++) fs.push(new Function('return ' + i)); fs.forEach(f => f());", options);
+        var assemblies = Enumerable.Range(0, 600)
+            .Select(i => ((ScriptFunction)ScriptCompiler.Evaluate(realm, $"fs[{i}]").O).Code.Delegate.Method.DeclaringType!.Assembly)
+            .Distinct().Count();
+        Assert.InRange(assemblies, 2, 3);
+    }
+
     /// <summary>The batch around a failed promotion stays usable: GitHub's four InvalidProgramExceptions were tier-0
     /// methods of a batch emitted while a callee in it had been half promoted (the case above, then the caller called
     /// again by the next event).</summary>

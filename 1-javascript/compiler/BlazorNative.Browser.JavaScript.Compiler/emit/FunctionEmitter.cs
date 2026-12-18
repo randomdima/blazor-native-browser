@@ -26,8 +26,10 @@ sealed partial class FunctionEmitter
     /// <param name="bodyMode">Emit a suspending function's body method instead of the method its calls reach.</param>
     /// <param name="constants">The constants to start from: a promoted method keeps its tier-0 method's (J22), so a call
     /// still in the tier-0 method finds its own at the same indexes.</param>
-    public FunctionEmitter(CompilationUnit unit, FunctionInfo info, bool bodyMode = false, List<object> constants = null)
+    /// <param name="osrLoop">Emit the entry method that starts at this loop's head (J23).</param>
+    public FunctionEmitter(CompilationUnit unit, FunctionInfo info, bool bodyMode = false, List<object> constants = null, Node osrLoop = null)
     {
+        this.osrLoop = osrLoop;
         this.constants = constants ?? [];
         inherited = this.constants.Count;
         this.unit = unit;
@@ -35,7 +37,8 @@ sealed partial class FunctionEmitter
         this.bodyMode = bodyMode;
         runtimeAsync = bodyMode && info.UsesRuntimeAsync(unit.Options);
         var live = bodyMode ? CompilationUnit.BodyIl(info) : CompilationUnit.MainIl(info);
-        il = unit.Recorder?.Tee(info, bodyMode ? info.BodyMethod : info.Method, live) ?? live;
+        // An entry method is never cached: a cached function's tier-0 method has no entries.
+        il = osrLoop is null ? unit.Recorder?.Tee(info, bodyMode ? info.BodyMethod : info.Method, live) ?? live : live;
         strict = info.Strict;
     }
 
@@ -151,9 +154,13 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Ldfld, bodyMode ? R.BodyConstants : R.Constants);
         il.Emit(OpCodes.Stloc, constantsLocal);
         if (info.Tier0)
-            EmitHeat(nameof(Op.Tier0Call));
+            EmitHeat(!bodyMode && CompilationUnit.HasLoops(info) ? nameof(Op.Tier0LoopCall) : nameof(Op.Tier0Call));
         Undefined();
         il.Emit(OpCodes.Stloc, returnLocal);
+        if (info.Tier0 && !bodyMode)
+            info.OsrLoops = OsrFunction && unit.Options.Osr ? [] : null;
+        if (osrLoop is not null)
+            BeginOsrEntry();
         if (bodyMode)
         {
             EmitBody();
@@ -212,6 +219,8 @@ sealed partial class FunctionEmitter
             EmitDerivedReturn();
         il.Emit(OpCodes.Ldloc, returnLocal);
         il.Emit(OpCodes.Ret);
+        if (osrLoop is not null)
+            EndOsrEntry();
         info.Code.Constants = constants.ToArray();
     }
 
@@ -793,13 +802,13 @@ sealed partial class FunctionEmitter
         throw new InvalidOperationException("continue target not found");
     }
 
-    void InterruptCheck()
+    /// <summary>A loop's head, reached at its start and at each back edge.</summary>
+    void InterruptCheck(Statement loop)
     {
         if (unit.Options.InterruptChecks)
             il.Emit(OpCodes.Call, R.Interrupted);
         EmitRealmInterruptCheck();
-        if (info.Tier0 && !bodyMode)
-            EmitHeat(nameof(Op.Tier0BackEdge));
+        LoopHead(loop);
     }
 
     /// <summary>A tier-0 method's heat count (a call or a loop back edge): the function is compiled optimised once hot.</summary>
@@ -955,7 +964,7 @@ sealed partial class FunctionEmitter
             {
                 var set = PushLabels(true);
                 il.MarkLabel(set.Continue.Label);
-                InterruptCheck();
+                InterruptCheck(ws);
                 EmitBranch(ws.Test, set.Break.Label, false);
                 EmitStatement(ws.Body);
                 il.Emit(OpCodes.Br, set.Continue.Label);
@@ -967,7 +976,7 @@ sealed partial class FunctionEmitter
                 var set = PushLabels(true);
                 var top = il.DefineLabel();
                 il.MarkLabel(top);
-                InterruptCheck();
+                InterruptCheck(dw);
                 EmitStatement(dw.Body);
                 il.MarkLabel(set.Continue.Label);
                 EmitBranch(dw.Test, top, true);
@@ -978,10 +987,14 @@ sealed partial class FunctionEmitter
                 EmitFor(fs);
                 return;
             case ForInStatement fi:
+                osrBlocked++;
                 EmitForIn(fi);
+                osrBlocked--;
                 return;
             case ForOfStatement fo:
+                osrBlocked++;
                 EmitForOf(fo);
+                osrBlocked--;
                 return;
             case BreakStatement bs2:
                 EmitBreak(bs2.Label);
@@ -1003,7 +1016,9 @@ sealed partial class FunctionEmitter
                 return;
             }
             case TryStatement ts2:
+                osrBlocked++;
                 EmitTry(ts2);
+                osrBlocked--;
                 return;
             case SwitchStatement sw:
                 EmitSwitch(sw);
@@ -1030,7 +1045,9 @@ sealed partial class FunctionEmitter
                 }
                 return;
             case WithStatement ws:
+                osrBlocked++;
                 EmitWith(ws);
+                osrBlocked--;
                 return;
         }
         throw new NotSupportedException("statement " + s.Type);
@@ -1199,7 +1216,7 @@ sealed partial class FunctionEmitter
             CopyEnvironment(loopScope);
         var top = il.DefineLabel();
         il.MarkLabel(top);
-        InterruptCheck();
+        InterruptCheck(fs);
         if (fs.Test is not null)
             EmitBranch(fs.Test, set.Break.Label, false);
         EmitStatement(fs.Body);
@@ -1236,7 +1253,7 @@ sealed partial class FunctionEmitter
         ExitScope(loopScope);
         var key = Temp(typeof(JsValue));
         il.MarkLabel(set.Continue.Label);
-        InterruptCheck();
+        InterruptCheck(fi);
         il.Emit(OpCodes.Ldloc, iterator);
         il.Emit(OpCodes.Ldloca, key);
         il.Emit(OpCodes.Callvirt, typeof(Op.ForInIterator).GetMethod(nameof(Op.ForInIterator.Next)));
@@ -1313,7 +1330,7 @@ sealed partial class FunctionEmitter
         var value = DeclareLocal(typeof(JsValue));
         // The continue target sits inside the iterator's region (no close) but outside the body's try.
         il.MarkLabel(set.Continue.Label);
-        InterruptCheck();
+        InterruptCheck(fo);
         il.Emit(OpCodes.Ldloc, iterator);
         il.Emit(OpCodes.Ldloca, value);
         Call(nameof(Op.ForOfNext));
@@ -1355,7 +1372,7 @@ sealed partial class FunctionEmitter
         var error = DeclareLocal(typeof(Exception));
         var thrown = il.DefineLabel();
         il.MarkLabel(set.Continue.Label);
-        InterruptCheck();
+        InterruptCheck(fo);
         il.Emit(OpCodes.Ldloc, iterator);
         Call(nameof(Op.AsyncIteratorNext));
         EmitAwait();

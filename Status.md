@@ -67,7 +67,7 @@ The device ran os.net `f271cd4` (M1's pin `3eacf7f` adds only os.net's Tech-Debt
 
 These are in [Tech-Debt.md](Tech-Debt.md):
 
-- **Speed:** GitHub is slow to settle on both machines, because of the JIT's work. Promotions are compiled off the page's thread since Jsfiddle-Plan JF6; functions with loops start optimised on it (J23), and generators and async functions too (J35).
+- **Speed:** GitHub is slow to settle on both machines, because of the JIT's work. Promotions are compiled off the page's thread since Jsfiddle-Plan JF6. Since JF7, functions with loops, generators and async functions start at tier 0 on the desktop, and hot loops leave for optimised code: GitHub is shown in 5.7–5.9 s there, from 8.0–8.5 s. A long top level is still one method (J36).
 - **No code cache on os.net:** it cannot load its saved images there (J26; os.net E59).
 - **On the device, only page loads have run:** clicks, typing and form posts have not run there (W8).
 - **Script:**

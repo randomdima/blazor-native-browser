@@ -22,9 +22,18 @@ public sealed class CompileOptions
     public bool Tier0 { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_TIER0") is { } tier0
         ? tier0 != "0"
         : !(AppContext.TryGetSwitch("BlazorNative.Browser.JavaScript.RuntimeTiersDynamicMethods", out bool runtimeTiers) && runtimeTiers);
-    /// <summary>With <see cref="Tier0"/>, functions with loops start at tier 0 too; otherwise they are compiled optimised
-    /// from the start, as a long loop in tier-0 code is not promoted until the next call.</summary>
-    public bool Tier0Loops { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_TIER0_LOOPS") == "1";
+    /// <summary>With <see cref="Tier0"/>, functions with loops start at tier 0 too, their hot loops left for optimised
+    /// code by <see cref="Osr"/> (J23, Jsfiddle-Plan JF7); otherwise they are compiled optimised from the start.</summary>
+    /// <remarks>The environment variable <c>BNB_JS_TIER0_LOOPS=0</c> turns it off, for measuring.</remarks>
+    public bool Tier0Loops { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_TIER0_LOOPS") != "0";
+    /// <summary>A tier-0 method's hot loop is left for an optimised method starting at its head (on-stack replacement,
+    /// J23), so a long first call does not run to its end at tier 0.</summary>
+    /// <remarks>The environment variable <c>BNB_JS_OSR=0</c> turns it off, for measuring.</remarks>
+    public bool Osr { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_OSR") != "0";
+    /// <summary>With <see cref="Tier0"/>, generators and async functions start at tier 0 too, their calling and body
+    /// methods promoted together; a suspended one resumes in the body it started in (J35, Jsfiddle-Plan JF7).</summary>
+    /// <remarks>The environment variable <c>BNB_JS_TIER0_SUSPENDING=0</c> turns it off, for measuring.</remarks>
+    public bool Tier0Suspending { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_TIER0_SUSPENDING") != "0";
     /// <summary>With <see cref="Tier0"/>, a hot function's promotion is emitted and compiled by the JIT on a background
     /// thread, the function running its tier-0 method until the optimised one is ready (J22), as CoreCLR's own tier-1
     /// compiles run beside the code they replace; otherwise on the thread that made it hot.</summary>
@@ -68,6 +77,8 @@ public sealed class CompilerStatistics
     public int IlBytes;
     public double AssemblyMs, CreateTypeMs, FlushMs;
     public int Batches, Promotions;
+    /// <summary>Loop entries made for tier-0 frames to leave hot loops by (J23).</summary>
+    public int OsrEntries;
 
     public double CompilerMs => PreParseMs + ParseMs + AnalyzeMs + EmitMs;
     public double MsPerFunction => FunctionsCompiled == 0 ? 0 : CompilerMs / FunctionsCompiled;
@@ -87,6 +98,7 @@ public sealed class CompilerStatistics
         FlushMs += other.FlushMs;
         Batches += other.Batches;
         Promotions += other.Promotions;
+        OsrEntries += other.OsrEntries;
     }
 }
 

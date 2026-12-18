@@ -134,11 +134,43 @@ public static partial class Op
             code.Promoter?.Invoke(code);
     }
 
+    /// <summary>A call's heat for a function with loops: <see cref="PromoteAt"/> / 2, so it is compiled optimised at its
+    /// second call (the environment variable <c>BNB_JS_TIER0_LOOP_CALLHEAT</c> sets it, for measuring).</summary>
+    /// <remarks>Its loops add their back edges; a function run once an iteration whose loops stop short of a promotion
+    /// stayed at tier 0 for a benchmark's 20 iterations (regexp-octane's blocks, 10% slower: Jsfiddle-Plan JF7).</remarks>
+    public static readonly int LoopCallHeat = int.TryParse(Environment.GetEnvironmentVariable("BNB_JS_TIER0_LOOP_CALLHEAT"), out int lh) ? lh : PromoteAt / 2;
+
+    /// <summary><see cref="Tier0Call"/> for a function with loops.</summary>
+    public static void Tier0LoopCall(FunctionCode code)
+    {
+        if ((code.Heat += LoopCallHeat) >= PromoteAt)
+            code.Promoter?.Invoke(code);
+    }
+
     /// <summary>A tier-0 method's loop back edge: the next call runs the optimised method once hot.</summary>
     public static void Tier0BackEdge(FunctionCode code)
     {
         if (++code.Heat >= PromoteAt)
             code.Promoter?.Invoke(code);
+    }
+
+    /// <summary>A tier-0 method's back edge of a loop it can leave for optimised code (J23's on-stack replacement):
+    /// counts as <see cref="Tier0BackEdge"/>, and once hot returns the loop's entry into an optimised method of the
+    /// function, which the caller enters with <see cref="FunctionCode.OsrState"/> set; null until there is one.</summary>
+    public static Delegate Tier0LoopEdge(FunctionCode code, int loop)
+    {
+        if (++code.Heat < PromoteAt)
+            return null;
+        code.Promoter?.Invoke(code);
+        return code.OsrEntries?[loop] ?? code.OnHotLoop?.Invoke(code, loop);
+    }
+
+    /// <summary>An on-stack replacement entry's prologue: the state its tier-0 frame handed over, taken once.</summary>
+    public static object[] TakeOsrState(FunctionCode code)
+    {
+        var state = code.OsrState;
+        code.OsrState = null;
+        return state;
     }
 
     /// <summary>The hoisted function declarations of a scope whose bindings sit in one environment, made in a loop: a

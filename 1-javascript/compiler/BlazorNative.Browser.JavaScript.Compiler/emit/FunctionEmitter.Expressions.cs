@@ -940,8 +940,10 @@ sealed partial class FunctionEmitter
     /// <summary>How a direct call reaches <paramref name="target"/>: a plain <c>call</c> where the method can name its
     /// method (an optimised method an optimised one, a tier-0 method one of its own batch); otherwise through the
     /// function's current delegate, which follows a later promotion (J22).</summary>
+    /// <remarks>A tier-0 method calls a function with loops through its delegate: a caller run a few times is never
+    /// promoted, and would keep its callee's hot loops at tier 0 (J23: a benchmark's <c>runIteration</c>).</remarks>
     Cross CrossKind(FunctionInfo target) => info.Tier0
-        ? unit.SameBatch(target) ? Cross.Direct : Cross.Cell
+        ? unit.SameBatch(target) && !CompilationUnit.HasLoops(target) ? Cross.Direct : Cross.Cell
         : !target.Tier0 && target.Method is DynamicMethod ? Cross.Direct : Cross.Cell;
 
     /// <summary>Before the callee and arguments: a cell call's delegate.</summary>

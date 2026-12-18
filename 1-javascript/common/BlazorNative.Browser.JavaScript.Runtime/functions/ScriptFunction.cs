@@ -59,6 +59,13 @@ public sealed class FunctionCode
     /// <summary>Compiles a hot tier-0 function again, optimised, and replaces <see cref="Delegate"/>; null when the
     /// function is not at tier 0.</summary>
     public Action<FunctionCode> Promoter;
+    /// <summary>A tier-0 function's loops' entries into optimised code, by the loop's index (on-stack replacement, J23):
+    /// each a method of the function's signature that starts at the loop's head with the locals of <see cref="OsrState"/>.</summary>
+    public Delegate[] OsrEntries;
+    /// <summary>Called at a hot loop's back edge while it has no entry: asks for one, and returns it if already made.</summary>
+    public Func<FunctionCode, int, Delegate> OnHotLoop;
+    /// <summary>The tier-0 frame's locals, handed to the entry it calls next (<c>Op.TakeOsrState</c>).</summary>
+    public object[] OsrState;
     /// <summary>Compiles the function on its first call; set by the compiler.</summary>
     public Func<FunctionCode, Delegate> Compiler;
     /// <summary>The compiler's state for a function not yet compiled; dropped once compiled.</summary>

@@ -416,6 +416,12 @@ sealed class CompilationUnit
             var method = type.DefineMethod(name + "#" + batchMethods++, MethodAttributes.Public | MethodAttributes.Static, typeof(JsValue), R.ParameterTypes(signature));
             method.SetImplementationFlags(MethodImplAttributes.NoOptimization);
             info.Method = method;
+            if (info.IsSuspending)
+            {
+                var body = type.DefineMethod(name + "*#" + batchMethods++, MethodAttributes.Public | MethodAttributes.Static, typeof(JsValue), R.BodyParameterTypes);
+                body.SetImplementationFlags(MethodImplAttributes.NoOptimization);
+                info.BodyMethod = body;
+            }
             info.Code.Promoter = RunsOnce(info) ? null : Options.BackgroundPromotion ? QueuePromotion : Promote;
         }
         else
@@ -430,9 +436,10 @@ sealed class CompilationUnit
         if (info.BodyMethod is MethodBuilder async && info.UsesRuntimeAsync(Options))
             async.SetImplementationFlags(MethodImplAttributes.Async);
         Recorder?.Define(info);
-        // A function with loops starts optimised and is treated as hot: the tier-0 functions it calls directly are
-        // promoted and the ones it emits optimised, so its calls to them stay direct (air ran 23% slower through cells).
-        bool hotRoot = Options.Tier0 && !info.Tier0 && !info.IsSuspending && info.Kind != FunctionKind.Script && HasLoop(info.Node);
+        // A function with loops compiled optimised (Tier0Loops off, or emitted by a promotion) is treated as hot: the
+        // tier-0 functions it calls directly are promoted and the ones it emits optimised, so its calls to them stay
+        // direct (air ran 23% slower through cells).
+        bool hotRoot = Options.Tier0 && !info.Tier0 && !info.IsSuspending && info.Kind != FunctionKind.Script && HasLoops(info);
         depth++;
         if (hotRoot && promoting++ == 0)
             PromotionBudget = 64;
@@ -442,20 +449,21 @@ sealed class CompilationUnit
             // method may still run, reading the constants it was made with, so the new ones follow them.
             bool again = info.Code.Constants is not null;
             new FunctionEmitter(this, info, constants: again ? [.. info.Code.Constants] : null).Emit();
-            int il = MainIl(info).ILOffset;
-            Statistics.IlBytes += il;
-            if (info.Tier0)
-            {
-                batchIl += il;
-                // The JIT compiles a method this large at minimal optimisation whatever it is asked (its MinOpts limits),
-                // so a promotion would compile it again for nothing: air's 100–250 KB payload builders cost 290 ms so.
-                if (il > MaxPromotedIl)
-                    info.Code.Promoter = null;
-            }
+            int il = MainIl(info).ILOffset, bodyIl = 0;
             if (info.IsSuspending)
             {
                 new FunctionEmitter(this, info, bodyMode: true, constants: again && info.Code.BodyConstants is { } bc ? [.. bc] : null).Emit();
-                Statistics.IlBytes += BodyIl(info).ILOffset;
+                bodyIl = BodyIl(info).ILOffset;
+            }
+            Statistics.IlBytes += il + bodyIl;
+            if (info.Tier0)
+            {
+                batchIl += il + bodyIl;
+                // The JIT compiles a method this large at minimal optimisation whatever it is asked (its MinOpts limits),
+                // so a promotion would compile it again for nothing: air's 100–250 KB payload builders cost 290 ms so.
+                if (Math.Max(il, bodyIl) > MaxPromotedIl)
+                    info.Code.Promoter = null;
+                AllowOsr(info);
             }
         }
         finally
@@ -484,8 +492,19 @@ sealed class CompilationUnit
     static int batches;
     int batchMethods;
     TypeBuilder batchType;
-    ModuleBuilder batchModule;
-    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Realm, ModuleBuilder> RealmModules = [];
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Realm, RealmBatches> RealmModules = [];
+
+    /// <summary>The collectible assembly a realm's batches are types of, until it holds <see cref="TypesPerAssembly"/>.</summary>
+    sealed class RealmBatches
+    {
+        public ModuleBuilder Module;
+        public int Types;
+    }
+
+    /// <summary>Batches per collectible assembly: <c>TypeBuilder.CreateType</c> costs time linear in the types its module
+    /// already holds (5 µs a type at 400, 117 µs at 6,000: jsfiddle's realm made 10,000), and an assembly about 120 µs
+    /// (Tech-Debt J37).</summary>
+    const int TypesPerAssembly = 512;
     /// <summary>The IL bytes of the batch in progress, for its memory pressure.</summary>
     long batchIl;
     readonly List<FunctionInfo> started = [];
@@ -494,14 +513,17 @@ sealed class CompilationUnit
     /// it directly: neither kind of method can name the other kind's).</summary>
     public bool SameBatch(FunctionInfo target) => target.Tier0 && target.Batch == batch && target.RuntimeMethod is null;
 
-    /// <summary>Whether <paramref name="info"/> starts at tier 0 (J22): not a generator or async function (a suspended
-    /// one resumes in its own body method), and, unless <see cref="CompileOptions.Tier0Loops"/>, without loops, as a
-    /// loop running long in a tier-0 method is promoted only at the next call.</summary>
+    /// <summary>Whether <paramref name="info"/> starts at tier 0 (J22): with <see cref="CompileOptions.Tier0Loops"/> or
+    /// without loops, and with <see cref="CompileOptions.Tier0Suspending"/> or not a generator or async function (a
+    /// suspended one resumes in the body method it started in, J35). Never a runtime-async body, which lives in an
+    /// assembly of its own.</summary>
     /// <remarks>A script's or module's top level runs once, so it is compiled at tier 0 whatever it holds, never promoted,
     /// and where the engine's tiers are off too (a runtime that tiers dynamic methods may still compile one with loops
-    /// fully optimised: jsfiddle's module body, 991 KB of IL, took os.net's JIT 2.3 s and 350 MiB, Jsfiddle-Plan JF6).</remarks>
-    bool UsesTier0(FunctionInfo info) => promoting == 0 && !info.IsSuspending && !IsEvalCode(info) && EmittedAssembliesSupportedFor(info)
-        && (RunsOnce(info) || Options.Tier0 && (Options.Tier0Loops || !HasLoop(info.Node)));
+    /// fully optimised: jsfiddle's module body, 991 KB of IL, took os.net's JIT 2.3 s and 350 MiB, Jsfiddle-Plan JF6);
+    /// but not a module with a top-level <c>await</c>, which suspends.</remarks>
+    bool UsesTier0(FunctionInfo info) => promoting == 0 && !IsEvalCode(info) && EmittedAssembliesSupportedFor(info)
+        && (!info.IsSuspending || !RunsOnce(info) && Options.Tier0Suspending && !info.UsesRuntimeAsync(Options))
+        && (RunsOnce(info) || Options.Tier0 && (Options.Tier0Loops || !HasLoops(info)));
 
     /// <summary>A script's or module's top level: called once, so never worth an optimised compile.</summary>
     static bool RunsOnce(FunctionInfo info) => info.Kind is FunctionKind.Script or FunctionKind.Module;
@@ -526,6 +548,9 @@ sealed class CompilationUnit
     public int PromotionBudget;
     int promoting;
     readonly List<FunctionInfo> promoted = [];
+
+    /// <summary>Whether <paramref name="info"/>'s own code has a loop (false while it is not parsed).</summary>
+    internal static bool HasLoops(FunctionInfo info) => info.Node is not null && (info.HasLoops ??= HasLoop(info.Node));
 
     static bool HasLoop(Node node)
     {
@@ -566,7 +591,7 @@ sealed class CompilationUnit
     }
 
     /// <summary>Promotions emitted off the page's thread, waiting to be compiled and installed; null when promoting on it.</summary>
-    List<(FunctionCode Code, DynamicMethod Method, Delegate Delegate)> deferredInstalls;
+    List<PromotedInstall> deferredInstalls;
 
     /// <summary>A hot tier-0 function's promoter with <see cref="CompileOptions.BackgroundPromotion"/>: the promotion is
     /// queued for <see cref="BackgroundPromotions"/>' thread, and the function runs its tier-0 method meanwhile.</summary>
@@ -585,14 +610,15 @@ sealed class CompilationUnit
     }
 
     /// <summary>
-    /// A queued promotion, on <see cref="BackgroundPromotions"/>' thread: emitted under the unit's lock as on the page's
-    /// thread, then its optimised methods (the function's and those of the tier-0 callees promoted with it) compiled by
-    /// the JIT there, and only then made the functions' entries, so the page's thread never waits for a full-optimisation
-    /// compile (GitHub's load spent 4.5 s in them, jsfiddle's first keys up to 2.6 s: J22, Jsfiddle-Plan JF6).
+    /// A queued promotion, on <see cref="BackgroundPromotions"/>' emitting thread: emitted under the unit's lock as on the
+    /// page's thread, then its optimised methods (the function's and those of the tier-0 callees promoted with it)
+    /// compiled by the JIT on one of its compiling threads, and only then made the functions' entries, so the page's
+    /// thread never waits for a full-optimisation compile (GitHub's load spent 4.5 s in them, jsfiddle's first keys up to
+    /// 2.6 s: J22, Jsfiddle-Plan JF6).
     /// </summary>
     void PromoteQueued(FunctionCode code)
     {
-        List<(FunctionCode Code, DynamicMethod Method, Delegate Delegate)> installs = [];
+        List<PromotedInstall> installs = [];
         lock (gate)
         {
             if (code.Pending is not FunctionInfo info || code.Constants is null || info.Lazy is not null && !TryPrepare(info))
@@ -613,16 +639,151 @@ sealed class CompilationUnit
                 deferredInstalls = null;
             }
         }
-        foreach (var (_, method, _) in installs)
-            BackgroundPromotions.Compile(method);
+        BackgroundPromotions.CompileAndInstall(() =>
+        {
+            foreach (var install in installs)
+                install.Compile();
+            lock (gate)
+            {
+                foreach (var install in installs)
+                    install.Install();
+            }
+        });
+    }
+
+    /// <summary>A promotion's methods and their delegates, made by <see cref="Flush"/>; a suspending function's body with
+    /// them (J35).</summary>
+    readonly record struct PromotedInstall(FunctionCode Code, DynamicMethod Method, Delegate Delegate, DynamicMethod BodyMethod, Delegate Body)
+    {
+        public void Compile()
+        {
+            BackgroundPromotions.Compile(Method);
+            if (BodyMethod is not null)
+                BackgroundPromotions.Compile(BodyMethod);
+        }
+
+        /// <summary>The body first: a call of the new method may start a generator at once, and either body runs one
+        /// that has not started.</summary>
+        public void Install()
+        {
+            if (Body is not null)
+                Code.Body = Body;
+            Code.Delegate = Delegate;
+            Code.Pending = null;
+        }
+    }
+
+    // ---- J23: on-stack replacement
+
+    /// <summary>Back edges a loop of a hot tier-0 function runs before its entry is made: loops that stop sooner are left
+    /// to the promoted method's next call.</summary>
+    static readonly int EntryAfterBackEdges = Math.Max(1, Op.PromoteAt / 16);
+
+    /// <summary>Lets a tier-0 function just emitted leave its loops for entry methods, when it can be promoted.</summary>
+    void AllowOsr(FunctionInfo info)
+    {
+        var code = info.Code;
+        if (!Options.Osr || info.OsrLoops is not { Count: > 0 } loops || code.Promoter is null)
+        {
+            code.OsrEntries = null;
+            code.OnHotLoop = null;
+            return;
+        }
+        code.OsrEntries = new Delegate[loops.Count];
+        info.OsrLoopHeat = new int[loops.Count];
+        code.OnHotLoop = (_, loop) => OnHotLoop(info, loop);
+    }
+
+    /// <summary>A hot function's tier-0 frame at a back edge of a loop with no entry yet: counts the loop's heat, and asks
+    /// for its entry once, off the page's thread with background promotions; returns it when made here.</summary>
+    /// <remarks>One entry is made at a time for a function: each is a full optimised compile of it, and a function of
+    /// many short loops in a row (regexp-octane's blocks, 19 each) asked for one per loop while the first was compiled,
+    /// which made the benchmark's next iterations 10% slower (Jsfiddle-Plan JF7).</remarks>
+    Delegate OnHotLoop(FunctionInfo info, int loop)
+    {
+        if (info.OsrPending || ++info.OsrLoopHeat[loop] != EntryAfterBackEdges)
+            return null;
+        if (!Options.BackgroundPromotion || HasDynamicScopes)
+            return MakeOsrEntry(info, loop, background: false);
+        info.OsrPending = true;
+        BackgroundPromotions.Enqueue(() =>
+        {
+            if (MakeOsrEntry(info, loop, background: true) is null)
+                info.OsrPending = false;
+        });
+        return null;
+    }
+
+    /// <summary>
+    /// Emits the entry method of <paramref name="info"/>'s loop number <paramref name="loop"/> once the function is
+    /// promoted (its promotion is emitted before, so it is), and installs it with whatever it promoted; in the background
+    /// that is done by a compiling thread, once the JIT has compiled them, which then clears
+    /// <see cref="FunctionInfo.OsrPending"/>. Null when the function has no promoted method to call, or the emission
+    /// failed: the tier-0 frame then runs on, only slower.
+    /// </summary>
+    Delegate MakeOsrEntry(FunctionInfo info, int loop, bool background)
+    {
+        var code = info.Code;
+        List<PromotedInstall> installs = background ? [] : null;
+        DynamicMethod entry;
         lock (gate)
         {
-            foreach (var (promotedCode, _, promotedDelegate) in installs)
+            if (info.Tier0 || info.Method is not DynamicMethod promotedMethod || code.Constants is null || info.OsrLoops is not { } loops)
+                return null;
+            long t = Stopwatch.GetTimestamp();
+            ForgetLocals(info);
+            entry = new DynamicMethod(promotedMethod.Name + "@" + loop, typeof(JsValue), R.ParameterTypes(code.Signature), typeof(CompilationUnit).Module, skipVisibility: true);
+            deferredInstalls = installs;
+            depth++;
+            promoting++;
+            try
             {
-                promotedCode.Delegate = promotedDelegate;
-                promotedCode.Pending = null;
+                if (promoting == 1)
+                {
+                    DirectCallBudget = 32;
+                    PromotionBudget = 64;
+                }
+                info.Method = entry;
+                var emitter = new FunctionEmitter(this, info, constants: [.. code.Constants], osrLoop: loops[loop]);
+                // Its own calls of the function (a recursion) reach the promoted method.
+                info.Method = promotedMethod;
+                emitter.Emit();
             }
+            catch
+            {
+                info.Method = promotedMethod;
+                depth--;
+                promoting--;
+                deferredInstalls = null;
+                if (depth == 0)
+                    Abandon();
+                return null;
+            }
+            depth--;
+            promoting--;
+            Flush();
+            deferredInstalls = null;
+            Statistics.OsrEntries++;
+            Statistics.EmitMs += ScriptCompiler.Elapsed(t);
         }
+        // Not registered for error stacks: the tier-0 frame that called it stands for the function.
+        var entryDelegate = entry.CreateDelegate(R.DelegateType(code.Signature));
+        if (!background)
+            return code.OsrEntries[loop] = entryDelegate;
+        BackgroundPromotions.CompileAndInstall(() =>
+        {
+            foreach (var install in installs)
+                install.Compile();
+            BackgroundPromotions.Compile(entry);
+            lock (gate)
+            {
+                foreach (var install in installs)
+                    install.Install();
+            }
+            code.OsrEntries[loop] = entryDelegate;
+            info.OsrPending = false;
+        });
+        return entryDelegate;
     }
 
     /// <summary>Drops the IL locals an emission gave the function's bindings, before another emission of it.</summary>
@@ -649,6 +810,8 @@ sealed class CompilationUnit
         info.RuntimeMethod = null;
         var method = new DynamicMethod("js:" + (info.Name.Length == 0 ? "anonymous" : info.Name), typeof(JsValue), R.ParameterTypes(code.Signature), typeof(CompilationUnit).Module, skipVisibility: true);
         info.Method = method;
+        if (info.IsSuspending)
+            info.BodyMethod = new DynamicMethod(method.Name + "*", typeof(JsValue), R.BodyParameterTypes, typeof(CompilationUnit).Module, skipVisibility: true);
         Recorder?.DefinePromoted(info, method);
         depth++;
         promoting++;
@@ -660,6 +823,9 @@ sealed class CompilationUnit
                 PromotionBudget = 64;
             }
             new FunctionEmitter(this, info, constants: [.. code.Constants]).Emit();
+            // A generator suspended in the tier-0 body resumes there, reading the body constants it was made with (J35).
+            if (info.IsSuspending)
+                new FunctionEmitter(this, info, bodyMode: true, constants: [.. code.BodyConstants]).Emit();
         }
         catch
         {
@@ -733,19 +899,23 @@ sealed class CompilationUnit
         long t = Stopwatch.GetTimestamp();
         batch = Interlocked.Increment(ref batches);
         batchMethods = 0;
-        // One collectible assembly per realm, a type per batch: an assembly per batch exhausted the process's memory
-        // mappings (vm.max_map_count) on test262's subsets, and one per script made each eval pay for an assembly (test262's
-        // files that eval 65,536 scripts timed out). A realm compiles on its own thread, so its module is not shared.
-        batchModule ??= RealmModules.GetValue(Realm, static _ =>
+        // A collectible assembly per realm's TypesPerAssembly batches, a type per batch: an assembly per batch exhausted the
+        // process's memory mappings (vm.max_map_count) on test262's subsets, and one per script made each eval pay for an
+        // assembly (test262's files that eval 65,536 scripts timed out). A realm compiles on its own thread, so its module
+        // is not shared.
+        var realmBatches = RealmModules.GetValue(Realm, static _ => new RealmBatches());
+        if (realmBatches.Module is null || realmBatches.Types == TypesPerAssembly)
         {
             var name = new AssemblyName("js-" + Interlocked.Increment(ref batches));
             var assembly = AssemblyBuilder.DefineDynamicAssembly(name, AssemblyBuilderAccess.RunAndCollect);
             // A DynamicMethod skips visibility checks; a tier-0 method reaches the compiler's and the runtime's internals so.
             foreach (var friend in IgnoredAccess)
                 assembly.SetCustomAttribute(friend);
-            return assembly.DefineDynamicModule(name.Name);
-        });
-        batchType = batchModule.DefineType("Batch" + batch, TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
+            realmBatches.Module = assembly.DefineDynamicModule(name.Name);
+            realmBatches.Types = 0;
+        }
+        realmBatches.Types++;
+        batchType = realmBatches.Module.DefineType("Batch" + batch, TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
         Statistics.AssemblyMs += ScriptCompiler.Elapsed(t);
         Statistics.Batches++;
         return batchType;
@@ -909,16 +1079,18 @@ sealed class CompilationUnit
         started.Clear();
         foreach (var f in promoted)
         {
-            var promotedDelegate = ((DynamicMethod)f.Method).CreateDelegate(R.DelegateType(f.Code.Signature));
+            var install = new PromotedInstall(f.Code, (DynamicMethod)f.Method, ((DynamicMethod)f.Method).CreateDelegate(R.DelegateType(f.Code.Signature)),
+                f.BodyMethod as DynamicMethod, (f.BodyMethod as DynamicMethod)?.CreateDelegate(typeof(CodeBody)));
             ErrorStacks.Register(f.Method, f.Code);
+            if (install.BodyMethod is not null)
+                ErrorStacks.Register(install.BodyMethod, f.Code, body: true);
             if (deferredInstalls is not null)
             {
                 // Installed once compiled, off the page's thread (PromoteQueued).
-                deferredInstalls.Add((f.Code, (DynamicMethod)f.Method, promotedDelegate));
+                deferredInstalls.Add(install);
                 continue;
             }
-            f.Code.Delegate = promotedDelegate;
-            f.Code.Pending = null;
+            install.Install();
         }
         promoted.Clear();
         foreach (var f in unfinished)
@@ -926,6 +1098,12 @@ sealed class CompilationUnit
             if (f.Tier0)
             {
                 f.RuntimeMethod = made[f.Method.Name];
+                if (f.BodyMethod is not null)
+                {
+                    var tier0Body = made[f.BodyMethod.Name];
+                    f.Code.Body = tier0Body.CreateDelegate(typeof(CodeBody));
+                    ErrorStacks.Register(tier0Body, f.Code, body: true);
+                }
                 f.Code.Delegate = f.RuntimeMethod.CreateDelegate(R.DelegateType(f.Code.Signature));
                 ErrorStacks.Register(f.RuntimeMethod, f.Code);
                 // Kept for its promotion: the analysis an optimised compile needs.

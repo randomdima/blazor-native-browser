@@ -177,6 +177,15 @@ sealed class FunctionInfo
     /// <summary><see cref="Method"/> is a tier-0 method: compiled at minimal optimisation, counting its heat until it is
     /// compiled again as an optimised <see cref="DynamicMethod"/> (J22).</summary>
     public bool Tier0;
+    /// <summary>The loops its tier-0 method can leave for optimised code, by their entry's index (J23).</summary>
+    public List<Node> OsrLoops;
+    /// <summary>Back edges counted per loop of <see cref="OsrLoops"/> once the function is hot: an entry is made for the
+    /// loops that keep running.</summary>
+    public int[] OsrLoopHeat;
+    /// <summary>An entry of the function is being made in the background: no other loop asks for one meanwhile.</summary>
+    public volatile bool OsrPending;
+    /// <summary>Whether the function's own code has a loop, once known.</summary>
+    public bool? HasLoops;
     /// <summary>Analysed: scopes and bindings are final (after the lazy parse, for a skipped function).</summary>
     public bool Analyzed;
     public readonly List<FunctionInfo> Children = [];

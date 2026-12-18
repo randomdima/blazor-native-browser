@@ -75,22 +75,26 @@ sealed class CodeRecorder
         ref int slot = ref info.Tier0 ? ref e.Tier0 : ref e.Optimized;
         e.Broken |= slot >= 0;
         slot = m;
-        if (info.BodyMethod is DynamicMethod body)
+        // A runtime-async body is a method of its own assembly's type, never in the image.
+        if (info.BodyMethod is DynamicMethod || info.Tier0 && info.BodyMethod is MethodBuilder)
         {
             e.Broken |= e.Body >= 0;
-            e.Body = Define(body, e, typeof(JsValue), R.BodyParameterTypes, false);
+            e.Body = Define(info.BodyMethod, e, typeof(JsValue), R.BodyParameterTypes, info.Tier0);
         }
         else if (info.BodyMethod is not null)
             e.Broken = true;
     }
 
-    /// <summary>A promotion's optimised method.</summary>
+    /// <summary>A promotion's optimised method, and a suspending function's optimised body, which replaces its tier-0
+    /// body in the image: a generator starts in either (J35).</summary>
     public void DefinePromoted(FunctionInfo info, DynamicMethod method)
     {
         LastActivity = Stopwatch.GetTimestamp();
         var e = EntryOf(info.Code);
         e.Broken |= e.Optimized >= 0;
         e.Optimized = Define(method, e, typeof(JsValue), R.ParameterTypes(info.Code.Signature), false);
+        if (info.BodyMethod is DynamicMethod body)
+            e.Body = Define(body, e, typeof(JsValue), R.BodyParameterTypes, false);
     }
 
     /// <summary>The generator a function's emission writes through: both methods', or only the live one's when the

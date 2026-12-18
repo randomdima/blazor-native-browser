@@ -23,6 +23,7 @@ static class R
     public static readonly FieldInfo CodeDelegate = typeof(FunctionCode).GetField(nameof(FunctionCode.Delegate));
     public static readonly FieldInfo CodeOfFunction = typeof(ScriptFunction).GetField(nameof(ScriptFunction.Code));
     public static readonly FieldInfo CodePosition = typeof(FunctionCode).GetField(nameof(FunctionCode.Position));
+    public static readonly FieldInfo CodeOsrState = typeof(FunctionCode).GetField(nameof(FunctionCode.OsrState));
     public static readonly FieldInfo NextErrorThrown = typeof(Realm).GetField(nameof(Realm.NextErrorThrown));
     public static readonly FieldInfo FunctionEnv = typeof(ScriptFunction).GetField(nameof(ScriptFunction.Env));
     public static readonly FieldInfo FunctionHome = typeof(ScriptFunction).GetField(nameof(ScriptFunction.HomeObject));

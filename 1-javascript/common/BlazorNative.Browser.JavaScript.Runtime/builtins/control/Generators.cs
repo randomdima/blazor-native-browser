@@ -35,6 +35,9 @@ public sealed class GeneratorObject : JsObject
     public double[] SpillNumbers;
     public long[] SpillInts;
     internal bool Running, Done;
+    /// <summary>The body method it started in: a promotion replaces the function's body, whose frame layout and
+    /// suspension points a resume of this one need not match (Tech-Debt J35).</summary>
+    CodeBody body;
     internal PromiseCapability Capability;
     internal Queue<AsyncGenerators.Request> Requests;
     internal AsyncGenerators.State AsyncState;
@@ -58,7 +61,8 @@ public sealed class GeneratorObject : JsObject
         Realm.Current = Function.Realm;
         try
         {
-            return ((CodeBody)(Function.Code.Body ?? Function.Code.CompileBody()))(Function, JsValue.Undefined, null, this);
+            body ??= (CodeBody)(Function.Code.Body ?? Function.Code.CompileBody());
+            return body(Function, JsValue.Undefined, null, this);
         }
         catch
         {

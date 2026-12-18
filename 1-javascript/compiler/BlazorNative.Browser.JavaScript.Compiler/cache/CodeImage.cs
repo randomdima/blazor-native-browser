@@ -41,7 +41,7 @@ sealed class CodeImage
     public static string Key(string source, CompileOptions options, bool module)
     {
         var o = options;
-        string shape = $"{Format}|{EngineVersion}|{(module ? "module" : "script")}|{o.Lazy}{o.InterruptChecks}{o.DirectCalls}{o.Tier0}{o.Tier0Loops}{o.InferNumbers}{o.RuntimeAsync}{o.StrictEval}|";
+        string shape = $"{Format}|{EngineVersion}|{(module ? "module" : "script")}|{o.Lazy}{o.InterruptChecks}{o.DirectCalls}{o.Tier0}{o.Tier0Loops}{o.Osr}{o.Tier0Suspending}{o.InferNumbers}{o.RuntimeAsync}{o.StrictEval}|";
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hash.AppendData(Encoding.UTF8.GetBytes(shape));
         hash.AppendData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(source.AsSpan()));
