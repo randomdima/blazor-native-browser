@@ -1,0 +1,394 @@
+# YouTube plan: youtube.com is usable, and a video plays
+
+A target-site plan, a companion to [Browser-Plan.md](../Browser-Plan.md), modelled on [Jsfiddle-Plan.md](../Jsfiddle-Plan.md). It covers three levels, each with its own goal and stages:
+
+1. **Home and search:** the home page and the search results render and can be used.
+2. **Watch page:** the player's chrome, the comments and the recommendations render.
+3. **Playback:** a video plays, with its sound.
+
+The work goes through general mechanisms. HTML and CSS gaps belong to Blazor Native and are fixed there. Missing hardware and drivers belong to os.net. Nothing has been built yet: this document is the review (2026-12-18), and the user decides what starts.
+
+## 1. Where it stands (2026-12-18, at `9cea2a1`, headless at 1280×800)
+
+### 1.1 How it was looked at
+
+- **Runs:** the browser headless with a fresh `--Browser:Profile` per run. Each run injected a probe at 0 s (`BNB_PAGE_PROBE`), which recorded:
+  - errors and rejections, `console.error` and `console.warn`;
+  - every `fetch` and XHR that failed;
+  - about 170 globals and members, tested for presence;
+  - the DOM's state at set times;
+  - each `MediaSource.isTypeSupported` question and each `addSourceBuffer`.
+- **Reference:** Chromium 159 headless, run over the DevTools protocol with the same probe.
+- **What was run:**
+  - most runs used a worktree at `9cea2a1` with one diagnostic line not committed: the stack trace added to the console's "Uncaught (browser)" line;
+  - the first two runs used the main tree's build;
+  - CPU profiles came from Jsfiddle-Plan JF7's EventPipe program (Engineering-Notes, "Profiling a page load").
+- **Location:** the machine's address is in Poland, so YouTube shows its EU consent dialog to a fresh profile, in Chromium too.
+- **Getting past one blocker:** to see what lies behind a blocker, a probe stood in for the missing feature, as Jsfiddle-Plan JF1 did. Each stand-in is named where it was used.
+- **Evidence:** all of it is under `.tmp/yt/`, which is not committed:
+  - probes: `probe*.js`, `standins.js`, `standin-request.js`, `mse.js`, `diag*.js`;
+  - Chromium's driver: `cdp.mjs`;
+  - logs and frames: `home*`, `search*` and `watch*` `.log` and `.png`;
+  - Chromium's runs: `chr-*/shot.png` and `chr-*.log`;
+  - profiles: `prof/p1.txt` to `p3.txt`;
+  - reduced pages: `pages/t1.html` and `t2.html`.
+
+### 1.2 Level 1: home and search
+
+**Today the page stays at YouTube's grey skeleton** (`home1.png`). Two script failures stop the app before its root element `ytd-app` is defined:
+
+- **`Cannot read properties of undefined (reading 'prototype')`** in `webcomponents-all-noPatch.js`:
+  - Shady DOM's polyfill patches the prototypes of `Text`, `Comment`, `CDATASection` and `ProcessingInstruction`;
+  - the last two interfaces do not exist here (Tech-Debt W12);
+  - the polyfill then stops halfway.
+- **A rejection reading `[Symbol.iterator]` of undefined** in the base module: its polyfill check calls `Array.from(document.scripts)`, and `document.scripts` is not bound.
+
+**With stand-ins for those three names, more failures follow, one after another:**
+
+- `HTMLVideoElement` is not defined:
+  - a class decorator names it as a type;
+  - `video` is not bound (W28), and `document.createElement('video')` gives an `HTMLUnknownElement`, which Chromium does not.
+- `AnimationEvent` is not defined (W31); `TransitionEvent` is the same gap.
+- Every load takes about 50 s before the page is shown (§1.5).
+- After the page is shown, the UI thread was busy for 75 s (§1.5).
+
+**With seven stand-ins, YouTube's app runs:**
+
+- the stand-ins:
+  - the five interfaces above;
+  - `document.scripts`;
+  - large `data:` URLs given to `Request` turned into `blob:` URLs;
+- the masthead, the search box and the consent dialog are drawn, close to Chromium's (`home8.png` against `chr-home/shot.png`);
+- the watch page's DOM is Chromium's size: 5,749 elements against 5,740, and the 20 recommendation lockups are there.
+
+**What is still wrong, with the stand-ins:**
+
+- **The consent dialog cannot be clicked:**
+  - the backdrop (`tp-yt-iron-overlay-backdrop`, fixed, z-index 2201, a child of `body`) is painted over the dialog (`tp-yt-paper-dialog`, fixed, z-index 2202, inside `ytd-app`), and it takes the click;
+  - the dialog is not limited to the viewport's height, so its buttons fall below the fold;
+  - each consent button is drawn twice: 5 buttons, where Chromium has 3;
+  - clicked by script, "Reject all" works: the dialog closes and the search page's chips show (`search4.png`).
+- **Search results do not show:**
+  - `ytd-two-column-search-results-renderer` keeps its `hidden` attribute, and `ytd-app` never gets `mini-guide-visible`;
+  - the mini guide keeps `disable-upgrade` and `hidden`;
+  - only 4 of `ytInitialData`'s 22 items are stamped, where Chromium stamps 22.
+  - So the app's responsive and rendering state never settles. The causes are not yet known; the leads are §1.4's template contents, `MediaQueryList` firing no `change` (W26), and the idle and frame scheduling (§1.4).
+- **The home page itself shows no videos in Chromium either:** for a fresh profile with history off, YouTube's home shows "Your YouTube history is off". The search results page is level 1's real test.
+- **Polymer warns:** "couldn't decode Array as JSON: [[data.…]]", which Chromium never prints (§1.4).
+- **Thumbnails** are JPEG and WebP, which Blazor Native does not decode (its E44).
+
+### 1.3 Level 2: the watch page
+
+With the stand-ins, `https://www.youtube.com/watch?v=aqz-KE-bpKQ` shows:
+
+- the title, the channel, the description box and the comments' skeleton;
+- the recommendations, in the wrong place (`watch1.png` against `chr-watch/shot.png`).
+
+**What is wrong:**
+
+- **`/youtubei/v1/next` answers 400,** and so do `/youtubei/v1/att/log` and `/youtubei/v1/log_event`:
+  - YouTube gzips these JSON bodies itself and sends `Content-Encoding: gzip`;
+  - the network layer adds a request's headers to `HttpRequestMessage.Headers` only (`WebNetwork.cs`), where .NET silently refuses content headers;
+  - the server therefore received gzip bytes it took for JSON: "Invalid JSON payload received… \u001f\b";
+  - Chromium's same requests get 200.
+  - `next` carries the comments and the continuation of the recommendations. `att/log` is the BotGuard attestation (§6).
+- **The player is 640 × 0** where Chromium's is 873 × 491:
+  - `#player-container-inner` gets no `padding-top`; Chromium resolves it from the custom properties as 491 px;
+  - the columns are 656 and 608 px wide, against Chromium's 889 and 360;
+  - `getComputedStyle(...).getPropertyValue('--ytd-watch-flexy-width-ratio')` is empty here and "16" in Chromium.
+  - Whether the rule fails to match (Shady CSS's `style-scope` classes and attribute selectors) or fails to compute (`calc()` over `var()`, a flex basis of `1e-09px`) is for a reduced page to settle.
+- **A `PlayerProxy error in method call` rejection** comes from the player API, which has no media element behind it.
+- **The player says "Your browser can't play this video"**: there is no `MediaSource` and no playing `video`.
+
+### 1.4 Defects found on the way
+
+| Defect | Layer | Evidence |
+|---|---|---|
+| **The URL parser is quadratic in an opaque path and a fragment.** `WebUrl.BasicParse` appends each code point with `string +=`. A `data:` URL of 350 K characters (YouTube hands `ytInitialData` to `new Request` as `data:application/json;base64,…`) held the UI thread for 75 s and allocated about 600 GB. | browser (`2-web/common/…Url/WebUrl.cs`) | `pages/t1.html`: `new URL` of a 270 K `data:` URL takes 4,190 ms here and 0 ms in Chromium; `prof/p2.txt`, `p3.txt` |
+| **Request content headers are dropped:** `Content-Encoding`, `Content-Language` and the rest. Only `Content-Type` reaches the content. | browser (`2-web/network/…/WebNetwork.cs`) | the 400 bodies in `watch4.log` |
+| **A `template`'s contents belong to the main document,** not to an inert owner document. `template.content.cloneNode(true)` therefore upgrades the custom elements in the clone: once here, never in Chromium. Polymer clones template contents, so elements are constructed with their `[[binding]]` attributes, which explains the warnings, and possibly the doubled buttons. | Blazor Native (its E29) and the bindings | `pages/t2.html`: `ownerDocument of content === document` is true here, false in Chromium |
+| **An event listener runs with no realm entered.** "Uncaught (browser) InvalidOperationException: no JavaScript realm is active on this thread" is raised from `Realm.Current` under `Operators.GetPrimitive`. The listener is called from `EventTargetImpl.Invoke` by host code that did not enter the page's realm. | browser (`2-web`) | `home5.log`, with the stack |
+| **`requestIdleCallback` does not wait for an idle period.** A callback that asks again is called again at once: 865,191 times in 2 s, each told 50 ms remain. Chromium called it once in the same 2 s, and ran `requestAnimationFrame` 123 times where this browser ran it 50. | browser (`2-web/scripting`) | `watch3.log` and `chr-watch-diag3.log`, `diag3:` lines |
+| **`getComputedStyle` gives no custom properties** (`getPropertyValue('--x')` is empty). | browser (W13) | `diag3:` lines |
+| **Missing:** `document.scripts`, `CDATASection`, `ProcessingInstruction`, `HTMLVideoElement`, `AnimationEvent`, `TransitionEvent`, `CompressionStream`. Without `CompressionStream`, YouTube gzips in script. | browser | the probe's list (`home1.log`) |
+
+### 1.5 Cost
+
+**About 50 s before the page is shown.** The profile in `prof/p1.txt` shows one JIT compilation taking **45.0 s** on the parser's thread: `Batch951::js:anonymous#0`, the body of the app module's wrapper function.
+
+- YouTube's `m=late,app` script is 9.8 MB. It is one immediately-invoked function wrapping 510 `try` blocks, Closure Compiler's module pattern.
+- It is a function called once, not a top level, so JF6's rule (top levels at tier 0) does not apply. It is one method however long: Tech-Debt J36's case at ten times the size.
+- The code cache does not help: the JIT is the cost, and it is paid again on every load.
+- The base module's wrapper took 0.83 s.
+- Everything else before "shown" took about 5 s.
+
+**Which bundle the user agent gets:**
+
+| User agent | Module set | Player |
+|---|---|---|
+| This browser's (`… BlazorNativeBrowser/0.1`) | ES5 (`…es5.O`, `player_ias`) | ES5 |
+| A Chrome or Firefox string | ES2021 (`…2021.O`) | `player_es6` |
+
+The ES5 code is larger and transpiled.
+
+Chromium with this browser's user agent string still renders the site, so the string is not a blocker. With it, Chromium fetches 13 `googlevideo.com` URLs with made-up hosts, which fail. This browser fetched them too and got 403s; it is likely YouTube probing an unknown client.
+
+### 1.6 Level 3: playback in Chromium, the reference
+
+A normal video uses no EME. `requestMediaKeySystemAccess` was never called on a watch page, and `streamingData` has no DRM fields.
+
+**How the media arrives:**
+
+- The player response has **no progressive formats** (`formats` is empty) and no URL or `signatureCipher` on its 40 adaptive formats: they are 9 VP9, 8 AV1, 7 H.264, 9 Opus, 5 AAC, 1 E-AC-3 and 1 AC-3.
+- Media arrives only through YouTube's server-driven streaming: `serverAbrStreamingUrl`, POST requests to `videoplayback`, answered with `application/vnd.yt-ump`.
+- The player itself parses that response and feeds MSE.
+
+**Steering by what is reported supported.** The probe made `isTypeSupported`, `canPlayType` and `decodingInfo` deny some codecs in Chromium:
+
+| Reported supported | Source buffers the player made |
+|---|---|
+| Everything (Chromium's default) | AV1 in MP4 (`av01.0.04M.08`) and Opus in WebM |
+| AV1, H.264, AAC and AC-3 denied | VP9 in WebM (`vp09.00.51.08…`, profile 0, 8-bit) and Opus in WebM |
+| VP9, AV1 and Opus denied | H.264 in MP4 (`avc1.4D401F`) and AAC in MP4 (`mp4a.40.2`) |
+
+- Two fresh uploads with 20 and 84 views behaved the same: AV1 and Opus by default, VP9 and Opus when AV1 and H.264 were denied (`chr-low-*.log`).
+- So **YouTube can be steered to VP9 and Opus, both royalty-free,** on every video sampled.
+- One web report from 2021 says videos under about 3,000 views were H.264 only. That no longer held for the two sampled, but it stays a risk (§6).
+
+**The player's capability checks:**
+
+- It asks `isTypeSupported` 36 different questions, including junk parameters (`width=99999`, `eotf=catavision`, `cryptoblockformat=invalidformat`). Chromium answers true to most of them.
+- It calls `navigator.mediaCapabilities.decodingInfo` once.
+- It never calls `canPlayType`.
+
+**What this browser has:** `MediaSource`, `SourceBuffer`, `TimeRanges`, `MediaError`, `VideoFrame`, `AudioContext` and `navigator.mediaCapabilities` are all missing. `HTMLMediaElement` is creation and reflection only (W28). `URL.createObjectURL` cannot take a `MediaSource` (W43).
+
+## 2. Goal and success criteria
+
+Each goal is met headless first, driven by `BLAZOR_NATIVE_HEADLESS_INPUT`, then by a person at a window. Each also runs on the device, by the rule that work is "verified on target".
+
+1. **Level 1:**
+   - A fresh profile shows the consent dialog as Chromium does.
+   - A click on "Reject all" closes it.
+   - The search results page shows at least the items `ytInitialData` holds, with thumbnails, titles and channels laid out as in Chromium.
+   - Typing a query into the search box and pressing Enter shows new results, without a full page load.
+   - Clicking a result opens its watch page.
+   - The page is shown within about 2× Chromium's time on the development machine; today it is 50–60 s against about 3 s.
+   - No script error in the page that Chromium does not have.
+2. **Level 2:** a watch page shows:
+   - the player at Chromium's size, with its controls drawn;
+   - the title, the channel and the description;
+   - the recommendations column in its place;
+   - the comments once scrolled to;
+   - `next`, the comments' continuation and the logging endpoints all answering 2xx.
+3. **Level 3:**
+   - Big Buck Bunny (`aqz-KE-bpKQ`) and one fresh upload play from the start at 720p for 60 s, VP9 and Opus;
+   - frames are presented at the video's rate within the budget's drops, and audio is heard on the desktop;
+   - seeking, pause, resume and a quality change work;
+   - A/V offset within ±45 ms;
+   - 1080p30 plays on the desktop without dropping more than 1 % of frames;
+   - on os.net, video plays, and so does audio once os.net has an audio driver.
+
+## 3. Options considered
+
+### 3.1 The 9.8 MB function (level 1's cost)
+
+- **A. Split long function bodies at compile time (recommended).** Tech-Debt J36's fix, extended from top levels to any function whose body is too long:
+  - runs of top-level statements of the body become methods of bounded IL, each called in order;
+  - the hoisted declarations and the function's environment are shared through the environment object the function already has when it has closures. Closure-compiled wrappers always do.
+  - The JIT then compiles many small methods, linear in their sizes, and the first run can start before the whole body is emitted.
+  - J36's open question comes first: why the JIT spends 1.1 µs a byte on such bodies against 0.2–0.35 µs on a synthetic one.
+- **B. Interpret the wrapper's body.** Rejected: the user ruled out interpreters (CLAUDE.md, "Direction").
+- **C. Rely on the code cache.** Rejected: an image holds IL, and the JIT is still paid every load.
+
+### 3.2 Which codecs to report and implement (level 3)
+
+- **A. VP9 profile 0 and Opus only (recommended):**
+  - both are royalty-free;
+  - §1.6 shows YouTube chooses them when AV1 and H.264 are not reported;
+  - both arrive in WebM, so one demuxer suffices;
+  - `isTypeSupported` and `canPlayType` answer true for exactly what decodes, and the junk parameters as Chromium answers them (unknown parameters ignored), so the player's checks keep their meaning.
+- **B. Add AV1:**
+  - it is what YouTube prefers for Chromium, and it saves bandwidth;
+  - but no mature managed decoder exists (§3.3);
+  - and AV1's software decode costs about 2–3× VP9's.
+  - Later, if the user wants it.
+- **C. H.264 and AAC:**
+  - managed decoders exist (§3.3);
+  - but both are patent-encumbered: H.264's pool still lists patents into 2030, and AAC is still licensed by Via LA;
+  - §1.6 found them unnecessary on the videos sampled.
+  - Not recommended without the user's decision (§8).
+
+### 3.3 Where decoders come from (managed, by os.net's rule)
+
+Every candidate below was found by a web survey on 2026-12-18 and **must be checked again before even a spike**: the package, its licence file, whether it ships native binaries, and its build targets (CLAUDE.md, "Licences").
+
+| Codec | Candidate | Licence | Notes from the survey |
+|---|---|---|---|
+| VP9 | SIPSorcery.VP9 (in `sipsorcery-org/sipsorcery`, `src/Codecs/SIPSorcery.VP9`) | BSD-3-Clause, with libvpx's licence and its patent grant | A managed port of libvpx 1.14. Profiles 0 and 1, 8-bit; bit-exact on 49 conformance streams. 1080p in 9.7 ms a frame on one core with `Vector128` (i9-10900), 3.2 ms on 4. 62 ms without SIMD. Unsafe code. New: released Nov–Dec 2026. |
+| VP9 | libvpx's C through os.net's D91 (C compiled to IL through wasm) | BSD-3-Clause plus its patent grant | The decoder's C without its assembly; speed unknown, likely far below the SIMD port. |
+| Opus | Concentus (`lostromb/concentus`) | BSD-3-Clause (libopus') | A managed port of libopus 1.1.2, fixed-point, bit-exact; 40–50 % of libopus' speed, far above real time. |
+| Opus, AAC, H.264, containers | ManagedCodecs (`bisforboman/ManagedCodecs`) | MIT | Pure managed. H.264 runs at 1.4–3× FFmpeg's time. Its Opus, WebM, Matroska and fragmented MP4 readers are relevant even if its H.264 and AAC are not used. |
+| AV1 | none mature | — | dav1d and rav1d are BSD-2-Clause and could be ported. libaom is BSD-2-Clause with the AOM patent licence, which adds defensive termination, reciprocity and a conformance condition. |
+| AAC | FDK-AAC | — | Rejected: its licence adds conditions (no patent grant, renaming of modified versions). |
+| WebM/EBML | NEbml | MIT | No dependencies; or a demuxer written here (WebM's subset for MSE is small). |
+
+**Patent grants with conditions:** libvpx's grant ends if the licensee sues over the implementation; the AOM licence has defensive termination, reciprocity and a conformance condition. Whether such grants count as "further conditions" under the rule is the user's call (§8). The copyright licences themselves are permissive.
+
+**Recommendation:**
+
+- spike SIPSorcery.VP9 and Concentus as packages if their checks pass, else port them;
+- write the WebM demuxer for MSE here, small and spec-shaped;
+- keep the decoders behind an interface that names no package, so a port or a GPU path can replace them.
+
+### 3.4 Where the media pipeline lives
+
+- **A. Split by what is web-specific (recommended):**
+  - **this repository:** `HTMLMediaElement`, MSE, demux and decode, all of the web platform's model, in a `2-web/media` slice;
+  - **Blazor Native, as requirements:** a replaced box that presents frames a producer supplies, and an audio sink;
+  - **os.net:** the audio driver.
+  - This follows "HTML and CSS belong to Blazor Native" and "portable .NET above the platform layer".
+- **B. The whole pipeline in Blazor Native,** as a media engine its apps could use. Larger in scope, and nothing there asks for it yet.
+
+### 3.5 Presenting frames
+
+**Recommended:** upload decoded Y, U and V planes as three 8-bit textures and convert to RGB in the renderer's shader. This is a Blazor Native requirement: a video box with a frame queue keyed by presentation time.
+
+- The conversion on the GPU is nearly free.
+- On the CPU it would cost about 2–4 ms a 1080p frame even with SIMD.
+- Vulkan Video's decode extensions (VP9 since 2025, AV1, H.264) are fixed-function and driver-dependent. They are not IL on os.net and are not needed at 1080p; they are a later option only if a measured budget demands it.
+- Moving the inverse transforms and loop filters to compute shaders is research, not planned.
+
+### 3.6 Audio output
+
+**Recommended:** an audio sink in Blazor Native's platform layer: buffers of PCM at a rate, and a clock that reports what has been played, which is the A/V sync master.
+
+- **Desktop:** the platform's output; which API (PipeWire, PulseAudio or ALSA, through their C libraries on the desktop only) is decided there, licences checked.
+- **os.net:** HD Audio, os.net's Hardware-Plan H10, not started. Until it exists, a silent sink that advances its clock in real time, as os.net's OpenAL device does, lets video play there.
+
+## 4. Key design decisions and constraints
+
+- **Fix the general mechanism, never the site.** No code names YouTube, its domains or its elements. Each gap gets a reduced page or a web-platform-test, and YouTube is the integration proof.
+- **No user-agent tricks in code.** The user-agent string is one product decision (§8), not a per-site switch.
+- **Answer capability queries truthfully:** report exactly what decodes, and follow Chromium's handling of parameters the browser does not know.
+- **No SABR or UMP code in the browser.** The player's own script does that; the platform supplies:
+  - `fetch` with binary request bodies;
+  - binary response bodies, read as a stream once W18's streaming lands;
+  - MSE.
+- **The JavaScript engine runs the player's signature, `n` and BotGuard code as it is.** A wrong result there shows as 403s or throttled media, not as an error. These paths are tested against Node (§7).
+- **Never sign in to a Google account; the consent dialog is answered by a click, never by setting its cookie.**
+- **Layout and CSS bugs go to Blazor Native,** each reduced to a page that shows the same failure, and fixed there with its gates (UiReferenceCheck against Chromium); packages repacked as before.
+- **Media's threads:**
+  - demux and decode run off the UI thread;
+  - presentation is paced by the compositor's frames;
+  - the audio clock is the master;
+  - nothing allocates per frame in steady state (Blazor Native's Design.md §3.2);
+  - decoded planes come from pooled buffers.
+- **Situational extras go to Tech-Debt** by the quality-of-life rule:
+  - Picture-in-Picture, fullscreen beyond the element's box, `mediaSession`;
+  - captions beyond `TextTrack`'s basics, unless a stage needs them;
+  - `ManagedMediaSource`, Web Audio.
+
+## 5. Stages
+
+Sizes: S is days, M is about a week, L is weeks.
+
+| Stage | What | Where | Size | Needs | Gate |
+|---|---|---|---|---|---|
+| **Level 1** | | | | | |
+| YT1 | The quick defects of §1.4: the URL parser's appends linear; request content headers sent on the content; `document.scripts`; `CDATASection` and `ProcessingInstruction` as interfaces (no nodes needed); `AnimationEvent`, `TransitionEvent`; `HTMLVideoElement` bound (no playback); event dispatch entering its realm; `requestIdleCallback` once per idle period after a frame; custom properties in `getComputedStyle` | browser (`2-web`) | M | — | A test for each, failing before. `new URL` of a 1 MB `data:` URL in linear time. WPT `url`, `fetch`, `dom`, `events`, `html` subsets lose nothing. YouTube runs with no stand-ins but §3.1's. |
+| YT2 | Long function bodies split (§3.1A): find J36's JIT cost first, then bounded methods | `1-javascript` | L | — | test262 every mode at its baseline; JsBench within noise. YouTube shown in under 10 s on the development machine (today 50–60 s); jsfiddle's module body faster too. |
+| YT3 | Template contents in an inert owner document, so clones do not upgrade; adopting into the document on import | Blazor Native (E29), then the bindings | M | — | `pages/t2.html` equals Chromium. WPT `custom-elements`, `dom`, `shadow-dom` gain or hold. Polymer's "[[…]]" warnings gone. The consent buttons single. |
+| YT4 | Search results and the app's responsive state: why `hidden`, `mini-guide-visible` and `disable-upgrade` stay, and why 4 of 22 items are stamped. Leads: `MediaQueryList` `change` (W26), YT1's idle callbacks, frame scheduling. | as found, `2-web` first | M | YT1, YT3 | 22 of 22 items stamped; the mini guide shown; the two-column renderer visible. Each cause reduced to a test. |
+| YT5 | Layout and paint, each reduced against Chromium: fixed boxes' stacking and hit testing across `z-index` (the backdrop over the dialog); a flex column whose scroller is limited by `max-height`; the watch page's player height and column widths; fonts loaded after the first layout (YouTube Sans) | Blazor Native | M–L | YT1 | Reduced pages in UiReferenceCheck. Consent, search and watch frames compared with Chromium's (`chr-*/shot.png`). A headless click on "Reject all" closes the dialog. |
+| YT6 | JPEG and WebP decoding (thumbnails, avatars) | Blazor Native (E44) | L | — | Its own; YouTube's thumbnails drawn. |
+| YT7 | Level 1 end to end: consent by click, search typed and submitted in the page's box (an SPA navigation, `history.pushState`), a result clicked to its watch page | as found | M | YT1–YT6 | Headless input does the whole path on a fresh profile. PNGs against Chromium. No error Chromium lacks. Then on the device. |
+| **Level 2** | | | | | |
+| YT8 | The watch page: `next` and the logging endpoints at 2xx (YT1's header fix); comments loaded by scrolling (`IntersectionObserver` continuation); the recommendations column in place; the player's chrome drawn over an empty player at its size | as found; layout to Blazor Native | M | YT7 | Headless: comments and 20 recommendations present and laid out as Chromium's; the player's controls drawn. Then on the device. |
+| **Level 3** | | | | | |
+| YT9 | Spike (throwaway, `.tmp/`): check the licences and packages of the §3.3 candidates; decode a VP9 WebM and an Opus WebM with them; time 720p and 1080p decode on one and four threads, on the desktop and the device; compare libvpx through D91 if the user wants that route | spike | M | — | Findings and licence verdicts recorded here before YT11 starts; the decoder choice made. |
+| YT10 | `HTMLMediaElement` and `HTMLVideoElement`: the load algorithm, `readyState`/`networkState`, `play()` promises and autoplay policy, `pause`, `currentTime`, seeking, `buffered`/`seekable`/`played` (`TimeRanges`), `MediaError`, the media events in order, `playbackRate`, `volume`/`muted`, `canPlayType`; a media clock | browser (`2-web/media`) | L | — | WPT `html/semantics/embedded-content/media-elements` subset baselined; events in Chromium's order on a test source. Closes W28. |
+| YT11 | Media Source Extensions: `MediaSource` (`isTypeSupported`, `addSourceBuffer`, `endOfStream`, `duration`, `readyState`), `SourceBuffer` (append, remove, `buffered`, `timestampOffset`, append windows, `mode`, `abort`, the update events), the coded frame processing algorithm, eviction, `URL.createObjectURL(MediaSource)` (W43); a WebM demuxer for init and media segments (VP9, Opus) | browser (`2-web/media`) | L | YT10 | WPT `media-source` subset baselined. A local page appending WebM segments buffers the ranges Chromium does. |
+| YT12 | The decoders behind a codec interface: VP9 profile 0 8-bit and Opus (YT9's choice); off-thread decode with pooled planes; capability answers (§3.2A) | browser (`2-web/media`) | L | YT9, YT11 | Decoded frames' checksums equal the reference decoder's on conformance streams. Decode within budget at 720p on the development machine. |
+| YT13 | Frames presented: a video box with a frame queue by presentation time, planes as textures converted in the shader, letterboxing by `object-fit`; dropped frames counted | Blazor Native (new Browser-Requirements row), then the browser's binding | L | YT12 | A local test video's frames presented at their times. `getVideoPlaybackQuality` counts drops. Allocation per frame in steady state about zero. |
+| YT14 | Audio output: the sink and its clock (§3.6) on the desktop; a silent sink on os.net | Blazor Native (platform layer); os.net later (H10) | M (desktop) | YT12 | A local test page's audio heard on the desktop. The clock's drift against wall time measured. os.net runs with the silent sink. |
+| YT15 | Playback on YouTube: A/V sync on the audio clock; the player's streaming requests (binary POSTs, binary and, with W18, streamed responses); the `n` and signature transforms and BotGuard running in the engine; VP9 and Opus chosen by the capability answers | as found | L | YT8, YT10–YT14 | §2 level 3 on the desktop: two videos for 60 s at 720p, seek, pause, quality change, A/V offset measured. Every media request 2xx. |
+| YT16 | Performance: 1080p30 and 720p60 within budget (SIMD paths, tile threads, buffer reuse); then the device | as profiles show | M–L | YT15 | ≤ 1 % dropped frames at 1080p30 on the desktop; device numbers recorded. Audio there once os.net's H10 exists. |
+| YT17 | Optional, by the user's decision: AV1 (a dav1d port), or H.264 and AAC | browser | L each | YT16 | Per its own plan. |
+
+**Order and dependencies:**
+
+- YT1, YT2, YT3, YT6 and YT9 are independent.
+- YT4 needs YT1 and YT3. YT5 can start beside YT1.
+- Level 2 (YT8) needs level 1's path (YT7).
+- Level 3's platform work (YT10–YT14) can start at any time, beside levels 1 and 2. Only YT15 needs the watch page.
+
+## 6. Risks and failure modes
+
+- **Bot defences:**
+  - **What the web client needs:** a proof-of-origin token, minted by BotGuard (a bytecode VM written in JavaScript) after checks of its environment. yt-dlp's guide (July 2026) says media requests without one get 403s.
+  - **Why this browser stands out:** BotGuard sees this browser's DOM, timings and engine, and an unknown client may be refused or served degraded streams. `att/log` failed here only because of YT1's header bug, but the check's verdict is unknown until that is fixed.
+  - **Outside the plan's control:** this is the largest uncontrollable risk.
+  - **What is allowed:** nothing may impersonate Chrome beyond the user-agent decision (§8), and no check may be worked around in code.
+- **The engine's correctness:**
+  - the `n` and signature transforms are deliberately obfuscated code;
+  - a wrong result is silent: throttling or 403s.
+  - Mitigation: run the player's own functions in the engine and in Node and compare (§7).
+- **SABR keeps changing,** but the player's own JavaScript implements it, so changes cost nothing here unless they need a new web API.
+- **H.264-only videos:** if YouTube serves some videos without VP9 (a 2021 report said fresh uploads were H.264 only), those cannot play until YT17 or a decision on H.264. Sample more fresh uploads at YT15 and record the rate.
+- **Performance:**
+  - Managed VP9 at 1080p is about 10 ms a frame on one desktop core; 1080p60 needs threads.
+  - The device ran JavaScript 0.84–2.6× slower than the development machine (Browser-Plan §7, BR3), and its SIMD in JIT code is AVX2 or AVX-512 with `Vector<T>` at 16 bytes (os.net D59). Decode there is unmeasured until YT9.
+  - Also unmeasured: the player's own JavaScript at 60 frames a second and its streaming loop.
+- **The JIT and memory on os.net:** the 9.8 MB function is 45 s even on the desktop. os.net's JIT took 2× CoreCLR's time and 350 MiB for jsfiddle's 1 MB body (R46), so YT2 is a prerequisite for YouTube on the device at all.
+- **Licences:**
+  - SIPSorcery.VP9 is weeks old and its package's contents are unchecked;
+  - Concentus' NuGet package has no SPDX expression; its `LICENSE` is libopus' BSD text;
+  - patent grants with conditions (libvpx, AOM) need the user's ruling;
+  - FDK-AAC is out.
+  - Each is checked before a spike, as CLAUDE.md says.
+- **The site changes under us:**
+  - YouTube serves different bundles by user agent and runs A/B experiments; the `fexp` list is in every request;
+  - a failure that is YouTube's own is recorded, not chased;
+  - the consent flow depends on location: runs from outside the EU show no dialog, and the plan's gates assume this machine's location.
+- **Scope:** MSE and the media element are large specifications. Their WPT subsets keep progress honest; YouTube's use is the priority.
+
+## 7. Test intentions
+
+- **Each defect of §1.4:** a reduced page or a WPT test that fails before and passes after; `pages/t1.html` and `t2.html` become such tests.
+- **Level 1:**
+  - the probe's facts against Chromium's: elements, custom elements defined, items stamped, attributes of the responsive state, the requests' statuses;
+  - PNGs of consent, search and watch against Chromium's at the same size;
+  - YouTube with no stand-ins.
+- **Compile cost:** the time to shown and the JIT's largest method recorded per load; jsfiddle and the other M1 sites measured before and after YT2.
+- **The engine on the player's code:**
+  - the `n` and signature functions taken from a saved player script and run in the engine and in Node over many inputs, their outputs compared;
+  - BotGuard's attestation request answered 2xx.
+- **Media:**
+  - WPT `media-source` and the media elements' subsets;
+  - conformance streams for VP9 and Opus, checked bit-exact against the reference decoder;
+  - a local page with known timestamps for A/V offset, seek accuracy and dropped frames;
+  - steady-state allocation per frame measured.
+- **On the device:** each stage's gate repeated through `osnet-remote` once the stage's code can run there; until then its Tech-Debt item says "never run".
+- **No losses:** Browser-Plan §6's gates (Test, Wpt, test262 in every mode, Sites), and Blazor Native's (Test, UiReferenceCheck, Templates) when it is touched.
+
+## 8. Open decisions
+
+- **The user-agent string:**
+  - today's gets YouTube's ES5 bundles;
+  - a string that names an engine YouTube knows ("like Gecko", "Chrome/…") would get the ES2021 bundles: smaller code, closer to Chromium's behaviour, and less often treated as an odd client by bot checks;
+  - it is a product decision for the whole browser, not for one site.
+- **Which codecs are reported:**
+  - VP9 and Opus only (recommended);
+  - AV1 later (YT17) or never;
+  - H.264 and AAC never, or only on a platform that has them licensed.
+- **Patent grants:** whether libvpx's and AOM's grants count as "further conditions" under the licence rule.
+- **Decoders: packages or ports.** Use the packages as they are, if their checks pass, or port them into this repository. Also whether the C route through os.net's D91 is wanted at all.
+- **Where media lives:** this repository's `2-web/media` (recommended) or Blazor Native.
+- **Audio on os.net:** level 3 on the device with a silent sink until os.net's Hardware-Plan H10, or H10 first.
+- **How far level 1 goes for the home page:** for a fresh profile with history off it shows no feed in Chromium either. The goal is the search path.
+- **Running out of the EU:** whether a gate also runs where no consent dialog appears. It cannot be arranged from this machine without a proxy, which corporate policy forbids.
+
+## 9. Results
+
+None yet.
