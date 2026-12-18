@@ -2,7 +2,11 @@
 
 A target-site plan, a companion to [Browser-Plan.md](../Browser-Plan.md), modelled on [Jsfiddle-Plan.md](../Jsfiddle-Plan.md). Its stages, SM1 to SM4, take https://browserbench.org/Speedometer3.1/ from "shows" to "runs every default suite to completion and shows a score", with each workload doing the work it is driven to do. Correctness comes first; speed is recorded as a baseline at the end (SM4) and only obvious blockers are optimised. HTML and CSS gaps are Blazor Native's and are fixed there, under its own instructions. The engine's and the web platform's gaps are this repository's.
 
-## 1. Where it stands (2026-12-18, at `fb48d98`, headless at 1280×800)
+## 1. Where it stands
+
+**2026-12-18, after SM4:** the default run (20 suites, 10 iterations) completes with no uncaught error and shows a score: 7.80 ± 1.3 and 8.20 ± 1.3 in two runs headless, against Chromium 159's 34.1 ± 1.9 and 35.0 ± 1.8 on the same machine (§9, SM4). The survey below is the starting point.
+
+### The starting point (2026-12-18, at `fb48d98`, headless at 1280×800)
 
 Speedometer's runner (`resources/main.mjs`, `benchmark-runner.mjs`, `tests.mjs`) puts one `iframe` in its page, navigates it to each workload (TodoMVC in many frameworks, two news sites, two editors, four chart workloads), drives it synchronously with synthetic events from the page's realm, and times each step with `requestAnimationFrame`, `setTimeout` and `performance.mark`/`measure`. Its URL parameters isolate the work: `?suites=A,B`, `?iterationCount=N`, `?startAutomatically`, `?developerMode`. The default run is 20 suites at 10 iterations.
 
@@ -50,7 +54,7 @@ Every blocker is fixed as a general web-platform, engine or layout mechanism wit
 | SM1 | The runner: a frame's initial `about:blank` `load` within its insertion (HTML §4.8.5); `URL.createObjectURL` and `revokeObjectURL` with a blob URL store that `fetch` and XHR read (File API §8) | `2-web` | `FrameTests`, `BinaryWebTests` (each failing before); the WPT `browsers` and `fetch` subsets lose nothing. The ES5 TodoMVC suite completes and the score shows. **Done 2026-12-18** (§9) |
 | SM2 | The three failing suites: `Charts-observable-plot`'s `instanceof`, `React-Stockcharts-SVG`'s missing element, `Perf-Dashboard`'s iteration error | as found | Each suite alone completes with no error in page or frame; each cause has its reduced test. **Done 2026-12-18** (§9) |
 | SM3 | Correctness: each default suite's DOM after each step against Chromium's, and what differs fixed | as found | The probe's facts equal Chromium's for every step of every default suite. **Done 2026-12-18** (§9: 55 of 58 steps equal, three differences explained) |
-| SM4 | The whole run and its baseline: the default 20 suites at 10 iterations, the score and per-suite means; Chromium's on the same machine; obvious blockers only | as found | The run completes with a score and no uncaught error; the numbers recorded in §9. |
+| SM4 | The whole run and its baseline: the default 20 suites at 10 iterations, the score and per-suite means; Chromium's on the same machine; obvious blockers only | as found | The run completes with a score and no uncaught error; the numbers recorded in §9. **Done 2026-12-18** (§9: 7.80 and 8.20 against Chromium's 34.1 and 35.0) |
 
 SM2 and SM3 are independent; SM4 needs both.
 
@@ -108,3 +112,37 @@ SM2 and SM3 are independent; SM4 needs both.
   - observable-plot's text differs by 3 characters, the length of a random class name the library makes for each chart (`plot-341831bf8a7a` against `plot-28b7d9d60eb4c`), different from run to run in Chromium too;
   - the stock chart's zoom step ends with 448 elements, Chromium's with 442: its zoom is anchored at the mouse, which the library maps through an SVG element's box, and the browser gives SVG elements inside an `svg` no box (Tech-Debt W44).
 - **Before SM2's fixes** the zoom step ended with 790 elements (the unzoomed chart), found by this probe and traced to the frame's timers (SM2's last item).
+
+**SM4 (2026-12-18): the whole run and its baseline.** The default run, `https://browserbench.org/Speedometer3.1/?startAutomatically` (20 suites, 10 iterations), headless at 1280×800 with a fresh profile and the probe, alternated twice with Chromium 159 (`--headless=new --disable-gpu`, the same probe over the DevTools protocol) in one session, load average about 3 (other agents' work on the machine).
+
+- **The run completes** in 110–116 s (Chromium 43–47 s), with no uncaught error or rejection in the page or its frames, and shows its score. The summary's gauge is not drawn: its dial is a `background-image: image-set(…)`, which Blazor Native does not read (its Tech-Debt E22); the number is.
+- **The obvious blocker, fixed** (Blazor Native's `5ce39c9`): every step that changed the page waited 250 ms. The runner measures a step's asynchronous part with a `setTimeout(f, 0)` set in an animation frame callback; when that frame drew a change, the timer's work was queued while the display had not taken the frame, the host's next pass skipped the frame and the queued work with it, and the pass after waited the idle wait's 250 ms. A profile of the ES5 suite showed the UI thread idle for most of each step (360–830 ms busy in each 5 s), and a probe timing the runner's callbacks showed the timer set at 90.8 ms run at 342.7 ms. With the fix such a timer runs 1–5 ms after the frame; before it, the ES5 suite's iterations took 455–465 ms each and a default run scored 1.50–1.55 at one iteration (§1's survey, SM3's runs).
+- **The baseline** (ms, each suite's mean over its 10 iterations; the ratio is the two runs' sum against Chromium's):
+
+| Suite | Run 1 | Run 2 | Chromium 1 | Chromium 2 | Ratio |
+|---|---:|---:|---:|---:|---:|
+| TodoMVC-JavaScript-ES5 | 91.3 | 86.4 | 26.0 | 25.2 | 3.5 |
+| TodoMVC-JavaScript-ES6-Webpack-Complex-DOM | 120.5 | 100.3 | 24.9 | 24.2 | 4.5 |
+| TodoMVC-WebComponents | 42.9 | 37.9 | 15.3 | 14.1 | 2.7 |
+| TodoMVC-React-Complex-DOM | 188.3 | 172.8 | 24.5 | 23.5 | 7.5 |
+| TodoMVC-React-Redux | 247.8 | 230.2 | 25.8 | 24.8 | 9.5 |
+| TodoMVC-Backbone | 82.3 | 75.9 | 20.5 | 19.8 | 3.9 |
+| TodoMVC-Angular-Complex-DOM | 139.9 | 153.7 | 23.8 | 23.2 | 6.3 |
+| TodoMVC-Vue | 45.2 | 45.3 | 17.2 | 17.4 | 2.6 |
+| TodoMVC-jQuery | 298.7 | 315.2 | 77.2 | 74.4 | 4.0 |
+| TodoMVC-Preact-Complex-DOM | 39.3 | 33.8 | 11.1 | 11.2 | 3.3 |
+| TodoMVC-Svelte-Complex-DOM | 34.9 | 32.5 | 9.8 | 9.7 | 3.4 |
+| TodoMVC-Lit-Complex-DOM | 49.9 | 51.1 | 14.0 | 13.4 | 3.7 |
+| NewsSite-Next | 265.4 | 255.9 | 86.1 | 84.2 | 3.1 |
+| NewsSite-Nuxt | 247.0 | 238.9 | 64.8 | 62.2 | 3.8 |
+| Editor-CodeMirror | 140.0 | 143.5 | 19.6 | 18.8 | 7.4 |
+| Editor-TipTap | 184.5 | 167.8 | 48.2 | 46.5 | 3.7 |
+| Charts-observable-plot | 217.5 | 226.0 | 37.1 | 37.0 | 6.0 |
+| Charts-chartjs | 752.8 | 704.2 | 64.2 | 64.5 | 11.3 |
+| React-Stockcharts-SVG | 384.7 | 328.7 | 58.6 | 59.0 | 6.1 |
+| Perf-Dashboard | 484.0 | 426.3 | 57.2 | 54.4 | 8.2 |
+| Geomean | 137.3 | 130.0 | 29.5 | 28.7 | 4.6 |
+| **Score** | **7.80 ± 1.3** | **8.20 ± 1.3** | **34.1 ± 1.9** | **35.0 ± 1.8** | |
+
+- **Where the rest goes** is not profiled further (Tech-Debt W46 holds the leads): the first iteration takes about twice the later ones (324–340 ms against 154–210 ms; Chromium 41–43 against 32–36), which is the engine compiling the workloads; chart.js draws on the CPU canvas (11 times Chromium); the stock chart's SVG is rebuilt as a picture at each layout (Blazor Native's E13; a probe saw frames of about a second while the chart was drawn); the React suites are 7.5–9.5 times Chromium.
+- **Not done:** a run at a window's ratio 2, and on os.net (W45).
