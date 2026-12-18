@@ -79,6 +79,7 @@ public static class NodeImpl
                 {
                     only.Data = value;
                     Shadows.Changed(only);
+                    HTMLScriptElementImpl.ChildrenChanged(parent);
                     return;
                 }
                 Tree.ReplaceAll(string.IsNullOrEmpty(value) ? null : self.Document.CreateText(value), parent);
@@ -129,6 +130,7 @@ public static class NodeImpl
                 for (int i = 0; i < e.AttributeCount; i++)
                     element.SetAttribute(e.Document.Atoms.Name(e.AttributeName(i)), e.AttributeValue(i));
                 FormControlsImpl.CloneState(e, element);
+                HTMLScriptElementImpl.Cloned(e, element);
                 copy = CustomElements.Created(dom, element);
                 break;
             case TextNode t:

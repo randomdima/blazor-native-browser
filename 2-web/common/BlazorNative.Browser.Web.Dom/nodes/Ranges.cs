@@ -429,6 +429,7 @@ public static class RangeImpl
         DocumentFragment result = document.CreateDocumentFragment();
         while (parsed.FirstChild is { } child)
             result.InsertBefore(child, null);
+        HTMLScriptElementImpl.Runnable(result);
         return result;
     }
 

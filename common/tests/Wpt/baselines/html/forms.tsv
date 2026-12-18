@@ -5021,6 +5021,10 @@ html/semantics/forms/the-select-element/customizable-select/select-input-parsing
 html/semantics/forms/the-select-element/customizable-select/select-input-parsing.tentative.html	Input tags should parse inside select when directly inside an <option>	FAIL
 html/semantics/forms/the-select-element/customizable-select/select-input-parsing.tentative.html	Input tags should parse inside select when placed after an <option>	FAIL
 html/semantics/forms/the-select-element/customizable-select/select-inside-top-layer.html	(harness)	ERROR
+html/semantics/forms/the-select-element/customizable-select/select-inside-top-layer.html	select can be nested inside a popover	FAIL
+html/semantics/forms/the-select-element/customizable-select/select-inside-top-layer.html	a popover can be nested inside select	NOTRUN
+html/semantics/forms/the-select-element/customizable-select/select-inside-top-layer.html	select can be nested inside a modal dialog	NOTRUN
+html/semantics/forms/the-select-element/customizable-select/select-inside-top-layer.html	a modal dialog can be nested inside select	NOTRUN
 html/semantics/forms/the-select-element/customizable-select/select-iterate-before-beginning.optional.html	(harness)	OK
 html/semantics/forms/the-select-element/customizable-select/select-iterate-before-beginning.optional.html	Attempting to focus the previous option while focused on the first option should not crash.	FAIL
 html/semantics/forms/the-select-element/customizable-select/select-iterate-before-beginning.optional.html	Keyboard navigating backwards over an <hr> and <optgroup> should not crash.	FAIL
@@ -5131,7 +5135,10 @@ html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-d
 html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-move-remove.html	(harness)	OK
 html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-move-remove.html	A select moved with moveBefore() while its picker is open keeps matching :open.	FAIL
 html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-move-remove.html	Removing a select while its picker is open closes the picker.	FAIL
-html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-size.html	(harness)	ERROR
+html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-size.html	(harness)	OK
+html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-size.html	A select that stays a dropdown box when its size changes keeps its picker open.	FAIL
+html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-size.html	A select that becomes a list box because of size stops matching :open.	FAIL
+html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-size.html	A select that becomes a list box because of multiple stops matching :open.	FAIL
 html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-top-layer.html	(harness)	OK
 html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-top-layer.html	Showing an unrelated auto popover closes the picker.	FAIL
 html/semantics/forms/the-select-element/customizable-select/select-pseudo-open-top-layer.html	Showing an unrelated manual popover leaves the picker open.	FAIL
@@ -5232,9 +5239,20 @@ html/semantics/forms/the-select-element/customizable-select/selectedcontent-opti
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-option-insertion.html	Inserting an option followed by selectedcontent while an update is pending updates the selectedcontent once.	FAIL
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-adoption-agency.html	(harness)	OK
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-adoption-agency.html	Removing an option from the stack of open elements updates selectedcontent.	FAIL
-html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-csp-strict-dynamic.html	(harness)	ERROR
-html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-script-runs-once.html	(harness)	ERROR
-html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-script-csp-strict-dynamic.html	(harness)	ERROR
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-csp-strict-dynamic.html	(harness)	OK
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-csp-strict-dynamic.html	An ordinary nonce-less inline script is blocked by the CSP	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-csp-strict-dynamic.html	An option removed by the parser doesn't let a nonce-less script in a selected option run via selectedcontent	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-csp-strict-dynamic.html	Parser-inserted scripts disconnected by selectedcontent and reconnected by the adoption agency algorithm don't bypass 'strict-dynamic'	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-csp-strict-dynamic.html	A parser-inserted inline module script reconnected by the adoption agency algorithm doesn't bypass 'strict-dynamic'	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-csp-strict-dynamic.html	A parser-inserted external module script reconnected by the adoption agency algorithm doesn't bypass 'strict-dynamic'	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-csp-strict-dynamic.html	A parser-inserted declarative shadow DOM script reconnected by the adoption agency algorithm doesn't bypass 'strict-dynamic'	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-csp-strict-dynamic.html	A parser-inserted SVG external script reconnected by the adoption agency algorithm doesn't bypass 'strict-dynamic'	PASS
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-csp-strict-dynamic.html	Template scripts and initially empty parser scripts populated by script still execute under strict-dynamic	PASS
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-script-runs-once.html	(harness)	OK
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-script-runs-once.html	An option removed by the parser doesn't cause a not-yet-run script in a selected option to be cloned	FAIL
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-removal-script-runs-once.html	Parser-inserted scripts disconnected by selectedcontent and reconnected by the adoption agency algorithm execute without CSP	PASS
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-script-csp-strict-dynamic.html	(harness)	OK
+html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-script-csp-strict-dynamic.html	Cloning a selected option into selectedcontent doesn't run parser-inserted scripts blocked by 'strict-dynamic'	FAIL
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-script-runs-once.html	(harness)	OK
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-parser-script-runs-once.html	A parser-inserted script in a selected option isn't cloned into selectedcontent before it runs	FAIL
 html/semantics/forms/the-select-element/customizable-select/selectedcontent-queued-update.html	(harness)	OK
@@ -5270,8 +5288,19 @@ html/semantics/forms/the-select-element/customizable-select/selectedcontent.html
 html/semantics/forms/the-select-element/customizable-select/selectedcontent.html	Removing an unselected option when another option became enabled updates <selectedcontent>.	FAIL
 html/semantics/forms/the-select-element/customizable-select/selectedcontentelement-attr.tentative.html	(harness)	OK
 html/semantics/forms/the-select-element/customizable-select/selectedcontentelement-attr.tentative.html	The selectedcontentelement attribute should set up an association between a select and a selectedcontent.	FAIL
-html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance-timing.tentative.html	(harness)	ERROR
-html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	(harness)	ERROR
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance-timing.tentative.html	(harness)	OK
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance-timing.tentative.html	A picker whose select stops having base appearance closes when the rendering is updated, not when style is computed.	FAIL
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance-timing.tentative.html	A picker that stops having base appearance closes when the rendering is updated, not when style is computed.	FAIL
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	(harness)	OK
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	Basic functionality of select picker and appearance	FAIL
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	Basic functionality of select picker with appearance:auto	FAIL
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	Basic functionality of select picker with appearance:none	FAIL
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	Switching appearance in :open should close the picker	FAIL
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	Switching appearance in JS after picker is open should close the picker	FAIL
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	Test of the test harness	FAIL
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	The select picker is closed if the <select> appearance value is changed via CSS while the picker is open	FAIL
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	The select picker is closed if the ::picker() appearance value is changed via CSS while the picker is open	FAIL
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	The select picker is closed if the <select> inline appearance value is changed while the picker is open	FAIL
 html/semantics/forms/the-select-element/filterable-select/filterable-select-filtered-pseudo.tentative.html	(harness)	OK
 html/semantics/forms/the-select-element/filterable-select/filterable-select-filtered-pseudo.tentative.html	sibling idref: Filterable select option:filtered behavior	FAIL
 html/semantics/forms/the-select-element/filterable-select/filterable-select-filtered-pseudo.tentative.html	sibling idref: Case folding	FAIL

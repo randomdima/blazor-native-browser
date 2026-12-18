@@ -482,9 +482,13 @@ html/browsers/the-window-object/window-reuse-in-nested-browsing-contexts.tentati
 html/browsers/the-window-object/window-reuse.tentative.html	(harness)	OK
 html/browsers/the-window-object/window-reuse.tentative.html	Initially navigating window to non-about:blank page should reuse synchonously available window	FAIL
 html/browsers/the-window-object/window-reuse.tentative.html	synchronously navigating window away from initial about:blank should not reuse window	FAIL
-html/browsers/windows/auxiliary-browsing-contexts/named-lookup-noopener.html	(harness)	ERROR
-html/browsers/windows/auxiliary-browsing-contexts/named-lookup-scoped-to-browsing-context-group.html	(harness)	ERROR
-html/browsers/windows/auxiliary-browsing-contexts/no-proactive-swap-when-other-contexts-in-group.html	(harness)	ERROR
+html/browsers/windows/auxiliary-browsing-contexts/named-lookup-noopener.html	(harness)	OK
+html/browsers/windows/auxiliary-browsing-contexts/named-lookup-noopener.html	Two noopener window.open() calls create separate windows	FAIL
+html/browsers/windows/auxiliary-browsing-contexts/named-lookup-noopener.html	Two rel=noopener <a href> clicks create separate windows	FAIL
+html/browsers/windows/auxiliary-browsing-contexts/named-lookup-scoped-to-browsing-context-group.html	(harness)	OK
+html/browsers/windows/auxiliary-browsing-contexts/named-lookup-scoped-to-browsing-context-group.html	named lookup scoped to browsing context group	FAIL
+html/browsers/windows/auxiliary-browsing-contexts/no-proactive-swap-when-other-contexts-in-group.html	(harness)	OK
+html/browsers/windows/auxiliary-browsing-contexts/no-proactive-swap-when-other-contexts-in-group.html	no proactive browsing context group change when other contexts in group	FAIL
 html/browsers/windows/auxiliary-browsing-contexts/opener-closed.html	(harness)	TIMEOUT
 html/browsers/windows/auxiliary-browsing-contexts/opener-closed.html	An auxiliary browsing context should report `null` for `window.opener` when that browsing context is discarded	TIMEOUT
 html/browsers/windows/auxiliary-browsing-contexts/opener-multiple.html	(harness)	TIMEOUT
@@ -544,7 +548,8 @@ html/browsers/windows/browsing-context-names/choose-existing-001.html	(harness)	
 html/browsers/windows/browsing-context-names/choose-existing-001.html	An existing browsing context must be chosen if the given name is the same as its name	TIMEOUT
 html/browsers/windows/browsing-context-names/choose-existing-unpaired-surrogate.html	(harness)	OK
 html/browsers/windows/browsing-context-names/choose-existing-unpaired-surrogate.html	An existing browsing context must be chosen when the given name contains an unpaired surrogate	FAIL
-html/browsers/windows/browsing-context-names/duplicate-name-order.html	(harness)	ERROR
+html/browsers/windows/browsing-context-names/duplicate-name-order.html	(harness)	OK
+html/browsers/windows/browsing-context-names/duplicate-name-order.html	Duplicate name lookup order	FAIL
 html/browsers/windows/browsing-context-window.html	(harness)	TIMEOUT
 html/browsers/windows/browsing-context-window.html	HTML Test: Newly-Created browsing context Window and `this`	TIMEOUT
 html/browsers/windows/browsing-context.html	(harness)	OK
@@ -642,10 +647,10 @@ html/browsers/windows/nested-browsing-contexts/window-parent.html	`window.parent
 html/browsers/windows/nested-browsing-contexts/window-top-null.html	(harness)	OK
 html/browsers/windows/nested-browsing-contexts/window-top-null.html	`window.top` is null when browsing context container element removed	FAIL
 html/browsers/windows/nested-browsing-contexts/window-top-null.html	`window.top`null when any ancestor browsing context container removed	FAIL
-html/browsers/windows/nested-browsing-contexts/window-top.html	(harness)	TIMEOUT
+html/browsers/windows/nested-browsing-contexts/window-top.html	(harness)	OK
 html/browsers/windows/nested-browsing-contexts/window-top.html	Top level browsing context	PASS
-html/browsers/windows/nested-browsing-contexts/window-top.html	One nested iframe	TIMEOUT
-html/browsers/windows/nested-browsing-contexts/window-top.html	Two nested iframes	TIMEOUT
+html/browsers/windows/nested-browsing-contexts/window-top.html	One nested iframe	PASS
+html/browsers/windows/nested-browsing-contexts/window-top.html	Two nested iframes	PASS
 html/browsers/windows/noreferrer-null-opener.html	(harness)	TIMEOUT
 html/browsers/windows/noreferrer-null-opener.html	rel=noreferrer nullifies window.opener	TIMEOUT
 html/browsers/windows/noreferrer-window-name.html	(harness)	TIMEOUT
@@ -671,15 +676,25 @@ html/semantics/embedded-content/the-iframe-element/cross-origin-to-whom-part-2.w
 html/semantics/embedded-content/the-iframe-element/cross-origin-to-whom-part-2.window.js	Test embed/frame/iframe/object nested document APIs for same origin-domain and cross origin-domain embedder document	FAIL
 html/semantics/embedded-content/the-iframe-element/cross-origin-to-whom.window.js	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/cross-origin-to-whom.window.js	Test embed/frame/iframe/object nested document APIs for same origin-domain and cross origin-domain current settings object	FAIL
-html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-cross-site.sub.html	(harness)	ERROR
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-cross-site.sub.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-cross-site.sub.html	In-viewport iframes load eagerly	PASS
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-cross-site.sub.html	Below-viewport iframes load lazily	NOTRUN
 html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-in-scroller-cross-site.sub.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-in-scroller-cross-site.sub.html	Test that lazy-loaded iframes load when near viewport.	PASS
 html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-in-scroller-far-cross-site.sub.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-in-scroller-far-cross-site.sub.html	Test that lazy-loaded iframes do not load when far from viewport.	FAIL
 html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-multiple-queued-navigations-cross-site.sub.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-multiple-queued-navigations-cross-site.sub.html	A below-viewport lazy cross-site iframe navigates only to the latest src mutation	FAIL
-html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-nested-cross-site.sub.html	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-siblings-cross-site.sub.html	(harness)	ERROR
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-nested-cross-site.sub.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-nested-cross-site.sub.html	In-viewport iframes load eagerly	PASS
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-nested-cross-site.sub.html	Below-viewport iframes load lazily	FAIL
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-nested-cross-site.sub.html	In-viewport iframe nested in a cross-site frame loads eagerly	NOTRUN
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-nested-cross-site.sub.html	Below-viewport iframe nested in a cross-site frame loads lazily	NOTRUN
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-siblings-cross-site.sub.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-siblings-cross-site.sub.html	In-viewport left iframe loads eagerly	PASS
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-siblings-cross-site.sub.html	Below-viewport left iframe loads lazily	NOTRUN
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-siblings-cross-site.sub.html	In-viewport right iframe loads eagerly	PASS
+html/semantics/embedded-content/the-iframe-element/cross-site/iframe-loading-lazy-siblings-cross-site.sub.html	Below-viewport right iframe loads lazily	NOTRUN
 html/semantics/embedded-content/the-iframe-element/cross_origin_parentage.sub.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/cross_origin_parentage.sub.html	Check the frame heriarchy	FAIL
 html/semantics/embedded-content/the-iframe-element/cross_origin_parentage.sub.html	Check the frame heriarchy 1	FAIL
@@ -740,7 +755,9 @@ html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-in-scroll
 html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-in-scroller-nested.html	Test that lazy-loaded iframes load when near viewport.	PASS
 html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-in-scroller.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-in-scroller.html	Test that lazy-loaded iframes load when near viewport.	PASS
-html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-load-event.html	(harness)	ERROR
+html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-load-event.html	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-load-event.html	In-viewport loading=lazy iframe does not block the load event	FAIL
+html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-load-event.html	In-viewport loading=lazy visibility:hidden iframe does not block the load event	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-multiple-queued-navigations.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-multiple-queued-navigations.html	Multiple queued lazy load navigations do not crash the page	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-multiple-times.html	(harness)	OK
@@ -822,7 +839,7 @@ html/semantics/embedded-content/the-iframe-element/iframe_navigate_javascript_ur
 html/semantics/embedded-content/the-iframe-element/iframe_remove_src.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe_remove_src.html	Test that removing the src attribute of an iframe loads about:blank   instead of whatever was loaded previously.	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_script.html	(harness)	OK
-html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_script.html	iframe_sandbox_allow_scripts	FAIL
+html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_script.html	iframe_sandbox_allow_scripts	PASS
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation-1.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation-1.html	Frames with `allow-top-navigation` should be able to navigate the top frame.	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation-2.html	(harness)	OK
@@ -918,7 +935,7 @@ html/semantics/embedded-content/the-iframe-element/same_origin_parentage.html	Ch
 html/semantics/embedded-content/the-iframe-element/same_origin_parentage.html	Check the frame heriarchy 2	FAIL
 html/semantics/embedded-content/the-iframe-element/sandbox-ascii-case-insensitive.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/sandbox-ascii-case-insensitive.html	iframe 'sandbox' ASCII case insensitive, allow-same-orİgin	PASS
-html/semantics/embedded-content/the-iframe-element/sandbox-ascii-case-insensitive.html	iframe 'sandbox' ASCII case insensitive, allow-ſcripts	FAIL
+html/semantics/embedded-content/the-iframe-element/sandbox-ascii-case-insensitive.html	iframe 'sandbox' ASCII case insensitive, allow-ſcripts	PASS
 html/semantics/embedded-content/the-iframe-element/sandbox-inherit-to-blank-document-unsandboxed-frame.html	(harness)	TIMEOUT
 html/semantics/embedded-content/the-iframe-element/sandbox-inherit-to-blank-document-unsandboxed-frame.html	Popup do not inherit sandbox, because of 'allow-popups-to-escape-sandbox'. The document isn't sandboxed.	TIMEOUT
 html/semantics/embedded-content/the-iframe-element/sandbox-inherit-to-blank-document-unsandboxed.html	(harness)	OK
@@ -930,16 +947,26 @@ html/semantics/embedded-content/the-iframe-element/sandbox-top-close.sub.window.
 html/semantics/embedded-content/the-iframe-element/sandbox-top-close.sub.window.js	Sandboxed iframe without allow-top-navigation cannot close top window	FAIL
 html/semantics/embedded-content/the-iframe-element/sandbox-top-close.sub.window.js	Sandboxed iframe with allow-top-navigation can close top window	FAIL
 html/semantics/embedded-content/the-iframe-element/sandbox-top-close.sub.window.js	Cross-origin sandboxed iframe without allow-top-navigation cannot close top window	FAIL
-html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-cross-origin-frame.tentative.sub.window.js	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-delivered-both.tentative.sub.window.js	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-delivered.tentative.sub.window.js	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-unsandboxed.tentative.sub.window.js	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-allow-same-origin.tentative.sub.window.js	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-frame-allow-top.tentative.sub.window.js	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-sandboxed-cross-origin-parent.tentative.sub.window.js	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-sandboxed.tentative.sub.window.js	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-unsandboxed-cross-origin-parent.tentative.sub.window.js	(harness)	ERROR
-html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-unsandboxed-inherit.tentative.sub.window.js	(harness)	ERROR
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-cross-origin-frame.tentative.sub.window.js	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-cross-origin-frame.tentative.sub.window.js	A cross-origin frame with frame sandbox flags can navigate top	FAIL
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-delivered-both.tentative.sub.window.js	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-delivered-both.tentative.sub.window.js	A frame with both top navigation delivered sandbox flags uses the less     restrictive one	FAIL
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-delivered.tentative.sub.window.js	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-delivered.tentative.sub.window.js	A same-origin frame with delivered sandbox flags can navigate top	FAIL
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-unsandboxed.tentative.sub.window.js	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-child-unsandboxed.tentative.sub.window.js	A same-origin unsandboxed frame can navigate top	FAIL
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-allow-same-origin.tentative.sub.window.js	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-allow-same-origin.tentative.sub.window.js	A sandboxed same-origin grandchild with allow-same-origin can     give itself top-nav privileges	FAIL
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-frame-allow-top.tentative.sub.window.js	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-frame-allow-top.tentative.sub.window.js	A same-origin grandchild with frame allow-top can navigate top	FAIL
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-sandboxed-cross-origin-parent.tentative.sub.window.js	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-sandboxed-cross-origin-parent.tentative.sub.window.js	A same-origin sandboxed grandchild in a cross-origin parent can navigate top	FAIL
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-sandboxed.tentative.sub.window.js	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-sandboxed.tentative.sub.window.js	A fully sandboxed same-origin grandchild can't navigate top	FAIL
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-unsandboxed-cross-origin-parent.tentative.sub.window.js	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-unsandboxed-cross-origin-parent.tentative.sub.window.js	A same-origin grandchild in a cross-origin parent can navigate top	FAIL
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-unsandboxed-inherit.tentative.sub.window.js	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/sandbox-top-navigation-grandchild-unsandboxed-inherit.tentative.sub.window.js	An unsandboxed grandchild inherits its parents ability to navigate top.	FAIL
 html/semantics/embedded-content/the-iframe-element/sandbox_001.htm	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/sandbox_001.htm	Allow script execution inside iframe with sandbox attribute when sandbox='allow-scripts'.	PASS
 html/semantics/embedded-content/the-iframe-element/sandbox_002.htm	(harness)	TIMEOUT
@@ -947,7 +974,7 @@ html/semantics/embedded-content/the-iframe-element/sandbox_002.htm	Allow autopla
 html/semantics/embedded-content/the-iframe-element/sandbox_004.htm	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/sandbox_004.htm	Fallback content is always displayed for sandboxed PDFs	PASS
 html/semantics/embedded-content/the-iframe-element/sandbox_005.htm	(harness)	OK
-html/semantics/embedded-content/the-iframe-element/sandbox_005.htm	Block script execution inside iframe with sandbox attribute.	FAIL
+html/semantics/embedded-content/the-iframe-element/sandbox_005.htm	Block script execution inside iframe with sandbox attribute.	PASS
 html/semantics/embedded-content/the-iframe-element/sandbox_011.htm	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/sandbox_011.htm	DOMTokenList length	PASS
 html/semantics/embedded-content/the-iframe-element/sandbox_011.htm	DOMTokenList item(index)	PASS

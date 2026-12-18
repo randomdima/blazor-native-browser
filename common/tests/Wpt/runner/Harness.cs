@@ -273,6 +273,8 @@ sealed class Harness(string suite, bool layout = false)
                 return Task.FromResult(Respond(request, 200, "OK", "text/javascript", System.Text.Encoding.UTF8.GetBytes(Reporter)));
             if (path == "resources/testdriver-vendor.js")
                 return Task.FromResult(Respond(request, 200, "OK", "text/javascript", System.Text.Encoding.UTF8.GetBytes(TestDriverVendor)));
+            if (path == "xhr/resources/delay.py")
+                return DelayAsync(request, cancellation);
             if (path.EndsWith(".py", StringComparison.Ordinal) || !File.Exists(file))
                 return Task.FromResult(Respond(request, 404, "Not Found", "text/plain", System.Text.Encoding.UTF8.GetBytes("not found")));
             string type = Path.GetExtension(file) switch
@@ -280,6 +282,18 @@ sealed class Harness(string suite, bool layout = false)
                 ".json" => "application/json", ".js" => "text/javascript", ".html" or ".htm" => "text/html", ".css" => "text/css", ".txt" => "text/plain", ".xml" => "application/xml", _ => "application/octet-stream",
             };
             return Task.FromResult(Respond(request, 200, "OK", type, request.Method == "HEAD" ? [] : File.ReadAllBytes(file)));
+        }
+
+        /// <summary>
+        /// The xhr tests' <c>delay.py</c>, the one handler served, as their timeouts race its answer (Tech-Debt W36): its text
+        /// after <c>ms</c> milliseconds (500 by default). Answered at once, as other handlers' 404s are, its <c>load</c> raced
+        /// the tests' aborts and won whenever the page's timers ran late.
+        /// </summary>
+        static async Task<FetchResponse> DelayAsync(FetchRequest request, CancellationToken cancellation)
+        {
+            string ms = System.Web.HttpUtility.ParseQueryString(request.Url.Query)["ms"];
+            await Task.Delay(TimeSpan.FromMilliseconds(double.TryParse(ms, System.Globalization.CultureInfo.InvariantCulture, out double delay) ? delay : 500), cancellation);
+            return Respond(request, 200, "OK", "text/plain", "TEST_DELAY"u8.ToArray());
         }
 
         static FetchResponse Respond(FetchRequest request, int status, string text, string type, byte[] body)
@@ -292,8 +306,21 @@ sealed class Harness(string suite, bool layout = false)
             return Reporter;
         if (url.AbsolutePath == "/resources/testdriver-vendor.js")
             return TestDriverVendor;
+        if (url.Scheme == "data")
+            return DataUrlText(url.OriginalString["data:".Length..]);
         string file = Path.Combine(suite, url.AbsolutePath.TrimStart('/'));
-        return File.Exists(file) ? File.ReadAllText(file) : throw new IOException($"404 {url.AbsolutePath}");
+        // A script from a Python handler is a 404, as fetch's are (SuiteFetcher): its source is no script.
+        return !url.AbsolutePath.EndsWith(".py", StringComparison.Ordinal) && File.Exists(file) ? File.ReadAllText(file) : throw new IOException($"404 {url.AbsolutePath}");
+    }
+
+    /// <summary>A <c>data:</c> URL's body as text (Fetch §4.2's data: URL processor, its media type ignored), as the browser's network layer serves it.</summary>
+    static string DataUrlText(string data)
+    {
+        int comma = data.IndexOf(',');
+        if (comma < 0)
+            throw new IOException("a data: URL without a comma");
+        string body = Uri.UnescapeDataString(data[(comma + 1)..]);
+        return data[..comma].TrimEnd().EndsWith(";base64", StringComparison.OrdinalIgnoreCase) ? System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(body)) : body;
     }
 
     static void InstallReport(Realm realm, TaskCompletionSource<string> report)

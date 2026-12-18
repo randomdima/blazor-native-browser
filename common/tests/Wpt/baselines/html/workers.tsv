@@ -15,8 +15,7 @@ workers/SharedWorker-creator-gone-storage.https.window.js	(harness)	OK
 workers/SharedWorker-creator-gone-storage.https.window.js	StorageManager works in a shared worker kept alive by another document after its creator is gone	FAIL
 workers/SharedWorker-creator-gone-storage.https.window.js	IndexedDB works in a shared worker kept alive by another document after its creator is gone	FAIL
 workers/SharedWorker-creator-gone-storage.https.window.js	Cache Storage works in a shared worker kept alive by another document after its creator is gone	FAIL
-workers/SharedWorker-detach-frame-in-error-event.html	(harness)	TIMEOUT
-workers/SharedWorker-detach-frame-in-error-event.html	Test frame detach in shared worker's error handler	TIMEOUT
+workers/SharedWorker-detach-frame-in-error-event.html	(harness)	ERROR
 workers/SharedWorker-exception-propagation.html	(harness)	OK
 workers/SharedWorker-exception-propagation.html	Uncaught error in shared worker should not propagate to window	FAIL
 workers/SharedWorker-exception.html	(harness)	OK
@@ -106,7 +105,7 @@ workers/WorkerGlobalScope_importScripts.htm	 WorkerGlobalScope API: importScript
 workers/WorkerGlobalScope_importScripts_NetworkErr.htm	(harness)	OK
 workers/WorkerGlobalScope_importScripts_NetworkErr.htm	 importScripts() with non-existent script file 	PASS
 workers/WorkerGlobalScope_importScripts_NosniffErr.htm	(harness)	OK
-workers/WorkerGlobalScope_importScripts_NosniffErr.htm	importScripts throws on 'nosniff' violation	FAIL
+workers/WorkerGlobalScope_importScripts_NosniffErr.htm	importScripts throws on 'nosniff' violation	PASS
 workers/WorkerGlobalScope_setInterval.htm	(harness)	OK
 workers/WorkerGlobalScope_setInterval.htm	 WorkerGlobalScope API: setInterval() 	PASS
 workers/WorkerGlobalScope_setTimeout.htm	(harness)	OK
@@ -190,7 +189,7 @@ workers/Worker_script_mimetype.htm	HTTP(S) URLs which respond with text/plain MI
 workers/Worker_script_mimetype.htm	HTTP(S) URLs which respond with text/plain MIME type must not work on SharedWorkers	FAIL
 workers/Worker_script_mimetype.htm	blob: URLs should load, despite no MIME type for the backing Blob	FAIL
 workers/Worker_script_mimetype.htm	blob: URLs should load, despite the wrong MIME type for the backing Blob	FAIL
-workers/Worker_script_mimetype.htm	data: URLs should load, despite the wrong MIME type	FAIL
+workers/Worker_script_mimetype.htm	data: URLs should load, despite the wrong MIME type	PASS
 workers/Worker_terminate_event_queue.htm	(harness)	OK
 workers/Worker_terminate_event_queue.htm	 AbstractWorker terminate(): clear event queue 	FAIL
 workers/abrupt-completion.html	(harness)	OK
@@ -273,10 +272,10 @@ workers/constructors/Worker/ctor-null.html	(harness)	OK
 workers/constructors/Worker/ctor-null.html	null as argument	PASS
 workers/constructors/Worker/ctor-undefined.html	(harness)	OK
 workers/constructors/Worker/ctor-undefined.html	undefined as argument	PASS
-workers/constructors/Worker/same-origin.html	(harness)	TIMEOUT
+workers/constructors/Worker/same-origin.html	(harness)	OK
 workers/constructors/Worker/same-origin.html	non-parsable URL	PASS
 workers/constructors/Worker/same-origin.html	unsupported_scheme	PASS
-workers/constructors/Worker/same-origin.html	data_url	TIMEOUT
+workers/constructors/Worker/same-origin.html	data_url	PASS
 workers/constructors/Worker/same-origin.html	about_blank	PASS
 workers/constructors/Worker/same-origin.html	example_invalid	PASS
 workers/constructors/Worker/same-origin.html	port_81	PASS
@@ -298,21 +297,25 @@ workers/data-url-shared.html	indexedDB is inaccessible	FAIL
 workers/data-url-shared.html	cross-origin worker	FAIL
 workers/data-url-shared.html	worker has opaque origin	FAIL
 workers/data-url-shared.html	A data: URL shared worker should not be shared among origins.	FAIL
-workers/data-url.html	(harness)	TIMEOUT
-workers/data-url.html	application/javascript MIME allowed	TIMEOUT
-workers/data-url.html	text/plain MIME allowed	TIMEOUT
-workers/data-url.html	empty MIME allowed	TIMEOUT
-workers/data-url.html	communication goes both ways	TIMEOUT
-workers/data-url.html	indexedDB is present	TIMEOUT
-workers/data-url.html	indexedDB is inaccessible	TIMEOUT
-workers/data-url.html	cross-origin worker	TIMEOUT
-workers/data-url.html	worker has opaque origin	TIMEOUT
+workers/data-url.html	(harness)	OK
+workers/data-url.html	application/javascript MIME allowed	PASS
+workers/data-url.html	text/plain MIME allowed	PASS
+workers/data-url.html	empty MIME allowed	PASS
+workers/data-url.html	communication goes both ways	PASS
+workers/data-url.html	indexedDB is present	FAIL
+workers/data-url.html	indexedDB is inaccessible	PASS
+workers/data-url.html	cross-origin worker	PASS
+workers/data-url.html	worker has opaque origin	PASS
 workers/data-url.html	invalid javascript produces error	PASS
 workers/dedicated-worker-from-blob-url.window.js	(harness)	OK
 workers/dedicated-worker-from-blob-url.window.js	Creating a dedicated worker from a blob URL works.	FAIL
 workers/dedicated-worker-from-blob-url.window.js	Creating a dedicated worker from a blob URL works immediately before revoking.	FAIL
 workers/dedicated-worker-from-blob-url.window.js	Blob URLs should not resolve relative to document base URL.	FAIL
-workers/dedicated-worker-in-data-url-context.window.js	(harness)	ERROR
+workers/dedicated-worker-in-data-url-context.window.js	(harness)	OK
+workers/dedicated-worker-in-data-url-context.window.js	Create a dedicated worker in a data url frame	FAIL
+workers/dedicated-worker-in-data-url-context.window.js	Create a dedicated worker in a data url dedicated worker	FAIL
+workers/dedicated-worker-in-data-url-context.window.js	Create a data url dedicated worker in a data url frame	FAIL
+workers/dedicated-worker-in-data-url-context.window.js	Create a data url dedicated worker in a data url dedicated worker	PASS
 workers/dedicated-worker-in-shared-worker-inflight.https.window.js	(harness)	OK
 workers/dedicated-worker-in-shared-worker-inflight.https.window.js	In-flight child script fetch cancelled by child.terminate() does not execute	FAIL
 workers/dedicated-worker-in-shared-worker-inflight.https.window.js	Synchronously terminating child right after new Worker() prevents execution	FAIL
@@ -335,7 +338,8 @@ workers/dedicated-worker-runtime-error-is-not-parse-error.html	(harness)	OK
 workers/dedicated-worker-runtime-error-is-not-parse-error.html	eval() with syntax error dispatches ErrorEvent at Worker	PASS
 workers/dedicated-worker-runtime-error-is-not-parse-error.html	JSON.parse() error dispatches ErrorEvent at Worker	PASS
 workers/dedicated-worker-runtime-error-is-not-parse-error.html	Script parse error dispatches plain Event at Worker	FAIL
-workers/detach-iframe-during-postmessage-serialization.window.js	(harness)	ERROR
+workers/detach-iframe-during-postmessage-serialization.window.js	(harness)	OK
+workers/detach-iframe-during-postmessage-serialization.window.js	A getter can detach the worker's iframe during postMessage()	FAIL
 workers/examples/fetch_tests_from_worker.html	(harness)	OK
 workers/examples/fetch_tests_from_worker.html	Test that should pass	PASS
 workers/interfaces/DedicatedWorkerGlobalScope/postMessage/event-ports-dedicated.html	(harness)	OK
@@ -478,19 +482,19 @@ workers/interfaces/WorkerUtils/WindowTimers/004.html	clearInterval	PASS
 workers/interfaces/WorkerUtils/WindowTimers/005.html	(harness)	TIMEOUT
 workers/interfaces/WorkerUtils/WindowTimers/005.html	setInterval when closing	TIMEOUT
 workers/interfaces/WorkerUtils/importScripts/003.html	(harness)	OK
-workers/interfaces/WorkerUtils/importScripts/003.html	importScripts running scripts	FAIL
+workers/interfaces/WorkerUtils/importScripts/003.html	importScripts running scripts	PASS
 workers/interfaces/WorkerUtils/importScripts/004.html	(harness)	OK
-workers/interfaces/WorkerUtils/importScripts/004.html	importScripts broken script	FAIL
+workers/interfaces/WorkerUtils/importScripts/004.html	importScripts broken script	PASS
 workers/interfaces/WorkerUtils/importScripts/005.html	(harness)	OK
 workers/interfaces/WorkerUtils/importScripts/005.html	importScripts separate scripts	PASS
-workers/interfaces/WorkerUtils/importScripts/006.html	(harness)	TIMEOUT
-workers/interfaces/WorkerUtils/importScripts/006.html	importScripts uncaught exception	TIMEOUT
-workers/interfaces/WorkerUtils/importScripts/007.html	(harness)	TIMEOUT
-workers/interfaces/WorkerUtils/importScripts/007.html	postMessage in importScripts	TIMEOUT
-workers/interfaces/WorkerUtils/importScripts/008.html	(harness)	TIMEOUT
-workers/interfaces/WorkerUtils/importScripts/008.html	variables and functions crossing importScripts boundary	TIMEOUT
-workers/interfaces/WorkerUtils/importScripts/009.html	(harness)	TIMEOUT
-workers/interfaces/WorkerUtils/importScripts/009.html	variables and functions crossing importScripts boundary, take 2	TIMEOUT
+workers/interfaces/WorkerUtils/importScripts/006.html	(harness)	OK
+workers/interfaces/WorkerUtils/importScripts/006.html	importScripts uncaught exception	PASS
+workers/interfaces/WorkerUtils/importScripts/007.html	(harness)	OK
+workers/interfaces/WorkerUtils/importScripts/007.html	postMessage in importScripts	PASS
+workers/interfaces/WorkerUtils/importScripts/008.html	(harness)	OK
+workers/interfaces/WorkerUtils/importScripts/008.html	variables and functions crossing importScripts boundary	PASS
+workers/interfaces/WorkerUtils/importScripts/009.html	(harness)	OK
+workers/interfaces/WorkerUtils/importScripts/009.html	variables and functions crossing importScripts boundary, take 2	PASS
 workers/interfaces/WorkerUtils/importScripts/010.html	(harness)	OK
 workers/interfaces/WorkerUtils/importScripts/010.html	importScripts(undefined)	PASS
 workers/interfaces/WorkerUtils/importScripts/011.html	(harness)	OK
@@ -861,7 +865,9 @@ workers/shared-worker-from-blob-url.window.js	Creating a shared worker from a bl
 workers/shared-worker-from-blob-url.window.js	Creating a shared worker from a blob URL works immediately before revoking.	FAIL
 workers/shared-worker-from-blob-url.window.js	Connecting to a shared worker on a revoked blob URL works.	FAIL
 workers/shared-worker-from-blob-url.window.js	Blob URLs should not resolve relative to document base URL.	FAIL
-workers/shared-worker-in-data-url-context.window.js	(harness)	ERROR
+workers/shared-worker-in-data-url-context.window.js	(harness)	OK
+workers/shared-worker-in-data-url-context.window.js	Create a shared worker in a data url frame	FAIL
+workers/shared-worker-in-data-url-context.window.js	Create a data url shared worker in a data url frame	FAIL
 workers/shared-worker-name-via-options.html	(harness)	ERROR
 workers/shared-worker-options-mismatch.html	(harness)	OK
 workers/shared-worker-options-mismatch.html	Connecting to shared worker with different options should be blocked: default to module	FAIL
@@ -899,7 +905,8 @@ workers/shared-worker-options-mismatch.html	Connecting to shared worker with dif
 workers/shared-worker-parse-error-failure.html	(harness)	OK
 workers/shared-worker-parse-error-failure.html	Classic shared worker construction for script with syntax error should dispatch an event named error.	FAIL
 workers/shared-worker-parse-error-failure.html	Static import on classic shared worker should dispatch an event named error.	FAIL
-workers/shared-worker-partitioned-cookies.tentative.https.html	(harness)	ERROR
+workers/shared-worker-partitioned-cookies.tentative.https.html	(harness)	OK
+workers/shared-worker-partitioned-cookies.tentative.https.html	SharedWorker: Partitioned Cookies	FAIL
 workers/shared-worker-partitioned.tentative.html	(harness)	OK
 workers/shared-worker-partitioned.tentative.html	Test partitioning of shared workers	FAIL
 workers/shared-worker-runtime-error-is-not-parse-error.html	(harness)	OK

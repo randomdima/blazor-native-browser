@@ -61,6 +61,11 @@ public static class FormControlsImpl
             Frames.AttributeChanged(e, name);
             return;
         }
+        if (e.Tag == KnownAtoms.Script)
+        {
+            HTMLScriptElementImpl.AttributeChanged(e, name);
+            return;
+        }
         if (e.Tag != KnownAtoms.Input || name is not ("value" or "checked" or "type" or "min" or "max" or "step"))
             return;
         ControlState state = ControlState.Find(e);

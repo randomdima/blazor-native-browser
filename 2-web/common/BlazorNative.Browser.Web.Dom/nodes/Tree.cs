@@ -127,6 +127,8 @@ public static class Tree
             LinkLoads.Inserted(n);
             Frames.Inserted(n);
         }
+        HTMLScriptElementImpl.ChildrenChanged(parent);
+        HTMLScriptElementImpl.Connected(inserted ?? [node]);
     }
 
     private static void InsertObserved(ParentNode parent, Node node, Node reference)
@@ -224,6 +226,8 @@ public static class Tree
             LinkLoads.Inserted(n);
             Frames.Inserted(n);
         }
+        HTMLScriptElementImpl.ChildrenChanged(p);
+        HTMLScriptElementImpl.Connected(inserted);
         return child;
     }
 
@@ -274,6 +278,9 @@ public static class Tree
             LinkLoads.Inserted(n);
             Frames.Inserted(n);
         }
+        if (node != null)
+            HTMLScriptElementImpl.ChildrenChanged(parent);
+        HTMLScriptElementImpl.Connected(inserted);
     }
 
     /// <summary>"Convert nodes into a node" (§4.2.6): strings become text, several nodes a fragment.</summary>

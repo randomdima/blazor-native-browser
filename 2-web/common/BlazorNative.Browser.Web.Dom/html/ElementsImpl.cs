@@ -64,12 +64,141 @@ public static class HTMLTitleElementImpl
     public static void set_text(DomRealm dom, Element self, string value) => NodeImpl.set_textContent(dom, self, value);
 }
 
+/// <summary>
+/// The script element (HTML §4.12.1) as the bindings see it, and the flags its preparation keeps (§4.12.1.1). A script
+/// element script made (<c>createElement</c>, a clone of one, <c>createContextualFragment</c>'s) or the page's parser met
+/// has flags; one the fragment parser made (<c>innerHTML</c> and its kin) or a parser with no page made (DOMParser's) has
+/// none and never runs, as HTML marks those already started. One with flags not yet started is prepared by its page
+/// (<see cref="IDomHost.PrepareScript"/>) when it becomes connected, when its children change while it is connected, and
+/// when it gets a <c>src</c> while connected.
+/// </summary>
 public static class HTMLScriptElementImpl
 {
+    /// <summary>§4.12.1.1's "already started" and "force async" (true for a script element script made, until <c>async</c> is set).</summary>
+    public sealed class ScriptFlags
+    {
+        public bool AlreadyStarted;
+        public bool ForceAsync = true;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Element, ScriptFlags> Flags = new System.Runtime.CompilerServices.ConditionalWeakTable<Element, ScriptFlags>();
+
+    public static bool IsScript(Node node) => node is Element { Tag: KnownAtoms.Script, Namespace: ElementNamespace.Html };
+
+    /// <summary>The flags of a script element that may run; null for one that never runs.</summary>
+    public static ScriptFlags FlagsOf(Element script) => Flags.TryGetValue(script, out ScriptFlags flags) ? flags : null;
+
+    /// <summary>The flags of <paramref name="script"/>, given now if it had none (<paramref name="forceAsync"/>: made by script, not by the parser).</summary>
+    public static ScriptFlags Track(Element script, bool forceAsync) => Flags.GetValue(script, _ => new ScriptFlags { ForceAsync = forceAsync });
+
+    /// <summary>An element the bindings made (<c>createElement</c>, <c>createElementNS</c>).</summary>
+    internal static void Created(Element e)
+    {
+        if (IsScript(e))
+            Track(e, forceAsync: true);
+    }
+
+    /// <summary>The cloning steps: the copy is already started when the original is.</summary>
+    internal static void Cloned(Element original, Element copy)
+    {
+        if (IsScript(copy) && FlagsOf(original) is { } flags)
+            Track(copy, forceAsync: true).AlreadyStarted = flags.AlreadyStarted;
+    }
+
+    /// <summary><c>createContextualFragment</c>'s scripts are not marked already started (HTML §8.5), so they run once inserted.</summary>
+    internal static void Runnable(DocumentFragment fragment)
+    {
+        foreach (Node n in Tree.Descendants(fragment))
+        {
+            if (IsScript(n))
+                Track((Element)n, forceAsync: false);
+        }
+    }
+
+    /// <summary>The post-connection steps of the script elements an insertion of <paramref name="nodes"/> connected, in tree order, after the whole insertion.</summary>
+    internal static void Connected(Node[] nodes)
+    {
+        List<Element> scripts = null;
+        foreach (Node node in nodes)
+        {
+            if (!node.IsConnected)
+                continue;
+            for (Node n = node; n != null; n = Tree.Next(n, node))
+            {
+                if (IsScript(n) && FlagsOf((Element)n) is { AlreadyStarted: false })
+                    (scripts ??= new List<Element>()).Add((Element)n);
+            }
+        }
+        foreach (Element script in scripts ?? [])
+            Prepare(script);
+    }
+
+    /// <summary>The children changed steps of an insertion (a removal prepares nothing): a connected script element that has not started is prepared again.</summary>
+    internal static void ChildrenChanged(Node parent)
+    {
+        if (IsScript(parent) && parent.IsConnected && FlagsOf((Element)parent) is { AlreadyStarted: false })
+            Prepare((Element)parent);
+    }
+
+    /// <summary>The attribute change steps: <c>async</c> ends force async; a <c>src</c> given to a connected script element prepares it.</summary>
+    internal static void AttributeChanged(Element e, string name)
+    {
+        if (FlagsOf(e) is not { } flags)
+            return;
+        if (name == "async" && e.GetAttribute("async") != null)
+            flags.ForceAsync = false;
+        else if (name == "src" && e.GetAttribute(KnownAtoms.Src) != null && e.IsConnected && !flags.AlreadyStarted)
+            Prepare(e);
+    }
+
+    private static void Prepare(Element script)
+    {
+        if ((script.Document?.HostData as PlatformObject)?.Info.Dom is { Host: { } host, IsWorker: false } && host.Document == script.Document)
+            host.PrepareScript(script);
+    }
+
+    /// <summary>The script's source when it has no <c>src</c>: its child text content, not its descendants' (§4.12.1).</summary>
+    public static string ChildText(Element script)
+    {
+        if (script.FirstChild is TextNode only && only.NextSibling == null)
+            return only.Data;
+        var text = new System.Text.StringBuilder();
+        for (Node c = script.FirstChild; c != null; c = c.NextSibling)
+        {
+            if (c is TextNode t)
+                text.Append(t.Data);
+        }
+        return text.ToString();
+    }
+
+    /// <summary>Fires <c>load</c> or <c>error</c> at the script element (§4.12.1.1 "execute the script element").</summary>
+    public static void Fire(DomRealm dom, Element script, string type) => UiEvents.Fire(dom, script, type);
+
     public static string get_src(DomRealm dom, Element self) => Reflection.GetUrl(dom, self, KnownAtoms.Src, "src");
-    public static void set_src(DomRealm dom, Element self, string value) => Mutations.SetAttribute(self, KnownAtoms.Src, value);
-    public static string get_text(DomRealm dom, Element self) => Tree.DescendantText(self);
+
+    public static void set_src(DomRealm dom, Element self, string value)
+    {
+        Mutations.SetAttribute(self, KnownAtoms.Src, value);
+        AttributeChanged(self, "src");
+    }
+
+    public static bool get_async(DomRealm dom, Element self) => FlagsOf(self) is { ForceAsync: true } || self.GetAttribute("async") != null;
+
+    public static void set_async(DomRealm dom, Element self, bool value)
+    {
+        if (FlagsOf(self) is { } flags)
+            flags.ForceAsync = false;
+        if (value)
+            Mutations.SetAttribute(self, "async", "");
+        else
+            Mutations.RemoveAttribute(self, "async");
+    }
+
+    public static string get_text(DomRealm dom, Element self) => ChildText(self);
     public static void set_text(DomRealm dom, Element self, string value) => NodeImpl.set_textContent(dom, self, value);
+
+    /// <summary>The script types this browser runs (§4.12.1): classic and module scripts and import maps.</summary>
+    public static bool static_supports(DomRealm dom, string type) => type is "classic" or "module" or "importmap";
 }
 
 /// <summary>

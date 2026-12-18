@@ -89,35 +89,47 @@ fetch/api/abort/request.any.js	Calling text() on an aborted request	PASS
 fetch/api/abort/request.any.js	Aborting a request after calling text()	PASS
 fetch/api/abort/request.any.js	Calling text() on an aborted consumed empty request	PASS
 fetch/api/abort/request.any.js	Calling text() on an aborted consumed nonempty request	PASS
-fetch/api/abort/serviceworker-intercepted.https.html	(harness)	ERROR
+fetch/api/abort/serviceworker-intercepted.https.html	(harness)	OK
+fetch/api/abort/serviceworker-intercepted.https.html	Already aborted request does not land in service worker	FAIL
+fetch/api/abort/serviceworker-intercepted.https.html	response.arrayBuffer() rejects if already aborted	FAIL
+fetch/api/abort/serviceworker-intercepted.https.html	response.blob() rejects if already aborted	FAIL
+fetch/api/abort/serviceworker-intercepted.https.html	response.bytes() rejects if already aborted	FAIL
+fetch/api/abort/serviceworker-intercepted.https.html	response.formData() rejects if already aborted	FAIL
+fetch/api/abort/serviceworker-intercepted.https.html	response.json() rejects if already aborted	FAIL
+fetch/api/abort/serviceworker-intercepted.https.html	response.text() rejects if already aborted	FAIL
+fetch/api/abort/serviceworker-intercepted.https.html	Stream errors once aborted.	FAIL
+fetch/api/abort/serviceworker-intercepted.https.html	fetch() rejects with abort reason	FAIL
+fetch/api/abort/serviceworker-intercepted.https.html	fetch() response body has abort reason	FAIL
+fetch/api/abort/serviceworker-intercepted.https.html	Service Worker can observe the fetch abort and associated abort reason	FAIL
+fetch/api/abort/serviceworker-intercepted.https.html	Abort reason serialization happens on abort	FAIL
 fetch/api/basic/accept-header.any.js	(harness)	OK
 fetch/api/basic/accept-header.any.js	Request through fetch should have 'accept' header with value '*/*'	FAIL
 fetch/api/basic/accept-header.any.js	Request through fetch should have 'accept' header with value 'custom/*'	FAIL
 fetch/api/basic/accept-header.any.js	Request through fetch should have a 'accept-language' header	FAIL
 fetch/api/basic/accept-header.any.js	Request through fetch should have 'accept-language' header with value 'bzh'	FAIL
-fetch/api/basic/block-mime-as-script.html	(harness)	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with text/csv MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with audio/aiff MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with audio/midi MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with audio/whatever MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with video/avi MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with video/fli MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with video/whatever MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with image/jpeg MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with image/gif MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with image/whatever MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with text/csv MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with audio/aiff MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with audio/midi MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with audio/whatever MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with video/avi MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with video/fli MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with video/whatever MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with image/jpeg MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with image/gif MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with image/whatever MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should load script with text/html MIME type	TIMEOUT
-fetch/api/basic/block-mime-as-script.html	Should load script with text/plain MIME type	TIMEOUT
+fetch/api/basic/block-mime-as-script.html	(harness)	OK
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with text/csv MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with audio/aiff MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with audio/midi MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with audio/whatever MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with video/avi MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with video/fli MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with video/whatever MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with image/jpeg MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with image/gif MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading non-empty script with image/whatever MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with text/csv MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with audio/aiff MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with audio/midi MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with audio/whatever MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with video/avi MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with video/fli MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with video/whatever MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with image/jpeg MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with image/gif MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should fail loading empty script with image/whatever MIME type	PASS
+fetch/api/basic/block-mime-as-script.html	Should load script with text/html MIME type	FAIL
+fetch/api/basic/block-mime-as-script.html	Should load script with text/plain MIME type	FAIL
 fetch/api/basic/conditional-get.any.js	(harness)	OK
 fetch/api/basic/conditional-get.any.js	Testing conditional GET with ETags	FAIL
 fetch/api/basic/error-after-response.any.js	(harness)	OK
@@ -576,12 +588,60 @@ fetch/api/headers/headers-record.any.js	(harness)	OK
 fetch/api/headers/headers-record.any.js	Passing nothing to Headers constructor	PASS
 fetch/api/headers/headers-structure.any.js	(harness)	OK
 fetch/api/headers/headers-structure.any.js	Headers has append method	PASS
-fetch/api/request/destination/fetch-destination-frame.https.html	(harness)	ERROR
-fetch/api/request/destination/fetch-destination-iframe.https.html	(harness)	ERROR
-fetch/api/request/destination/fetch-destination-no-load-event.https.html	(harness)	ERROR
-fetch/api/request/destination/fetch-destination-prefetch.https.html	(harness)	ERROR
-fetch/api/request/destination/fetch-destination-worker.https.html	(harness)	ERROR
-fetch/api/request/destination/fetch-destination.https.html	(harness)	ERROR
+fetch/api/request/destination/fetch-destination-frame.https.html	(harness)	OK
+fetch/api/request/destination/fetch-destination-frame.https.html	Initialize global state	FAIL
+fetch/api/request/destination/fetch-destination-frame.https.html	frame fetches with a "frame" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-iframe.https.html	(harness)	OK
+fetch/api/request/destination/fetch-destination-iframe.https.html	Initialize global state	FAIL
+fetch/api/request/destination/fetch-destination-iframe.https.html	iframe fetches with a "iframe" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-no-load-event.https.html	(harness)	OK
+fetch/api/request/destination/fetch-destination-no-load-event.https.html	Initialize global state	FAIL
+fetch/api/request/destination/fetch-destination-no-load-event.https.html	Background image fetches with an "image" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-no-load-event.https.html	SVG use element fetches with an "image" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-no-load-event.https.html	Font loading API fetches with an "font" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-no-load-event.https.html	CSS font fetches with an "font" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-no-load-event.https.html	sendBeacon() fetches with an empty string Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-no-load-event.https.html	Cache.add() fetches with an empty string Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-no-load-event.https.html	importScripts() fetches with a "script" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-no-load-event.https.html	@import fetches with a "style" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-prefetch.https.html	(harness)	OK
+fetch/api/request/destination/fetch-destination-prefetch.https.html	Initialize global state	FAIL
+fetch/api/request/destination/fetch-destination-prefetch.https.html	HTMLLinkElement with rel=prefetch fetches with an empty string Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-worker.https.html	(harness)	OK
+fetch/api/request/destination/fetch-destination-worker.https.html	Initialize global state	FAIL
+fetch/api/request/destination/fetch-destination-worker.https.html	DedicatedWorker fetches with a "worker" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination-worker.https.html	SharedWorker fetches with a "sharedworker" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	(harness)	OK
+fetch/api/request/destination/fetch-destination.https.html	Initialize global state	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLImageElement fetches with an "image" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLImageElement with srcset attribute fetches with an "image" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLImageElement with a HTMLPictureElement parent attribute fetches with an "image" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	SVGImageElement fetches with an "image" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	fetch() fetches with an empty string Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	XMLHttpRequest() fetches with an empty string Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	EventSource() fetches with an empty string Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLAudioElement fetches with an "audio" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLVideoElement fetches with a "video" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLScriptElement fetches with a "script" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	AudioWorklet module fetches with a "audioworklet" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=stylesheet fetches with a "style" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	Import declaration with `type: "css"` fetches with a "style" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	Import declaration with `type: "json"` fetches with a "json" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	Import declaration with `type: "text"` fetches with a "text" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=fetch fetches with an empty string Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=style fetches with a "style" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=json fetches with a "json" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=script fetches with a "script" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=font fetches with a "font" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=image fetches with a "image" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=audio fetches with a "audio" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=video fetches with a "video" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=track fetches with a "track" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=document fetches with a "document" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=worker fetches with a "worker" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=sharedworker fetches with a "sharedworker" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=xslt fetches with a "xslt" Request.destination	FAIL
+fetch/api/request/destination/fetch-destination.https.html	HTMLLinkElement with rel=preload and as=manifest fetches with a "manifest" Request.destination	FAIL
 fetch/api/request/forbidden-method.any.js	(harness)	OK
 fetch/api/request/forbidden-method.any.js	Request() with a forbidden method CONNECT must throw.	PASS
 fetch/api/request/multi-globals/construct-in-detached-frame.window.js	(harness)	OK
@@ -929,7 +989,10 @@ fetch/api/request/request-keepalive-quota.html	A Keep-Alive fetch() should retur
 fetch/api/request/request-keepalive-quota.html	A Keep-Alive fetch() should not be allowed if the Quota is used up.	FAIL
 fetch/api/request/request-keepalive.any.js	(harness)	OK
 fetch/api/request/request-keepalive.any.js	keepalive flag	PASS
-fetch/api/request/request-reset-attributes.https.html	(harness)	ERROR
+fetch/api/request/request-reset-attributes.https.html	(harness)	OK
+fetch/api/request/request-reset-attributes.https.html	Request.isReloadNavigation is reset with non-empty RequestInit	FAIL
+fetch/api/request/request-reset-attributes.https.html	Request.isHistoryNavigation is reset with non-empty RequestInit	FAIL
+fetch/api/request/request-reset-attributes.https.html	Request.mode is reset with non-empty RequestInit when it's "navigate"	FAIL
 fetch/api/request/request-structure.any.js	(harness)	OK
 fetch/api/request/request-structure.any.js	Request has clone method	PASS
 fetch/api/request/url-encoding.html	(harness)	OK

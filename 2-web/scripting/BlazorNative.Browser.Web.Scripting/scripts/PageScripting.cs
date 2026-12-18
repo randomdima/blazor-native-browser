@@ -33,6 +33,7 @@ public sealed class PageScripting : IDomHost, IDisposable
     private readonly WindowGlobal _window;
     private readonly CancellationTokenSource _fetches = new CancellationTokenSource();
     private readonly List<PendingScript> _deferred = new List<PendingScript>();
+    private readonly List<PendingScript> _inOrder = new List<PendingScript>();
     private readonly List<ScriptRun> _runs = new List<ScriptRun>();
     private PendingScript _blocking;
     private Element _currentScript;
@@ -47,7 +48,8 @@ public sealed class PageScripting : IDomHost, IDisposable
 
     /// <summary>An external script on its way, or arrived.</summary>
     /// <param name="Module">A module script: its graph run by <see cref="ModuleScripts"/>, <paramref name="Inline"/> its text when it has no <c>src</c>.</param>
-    private sealed record PendingScript(Element Element, Uri Url, Task<string> Source, bool Module = false, string Inline = null);
+    /// <param name="Parsed">The parser's script, not one the bindings inserted.</param>
+    private sealed record PendingScript(Element Element, Uri Url, Task<string> Source, bool Module = false, string Inline = null, bool Parsed = false);
 
     public PageScripting(Uri url, HtmlDocumentParser parser, ScriptEnvironment environment)
     {
@@ -136,7 +138,7 @@ public sealed class PageScripting : IDomHost, IDisposable
             _parser.BeginScript();
             try
             {
-                Execute(blocking.Element, blocking.Url.AbsoluteUri, Source(blocking));
+                ExecuteExternal(blocking);
             }
             finally
             {
@@ -156,6 +158,10 @@ public sealed class PageScripting : IDomHost, IDisposable
     {
         while (!task.IsCompleted)
         {
+            // A disposed loop's work signal stays set, so this would spin for a task its loop can no longer settle (a frame's
+            // module graph when its page went mid-parse): the parse ends with the document.
+            if (Loop.IsDisposed)
+                throw new OperationCanceledException("The document was unloaded while it was parsed.");
             await Task.WhenAny(task, Loop.WorkAvailable).WaitAsync(cancellation);
             if (!Loop.IsDisposed)
                 Loop.RunReady();
@@ -175,7 +181,7 @@ public sealed class PageScripting : IDomHost, IDisposable
             if (script.Module)
                 await SpinUntilAsync(RunModuleAsync(script), cancellation);
             else
-                Execute(script.Element, script.Url.AbsoluteUri, Source(script));
+                ExecuteExternal(script);
         }
         _deferred.Clear();
         UpgradeParsed();
@@ -244,14 +250,14 @@ public sealed class PageScripting : IDomHost, IDisposable
         Loop.RunScript(() => _window.Fire("readystatechange", atDocument: true));
     }
 
-    // ---- prepare the script element (HTML §4.12.1.1), for the parser's scripts
+    // ---- prepare the script element (HTML §4.12.1.1)
 
     /// <summary>The parser's callback at a script's end tag: true when parsing goes on, false to pause at a parser-blocking script.</summary>
     private bool ScriptReached(Element script)
     {
         try
         {
-            return Prepare(script);
+            return Prepare(script, parser: true);
         }
         catch (Exception e)
         {
@@ -260,48 +266,89 @@ public sealed class PageScripting : IDomHost, IDisposable
         }
     }
 
-    private bool Prepare(Element script)
+    void IDomHost.PrepareScript(Element script)
     {
+        if (!Loop.IsDisposed)
+            Prepare(script, parser: false);
+    }
+
+    /// <summary>
+    /// "Prepare the script element" for a script the parser met (<paramref name="parser"/>) or the bindings connected:
+    /// false when the parser must pause at it. An inline classic script runs now; an external or module one by its kind:
+    /// parser-blocking, deferred, as soon as it is in (<c>async</c>, and every script that script inserted unless it
+    /// cleared <c>async</c>), or in insertion order with the other inserted ones that cleared it.
+    /// </summary>
+    private bool Prepare(Element script, bool parser)
+    {
+        HTMLScriptElementImpl.ScriptFlags flags = HTMLScriptElementImpl.Track(script, forceAsync: !parser);
+        if (flags.AlreadyStarted)
+            return true;
+        bool hasAsync = ScriptElements.Has(script, "async");
+        // Steps 3–4: a parser script that bails out below is the bindings' from now on, forced async as theirs are.
+        if (parser && !hasAsync)
+            flags.ForceAsync = true;
         string src = ScriptElements.Attribute(script, "src");
-        string text = src == null ? script.TextContent : null;
-        if (src == null && string.IsNullOrEmpty(text))
+        string text = src == null ? HTMLScriptElementImpl.ChildText(script) : null;
+        if (src == null && text.Length == 0 || !script.IsConnected)
             return true;
-        switch (ScriptElements.Kind(script))
+        ScriptKind kind = ScriptElements.Kind(script);
+        if (kind == ScriptKind.None)
+            return true;
+        if (parser)
+            flags.ForceAsync = false;
+        flags.AlreadyStarted = true;
+        if (script.Document != Document || ScriptsSandboxed || ScriptElements.Skipped(script, kind))
+            return true;
+        Uri url = null;
+        if (src != null)
         {
-            case ScriptKind.None:
+            if (kind == ScriptKind.ImportMap || src.Length == 0 || !Uri.TryCreate(BaseUrl(), src.Trim(' ', '\t', '\n', '\f', '\r'), out url))
+            {
+                // An external import map is not allowed (step 31.1); an empty or unparsable src fails (31.3, 31.5).
+                _environment.Console(ConsoleLevel.Warn, kind == ScriptKind.ImportMap ? "an import map cannot have a src" : $"a script's src '{src}' is not a URL");
+                QueueScriptEvent(script, "error");
                 return true;
-            case ScriptKind.ImportMap:
-                // An external import map is not allowed (HTML §4.12.1.1 step 31.2); an inline one applies to what loads after it.
-                if (src == null)
-                    _modules.AddImportMap(text, BaseUrl(), message => _environment.Console(ConsoleLevel.Warn, message));
-                return true;
-            case ScriptKind.Module:
-                return PrepareModule(script, src, text);
+            }
         }
-        if (src == null)
+        if (kind == ScriptKind.ImportMap)
         {
-            Execute(script, "inline", text);
+            _modules.AddImportMap(text, BaseUrl(), message => _environment.Console(ConsoleLevel.Warn, message));
             return true;
         }
-        if (src.Length == 0 || !Uri.TryCreate(BaseUrl(), src.Trim(' ', '\t', '\n', '\f', '\r'), out Uri url))
+        PendingScript pending;
+        if (kind == ScriptKind.Module)
+            pending = new PendingScript(script, url ?? Url, url != null ? _modules.Prefetch(url) : Task.FromResult(text), Module: true, Inline: url == null ? text : null, Parsed: parser);
+        else if (url == null)
         {
-            _environment.Console(ConsoleLevel.Warn, $"a script's src '{src}' is not a URL");
+            Execute(script, "inline", text, parsed: parser);
             return true;
         }
-        var request = new ScriptRequest(url, Url, ScriptElements.Attribute(script, "charset"));
-        var pending = new PendingScript(script, url, _environment.FetchScript(request, _fetches.Token));
-        if (ScriptElements.Has(script, "async"))
+        else
+            pending = new PendingScript(script, url, ScriptEnvironment.Start(_environment.FetchScript, new ScriptRequest(url, Url, ScriptElements.Attribute(script, "charset")), _fetches.Token), Parsed: parser);
+        // Step 32: an external classic script or a module script.
+        if (hasAsync || flags.ForceAsync)
         {
             _asyncPending++;
             pending.Source.ContinueWith(_ => Loop.Queue(() =>
             {
-                _asyncPending--;
-                Execute(script, url.AbsoluteUri, Source(pending));
-                QueueLoadIfDone();
+                if (pending.Module)
+                    _ = RunModuleAsync(pending).ContinueWith(_ => Loop.Queue(AsyncDone), TaskScheduler.Default);
+                else
+                {
+                    ExecuteExternal(pending);
+                    AsyncDone();
+                }
             }), TaskScheduler.Default);
             return true;
         }
-        if (ScriptElements.Has(script, "defer"))
+        if (!parser)
+        {
+            _asyncPending++;
+            _inOrder.Add(pending);
+            pending.Source.ContinueWith(_ => Loop.Queue(RunInOrder), TaskScheduler.Default);
+            return true;
+        }
+        if (pending.Module || ScriptElements.Has(script, "defer"))
         {
             _deferred.Add(pending);
             return true;
@@ -311,32 +358,42 @@ public sealed class PageScripting : IDomHost, IDisposable
     }
 
     /// <summary>
-    /// A module script (HTML §4.12.1.1 for <c>type="module"</c>): deferred to the end of parsing in document order, or with
-    /// <c>async</c> run as soon as its graph is in; never parser-blocking. An external one's fetch starts now.
+    /// Step 17's "scripting is disabled": the document is in a frame sandboxed without <c>allow-scripts</c> (HTML §7.5.3),
+    /// read from the <c>iframe</c> now rather than when it navigated; nothing else of <c>sandbox</c> is (Tech-Debt W33).
     /// </summary>
-    private bool PrepareModule(Element script, string src, string text)
+    private bool ScriptsSandboxed
+        => FrameElement is { } frame && ScriptElements.Attribute(frame, "sandbox") is { } sandbox
+            && !sandbox.Split([' ', '\t', '\n', '\f', '\r'], StringSplitOptions.RemoveEmptyEntries).Contains("allow-scripts", StringComparer.OrdinalIgnoreCase);
+
+    private void AsyncDone()
     {
-        Uri url = null;
-        if (src != null && (src.Length == 0 || !Uri.TryCreate(BaseUrl(), src.Trim(' ', '\t', '\n', '\f', '\r'), out url)))
+        _asyncPending--;
+        QueueLoadIfDone();
+    }
+
+    /// <summary>The list of scripts that will execute in order as soon as possible: those at its head that are in, run in turn.</summary>
+    private void RunInOrder()
+    {
+        while (_inOrder.Count > 0 && _inOrder[0].Source.IsCompleted && !Loop.IsDisposed)
         {
-            _environment.Console(ConsoleLevel.Warn, $"a script's src '{src}' is not a URL");
-            return true;
-        }
-        if (url != null)
-            _modules.Prefetch(url);
-        var pending = new PendingScript(script, url ?? Url, Task.FromResult(text), Module: true, Inline: url == null ? text : null);
-        if (ScriptElements.Has(script, "async"))
-        {
-            _asyncPending++;
-            _ = RunModuleAsync(pending).ContinueWith(_ => Loop.Queue(() =>
+            PendingScript next = _inOrder[0];
+            _inOrder.RemoveAt(0);
+            if (next.Module)
             {
-                _asyncPending--;
-                QueueLoadIfDone();
-            }), TaskScheduler.Default);
-            return true;
+                _ = RunModuleAsync(next).ContinueWith(_ => Loop.Queue(AsyncDone), TaskScheduler.Default);
+                continue;
+            }
+            ExecuteExternal(next);
+            AsyncDone();
         }
-        _deferred.Add(pending);
-        return true;
+    }
+
+    private void QueueScriptEvent(Element script, string type) => Loop.Queue(() => FireScriptEvent(script, type));
+
+    private void FireScriptEvent(Element script, string type)
+    {
+        if (!Loop.IsDisposed)
+            RunAsScript(() => HTMLScriptElementImpl.Fire(_window.Dom, script, type));
     }
 
     /// <summary>
@@ -357,18 +414,33 @@ public sealed class PageScripting : IDomHost, IDisposable
         }
     }
 
-    /// <summary>Runs a module script's graph with the realm current; the task settles when its evaluation does.</summary>
+    /// <summary>
+    /// Runs a module script's graph with the realm current (its element's <c>currentScript</c> is null); the task settles
+    /// when its evaluation does, after <c>load</c> at an external one's element, or <c>error</c> when its graph could not
+    /// be fetched.
+    /// </summary>
     private Task RunModuleAsync(PendingScript script)
     {
         if (Loop.IsDisposed || script.Element.Document != Document)
             return Task.CompletedTask;
+        if (script.Inline == null && !script.Source.IsCompletedSuccessfully)
+        {
+            Source(script);
+            FireScriptEvent(script.Element, "error");
+            return Task.CompletedTask;
+        }
         Realm previous = Realm.CurrentOrNull;
         Realm.Current = Realm;
         try
         {
-            Task done = Task.CompletedTask;
+            Task<bool> done = Task.FromResult(true);
             Loop.RunScript(() => done = _modules.RunAsync(script.Inline == null ? script.Url : null, script.Inline, _window.ReportException));
-            return done;
+            return done.ContinueWith(run =>
+            {
+                bool loaded = run.IsCompletedSuccessfully && run.Result;
+                if (script.Inline == null || !loaded)
+                    Loop.Queue(() => FireScriptEvent(script.Element, loaded ? "load" : "error"));
+            }, TaskScheduler.Default);
         }
         finally
         {
@@ -398,22 +470,41 @@ public sealed class PageScripting : IDomHost, IDisposable
         return null;
     }
 
+    /// <summary>"Execute the script element" for an external classic script: <c>error</c> at its element when it did not arrive, else run, then <c>load</c>.</summary>
+    private void ExecuteExternal(PendingScript script)
+    {
+        if (Loop.IsDisposed || script.Element.Document != Document)
+            return;
+        if (Source(script) is not { } source)
+        {
+            FireScriptEvent(script.Element, "error");
+            return;
+        }
+        Execute(script.Element, script.Url.AbsoluteUri, source, script.Parsed);
+        FireScriptEvent(script.Element, "load");
+    }
+
     /// <summary>
     /// "Execute the script element" (HTML §4.12.1.1): compiled and run as a classic script, an exception reported, the
-    /// microtasks after.
+    /// microtasks after when no script is running. <paramref name="parsed"/>: the parser's, after which the elements it
+    /// made since its last script are upgraded and its frames found first.
     /// </summary>
-    private void Execute(Element script, string name, string source)
+    private void Execute(Element script, string name, string source, bool parsed = true)
     {
         if (source == null || Loop.IsDisposed || script.Document != Document)
             return;
-        UpgradeParsed();
-        Frames.Sync();
+        if (parsed)
+        {
+            UpgradeParsed();
+            Frames.Sync();
+        }
         double compileMs = 0, runMs = 0;
         bool failed = true;
         Realm previous = Realm.CurrentOrNull;
         Realm.Current = Realm;
         Element previousScript = _currentScript;
-        _currentScript = script;
+        // A script in a shadow tree is not document.currentScript.
+        _currentScript = Tree.Root(script) is ShadowRoot ? null : script;
         try
         {
             Loop.RunScript(() =>
@@ -615,6 +706,7 @@ public sealed class PageScripting : IDomHost, IDisposable
         Loop.Dispose();
         _fetches.Cancel();
         _deferred.Clear();
+        _inOrder.Clear();
         _blocking = null;
         Realm = null;
     }

@@ -69,7 +69,7 @@ interface HTMLBaseElement native=BlazorNative.Dom.Element members=reflect,href
 interface HTMLAreaElement native=BlazorNative.Dom.Element members=reflect,href,protocol,username,password,host,hostname,port,pathname,search,hash,origin
 interface HTMLLinkElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLStyleElement native=BlazorNative.Dom.Element members=reflect
-interface HTMLScriptElement native=BlazorNative.Dom.Element members=reflect,src,text
+interface HTMLScriptElement native=BlazorNative.Dom.Element members=reflect,src,text,async,supports
 interface HTMLDivElement native=BlazorNative.Dom.Element members=reflect
 interface HTMLDialogElement native=BlazorNative.Dom.Element members=reflect,returnValue,show,showModal,close,requestClose
 interface HTMLSpanElement native=BlazorNative.Dom.Element

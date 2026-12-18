@@ -121,6 +121,7 @@ public static partial class DocumentImpl
         Element element = self.CreateElement(localName, ElementNamespace.Html);
         if (options.Which == 1 && options.V1.Is is { } isValue)
             element.SetAttribute("is", isValue);
+        HTMLScriptElementImpl.Created(element);
         return CustomElements.Created(dom, element);
     }
 
@@ -128,7 +129,9 @@ public static partial class DocumentImpl
     {
         (string prefix, string local) = ValidateAndExtract(dom, ns, qualifiedName);
         ElementNamespace engine = Names.FromUrl(ns) ?? ElementNamespace.Html;
-        return self.CreateElement(prefix == null ? local : prefix + ":" + local, engine);
+        Element element = self.CreateElement(prefix == null ? local : prefix + ":" + local, engine);
+        HTMLScriptElementImpl.Created(element);
+        return element;
     }
 
     /// <summary>"Validate and extract" (DOM §1.4).</summary>

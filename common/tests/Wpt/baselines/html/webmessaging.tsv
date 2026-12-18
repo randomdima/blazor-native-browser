@@ -51,9 +51,16 @@ webmessaging/broadcastchannel/blobs.html	Blobs work with workers on BroadcastCha
 webmessaging/broadcastchannel/cross-origin-redirect.window.js	(harness)	OK
 webmessaging/broadcastchannel/cross-origin-redirect.window.js	BroadcastChannel messages from a frame redirected to another origin reach that origin	FAIL
 webmessaging/broadcastchannel/cross-origin-redirect.window.js	BroadcastChannel messages from another origin reach a frame redirected to it	FAIL
-webmessaging/broadcastchannel/cross-origin.html	(harness)	ERROR
+webmessaging/broadcastchannel/cross-origin.html	(harness)	OK
+webmessaging/broadcastchannel/cross-origin.html	Messages aren't delivered across origins	FAIL
 webmessaging/broadcastchannel/cross-partition.https.tentative.html	(harness)	ERROR
-webmessaging/broadcastchannel/detached-iframe.html	(harness)	ERROR
+webmessaging/broadcastchannel/detached-iframe.html	(harness)	OK
+webmessaging/broadcastchannel/detached-iframe.html	BroadcastChannel messages from detached iframe to parent should be ignored (BC created before detaching)	FAIL
+webmessaging/broadcastchannel/detached-iframe.html	BroadcastChannel messages from detached iframe to parent should be ignored (BC created after detaching)	FAIL
+webmessaging/broadcastchannel/detached-iframe.html	BroadcastChannel messages from parent to detached iframe should be ignored (BC created before detaching)	FAIL
+webmessaging/broadcastchannel/detached-iframe.html	BroadcastChannel messages from parent to detached iframe should be ignored (BC created after detaching)	FAIL
+webmessaging/broadcastchannel/detached-iframe.html	BroadcastChannel messages within detached iframe should be ignored (BCs created before detaching)	FAIL
+webmessaging/broadcastchannel/detached-iframe.html	BroadcastChannel messages within detached iframe should be ignored (BCs created after detaching)	FAIL
 webmessaging/broadcastchannel/inherited-origin.window.js	(harness)	ERROR
 webmessaging/broadcastchannel/inherited-origin.window.js	BroadcastChannel messages from a null frame are delivered	NOTRUN
 webmessaging/broadcastchannel/inherited-origin.window.js	BroadcastChannel messages are delivered to a null frame	NOTRUN
@@ -106,8 +113,11 @@ webmessaging/message-channels/close.any.js	Close in onmessage should not cancel 
 webmessaging/message-channels/close.any.js	close() detaches a MessagePort (but not the one its entangled with)	FAIL
 webmessaging/message-channels/cross-document.html	(harness)	OK
 webmessaging/message-channels/cross-document.html	cross-document channel	PASS
-webmessaging/message-channels/detach-iframe-during-serialization.window.js	(harness)	ERROR
-webmessaging/message-channels/detached-iframe.window.js	(harness)	ERROR
+webmessaging/message-channels/detach-iframe-during-serialization.window.js	(harness)	OK
+webmessaging/message-channels/detach-iframe-during-serialization.window.js	A getter can detach the port's iframe during postMessage()	FAIL
+webmessaging/message-channels/detached-iframe.window.js	(harness)	OK
+webmessaging/message-channels/detached-iframe.window.js	MessageChannel created from a detached iframe should not send messages (remove after create)	FAIL
+webmessaging/message-channels/detached-iframe.window.js	MessageChannel created from a detached iframe should not send messages (remove before create)	FAIL
 webmessaging/message-channels/dictionary-transferrable.any.js	(harness)	OK
 webmessaging/message-channels/dictionary-transferrable.any.js	dictionary-transferrable	FAIL
 webmessaging/message-channels/historical.any.js	(harness)	OK

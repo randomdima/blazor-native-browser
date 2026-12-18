@@ -1,0 +1,6 @@
+# Tech-Debt W35's script tests: the script element's preparation and execution, parser-inserted and inserted by script
+# (inline, external, async and in order, modules, load and error, already started, moves between documents), the
+# template and noscript elements. CSS and text module scripts are not JavaScript and are left out.
+html/semantics/scripting-1/
+!html/semantics/scripting-1/the-script-element/css-module/
+!html/semantics/scripting-1/the-script-element/text-module/

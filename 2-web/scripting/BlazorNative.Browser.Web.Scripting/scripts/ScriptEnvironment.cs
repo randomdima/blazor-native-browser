@@ -42,6 +42,19 @@ public sealed record ScriptEnvironment
 
     /// <summary>The navigable the page is a frame's document in; null for a top-level page.</summary>
     internal FrameContext Frame { get; init; }
+
+    /// <summary><paramref name="fetch"/> begun: a failure it throws at once is its task's, so it reaches the script's <c>error</c>, not the inserting script.</summary>
+    internal static Task<string> Start(Func<ScriptRequest, CancellationToken, Task<string>> fetch, ScriptRequest request, CancellationToken cancellation)
+    {
+        try
+        {
+            return fetch(request, cancellation);
+        }
+        catch (Exception e)
+        {
+            return Task.FromException<string>(e);
+        }
+    }
 }
 
 /// <summary>

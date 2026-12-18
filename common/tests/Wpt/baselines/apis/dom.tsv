@@ -9204,19 +9204,19 @@ dom/nodes/insert-adjacent.html	invalid syntax for insertAdjacentElement	PASS
 dom/nodes/insert-adjacent.html	invalid syntax for insertAdjacentText	PASS
 dom/nodes/insert-adjacent.html	insertAdjacentText should return null	PASS
 dom/nodes/insertion-removing-steps/Node-append-form-and-script-from-fragment.html	(harness)	OK
-dom/nodes/insertion-removing-steps/Node-append-form-and-script-from-fragment.html	When adding a script+form in a fragment and the form matches an associated element, the script that checks whether the button is associated to the form should run after inserting the form	FAIL
+dom/nodes/insertion-removing-steps/Node-append-form-and-script-from-fragment.html	When adding a script+form in a fragment and the form matches an associated element, the script that checks whether the button is associated to the form should run after inserting the form	PASS
 dom/nodes/insertion-removing-steps/Node-append-meta-referrer-and-script-from-fragment.html	(harness)	OK
 dom/nodes/insertion-removing-steps/Node-append-meta-referrer-and-script-from-fragment.html	<meta name=referrer> gets processed and applied in the post-insertion steps	FAIL
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-button-from-div.html	(harness)	OK
-dom/nodes/insertion-removing-steps/Node-appendChild-script-and-button-from-div.html	Script inserted before a form-associated button can observe the button's form, because by the time the script executes, the DOM insertion that associates the button with the form is already done	FAIL
+dom/nodes/insertion-removing-steps/Node-appendChild-script-and-button-from-div.html	Script inserted before a form-associated button can observe the button's form, because by the time the script executes, the DOM insertion that associates the button with the form is already done	PASS
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-custom-from-fragment.html	(harness)	OK
-dom/nodes/insertion-removing-steps/Node-appendChild-script-and-custom-from-fragment.html	An earlier-inserted script can upgrade a later-inserted custom element, whose upgrading is synchronously observable to the script, since DOM insertion has been completed by the time it runs	FAIL
+dom/nodes/insertion-removing-steps/Node-appendChild-script-and-custom-from-fragment.html	An earlier-inserted script can upgrade a later-inserted custom element, whose upgrading is synchronously observable to the script, since DOM insertion has been completed by the time it runs	PASS
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-default-style-meta-from-fragment.html	(harness)	OK
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-default-style-meta-from-fragment.html	Inserting <meta> that uses alternate stylesheets, applies the style during DOM post-insertion steps	FAIL
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-div-from-fragment.html	(harness)	OK
-dom/nodes/insertion-removing-steps/Node-appendChild-script-and-div-from-fragment.html	Earlier-inserted scripts can observe the parentNode of later-inserted nodes, because script runs after DOM insertion completes	FAIL
+dom/nodes/insertion-removing-steps/Node-appendChild-script-and-div-from-fragment.html	Earlier-inserted scripts can observe the parentNode of later-inserted nodes, because script runs after DOM insertion completes	PASS
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-iframe.html	(harness)	OK
-dom/nodes/insertion-removing-steps/Node-appendChild-script-and-iframe.html	Script inserted after an iframe in the same appendChild() call can observe the iframe's non-null contentWindow	FAIL
+dom/nodes/insertion-removing-steps/Node-appendChild-script-and-iframe.html	Script inserted after an iframe in the same appendChild() call can observe the iframe's non-null contentWindow	PASS
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-iframe.html	A script inserted atomically before an iframe (using a div) does not observe the iframe's contentWindow, since the 'script running' and 'iframe setup' both happen in order, after DOM insertion completes	FAIL
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-iframe.html	A script inserted atomically before an iframe (using a DocumentFragment) does not observe the iframe's contentWindow, since the 'script running' and 'iframe setup' both happen in order, after DOM insertion completes	FAIL
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-iframe.html	A script inserted atomically before an iframe (using a append() with multiple arguments) does not observe the iframe's contentWindow, since the 'script running' and 'iframe setup' both happen in order, after DOM insertion completes	FAIL
@@ -9228,18 +9228,16 @@ dom/nodes/insertion-removing-steps/Node-appendChild-script-and-style.html	An ear
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-style.html	Earlier-inserted <script> (via a DocumentFragment) observes a later-inserted <link rel=stylesheet> before its CSSStyleSheet is created	FAIL
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-style.html	Earlier-inserted <script> (via a div) observes a later-inserted <link rel=stylesheet> before its CSSStyleSheet is created	FAIL
 dom/nodes/insertion-removing-steps/Node-appendChild-script-and-style.html	Earlier-inserted <script> (via a append()) observes a later-inserted <link rel=stylesheet> before its CSSStyleSheet is created	FAIL
-dom/nodes/insertion-removing-steps/Node-appendChild-script-in-script.html	(harness)	OK
-dom/nodes/insertion-removing-steps/Node-appendChild-script-in-script.html	An outer script whose preparation/execution gets triggered by the insertion of a 'nested'/'inner' script, executes *before* the inner script executes	FAIL
+dom/nodes/insertion-removing-steps/Node-appendChild-script-in-script.html	(harness)	ERROR
 dom/nodes/insertion-removing-steps/Node-appendChild-script-with-mutation-observer-takeRecords.html	(harness)	OK
-dom/nodes/insertion-removing-steps/Node-appendChild-script-with-mutation-observer-takeRecords.html	An inserted script should be able to observe its own mutation record with takeRecords	FAIL
-dom/nodes/insertion-removing-steps/Node-appendChild-text-and-script-in-style.html	(harness)	OK
-dom/nodes/insertion-removing-steps/Node-appendChild-text-and-script-in-style.html	All style rules appended to a <style> element are inserted and script-observable to scripts inserted in the `<style>` element, by the time scripts execute after DOM insertions.	FAIL
+dom/nodes/insertion-removing-steps/Node-appendChild-script-with-mutation-observer-takeRecords.html	An inserted script should be able to observe its own mutation record with takeRecords	PASS
+dom/nodes/insertion-removing-steps/Node-appendChild-text-and-script-in-style.html	(harness)	ERROR
 dom/nodes/insertion-removing-steps/Node-appendChild-text-in-script.html	(harness)	OK
-dom/nodes/insertion-removing-steps/Node-appendChild-text-in-script.html	Node.appendChild: inserting two text nodes in an empty script	FAIL
+dom/nodes/insertion-removing-steps/Node-appendChild-text-in-script.html	Node.appendChild: inserting two text nodes in an empty script	PASS
 dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts-from-fragment.html	(harness)	OK
-dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts-from-fragment.html	Node.appendChild: inserting three scripts from a document fragment	FAIL
+dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts-from-fragment.html	Node.appendChild: inserting three scripts from a document fragment	PASS
 dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts.html	(harness)	OK
-dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts.html	Node.appendChild: inserting three scripts from a div	FAIL
+dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts.html	Node.appendChild: inserting three scripts from a div	PASS
 dom/nodes/insertion-removing-steps/blur-event.window.js	(harness)	OK
 dom/nodes/insertion-removing-steps/blur-event.window.js	<input> element does not fire blur event upon DOM removal	PASS
 dom/nodes/insertion-removing-steps/blur-event.window.js	<button> element does not fire blur/focusout events upon DOM removal	PASS
@@ -9397,7 +9395,8 @@ dom/nodes/moveBefore/form-owner-after-move.html	Moving a table containing both a
 dom/nodes/moveBefore/form-owner-after-move.html	Moving the cell containing a parser-associated input type=image into another form associates the input with that form	FAIL
 dom/nodes/moveBefore/form-owner-after-move.html	Moving a parser-associated input type=image without its form resets the form owner	FAIL
 dom/nodes/moveBefore/form-owner-after-move.html	Moving a form away from an input type=image it was associated with by the parser resets the input's form owner	FAIL
-dom/nodes/moveBefore/fullscreen-preserve.html	(harness)	ERROR
+dom/nodes/moveBefore/fullscreen-preserve.html	(harness)	OK
+dom/nodes/moveBefore/fullscreen-preserve.html	Document#fullscreenElement	FAIL
 dom/nodes/moveBefore/hover-style-update.html	(harness)	OK
 dom/nodes/moveBefore/hover-style-update.html	Element loses hover when moved to different position	FAIL
 dom/nodes/moveBefore/hover-style-update.html	Hover works immediately after moved	FAIL

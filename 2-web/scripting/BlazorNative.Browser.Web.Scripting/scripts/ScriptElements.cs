@@ -23,7 +23,7 @@ internal static class ScriptElements
         "text/x-ecmascript", "text/x-javascript",
     };
 
-    /// <summary>Steps 8–12: the script's type from <c>type</c>, else <c>language</c>; and the legacy <c>for</c>/<c>event</c> check (step 21).</summary>
+    /// <summary>Steps 8–12: the script's type from <c>type</c>, else <c>language</c>; None for a data block or an unknown type.</summary>
     public static ScriptKind Kind(Element script)
     {
         string type = Attribute(script, "type");
@@ -35,21 +35,27 @@ internal static class ScriptElements
             block = type.Trim(' ', '\t', '\n', '\f', '\r');
         else
             block = "text/" + language;
-        ScriptKind kind = JavaScriptTypes.Contains(block) ? ScriptKind.Classic
+        return JavaScriptTypes.Contains(block) ? ScriptKind.Classic
             : block.Equals("module", StringComparison.OrdinalIgnoreCase) ? ScriptKind.Module
             : block.Equals("importmap", StringComparison.OrdinalIgnoreCase) ? ScriptKind.ImportMap
             : ScriptKind.None;
-        // Step 23: a classic script with nomodule is a fallback for browsers without modules, which this one is not.
-        if (kind == ScriptKind.Classic && Has(script, "nomodule"))
-            return ScriptKind.None;
-        if (kind == ScriptKind.Classic && Attribute(script, "for") is { } forValue && Attribute(script, "event") is { } eventValue)
-        {
-            string target = forValue.Trim(' ', '\t', '\n', '\f', '\r');
-            string name = eventValue.Trim(' ', '\t', '\n', '\f', '\r');
-            if (!target.Equals("window", StringComparison.OrdinalIgnoreCase) || !(name.Equals("onload", StringComparison.OrdinalIgnoreCase) || name.Equals("onload()", StringComparison.OrdinalIgnoreCase)))
-                return ScriptKind.None;
-        }
-        return kind;
+    }
+
+    /// <summary>
+    /// Steps 18 and 20, after the script is marked already started: a classic script with <c>nomodule</c> (a fallback for
+    /// browsers without modules, which this one is not), or with a legacy <c>for</c>/<c>event</c> pair other than the window's load.
+    /// </summary>
+    public static bool Skipped(Element script, ScriptKind kind)
+    {
+        if (kind != ScriptKind.Classic)
+            return false;
+        if (Has(script, "nomodule"))
+            return true;
+        if (Attribute(script, "for") is not { } forValue || Attribute(script, "event") is not { } eventValue)
+            return false;
+        string target = forValue.Trim(' ', '\t', '\n', '\f', '\r');
+        string name = eventValue.Trim(' ', '\t', '\n', '\f', '\r');
+        return !target.Equals("window", StringComparison.OrdinalIgnoreCase) || !(name.Equals("onload", StringComparison.OrdinalIgnoreCase) || name.Equals("onload()", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>An attribute's value by name; null when absent. Names the document never interned are absent.</summary>

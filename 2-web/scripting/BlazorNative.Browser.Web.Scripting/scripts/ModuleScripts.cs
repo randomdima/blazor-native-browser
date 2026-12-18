@@ -19,6 +19,9 @@ internal sealed class ModuleScripts(Realm realm, EventLoop loop, ScriptEnvironme
     private readonly List<(string Prefix, Dictionary<string, string> Map)> _scopes = new List<(string, Dictionary<string, string>)>();
     private readonly Dictionary<string, string> _imports = new Dictionary<string, string>(StringComparer.Ordinal);
 
+    /// <summary>The errors a failed fetch rejected a graph's load with: such a graph has no result, so its element gets <c>error</c>, not a report.</summary>
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, object> _fetchFailures = new System.Runtime.CompilerServices.ConditionalWeakTable<object, object>();
+
     /// <summary>
     /// An import map's JSON (§8.1.5.3), its addresses resolved against <paramref name="baseUrl"/>; a map that does not
     /// parse is reported and ignored. A later map's entries do not replace an earlier one's (§8.1.5.4's merge).
@@ -81,13 +84,13 @@ internal sealed class ModuleScripts(Realm realm, EventLoop loop, ScriptEnvironme
         return best == null ? null : map[best] + specifier[best.Length..];
     }
 
-    /// <summary>Starts fetching <paramref name="url"/> now, for the graph that loads it later.</summary>
-    public void Prefetch(Uri url) => Fetching(url.AbsoluteUri);
+    /// <summary>Starts fetching <paramref name="url"/> now, for the graph that loads it later; the fetch.</summary>
+    public Task<string> Prefetch(Uri url) => Fetching(url.AbsoluteUri);
 
     private Task<string> Fetching(string url)
     {
         if (!_fetches.TryGetValue(url, out Task<string> task))
-            _fetches[url] = task = environment.FetchScript(new ScriptRequest(new Uri(url), documentUrl(), null), cancellation);
+            _fetches[url] = task = ScriptEnvironment.Start(environment.FetchScript, new ScriptRequest(new Uri(url), documentUrl(), null), cancellation);
         return task;
     }
 
@@ -114,16 +117,22 @@ internal sealed class ModuleScripts(Realm realm, EventLoop loop, ScriptEnvironme
             if (task.IsCompletedSuccessfully)
                 loaded(task.Result);
             else
-                failed(JsException.TypeError($"Failed to fetch the module {url}: {task.Exception?.InnerException?.Message ?? "cancelled"}").GetValue(realm));
+            {
+                JsValue error = JsException.TypeError($"Failed to fetch the module {url}: {task.Exception?.InnerException?.Message ?? "cancelled"}").GetValue(realm);
+                if (error.O != null)
+                    _fetchFailures.AddOrUpdate(error.O, null);
+                failed(error);
+            }
         }), TaskScheduler.Default);
     }
 
     /// <summary>
     /// "Run a module script" (HTML §8.1.4.6): the graph at <paramref name="url"/>, or the inline module
     /// <paramref name="inlineSource"/> at the document's URL, loaded, linked and evaluated; settles when its evaluation
-    /// does. A failure to load or evaluate is given to <paramref name="report"/>.
+    /// does: false when a module of the graph could not be fetched (the script has no result, HTML's <c>error</c> at its
+    /// element). Any other failure to load or evaluate is given to <paramref name="report"/>.
     /// </summary>
-    public Task RunAsync(Uri url, string inlineSource, Action<Exception> report)
+    public Task<bool> RunAsync(Uri url, string inlineSource, Action<Exception> report)
     {
         string specifier;
         if (inlineSource != null)
@@ -134,16 +143,21 @@ internal sealed class ModuleScripts(Realm realm, EventLoop loop, ScriptEnvironme
         }
         else
             specifier = url.AbsoluteUri;
-        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         if (ScriptCompiler.ImportModule(realm, specifier).O is not PromiseObject promise)
         {
-            done.SetResult();
+            done.SetResult(true);
             return done.Task;
         }
-        Promises.PerformPromiseThen(promise, _ => done.TrySetResult(), reason =>
+        Promises.PerformPromiseThen(promise, _ => done.TrySetResult(true), reason =>
         {
+            if (reason.O != null && _fetchFailures.TryGetValue(reason.O, out _))
+            {
+                done.TrySetResult(false);
+                return;
+            }
             report(new JsException(reason));
-            done.TrySetResult();
+            done.TrySetResult(true);
         });
         return done.Task;
     }

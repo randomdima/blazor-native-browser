@@ -88,7 +88,8 @@ webstorage/localstorage-about-blank-3P-iframe-opens-3P-window.partitioned.html	(
 webstorage/localstorage-about-blank-3P-iframe-opens-3P-window.partitioned.html	StorageKey: test 3P about:blank window opened from a 3P iframe	TIMEOUT
 webstorage/localstorage-basic-partitioned.sub.html	(harness)	TIMEOUT
 webstorage/localstorage-basic-partitioned.sub.html	Simple test for partitioned localStorage	TIMEOUT
-webstorage/localstorage-cross-origin-iframe.https.window.js	(harness)	ERROR
+webstorage/localstorage-cross-origin-iframe.https.window.js	(harness)	OK
+webstorage/localstorage-cross-origin-iframe.https.window.js	LocalStorage should be accessible on both same_origin and cross_origin iframes	FAIL
 webstorage/localstorage-share-data-unrelated-origins.html	(harness)	OK
 webstorage/localstorage-share-data-unrelated-origins.html	Ensure two about:srcdoc origins cannot share localstorage	FAIL
 webstorage/missing_arguments.window.js	(harness)	OK

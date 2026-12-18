@@ -19,7 +19,7 @@ xhr/abort-during-headers-received.window.js	abort-during-headers-received	PASS
 xhr/abort-during-loading.window.js	(harness)	OK
 xhr/abort-during-loading.window.js	abort-during-loading	FAIL
 xhr/abort-during-navigation.window.js	(harness)	OK
-xhr/abort-during-navigation.window.js	XHR should not fire abort or error events when cancelled by navigation	FAIL
+xhr/abort-during-navigation.window.js	XHR should not fire abort or error events when cancelled by navigation	PASS
 xhr/abort-during-open.any.js	(harness)	OK
 xhr/abort-during-open.any.js	XMLHttpRequest: abort() during OPEN	PASS
 xhr/abort-during-readystatechange.any.js	(harness)	OK
@@ -241,9 +241,9 @@ xhr/event-readystate-sync-open.any.js	XMLHttpRequest: open() call fires sync rea
 xhr/event-readystatechange-loaded.any.js	(harness)	OK
 xhr/event-readystatechange-loaded.any.js	event-readystatechange-loaded	FAIL
 xhr/event-timeout-order.any.js	(harness)	OK
-xhr/event-timeout-order.any.js	event-timeout-order	FAIL
+xhr/event-timeout-order.any.js	event-timeout-order	PASS
 xhr/event-timeout.any.js	(harness)	OK
-xhr/event-timeout.any.js	event-timeout	FAIL
+xhr/event-timeout.any.js	event-timeout	PASS
 xhr/event-upload-progress-crossorigin.any.js	(harness)	OK
 xhr/event-upload-progress-crossorigin.any.js	Upload events registered on time (http://www1.{{host}}:{{ports[http][0]}}/xhr/resources/corsenabled.py)	FAIL
 xhr/event-upload-progress.any.js	(harness)	OK
@@ -566,7 +566,6 @@ xhr/overridemimetype-loading-state.htm	(harness)	OK
 xhr/overridemimetype-loading-state.htm	XMLHttpRequest: overrideMimeType() in LOADING state	PASS
 xhr/overridemimetype-open-state-force-utf-8.htm	(harness)	ERROR
 xhr/overridemimetype-open-state-force-xml.htm	(harness)	ERROR
-xhr/overridemimetype-open-state-force-xml.htm	XMLHttpRequest: overrideMimeType() in open state, XML MIME type with UTF-8 charset	TIMEOUT
 xhr/overridemimetype-unsent-state-force-shiftjis.any.js	(harness)	OK
 xhr/overridemimetype-unsent-state-force-shiftjis.any.js	XMLHttpRequest: overrideMimeType() in unsent state, enforcing Shift-JIS encoding	FAIL
 xhr/preserve-ua-header-on-redirect.htm	(harness)	OK
@@ -780,7 +779,9 @@ xhr/send-blob-with-no-mime-type.html	Synchronous blob loading with invalid mime 
 xhr/send-blob-with-no-mime-type.html	Asynchronous blob loading with invalid mime type [POST]	FAIL
 xhr/send-blob-with-no-mime-type.html	Synchronous blob loading with invalid mime type [PUT]	FAIL
 xhr/send-blob-with-no-mime-type.html	Asynchronous blob loading with invalid mime type [PUT]	FAIL
-xhr/send-conditional-cors.htm	(harness)	ERROR
+xhr/send-conditional-cors.htm	(harness)	OK
+xhr/send-conditional-cors.htm	304 without appropriate CORS header	FAIL
+xhr/send-conditional-cors.htm	304 with appropriate CORS header	FAIL
 xhr/send-conditional.htm	(harness)	OK
 xhr/send-conditional.htm	XMLHttpRequest: send() - conditional requests (tag)	FAIL
 xhr/send-conditional.htm	XMLHttpRequest: send() - conditional requests (date)	FAIL
@@ -999,7 +1000,7 @@ xhr/send-response-upload-event-progress.htm	XMLHttpRequest: The send() method: F
 xhr/send-send.any.js	(harness)	OK
 xhr/send-send.any.js	XMLHttpRequest: send() - send()	PASS
 xhr/send-sync-blocks-async.htm	(harness)	OK
-xhr/send-sync-blocks-async.htm	XMLHttpRequest: sync requests should block events on pending async requests	FAIL
+xhr/send-sync-blocks-async.htm	XMLHttpRequest: sync requests should block events on pending async requests	PASS
 xhr/send-sync-no-response-event-load.htm	(harness)	OK
 xhr/send-sync-no-response-event-load.htm	XMLHttpRequest: The send() method: Fire an event named load (no response entity body and the synchronous flag is set)	FAIL
 xhr/send-sync-no-response-event-loadend.htm	(harness)	OK
@@ -1423,20 +1424,20 @@ xhr/xmlhttprequest-network-error-sync.htm	(harness)	OK
 xhr/xmlhttprequest-network-error-sync.htm	XMLHttpRequest: members during network errors (sync)	FAIL
 xhr/xmlhttprequest-network-error.htm	(harness)	OK
 xhr/xmlhttprequest-network-error.htm	XMLHttpRequest: members during network errors	FAIL
-xhr/xmlhttprequest-sync-block-defer-scripts.html	(harness)	TIMEOUT
-xhr/xmlhttprequest-sync-block-defer-scripts.html	Check that a sync XHR in a defer script blocks later defer scripts from running	NOTRUN
+xhr/xmlhttprequest-sync-block-defer-scripts.html	(harness)	OK
+xhr/xmlhttprequest-sync-block-defer-scripts.html	Check that a sync XHR in a defer script blocks later defer scripts from running	PASS
 xhr/xmlhttprequest-sync-block-scripts.html	(harness)	OK
 xhr/xmlhttprequest-sync-block-scripts.html	Check that while a sync XHR is in flight async script loads don't complete and run script	PASS
 xhr/xmlhttprequest-sync-default-permissions-policy.tentative.sub.html	(harness)	ERROR
-xhr/xmlhttprequest-sync-not-hang-scriptloader.html	(harness)	TIMEOUT
-xhr/xmlhttprequest-sync-not-hang-scriptloader.html	Ensure that an async script added during a defer script that then does a   sync XHR still runs	NOTRUN
+xhr/xmlhttprequest-sync-not-hang-scriptloader.html	(harness)	OK
+xhr/xmlhttprequest-sync-not-hang-scriptloader.html	Ensure that an async script added during a defer script that then does a   sync XHR still runs	PASS
 xhr/xmlhttprequest-timeout-aborted.html	(harness)	OK
 xhr/xmlhttprequest-timeout-aborted.html	Timeout test: No events should fire for an unsent, unaborted request	PASS
 xhr/xmlhttprequest-timeout-aborted.html	Timeout test: time to abort is -1, timeout set at 2000	PASS
-xhr/xmlhttprequest-timeout-aborted.html	Timeout test: time to abort is 5000, timeout set at 2000	FAIL
+xhr/xmlhttprequest-timeout-aborted.html	Timeout test: time to abort is 5000, timeout set at 2000	PASS
 xhr/xmlhttprequest-timeout-abortedonmain.html	(harness)	OK
 xhr/xmlhttprequest-timeout-abortedonmain.html	Timeout test: time to abort is 0, timeout set at 2000	PASS
-xhr/xmlhttprequest-timeout-abortedonmain.html	Timeout test: time to abort is 1000, timeout set at 2000	FAIL
+xhr/xmlhttprequest-timeout-abortedonmain.html	Timeout test: time to abort is 1000, timeout set at 2000	PASS
 xhr/xmlhttprequest-timeout-overrides.html	(harness)	OK
 xhr/xmlhttprequest-timeout-overrides.html	Timeout test: timeout disabled after initially set, original timeout at 5000, reset at 2000 to 0	PASS
 xhr/xmlhttprequest-timeout-overrides.html	Timeout test: timeout overrides load after a delay, original timeout at 5000, reset at 1000 to 2000	FAIL
@@ -1444,24 +1445,24 @@ xhr/xmlhttprequest-timeout-overrides.html	Timeout test: timeout enabled after in
 xhr/xmlhttprequest-timeout-overridesexpires.html	(harness)	OK
 xhr/xmlhttprequest-timeout-overridesexpires.html	Timeout test: timeout set to expiring value after load fires, original timeout at 5000, reset at 4000 to 1000	PASS
 xhr/xmlhttprequest-timeout-overridesexpires.html	Timeout test: timeout set to expired value before load fires, original timeout at 5000, reset at 2000 to 1100	FAIL
-xhr/xmlhttprequest-timeout-overridesexpires.html	Timeout test: timeout set to non-expiring value after timeout fires, original timeout at 1000, reset at 2000 to 500	FAIL
+xhr/xmlhttprequest-timeout-overridesexpires.html	Timeout test: timeout set to non-expiring value after timeout fires, original timeout at 1000, reset at 2000 to 500	PASS
 xhr/xmlhttprequest-timeout-reused.html	(harness)	ERROR
 xhr/xmlhttprequest-timeout-reused.html	XHR2 Timeout Property Tests	TIMEOUT
 xhr/xmlhttprequest-timeout-simple.html	(harness)	OK
 xhr/xmlhttprequest-timeout-simple.html	Timeout test: no time out scheduled, load fires normally, timeout scheduled at 0	PASS
 xhr/xmlhttprequest-timeout-simple.html	Timeout test: load fires normally, timeout scheduled at 5000	PASS
-xhr/xmlhttprequest-timeout-simple.html	Timeout test: timeout hit before load, timeout scheduled at 2000	FAIL
+xhr/xmlhttprequest-timeout-simple.html	Timeout test: timeout hit before load, timeout scheduled at 2000	PASS
 xhr/xmlhttprequest-timeout-synconmain.html	(harness)	OK
 xhr/xmlhttprequest-timeout-synconmain.html	Timeout test: Synchronous XHR must not allow a timeout to be set - setting timeout must throw	PASS
 xhr/xmlhttprequest-timeout-synconmain.html	Timeout test: Synchronous XHR must not allow a timeout to be set - calling open() after timeout is set must throw	FAIL
 xhr/xmlhttprequest-timeout-twice.html	(harness)	OK
 xhr/xmlhttprequest-timeout-twice.html	Timeout test: load fires normally with no timeout set, twice, original timeout at 0, reset at 2000 to 0	PASS
 xhr/xmlhttprequest-timeout-twice.html	Timeout test: load fires normally with same timeout set twice, original timeout at 5000, reset at 2000 to 5000	PASS
-xhr/xmlhttprequest-timeout-twice.html	Timeout test: timeout fires normally with same timeout set twice, original timeout at 2000, reset at 1000 to 2000	FAIL
+xhr/xmlhttprequest-timeout-twice.html	Timeout test: timeout fires normally with same timeout set twice, original timeout at 2000, reset at 1000 to 2000	PASS
 xhr/xmlhttprequest-timeout-worker-aborted.html	(harness)	OK
 xhr/xmlhttprequest-timeout-worker-aborted.html	Timeout test: No events should fire for an unsent, unaborted request	PASS
 xhr/xmlhttprequest-timeout-worker-aborted.html	Timeout test: time to abort is -1, timeout set at 2000	PASS
-xhr/xmlhttprequest-timeout-worker-aborted.html	Timeout test: time to abort is 5000, timeout set at 2000	FAIL
+xhr/xmlhttprequest-timeout-worker-aborted.html	Timeout test: time to abort is 5000, timeout set at 2000	PASS
 xhr/xmlhttprequest-timeout-worker-overrides.html	(harness)	OK
 xhr/xmlhttprequest-timeout-worker-overrides.html	Timeout test: timeout disabled after initially set, original timeout at 5000, reset at 2000 to 0	PASS
 xhr/xmlhttprequest-timeout-worker-overrides.html	Timeout test: timeout overrides load after a delay, original timeout at 5000, reset at 1000 to 2000	FAIL
@@ -1469,18 +1470,18 @@ xhr/xmlhttprequest-timeout-worker-overrides.html	Timeout test: timeout enabled a
 xhr/xmlhttprequest-timeout-worker-overridesexpires.html	(harness)	OK
 xhr/xmlhttprequest-timeout-worker-overridesexpires.html	Timeout test: timeout set to expiring value after load fires, original timeout at 5000, reset at 4000 to 1000	PASS
 xhr/xmlhttprequest-timeout-worker-overridesexpires.html	Timeout test: timeout set to expired value before load fires, original timeout at 5000, reset at 2000 to 1100	FAIL
-xhr/xmlhttprequest-timeout-worker-overridesexpires.html	Timeout test: timeout set to non-expiring value after timeout fires, original timeout at 1000, reset at 2000 to 500	FAIL
+xhr/xmlhttprequest-timeout-worker-overridesexpires.html	Timeout test: timeout set to non-expiring value after timeout fires, original timeout at 1000, reset at 2000 to 500	PASS
 xhr/xmlhttprequest-timeout-worker-simple.html	(harness)	OK
 xhr/xmlhttprequest-timeout-worker-simple.html	Timeout test: no time out scheduled, load fires normally, timeout scheduled at 0	PASS
 xhr/xmlhttprequest-timeout-worker-simple.html	Timeout test: load fires normally, timeout scheduled at 5000	PASS
-xhr/xmlhttprequest-timeout-worker-simple.html	Timeout test: timeout hit before load, timeout scheduled at 2000	FAIL
+xhr/xmlhttprequest-timeout-worker-simple.html	Timeout test: timeout hit before load, timeout scheduled at 2000	PASS
 xhr/xmlhttprequest-timeout-worker-synconworker.html	(harness)	OK
 xhr/xmlhttprequest-timeout-worker-synconworker.html	Timeout test: no time out scheduled, load fires normally, timeout scheduled at 0	PASS
 xhr/xmlhttprequest-timeout-worker-synconworker.html	Timeout test: load fires normally, timeout scheduled at 5000	PASS
-xhr/xmlhttprequest-timeout-worker-synconworker.html	Timeout test: timeout hit before load, timeout scheduled at 2000	FAIL
+xhr/xmlhttprequest-timeout-worker-synconworker.html	Timeout test: Unexpected error: TimeoutError: The request timed out.	PASS
 xhr/xmlhttprequest-timeout-worker-twice.html	(harness)	OK
 xhr/xmlhttprequest-timeout-worker-twice.html	Timeout test: load fires normally with no timeout set, twice, original timeout at 0, reset at 2000 to 0	PASS
 xhr/xmlhttprequest-timeout-worker-twice.html	Timeout test: load fires normally with same timeout set twice, original timeout at 5000, reset at 2000 to 5000	PASS
-xhr/xmlhttprequest-timeout-worker-twice.html	Timeout test: timeout fires normally with same timeout set twice, original timeout at 2000, reset at 1000 to 2000	FAIL
+xhr/xmlhttprequest-timeout-worker-twice.html	Timeout test: timeout fires normally with same timeout set twice, original timeout at 2000, reset at 1000 to 2000	PASS
 xhr/xmlhttprequest-unsent.htm	(harness)	OK
 xhr/xmlhttprequest-unsent.htm	XMLHttpRequest: members during UNSENT	PASS

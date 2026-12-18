@@ -102,7 +102,15 @@ html/browsers/history/the-history-interface/006.html	history.state should still 
 html/browsers/history/the-history-interface/006.html	popstate event should not fire after onload fires	PASS
 html/browsers/history/the-history-interface/006.html	history.state should still be null after onload	PASS
 html/browsers/history/the-history-interface/006.html	writing to history.state should be silently ignored and not throw an error	PASS
-html/browsers/history/the-history-interface/007.html	(harness)	ERROR
+html/browsers/history/the-history-interface/007.html	(harness)	OK
+html/browsers/history/the-history-interface/007.html	history.state should initially be null	PASS
+html/browsers/history/the-history-interface/007.html	history.pushState support is needed for this testcase	PASS
+html/browsers/history/the-history-interface/007.html	history.state should reflect pushed state	PASS
+html/browsers/history/the-history-interface/007.html	popstate event should fire before onload fires	FAIL
+html/browsers/history/the-history-interface/007.html	the correct state should be restored when navigating during initial load	FAIL
+html/browsers/history/the-history-interface/007.html	history.state should reflect the navigated state onload	FAIL
+html/browsers/history/the-history-interface/007.html	popstate event should not fire after onload fires	FAIL
+html/browsers/history/the-history-interface/007.html	history.state should reflect the navigated state after onload	PASS
 html/browsers/history/the-history-interface/008.html	(harness)	OK
 html/browsers/history/the-history-interface/008.html	history.pushState URL resolving should be done relative to the document, not the script	PASS
 html/browsers/history/the-history-interface/008.html	history.replaceState URL resolving should be done relative to the document, not the script	PASS
@@ -145,7 +153,8 @@ html/browsers/history/the-history-interface/history-associated-with-document.win
 html/browsers/history/the-history-interface/history-associated-with-document.window.js	Navigating from the initial about:blank must replace window.history	FAIL
 html/browsers/history/the-history-interface/history-associated-with-document.window.js	Discarding the browsing context must not change window.history	PASS
 html/browsers/history/the-history-interface/history-associated-with-document.window.js	document.open() must not replace window.history	FAIL
-html/browsers/history/the-history-interface/history-state-after-bfcache.window.js	(harness)	ERROR
+html/browsers/history/the-history-interface/history-state-after-bfcache.window.js	(harness)	OK
+html/browsers/history/the-history-interface/history-state-after-bfcache.window.js	history-state-after-bfcache	FAIL
 html/browsers/history/the-history-interface/history_back.html	(harness)	OK
 html/browsers/history/the-history-interface/history_back.html	history back	PASS
 html/browsers/history/the-history-interface/history_back_1.html	(harness)	OK
@@ -175,7 +184,8 @@ html/browsers/history/the-history-interface/history_go_undefined.html	(harness)	
 html/browsers/history/the-history-interface/history_go_undefined.html	history.forward() with session history	FAIL
 html/browsers/history/the-history-interface/history_go_zero.html	(harness)	OK
 html/browsers/history/the-history-interface/history_go_zero.html	history.go(0)	FAIL
-html/browsers/history/the-history-interface/history_go_zero_which_document.window.js	(harness)	ERROR
+html/browsers/history/the-history-interface/history_go_zero_which_document.window.js	(harness)	OK
+html/browsers/history/the-history-interface/history_go_zero_which_document.window.js	history_go_zero_which_document	FAIL
 html/browsers/history/the-history-interface/history_properties_only_fully_active.html	(harness)	OK
 html/browsers/history/the-history-interface/history_properties_only_fully_active.html	history properties should throw SecurityError when not in a fully active Document	FAIL
 html/browsers/history/the-history-interface/history_pushstate.html	(harness)	OK

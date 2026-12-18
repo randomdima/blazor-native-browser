@@ -269,14 +269,18 @@ html/semantics/embedded-content/the-img-element/img.complete.html	invalid URL	PA
 html/semantics/embedded-content/the-img-element/invalid-src.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/invalid-src.html	src="http://["	PASS
 html/semantics/embedded-content/the-img-element/invalid-src.html	src=""	PASS
-html/semantics/embedded-content/the-img-element/invisible-image.html	(harness)	ERROR
-html/semantics/embedded-content/the-img-element/list-of-available-images-copied-between-controlled-documents.https.optional.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/invisible-image.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/invisible-image.html	Test that below-viewport invisible images that are not marked loading=lazy still load, and block the window load event	PASS
+html/semantics/embedded-content/the-img-element/list-of-available-images-copied-between-controlled-documents.https.optional.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/list-of-available-images-copied-between-controlled-documents.https.optional.html	An image loaded by a controlled document is available to another document controlled by the same service worker	FAIL
+html/semantics/embedded-content/the-img-element/list-of-available-images-copied-between-controlled-documents.https.optional.html	An image loaded by a controlled document stays available to another document controlled by the same service worker after the first document is removed	FAIL
 html/semantics/embedded-content/the-img-element/list-of-available-images-does-not-coalesce-in-flight-requests.sub.tentative.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/list-of-available-images-does-not-coalesce-in-flight-requests.sub.tentative.html	list of available images does not coalesce in-flight requests	FAIL
 html/semantics/embedded-content/the-img-element/list-of-available-images-matching.https.html	(harness)	ERROR
 html/semantics/embedded-content/the-img-element/many-same-src.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/many-same-src.html	Loading 5000 <img> elements with the same data URL completes without OOM or timeout	PASS
-html/semantics/embedded-content/the-img-element/move-element-and-scroll.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/move-element-and-scroll.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/move-element-and-scroll.html	Test that <img> below viewport is not loaded when moved to another document and then scrolled to	FAIL
 html/semantics/embedded-content/the-img-element/natural-size-orientation.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/natural-size-orientation.html	naturalWidth and naturalHeight return correct values for an image without orientation metadata	PASS
 html/semantics/embedded-content/the-img-element/natural-size-orientation.html	naturalWidth and naturalHeight return re-oriented values for an image with orientation metadata	FAIL
@@ -423,7 +427,8 @@ html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent i
 html/semantics/embedded-content/the-img-element/relevant-mutations.html	parent is picture, following img has sizes set	PASS
 html/semantics/embedded-content/the-img-element/remove-attribute-src.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/remove-attribute-src.html	img is cleared when src attribute is removed	PASS
-html/semantics/embedded-content/the-img-element/remove-element-and-scroll.html	(harness)	ERROR
+html/semantics/embedded-content/the-img-element/remove-element-and-scroll.html	(harness)	OK
+html/semantics/embedded-content/the-img-element/remove-element-and-scroll.html	Test that <img> below viewport is not loaded when removed from the document and then scrolled to	PASS
 html/semantics/embedded-content/the-img-element/reuse-img.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/reuse-img.html	onload followed by onerror	PASS
 html/semantics/embedded-content/the-img-element/scrolling-below-viewport-image-lazy-loading-in-iframe.html	(harness)	OK

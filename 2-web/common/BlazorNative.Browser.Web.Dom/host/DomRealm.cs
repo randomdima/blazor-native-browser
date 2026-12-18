@@ -78,6 +78,14 @@ public interface IDomHost
     IFrames Frames => null;
 
     /// <summary>
+    /// "Prepare the script element" (HTML §4.12.1.1) for a script element of the page's document that the bindings
+    /// connected, gave children or a <c>src</c> (<see cref="HTMLScriptElementImpl"/>); nothing for a page that runs no script.
+    /// </summary>
+    void PrepareScript(Element script)
+    {
+    }
+
+    /// <summary>
     /// The page's origin when its URL does not give it (an <c>about:blank</c> or <c>about:srcdoc</c> frame's is its
     /// creator's, HTML §7.1.4); null to take it from the URL.
     /// </summary>
