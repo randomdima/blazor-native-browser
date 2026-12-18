@@ -187,7 +187,7 @@ xhr/blob-range.any.js	Blob range should include 'bytes='	FAIL
 xhr/blob-range.any.js	Blob content with short content and a large range start	FAIL
 xhr/blob-range.any.js	Blob content with short content and a range start matching the content length	FAIL
 xhr/close-worker-with-xhr-in-progress.html	(harness)	OK
-xhr/close-worker-with-xhr-in-progress.html	Terminating a worker with a XHR in progress doesn't crash	FAIL
+xhr/close-worker-with-xhr-in-progress.html	Terminating a worker with a XHR in progress doesn't crash	PASS
 xhr/content-type-unmodified.any.js	(harness)	OK
 xhr/content-type-unmodified.any.js	content-type-unmodified	FAIL
 xhr/cookies.http.html	(harness)	OK
@@ -585,7 +585,7 @@ xhr/progressevent-interface.html	Interface objects properties should not be Enum
 xhr/progressevent-interface.html	Should be able to delete ProgressEvent.	PASS
 xhr/request-content-length.any.js	(harness)	OK
 xhr/request-content-length.any.js	Uploads need to set the Content-Length header	FAIL
-xhr/request-content-length.any.js	Fetched blob: URLs set the Content-Length header	FAIL
+xhr/request-content-length.any.js	Fetched blob: URLs set the Content-Length header	PASS
 xhr/response-body-errors.any.js	(harness)	OK
 xhr/response-body-errors.any.js	Synchronous XMLHttpRequest should throw on bad chunk	FAIL
 xhr/response-data-arraybuffer.htm	(harness)	OK
@@ -1011,7 +1011,7 @@ xhr/send-sync-response-event-order.htm	(harness)	OK
 xhr/send-sync-response-event-order.htm	XMLHttpRequest: The send() method: event order when synchronous flag is set	FAIL
 xhr/send-sync-timeout.htm	(harness)	OK
 xhr/send-sync-timeout.htm	XMLHttpRequest: timeout during sync send() should not run	PASS
-xhr/send-timeout-events.htm	(harness)	TIMEOUT
+xhr/send-timeout-events.htm	(harness)	OK
 xhr/send-timeout-events.htm	XMLHttpRequest: The send() method: timeout is not 0 	FAIL
 xhr/send-usp.any.js	(harness)	OK
 xhr/send-usp.any.js	Overall fetch with URLSearchParams	PASS
@@ -1378,7 +1378,7 @@ xhr/status-error.htm	XMLHttpRequest: status error handling PUT 404	FAIL
 xhr/status-error.htm	XMLHttpRequest: status error handling PUT 500	FAIL
 xhr/status-error.htm	XMLHttpRequest: status error handling PUT 699	FAIL
 xhr/status-error.htm	Unknown scheme	PASS
-xhr/status-error.htm	POST on blob uri	FAIL
+xhr/status-error.htm	POST on blob uri	PASS
 xhr/status.h2.window.js	(harness)	OK
 xhr/status.h2.window.js	statusText over H2 for status 200 should be the empty string	FAIL
 xhr/status.h2.window.js	statusText over H2 for status 210 should be the empty string	FAIL

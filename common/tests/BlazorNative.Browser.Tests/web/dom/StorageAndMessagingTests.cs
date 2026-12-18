@@ -139,6 +139,22 @@ public sealed class StorageAndMessagingTests
         string log = page.Text("log.sort().join('|')");
         Assert.Equal("error true|missing error|{\"doubled\":42,\"name\":\"wk\",\"document\":\"undefined\",\"window\":\"undefined\",\"href\":\"/worker.js\"}", log);
     }
+    /// <summary>A worker's script, and a script it imports, from blob URLs (File API §8; Speedometer-Plan SM1).</summary>
+    [Fact]
+    public async Task AWorkerRunsFromABlobUrl()
+    {
+        using TestPage page = await LoadedAsync();
+        page.Evaluate("""
+            window.log = [];
+            var helper = URL.createObjectURL(new Blob(['self.double = x => x * 2;'], { type: 'text/javascript' }));
+            var w = new Worker(URL.createObjectURL(new Blob(['importScripts("' + helper + '"); postMessage(double(21));'])));
+            w.onmessage = e => { log.push(e.data); w.terminate(); };
+            w.onerror = e => log.push('error ' + e.message);
+            """);
+        await page.WaitForAsync("log.length >= 1");
+        Assert.Equal("42", page.Text("log.join()"));
+    }
+
     /// <summary>A SharedArrayBuffer is shared with a worker (its memory, not a copy), and <c>terminate()</c> stops a worker in an endless loop.</summary>
     [Fact]
     public async Task AWorkerSharesMemoryAndTerminateStopsItsLoop()

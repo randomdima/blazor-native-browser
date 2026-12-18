@@ -1573,9 +1573,9 @@ html/canvas/element/manual/draw-element-image/onpaint-remove-drawable-element.te
 html/canvas/element/manual/draw-element-image/onpaint-remove-drawable-element.tentative.html	onpaint should fire when a direct child with the drawable attribute is removed	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-remove-drawable-element.tentative.html	onpaint should fire when an inline element with the drawable attribute is removed	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-remove-drawable-element.tentative.html	onpaint should fire when a drawable element becomes display:none	FAIL
-html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	(harness)	OK
-html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	Removing an animating iframe from inside its own canvas paint event does not crash	FAIL
-html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	Removing a child iframe from inside a parent canvas paint event does not crash	FAIL
+html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	(harness)	TIMEOUT
+html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	Removing an animating iframe from inside its own canvas paint event does not crash	TIMEOUT
+html/canvas/element/manual/draw-element-image/onpaint-remove-iframe.tentative.html	Removing a child iframe from inside a parent canvas paint event does not crash	NOTRUN
 html/canvas/element/manual/draw-element-image/onpaint-remove-non-drawable-element.tentative.html	(harness)	OK
 html/canvas/element/manual/draw-element-image/onpaint-remove-non-drawable-element.tentative.html	onpaint should fire when a non-drawable child of a drawable element is removed	FAIL
 html/canvas/element/manual/draw-element-image/onpaint-remove-non-drawable-element.tentative.html	onpaint should fire when a non-drawable inline child of a drawable element is removed	FAIL

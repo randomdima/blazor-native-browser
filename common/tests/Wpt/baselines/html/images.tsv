@@ -77,7 +77,7 @@ html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-dens
 html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	A relevant mutation that keeps the selected source during an environment-change fetch doesn't discard that fetch	NOTRUN
 html/semantics/embedded-content/the-img-element/current-pixel-density/pixel-density-lifecycle.html	An environment-change fetch aborted by a mutation of an img whose current request is broken doesn't stay pending	NOTRUN
 html/semantics/embedded-content/the-img-element/currentSrc-blob-cache.html	(harness)	OK
-html/semantics/embedded-content/the-img-element/currentSrc-blob-cache.html	currentSrc is right even if underlying image is a shared blob	FAIL
+html/semantics/embedded-content/the-img-element/currentSrc-blob-cache.html	currentSrc is right even if underlying image is a shared blob	PASS
 html/semantics/embedded-content/the-img-element/data-url.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/data-url.html	data URL image	PASS
 html/semantics/embedded-content/the-img-element/decode/image-decode-iframe.html	(harness)	TIMEOUT
@@ -174,8 +174,8 @@ html/semantics/embedded-content/the-img-element/disconnected-image-loading-lazy.
 html/semantics/embedded-content/the-img-element/empty-src-no-current-request.html	(harness)	OK
 html/semantics/embedded-content/the-img-element/empty-src-no-current-request.html	Without srcset	FAIL
 html/semantics/embedded-content/the-img-element/empty-src-no-current-request.html	With srcset	FAIL
-html/semantics/embedded-content/the-img-element/environment-changes/picture-resize-complete.html	(harness)	OK
-html/semantics/embedded-content/the-img-element/environment-changes/picture-resize-complete.html	Resizing the viewport with a <picture> element shouldn't change img.complete	FAIL
+html/semantics/embedded-content/the-img-element/environment-changes/picture-resize-complete.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-img-element/environment-changes/picture-resize-complete.html	Resizing the viewport with a <picture> element shouldn't change img.complete	TIMEOUT
 html/semantics/embedded-content/the-img-element/environment-changes/viewport-change.html	(harness)	TIMEOUT
 html/semantics/embedded-content/the-img-element/environment-changes/viewport-change.html	img (no src), onload, narrow	PASS
 html/semantics/embedded-content/the-img-element/environment-changes/viewport-change.html	img (no src), resize to wide	PASS

@@ -143,6 +143,29 @@ public sealed class DomBindingTests
             """)));
     }
 
+    /// <summary>
+    /// CSSOM §9's resolved values: a rendered box's <c>width</c>, <c>height</c>, margins and paddings are their used
+    /// values in px, by <c>box-sizing</c>, followed after a change; an inline's or a hidden element's width stays computed
+    /// (Speedometer-Plan SM2: a chart library sizes itself from its parent's computed width).
+    /// </summary>
+    [Fact]
+    public async Task ComputedBoxSizesAreTheirUsedValues()
+    {
+        using TestPage page = await TestPage.LoadAsync("""
+            <!doctype html><html><body style="margin:0">
+            <div id=a style="padding:0 10px;margin:0 auto;width:50%"><p id=c style="margin:5px 0;height:2em;font-size:10px">x</p></div>
+            <div id=b style="box-sizing:border-box;padding:4px;border:3px solid">y</div><span id=s>z</span><div id=n style="display:none;width:auto"></div>
+            </body></html>
+            """, viewport: (800, 600));
+        Assert.Equal("400px|10px|190px|10px|5px|20px|800px|auto|auto|300px", Text(page.Evaluate("""
+            var g = id => getComputedStyle(document.getElementById(id)), a = g('a');
+            var r = [a.width, a.paddingLeft, a.marginLeft, a.paddingRight, g('c').marginTop, g('c').height, g('b').width, g('s').width, g('n').width];
+            document.getElementById('a').style.width = '300px';
+            r.push(a.width);
+            r.join('|')
+            """)));
+    }
+
     [Fact]
     public async Task ClickOnACheckboxTogglesItBeforeItsListenersAndFiresChange()
     {

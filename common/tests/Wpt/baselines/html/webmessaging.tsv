@@ -17,8 +17,8 @@ webmessaging/Channel_postMessage_target_source.any.js	(harness)	OK
 webmessaging/Channel_postMessage_target_source.any.js	Test Description: The postMessage() method - Let target port be the port with which source port is entangled, if any.	PASS
 webmessaging/Channel_postMessage_transfer_target_port.any.js	(harness)	OK
 webmessaging/Channel_postMessage_transfer_target_port.any.js	Transferring the entangled target port does not throw	PASS
-webmessaging/Channel_postMessage_transfer_xsite_incoming_messages.window.js	(harness)	OK
-webmessaging/Channel_postMessage_transfer_xsite_incoming_messages.window.js	Tasks enqueued on the port-message-queue of an enabled port,   are transferred along with the port, when the transfer happens in the same task   during which postMessage is called	FAIL
+webmessaging/Channel_postMessage_transfer_xsite_incoming_messages.window.js	(harness)	TIMEOUT
+webmessaging/Channel_postMessage_transfer_xsite_incoming_messages.window.js	Tasks enqueued on the port-message-queue of an enabled port,   are transferred along with the port, when the transfer happens in the same task   during which postMessage is called	TIMEOUT
 webmessaging/Channel_postMessage_with_transfer_entangled.any.js	(harness)	OK
 webmessaging/Channel_postMessage_with_transfer_entangled.any.js	An entangled port transferred to the same origin receives messages in order	PASS
 webmessaging/Channel_postMessage_with_transfer_incoming_messages.any.js	(harness)	OK
@@ -137,9 +137,9 @@ webmessaging/message-channels/transfer-source-port-during-serialization.any.js	A
 webmessaging/message-channels/user-activation.tentative.any.js	(harness)	OK
 webmessaging/message-channels/user-activation.tentative.any.js	user-activation	FAIL
 webmessaging/message-channels/worker-post-after-close.any.js	(harness)	OK
-webmessaging/message-channels/worker-post-after-close.any.js	MessageChannel/MessagePort should not work after a worker self.close()	FAIL
+webmessaging/message-channels/worker-post-after-close.any.js	MessageChannel/MessagePort should not work after a worker self.close()	PASS
 webmessaging/message-channels/worker.any.js	(harness)	OK
-webmessaging/message-channels/worker.any.js	MessageChannel/MessagePort created and used after a worker self.close()	FAIL
+webmessaging/message-channels/worker.any.js	MessageChannel/MessagePort created and used after a worker self.close()	PASS
 webmessaging/messageerror.html	(harness)	OK
 webmessaging/messageerror.html	The default value of onmessageerror is null	FAIL
 webmessaging/messageerror.html	The onmessageerror content attribute must be compiled into the onmessageerror property	FAIL

@@ -1519,7 +1519,7 @@ dom/nodes/Document-cloneNode-base-url.window.js	Shallow clone of a document with
 dom/nodes/Document-cloneNode-base-url.window.js	Shallow clone is unaffected by later mutation of the source	FAIL
 dom/nodes/Document-cloneNode-base-url.window.js	Shallow clone's base URL survives later mutation of the clone	FAIL
 dom/nodes/Document-cloneNode-base-url.window.js	Inserting a <base> into a shallow clone overrides the copied base URL	FAIL
-dom/nodes/Document-cloneNode-base-url.window.js	Clone of a blob: URL document	FAIL
+dom/nodes/Document-cloneNode-base-url.window.js	Clone of a blob: URL document	PASS
 dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	(harness)	OK
 dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	A relative <base> in an about:srcdoc document resolves against the inherited base URL	FAIL
 dom/nodes/Document-cloneNode-srcdoc-base-url.window.js	Clone of an about:srcdoc document with a relative <base>	FAIL

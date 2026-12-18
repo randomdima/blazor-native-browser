@@ -86,7 +86,8 @@ interface HTMLAnchorElement native=BlazorNative.Dom.Element members=reflect,text
 interface HTMLImageElement native=BlazorNative.Dom.Element members=reflect,width,height,naturalWidth,naturalHeight,complete,currentSrc,decode
 interface HTMLMediaElement native=BlazorNative.Dom.Element members=reflect,canPlayType
 interface HTMLAudioElement native=BlazorNative.Dom.Element
-interface HTMLIFrameElement native=BlazorNative.Dom.Element members=reflect,contentWindow,contentDocument
+interface HTMLIFrameElement native=BlazorNative.Dom.Element members=reflect,contentWindow,contentDocument,srcdoc
+reflect HTMLIFrameElement.srcdoc srcdoc
 interface HTMLFormElement native=BlazorNative.Dom.Element
 interface HTMLInputElement native=BlazorNative.Dom.Element skip=files,list,valueAsDate,colorSpace,showPicker,popoverTargetAction,popoverTargetElement
 interface HTMLButtonElement native=BlazorNative.Dom.Element skip=command,commandForElement,popoverTargetAction,popoverTargetElement
@@ -146,7 +147,7 @@ reflect Element.className class
 reflect Element.slot slot
 
 # ---- WP4a: URL, fetch and XMLHttpRequest with text bodies (binary bodies, Blob and streams wait for JS8: WP4b)
-interface URL native=UrlNative
+interface URL native=UrlNative specs=url,FileAPI
 interface URLSearchParams native=UrlSearchParamsNative
 interface Headers native=HeadersNative
 interface Request native=RequestNative skip=textStream,duplex

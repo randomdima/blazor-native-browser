@@ -63,6 +63,7 @@ public class CompilerTests
     // typeof compared as a number (JS6): with literals either way round, with another typeof, in a switch, of an
     // unresolvable name, with a name typeof never gives.
     [InlineData("function k(v) { switch (typeof v) { case \"number\": return \"n\"; case \"string\": return \"s\"; case \"object\": return v === null ? \"N\" : \"o\"; case \"function\": return \"f\"; case \"undefined\": return \"u\"; case \"boolean\": return \"b\"; case \"symbol\": return \"y\"; case \"bigint\": return \"g\"; default: return \"?\"; } } var vs = [1, \"a\", null, {}, k, undefined, true, Symbol(), 1n]; [vs.map(k).join(\"\"), vs.map(function (v) { return (typeof v == \"object\") + \"\" + (typeof v !== typeof 1) + (typeof v === \"nope\"); }).join(\" \"), typeof undeclaredName === \"undefined\", \"string\" == typeof \"x\"].join(\"|\")", "nsNofubyg|falsefalsefalse falsetruefalse truetruefalse truetruefalse falsetruefalse falsetruefalse falsetruefalse falsetruefalse falsetruefalse|true|true")]
+    [InlineData("function d(t = Array) { return t; } function p([a] = [9]) { return a; } function r(...xs) { return xs; } [d() === Array, d(undefined) === Array, d(1), p(), p([2]) + 1, r(1, 2).length].join()", "true,true,1,9,3,2")]
     public void Runs(string source, string expected)
     {
         Assert.Equal(expected, Run(source, lazy: false));

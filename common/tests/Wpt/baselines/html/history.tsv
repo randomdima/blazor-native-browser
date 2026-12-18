@@ -203,7 +203,42 @@ html/browsers/history/the-history-interface/history_pushstate_too_many_calls_ord
 html/browsers/history/the-history-interface/history_pushstate_too_many_calls_ordering.optional.html	pushState checks fully active before checking the rate limit	FAIL
 html/browsers/history/the-history-interface/history_pushstate_url.html	(harness)	OK
 html/browsers/history/the-history-interface/history_pushstate_url.html	history pushState sets url	PASS
-html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	(harness)	ERROR
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	(harness)	TIMEOUT
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	http://web-platform.test/common/blank.html to http://web-platform.test/common/blank.html#newhash should  work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	http://web-platform.test/common/blank.html to http://web-platform.test/common/blank.html?newsearch should  work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	http://web-platform.test/common/blank.html to http://web-platform.test/newpath should  work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	http://web-platform.test/common/blank.html to http://username:password@web-platform.test/common/blank.html should not work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	http://web-platform.test/common/blank.html to blob:(a blob URL for this origin) should not work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	http://web-platform.test/common/blank.html to about:blank should not work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	http://web-platform.test/common/blank.html to about:srcdoc should not work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	blob:(a blob URL for this origin) to blob:(a blob URL for this origin) should  work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	blob:(a blob URL for this origin) to blob:(a blob URL for this origin)#newhash should  work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	blob:(a blob URL for this origin) to blob:(a blob URL for this origin)?newsearch should not work	FAIL
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	blob:(a blob URL for this origin) to blob:newpath should not work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	blob:(a blob URL for this origin) to blob:http://web-platform.test/syntheticblob should not work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	blob:(a blob URL for this origin) to blob:(another blob URL for this origin) should not work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	about:blank to about:blank should  work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	about:blank to about:srcdoc should not work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	about:blank to about:blank?newsearch should not work	FAIL
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	about:blank to about:blank#newhash should  work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	about:blank to http://web-platform.test/blank should not work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	http://web-platform.test/common/blank.html to javascript:'foo' should not work	PASS
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	javascript:'foo' to javascript:'foo' should not work	TIMEOUT
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	javascript:'foo' to javascript:'foo'?newsearch should not work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	javascript:'foo' to javascript:'foo'#newhash should not work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	about:srcdoc to about:srcdoc should  work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	about:srcdoc to about:srcdoc?newsearch should not work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	about:srcdoc to about:srcdoc#newhash should  work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	about:srcdoc to http://web-platform.test/srcdoc should not work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	sandboxed http://web-platform.test/html/browsers/history/the-history-interface/resources/url-rewriting-helper.html to http://web-platform.test/html/browsers/history/the-history-interface/resources/url-rewriting-helper.html should  work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	sandboxed http://web-platform.test/html/browsers/history/the-history-interface/resources/url-rewriting-helper.html to http://web-platform.test/html/browsers/history/the-history-interface/resources/url-rewriting-helper.html#newhash should  work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	sandboxed http://web-platform.test/html/browsers/history/the-history-interface/resources/url-rewriting-helper.html to http://web-platform.test/html/browsers/history/the-history-interface/resources/url-rewriting-helper.html?newsearch should  work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	sandboxed http://web-platform.test/html/browsers/history/the-history-interface/resources/url-rewriting-helper.html to http://web-platform.test/newpath should  work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	sandboxed http://web-platform.test/html/browsers/history/the-history-interface/resources/url-rewriting-helper.html to http://username:password@web-platform.test/html/browsers/history/the-history-interface/resources/url-rewriting-helper.html should not work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	data:(script to run this test) to data:(script to run this test) should  work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	data:(script to run this test) to data:(script to run this test)#newhash should  work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	data:(script to run this test) to data:(script to run this test)?newsearch should not work	NOTRUN
+html/browsers/history/the-history-interface/history_pushstate_url_rewriting.html	data:(script to run this test) to data:newpath should not work	NOTRUN
 html/browsers/history/the-history-interface/history_replacestate.html	(harness)	OK
 html/browsers/history/the-history-interface/history_replacestate.html	history replaceState	PASS
 html/browsers/history/the-history-interface/history_replacestate_err.html	(harness)	OK

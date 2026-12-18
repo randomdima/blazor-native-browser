@@ -582,6 +582,15 @@ public static class URLImpl
     }
 
     public static UrlSearchParamsNative get_searchParams(DomRealm dom, UrlNative self) => self.Query;
+
+    /// <summary>createObjectURL (File API §8.4): a <c>blob:</c> URL of the global's origin for <paramref name="blob"/>.</summary>
+    public static string static_createObjectURL(DomRealm dom, BlobNative blob) => BlobUrls.Add(blob, WindowOrWorkerGlobalScopeImpl.get_origin(dom, null));
+
+    public static void static_revokeObjectURL(DomRealm dom, string url)
+    {
+        if (WebUrl.Parse(url) is { Scheme: "blob" })
+            BlobUrls.Revoke(url);
+    }
     public static string get_hash(DomRealm dom, UrlNative self) => self.Url.Hash;
     public static void set_hash(DomRealm dom, UrlNative self, string value) => self.Url.Hash = value;
 }

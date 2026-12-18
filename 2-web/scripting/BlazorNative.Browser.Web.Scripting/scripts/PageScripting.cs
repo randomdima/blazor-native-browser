@@ -324,7 +324,7 @@ public sealed class PageScripting : IDomHost, IDisposable
             return true;
         }
         else
-            pending = new PendingScript(script, url, ScriptEnvironment.Start(_environment.FetchScript, new ScriptRequest(url, Url, ScriptElements.Attribute(script, "charset")), _fetches.Token), Parsed: parser);
+            pending = new PendingScript(script, url, _environment.LoadScript(new ScriptRequest(url, Url, ScriptElements.Attribute(script, "charset")), _fetches.Token), Parsed: parser);
         // Step 32: an external classic script or a module script.
         if (hasAsync || flags.ForceAsync)
         {
@@ -702,6 +702,8 @@ public sealed class PageScripting : IDomHost, IDisposable
         if (Document.EventHost is UiEvents)
             Document.EventHost = null;
         DomRealm.Detach(Document);
+        if (Dom != null)
+            Dom.Discarded = true;
         _workers?.TerminateAll();
         Loop.Dispose();
         _fetches.Cancel();

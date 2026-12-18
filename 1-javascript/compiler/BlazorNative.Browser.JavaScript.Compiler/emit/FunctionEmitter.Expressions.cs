@@ -980,6 +980,9 @@ sealed partial class FunctionEmitter
             return null;
         if (target.Children.Count > 0 || target.Arguments is not null || target.NewTarget is not null || target.This?.References is not null)
             return null;
+        // The arguments stand for the parameters as given: a default, a pattern or a rest would be skipped.
+        if (((IFunction)target.Node).Params.Any(p => p is not Identifier))
+            return null;
         if (target.Parameters.Any(p => p.Captured) || target.Parameters.Distinct().Count() != target.Parameters.Count)
             return null;
         int nodes = 0;

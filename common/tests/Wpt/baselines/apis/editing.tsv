@@ -292,7 +292,10 @@ editing/other/exec-command-without-editable-element.tentative.html	ParentDocumen
 editing/other/exec-command-without-editable-element.tentative.html	ParentDocument.execCommand(inserttext, false, **inserted**) with a[b]c: checking event on executed document	PASS
 editing/other/exec-command-without-editable-element.tentative.html	ParentDocument.execCommand(inserttext, false, **inserted**) with a[b]c: checking result content in focused document	FAIL
 editing/other/exec-command-without-editable-element.tentative.html	ParentDocument.execCommand(inserttext, false, **inserted**) with a[b]c: checking result content in executed document	FAIL
-input-events/input-events-cut-paste.html	(harness)	ERROR
+input-events/input-events-cut-paste.html	(harness)	TIMEOUT
+input-events/input-events-cut-paste.html	Event order and data on textarea.	FAIL
+input-events/input-events-cut-paste.html	Event order and dataTransfer on contenteditable.	TIMEOUT
+input-events/input-events-cut-paste.html	preventDefault() should prevent DOM modification but allow clipboard updates.	NOTRUN
 input-events/input-events-exec-command.html	(harness)	OK
 input-events/input-events-exec-command.html	Calling execCommand("insertText", false, a) (calling execCommand)	PASS
 input-events/input-events-exec-command.html	Calling execCommand("insertText", false, a) (shouldn't fire beforeinput)	PASS

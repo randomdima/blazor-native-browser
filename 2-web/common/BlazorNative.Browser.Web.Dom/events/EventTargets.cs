@@ -237,7 +237,7 @@ public static class EventTargetImpl
         Listener[] listeners = [.. data.Listeners];
         foreach (Listener listener in listeners)
         {
-            if (listener.Removed || listener.Type != e.Type || listener.Capture != capturing)
+            if (listener.Removed || listener.Type != e.Type || listener.Capture != capturing || !listener.IsHandler && !DomRealm.MayCall(listener.Callback))
                 continue;
             if (listener.Once)
                 Remove(data, listener);

@@ -72,7 +72,7 @@ internal sealed class DedicatedWorker : IWorkerAgent, IDomHost
         string source;
         try
         {
-            source = await _environment.FetchScript(new ScriptRequest(_start.Url, _start.Url, null), _fetches.Token).ConfigureAwait(false);
+            source = await _environment.LoadScript(new ScriptRequest(_start.Url, _start.Url, null), _fetches.Token).ConfigureAwait(false);
         }
         catch (Exception)
         {
@@ -107,7 +107,7 @@ internal sealed class DedicatedWorker : IWorkerAgent, IDomHost
             string source;
             try
             {
-                source = Task.Run(() => _environment.FetchScript(new ScriptRequest(url, _start.Url, null), _fetches.Token)).GetAwaiter().GetResult();
+                source = Task.Run(() => _environment.LoadScript(new ScriptRequest(url, _start.Url, null), _fetches.Token)).GetAwaiter().GetResult();
             }
             catch (Exception)
             {
@@ -117,12 +117,18 @@ internal sealed class DedicatedWorker : IWorkerAgent, IDomHost
         }
     }
 
-    /// <summary>The worker's <c>close()</c>: nothing more runs once the task running returns.</summary>
+    /// <summary>
+    /// The worker's <c>close()</c>: nothing more runs once the task running returns. Its port closes then, not at the call,
+    /// so what the task posts after <c>close()</c> still reaches its <c>Worker</c>, as in browsers.
+    /// </summary>
     private void Close()
     {
         _closing = true;
-        _start.Inside.Close();
-        _thread.Post(Stop);
+        _thread.Post(() =>
+        {
+            _start.Inside.Close();
+            Stop();
+        });
     }
 
     public void Terminate()

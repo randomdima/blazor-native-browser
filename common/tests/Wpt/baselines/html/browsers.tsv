@@ -55,7 +55,7 @@ html/browsers/the-window-object/garbage-collection-and-browsing-contexts/discard
 html/browsers/the-window-object/historical.window.js	(harness)	OK
 html/browsers/the-window-object/historical.window.js	showModalDialog() has been removed from the platform	PASS
 html/browsers/the-window-object/length-attribute.window.js	(harness)	OK
-html/browsers/the-window-object/length-attribute.window.js	Window object's length IDL attribute (and named access)	FAIL
+html/browsers/the-window-object/length-attribute.window.js	Window object's length IDL attribute (and named access)	PASS
 html/browsers/the-window-object/name-attribute.window.js	(harness)	OK
 html/browsers/the-window-object/name-attribute.window.js	Window object's name IDL attribute	FAIL
 html/browsers/the-window-object/named-access-on-the-window-object/basics.html	(harness)	OK
@@ -475,9 +475,9 @@ html/browsers/the-window-object/window-reuse-in-nested-browsing-contexts.tentati
 html/browsers/the-window-object/window-reuse-in-nested-browsing-contexts.tentative.html	synchronously navigate iframe with no initial src.	FAIL
 html/browsers/the-window-object/window-reuse-in-nested-browsing-contexts.tentative.html	after the first iframe load event, navigate iframe with no initial src.	FAIL
 html/browsers/the-window-object/window-reuse-in-nested-browsing-contexts.tentative.html	synchronously navigate iframe with initial src == "".	FAIL
-html/browsers/the-window-object/window-reuse-in-nested-browsing-contexts.tentative.html	after the first iframe load event, navigate iframe with initial src == "".	PASS
+html/browsers/the-window-object/window-reuse-in-nested-browsing-contexts.tentative.html	after the first iframe load event, navigate iframe with initial src == "".	FAIL
 html/browsers/the-window-object/window-reuse-in-nested-browsing-contexts.tentative.html	synchronously navigate iframe with initial src == "about:blank".	FAIL
-html/browsers/the-window-object/window-reuse-in-nested-browsing-contexts.tentative.html	after the first iframe load event, navigate iframe with initial src == "about:blank".	PASS
+html/browsers/the-window-object/window-reuse-in-nested-browsing-contexts.tentative.html	after the first iframe load event, navigate iframe with initial src == "about:blank".	FAIL
 html/browsers/the-window-object/window-reuse-in-nested-browsing-contexts.tentative.html	iframe with initial src == same-origin resource.	FAIL
 html/browsers/the-window-object/window-reuse.tentative.html	(harness)	OK
 html/browsers/the-window-object/window-reuse.tentative.html	Initially navigating window to non-about:blank page should reuse synchonously available window	FAIL
@@ -655,7 +655,7 @@ html/browsers/windows/noreferrer-null-opener.html	(harness)	TIMEOUT
 html/browsers/windows/noreferrer-null-opener.html	rel=noreferrer nullifies window.opener	TIMEOUT
 html/browsers/windows/noreferrer-window-name.html	(harness)	TIMEOUT
 html/browsers/windows/noreferrer-window-name.html	Following a noreferrer link with a named target should not cause creation of a window that can be targeted by another noreferrer link with the same named target	TIMEOUT
-html/browsers/windows/noreferrer-window-name.html	Targeting a rel=noreferrer link at an existing named subframe should work	FAIL
+html/browsers/windows/noreferrer-window-name.html	Targeting a rel=noreferrer link at an existing named subframe should work	PASS
 html/browsers/windows/noreferrer-window-name.html	Targeting a rel=noreferrer link at an existing named window should work	FAIL
 html/browsers/windows/opener-string.window.js	(harness)	OK
 html/browsers/windows/opener-string.window.js	Setting popup.opener to a string	FAIL
@@ -671,7 +671,7 @@ html/semantics/embedded-content/the-iframe-element/bad-src-means-about-blank.htm
 html/semantics/embedded-content/the-iframe-element/change_parentage.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/change_parentage.html	Change the frame heriarchy	PASS
 html/semantics/embedded-content/the-iframe-element/content_document_changes_only_after_load_matures.html	(harness)	OK
-html/semantics/embedded-content/the-iframe-element/content_document_changes_only_after_load_matures.html	contentDocument should only change after a load matures.	FAIL
+html/semantics/embedded-content/the-iframe-element/content_document_changes_only_after_load_matures.html	contentDocument should only change after a load matures.	PASS
 html/semantics/embedded-content/the-iframe-element/cross-origin-to-whom-part-2.window.js	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/cross-origin-to-whom-part-2.window.js	Test embed/frame/iframe/object nested document APIs for same origin-domain and cross origin-domain embedder document	FAIL
 html/semantics/embedded-content/the-iframe-element/cross-origin-to-whom.window.js	(harness)	OK
@@ -722,7 +722,7 @@ html/semantics/embedded-content/the-iframe-element/iframe-error-status-fires-loa
 html/semantics/embedded-content/the-iframe-element/iframe-first-load-canceled-second-load-blank.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe-first-load-canceled-second-load-blank.html	about:blank navigation is asynchronous, even if the initial one is canceled.	PASS
 html/semantics/embedded-content/the-iframe-element/iframe-load-event.html	(harness)	OK
-html/semantics/embedded-content/the-iframe-element/iframe-load-event.html	load event of blob URL	FAIL
+html/semantics/embedded-content/the-iframe-element/iframe-load-event.html	load event of blob URL	PASS
 html/semantics/embedded-content/the-iframe-element/iframe-load-event.html	load event of initial about:blank	PASS
 html/semantics/embedded-content/the-iframe-element/iframe-loading-eager.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe-loading-eager.html	Test that iframes with loading='eager' load immediately regardless of their position with respect to the viewport.	PASS
@@ -787,7 +787,12 @@ html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-to-eager-
 html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-to-eager-srcdoc.html	Below-viewport srcdoc iframes with loading='lazy' load when set to loading='eager' or the `loading` attribute is removed	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-to-eager.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy-to-eager.html	Below-viewport iframes with loading='lazy' load when set to loading='eager' or the `loading` attribute is removed	FAIL
-html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy.html	(harness)	ERROR
+html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy.html	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy.html	In-viewport iframes load eagerly	PASS
+html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy.html	Below-viewport iframes load lazily	FAIL
+html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy.html	Below-viewport srcdoc iframes load lazily	FAIL
+html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy.html	Below-viewport data: url iframes load lazily	FAIL
+html/semantics/embedded-content/the-iframe-element/iframe-loading-lazy.html	Below-viewport blob url iframes load lazily	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe-network-error.sub.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe-network-error.sub.html	new iframe: nonexistent host	PASS
 html/semantics/embedded-content/the-iframe-element/iframe-network-error.sub.html	new iframe: X-Frame-Options prevents embedding	PASS
@@ -837,7 +842,7 @@ html/semantics/embedded-content/the-iframe-element/iframe_navigate_javascript_ur
 html/semantics/embedded-content/the-iframe-element/iframe_navigate_javascript_url.htm	location.href = 'javascript:"foo"' should fire a load event	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe_navigate_javascript_url.htm	location.href = 'javascript:1' should not fire a load event	PASS
 html/semantics/embedded-content/the-iframe-element/iframe_remove_src.html	(harness)	OK
-html/semantics/embedded-content/the-iframe-element/iframe_remove_src.html	Test that removing the src attribute of an iframe loads about:blank   instead of whatever was loaded previously.	FAIL
+html/semantics/embedded-content/the-iframe-element/iframe_remove_src.html	Test that removing the src attribute of an iframe loads about:blank   instead of whatever was loaded previously.	PASS
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_script.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_script.html	iframe_sandbox_allow_scripts	PASS
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation-1.html	(harness)	OK
@@ -850,8 +855,8 @@ html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navi
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation_by_user_activation_with_user_gesture.html	iframe_sandbox_allow_top_navigation_by_user_activation_with_user_gesture	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation_by_user_activation_without_user_gesture.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_allow_top_navigation_by_user_activation_without_user_gesture.html	iframe_sandbox_allow_top_navigation_by_user_activation_without_user_gesture	FAIL
-html/semantics/embedded-content/the-iframe-element/iframe_sandbox_anchor_download_allow_downloads.tentative.html	(harness)	OK
-html/semantics/embedded-content/the-iframe-element/iframe_sandbox_anchor_download_allow_downloads.tentative.html	<a  > triggered download in sandbox is allowed by allow-downloads.	FAIL
+html/semantics/embedded-content/the-iframe-element/iframe_sandbox_anchor_download_allow_downloads.tentative.html	(harness)	TIMEOUT
+html/semantics/embedded-content/the-iframe-element/iframe_sandbox_anchor_download_allow_downloads.tentative.html	<a  > triggered download in sandbox is allowed by allow-downloads.	TIMEOUT
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_anchor_download_allow_downloads.tentative.html	<a  download> triggered download in sandbox is allowed by allow-downloads.	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_anchor_download_allow_downloads.tentative.html	<a target="_blank" > triggered download in sandbox is allowed by allow-downloads.	FAIL
 html/semantics/embedded-content/the-iframe-element/iframe_sandbox_anchor_download_allow_downloads.tentative.html	<a target="_blank" download> triggered download in sandbox is allowed by allow-downloads.	FAIL
@@ -1035,6 +1040,6 @@ html/semantics/embedded-content/the-iframe-element/srcdoc-lifecycle-crash-crbug-
 html/semantics/embedded-content/the-iframe-element/srcdoc_change_hash.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/srcdoc_change_hash.html	same-document navigation inside an srcdoc iframe using location.hash	FAIL
 html/semantics/embedded-content/the-iframe-element/srcdoc_process_attributes.html	(harness)	OK
-html/semantics/embedded-content/the-iframe-element/srcdoc_process_attributes.html	Adding `srcdoc` attribute triggers attributes processing	FAIL
-html/semantics/embedded-content/the-iframe-element/srcdoc_process_attributes.html	Setting `srcdoc` (via property) triggers attributes processing	FAIL
-html/semantics/embedded-content/the-iframe-element/srcdoc_process_attributes.html	Removing `srcdoc` attribute triggers attributes processing	FAIL
+html/semantics/embedded-content/the-iframe-element/srcdoc_process_attributes.html	Adding `srcdoc` attribute triggers attributes processing	PASS
+html/semantics/embedded-content/the-iframe-element/srcdoc_process_attributes.html	Setting `srcdoc` (via property) triggers attributes processing	PASS
+html/semantics/embedded-content/the-iframe-element/srcdoc_process_attributes.html	Removing `srcdoc` attribute triggers attributes processing	PASS

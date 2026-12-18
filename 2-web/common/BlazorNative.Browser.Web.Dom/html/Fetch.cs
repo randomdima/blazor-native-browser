@@ -295,11 +295,16 @@ internal static class DataUrls
         return new FetchResponse(url, 200, "OK", [new KeyValuePair<string, string>("Content-Type", mime)], body);
     }
 
-    /// <summary>A request through the page's fetcher, a data: URL answered here.</summary>
+    /// <summary>Whether a URL of <paramref name="scheme"/> is answered here, with no fetcher.</summary>
+    public static bool IsLocal(string scheme) => scheme is "data" or "blob";
+
+    /// <summary>A request through the page's fetcher, a data: or blob: URL answered here.</summary>
     public static Task<FetchResponse> Fetch(IFetcher fetcher, FetchRequest request, CancellationToken cancellation)
     {
         if (request.Url.Scheme == "data")
             return Process(request.Url) is { } response ? Task.FromResult(response) : Task.FromException<FetchResponse>(new IOException("not a valid data: URL"));
+        if (request.Url.Scheme == "blob")
+            return request.Method == "GET" && BlobUrls.Fetch(request.Url) is { } blob ? Task.FromResult(blob) : Task.FromException<FetchResponse>(new IOException("no blob at this blob: URL"));
         return fetcher?.FetchAsync(request, cancellation) ?? Task.FromException<FetchResponse>(new IOException("no fetcher"));
     }
 }
@@ -327,7 +332,7 @@ public static partial class WindowOrWorkerGlobalScopeImpl
             return new JsValue(capability.Promise);
         }
         IFetcher fetcher = dom.Host?.Fetcher;
-        if (request.Url.ToUri() is not { } url || fetcher == null && request.Url.Scheme != "data")
+        if (request.Url.ToUri() is not { } url || fetcher == null && !DataUrls.IsLocal(request.Url.Scheme))
         {
             capability.Reject(JsException.TypeError("Failed to fetch").GetValue(dom.Realm));
             return new JsValue(capability.Promise);

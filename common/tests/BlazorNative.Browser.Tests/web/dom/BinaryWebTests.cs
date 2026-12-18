@@ -66,6 +66,32 @@ public sealed class BinaryWebTests
         Assert.Equal("4|text/plain|2|n.txt|5|true|abcd|4|data:application/octet-stream;base64,eA==|abcd", page.Text("log.join('|')"));
     }
 
+    /// <summary>File API §8: a blob URL of the page's origin, fetched by <c>fetch</c> and XMLHttpRequest until revoked (Speedometer-Plan SM1).</summary>
+    [Fact]
+    public async Task BlobUrlsAreMadeFetchedAndRevoked()
+    {
+        using TestPage page = await LoadedAsync();
+        page.Evaluate("""
+            window.log = [];
+            var u = URL.createObjectURL(new Blob(['{"a":1}'], { type: 'application/json' }));
+            log.push(/^blob:http:\/\/test\.invalid\/[0-9a-f-]{36}$/.test(u), u !== URL.createObjectURL(new Blob([])));
+            fetch(u).then(r => { log.push(r.status, r.headers.get('content-type')); return r.json(); })
+              .then(j => {
+                log.push(j.a);
+                var x = new XMLHttpRequest(); x.open('GET', u + '#frag');
+                x.onload = () => {
+                  log.push(x.responseText);
+                  URL.revokeObjectURL(u);
+                  fetch(u).then(() => log.push('fetched'), e => log.push(e.name)).then(() => window.done = true);
+                };
+                x.send();
+              });
+            setTimeout(() => {}, 0);
+            """);
+        await page.WaitForAsync("window.done === true");
+        Assert.Equal("true|true|200|application/json|1|{\"a\":1}|TypeError", page.Text("log.join('|')"));
+    }
+
     [Fact]
     public async Task StreamsQueueReadTeeAndIterate()
     {

@@ -35,7 +35,7 @@ public sealed class EventLoop : IDisposable
     private const int NestingClamp = 5, NestedMinimumMs = 4;
 
     private readonly Lock _gate = new Lock();
-    private readonly Queue<Action> _tasks = new Queue<Action>();
+    private readonly Queue<(long Sequence, Action Task)> _tasks = new Queue<(long, Action)>();
     private readonly TimeProvider _time;
     private readonly ITimer _wake;
     private readonly Dictionary<int, TimerEntry> _timers = new Dictionary<int, TimerEntry>();
@@ -48,7 +48,7 @@ public sealed class EventLoop : IDisposable
     private TimerEntry _runningTimer;
     private int _nextTimerId, _nextFrameId;
     private readonly ScriptAgent _agent;
-    private long _order, _armedDue = long.MaxValue;
+    private long _armedDue = long.MaxValue;
 
     /// <param name="agent">A loop whose microtask queue this one shares (a frame's, its parent page's); null for a queue of its own.</param>
     public EventLoop(TimeProvider time = null, EventLoop agent = null)
@@ -62,7 +62,9 @@ public sealed class EventLoop : IDisposable
 
     /// <summary>
     /// What a top-level page's loop and its frames' loops share (HTML §8.1.2's agent): the microtask queue, and how deep
-    /// script runs, so a checkpoint waits for the outermost script of any of them.
+    /// script runs, so a checkpoint waits for the outermost script of any of them; and the order of their tasks and
+    /// timers, so a turn on the host runs the tasks of all of them in the order they were queued and their due timers in
+    /// the order of their due times (a frame's <c>setTimeout(f, 0)</c> before its page's set later, as browsers run them).
     /// </summary>
     private sealed class ScriptAgent
     {
@@ -70,6 +72,7 @@ public sealed class EventLoop : IDisposable
         public int ScriptDepth;
         public bool Checkpointing;
         public readonly List<EventLoop> Loops = new List<EventLoop>();
+        public long Sequence, TimerOrder;
     }
 
     /// <summary>The microtask queue, set as every realm's <see cref="Realm.Jobs"/> of this loop (and of the loops sharing it).</summary>
@@ -114,7 +117,7 @@ public sealed class EventLoop : IDisposable
         {
             if (_disposed)
                 return;
-            _tasks.Enqueue(task);
+            _tasks.Enqueue((Interlocked.Increment(ref _agent.Sequence), task));
         }
         Wake();
     }
@@ -256,45 +259,82 @@ public sealed class EventLoop : IDisposable
         Turn(budgeted: true);
     }
 
+    /// <summary>
+    /// Runs due timers and queued tasks. On the host (<paramref name="budgeted"/>), the tasks of every loop of the agent on
+    /// that host, oldest first, for up to <see cref="TurnBudget"/>; on the parser's flow, this loop's alone.
+    /// </summary>
     private void Turn(bool budgeted)
     {
         lock (_gate)
             _workSignaled = false;
         if (_disposed)
             return;
+        EventLoop[] loops = budgeted ? OnSameHost() : [this];
+        if (budgeted)
+            Turns++;
+        long start = Stopwatch.GetTimestamp();
+        QueueDueTimers(loops);
+        while (!_disposed && Next(loops) is ({ } loop, { } task))
+        {
+            loop.RunTask(task);
+            if (budgeted && Stopwatch.GetElapsedTime(start) > TurnBudget)
+                break;
+        }
+        foreach (EventLoop loop in loops)
+        {
+            loop.ArmWake();
+            bool more;
+            lock (loop._gate)
+                more = loop._tasks.Count > 0;
+            if (more)
+                loop.Wake();
+        }
+    }
+
+    /// <summary>The agent's loops that run on this loop's host now, this one included.</summary>
+    private EventLoop[] OnSameHost()
+    {
+        lock (_agent.Loops)
+        {
+            if (_agent.Loops.Count == 1)
+                return [this];
+            return [.. _agent.Loops.Where(l => l == this || l._host == _host && !l._disposed)];
+        }
+    }
+
+    /// <summary>The oldest queued task among <paramref name="loops"/>, taken from its loop's queue.</summary>
+    private static (EventLoop Loop, Action Task) Next(EventLoop[] loops)
+    {
+        EventLoop oldest = null;
+        long sequence = long.MaxValue;
+        foreach (EventLoop loop in loops)
+        {
+            lock (loop._gate)
+            {
+                if (!loop._disposed && loop._tasks.TryPeek(out var head) && head.Sequence < sequence)
+                    (oldest, sequence) = (loop, head.Sequence);
+            }
+        }
+        if (oldest == null)
+            return default;
+        lock (oldest._gate)
+            return oldest._tasks.TryDequeue(out var task) ? (oldest, task.Task) : default;
+    }
+
+    private void RunTask(Action task)
+    {
         Realm previous = Realm.CurrentOrNull;
         if (Realm != null)
             Realm.Current = Realm;
         try
         {
-            if (budgeted)
-                Turns++;
-            long start = Stopwatch.GetTimestamp();
-            QueueDueTimers();
-            while (!_disposed)
-            {
-                Action task;
-                lock (_gate)
-                {
-                    if (!_tasks.TryDequeue(out task))
-                        break;
-                }
-                TasksRun++;
-                RunScript(task);
-                if (budgeted && Stopwatch.GetElapsedTime(start) > TurnBudget)
-                    break;
-            }
+            TasksRun++;
+            RunScript(task);
         }
         finally
         {
             Realm.Current = previous;
         }
-        ArmWake();
-        bool more;
-        lock (_gate)
-            more = _tasks.Count > 0;
-        if (more)
-            Wake();
     }
 
     // ---- timers (HTML §8.6)
@@ -338,23 +378,35 @@ public sealed class EventLoop : IDisposable
         int timeout = nesting > NestingClamp && entry.TimeoutMs < NestedMinimumMs ? NestedMinimumMs : entry.TimeoutMs;
         entry.Nesting = nesting + 1;
         entry.Due = _time.GetTimestamp() + (long)(timeout * (double)_time.TimestampFrequency / 1000);
-        _due.Enqueue(entry, (entry.Due, ++_order));
+        _due.Enqueue(entry, (entry.Due, Interlocked.Increment(ref _agent.TimerOrder)));
         if (entry.Due < _armedDue)
             ArmWake();
     }
 
-    /// <summary>Due timers become tasks, in the order of their due times and, for equal ones, of their setting.</summary>
-    private void QueueDueTimers()
+    /// <summary>
+    /// Due timers become tasks, in the order of their due times and, for equal ones, of their setting, across
+    /// <paramref name="loops"/>: each queued in its own loop, after what that loop has queued already.
+    /// </summary>
+    private static void QueueDueTimers(EventLoop[] loops)
     {
-        long now = _time.GetTimestamp();
-        while (_due.TryPeek(out TimerEntry entry, out (long Due, long Order) key) && key.Due <= now)
+        while (true)
         {
-            _due.Dequeue();
-            if (!entry.Cleared)
+            EventLoop first = null;
+            (long Due, long Order) firstKey = (long.MaxValue, long.MaxValue);
+            foreach (EventLoop loop in loops)
             {
-                lock (_gate)
-                    _tasks.Enqueue(() => RunTimer(entry));
+                if (loop._disposed)
+                    continue;
+                while (loop._due.TryPeek(out TimerEntry cleared, out _) && cleared.Cleared)
+                    loop._due.Dequeue();
+                if (loop._due.TryPeek(out _, out (long Due, long Order) key) && key.Due <= loop._time.GetTimestamp() && key.CompareTo(firstKey) < 0)
+                    (first, firstKey) = (loop, key);
             }
+            if (first == null)
+                return;
+            TimerEntry entry = first._due.Dequeue();
+            lock (first._gate)
+                first._tasks.Enqueue((Interlocked.Increment(ref first._agent.Sequence), () => first.RunTimer(entry)));
         }
     }
 

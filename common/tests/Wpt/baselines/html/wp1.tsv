@@ -67,7 +67,7 @@ html/webappapis/timers/setinterval-settimeout-clamping.any.js	setTimeout(0) befo
 html/webappapis/timers/settimeout-cross-realm-callback-report-exception.html	(harness)	OK
 html/webappapis/timers/settimeout-cross-realm-callback-report-exception.html	window.setTimeout() reports the exception from its callback in the callback's global object	FAIL
 html/webappapis/timers/settimeout-detached-iframe.html	(harness)	OK
-html/webappapis/timers/settimeout-detached-iframe.html	setTimeout() on a detached iframe's window does not throw and its callback never runs	FAIL
+html/webappapis/timers/settimeout-detached-iframe.html	setTimeout() on a detached iframe's window does not throw and its callback never runs	PASS
 html/webappapis/timers/settimeout-setinterval-handles.html	(harness)	OK
 html/webappapis/timers/settimeout-setinterval-handles.html	setTimeout and setInterval should return numeric handles integer that is greater than zero	PASS
 html/webappapis/timers/settimeout-setinterval-handles.html	Timeouts and intervals share a set of unique active handles	PASS

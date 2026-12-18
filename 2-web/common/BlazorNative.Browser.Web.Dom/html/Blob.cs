@@ -181,3 +181,42 @@ public static class FileReaderImpl
             Fire(dom, self, "loadend", 0, 0);
     }
 }
+
+/// <summary>
+/// The blob URL store (File API §8.3): <c>blob:</c> URLs that <c>URL.createObjectURL</c> made, each to the bytes and type
+/// of its blob, until revoked; one store for the process, as browsers keep one per user agent.
+/// </summary>
+/// <remarks>
+/// An entry holds the blob's bytes, not its object, so it keeps no realm alive. Entries are not removed when the document
+/// that made them unloads (§8.3.3's environment cleanup, Tech-Debt W43).
+/// </remarks>
+public static class BlobUrls
+{
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (byte[] Bytes, string Type)> Entries = new(StringComparer.Ordinal);
+
+    /// <summary>"Add an entry to the blob URL store" (§8.3.1): <c>blob:ORIGIN/UUID</c>, an opaque origin serialized as <c>null</c>.</summary>
+    public static string Add(BlobNative blob, string origin)
+    {
+        string url = $"blob:{origin}/{Guid.NewGuid():D}";
+        Entries[url] = (blob.Bytes, blob.Type);
+        return url;
+    }
+
+    public static void Revoke(string url) => Entries.TryRemove(Key(url), out _);
+
+    /// <summary>"Resolve a blob URL" and its fetch (§8.3.2, Fetch's scheme fetch): a 200 with the blob's type and size; null for no entry.</summary>
+    public static FetchResponse Fetch(Uri url)
+    {
+        if (!Entries.TryGetValue(Key(url.OriginalString), out var entry))
+            return null;
+        return new FetchResponse(url, 200, "OK",
+            [new KeyValuePair<string, string>("Content-Type", entry.Type), new KeyValuePair<string, string>("Content-Length", entry.Bytes.Length.ToString(System.Globalization.CultureInfo.InvariantCulture))],
+            entry.Bytes);
+    }
+
+    private static string Key(string url)
+    {
+        int hash = url.IndexOf('#');
+        return hash < 0 ? url : url[..hash];
+    }
+}

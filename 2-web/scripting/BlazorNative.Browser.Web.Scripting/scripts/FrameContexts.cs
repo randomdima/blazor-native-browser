@@ -103,7 +103,7 @@ internal sealed class FrameContexts(PageScripting page, FrameContext own) : IFra
         return null;
     }
 
-    public void Inserted(Element frame) => Ensure(frame);
+    public void Inserted(Element frame) => Ensure(frame, inserted: true);
 
     public void Removed(Element frame)
     {
@@ -129,7 +129,8 @@ internal sealed class FrameContexts(PageScripting page, FrameContext own) : IFra
     }
 
     /// <summary>The navigable of <paramref name="frame"/>, made (the initial <c>about:blank</c> document, then its attributes processed) if it is a connected iframe of the page that has none.</summary>
-    private FrameContext Ensure(Element frame)
+    /// <param name="inserted">Made by the element's insertion steps, where an initial <c>about:blank</c>'s <c>load</c> fires at once; made later (a scan, a read of <c>contentWindow</c>), it is queued, as script may be reading a property.</param>
+    private FrameContext Ensure(Element frame, bool inserted = false)
     {
         if (_contexts.TryGetValue(frame, out FrameContext known))
             return known;
@@ -139,7 +140,7 @@ internal sealed class FrameContexts(PageScripting page, FrameContext own) : IFra
         var context = new FrameContext(page, frame);
         _contexts.Add(frame, context);
         _scannedTree = -1;
-        context.Start();
+        context.Start(inserted);
         return context;
     }
 
@@ -272,7 +273,7 @@ internal sealed class FrameContext(PageScripting parent, Element element) : INav
     public PageScripting Active { get; private set; }
 
     /// <summary>The navigable is made (§4.8.5's insertion steps): its initial <c>about:blank</c> document, then its attributes processed.</summary>
-    public void Start()
+    public void Start(bool inserted)
     {
         var parser = new HtmlDocumentParser("about:blank");
         PageScripting blank = Begin(new Uri("about:blank"), parser);
@@ -284,7 +285,7 @@ internal sealed class FrameContext(PageScripting parent, Element element) : INav
         Active = _initial = blank;
         _entries = new LocalNavigable { Page = blank };
         Present(blank);
-        ProcessAttributes(initial: true);
+        ProcessAttributes(initial: true, inserted);
     }
 
     /// <summary>
@@ -292,7 +293,11 @@ internal sealed class FrameContext(PageScripting parent, Element element) : INav
     /// on the element's insertion with none (or <c>about:blank</c>) the initial document stays and the element's
     /// <c>load</c> fires, else an empty or unparsable one navigates to <c>about:blank</c>.
     /// </summary>
-    public void ProcessAttributes(bool initial)
+    /// <remarks>
+    /// That <c>load</c> fires synchronously within the insertion (the iframe load event steps run directly), so a handler
+    /// set after <c>appendChild</c>, before a <c>src</c> is given, hears only the navigated document's.
+    /// </remarks>
+    public void ProcessAttributes(bool initial, bool synchronousLoad = false)
     {
         if (Element.GetAttribute("srcdoc") is { } srcdoc)
         {
@@ -303,7 +308,9 @@ internal sealed class FrameContext(PageScripting parent, Element element) : INav
         Uri url = string.IsNullOrEmpty(src) ? null : WebUrl.Parse(src, Parent.Dom.BaseWebUrl(Parent.Document))?.ToUri();
         if (url == null || url.AbsoluteUri == "about:blank")
         {
-            if (initial)
+            if (initial && synchronousLoad)
+                FireLoad();
+            else if (initial)
                 Parent.Loop.Queue(FireLoad);
             else
                 Navigate(new NavigationRequest(new Uri("about:blank")) { Referrer = Parent.Url });

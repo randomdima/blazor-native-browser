@@ -298,9 +298,9 @@ dom/events/Event-dispatch-target-moved.html	(harness)	OK
 dom/events/Event-dispatch-target-moved.html	Event propagation path when an element in it is moved within the DOM	PASS
 dom/events/Event-dispatch-target-removed.html	(harness)	OK
 dom/events/Event-dispatch-target-removed.html	Event propagation path when an element in it is removed from the DOM	PASS
-dom/events/Event-dispatch-throwing-multiple-globals.html	(harness)	TIMEOUT
-dom/events/Event-dispatch-throwing-multiple-globals.html	exception thrown in event listener function should result in error event on listener's global	TIMEOUT
-dom/events/Event-dispatch-throwing-multiple-globals.html	exception thrown in event listener interface object should result in error event on listener's global	NOTRUN
+dom/events/Event-dispatch-throwing-multiple-globals.html	(harness)	OK
+dom/events/Event-dispatch-throwing-multiple-globals.html	exception thrown in event listener function should result in error event on listener's global	FAIL
+dom/events/Event-dispatch-throwing-multiple-globals.html	exception thrown in event listener interface object should result in error event on listener's global	FAIL
 dom/events/Event-dispatch-throwing.html	(harness)	OK
 dom/events/Event-dispatch-throwing.html	Throwing in event listener with a single listeners	PASS
 dom/events/Event-dispatch-throwing.html	Throwing in event listener with multiple listeners	PASS
@@ -418,8 +418,8 @@ dom/events/Event-type.html	(harness)	OK
 dom/events/Event-type.html	Event.type should initially be the empty string	PASS
 dom/events/Event-type.html	Event.type should be initialized by initEvent	PASS
 dom/events/Event-type.html	Event.type should be initialized by the constructor	PASS
-dom/events/EventListener-addEventListener.sub.window.js	(harness)	OK
-dom/events/EventListener-addEventListener.sub.window.js	EventListener.addEventListener doesn't throw when a cross origin object is passed in.	PASS
+dom/events/EventListener-addEventListener.sub.window.js	(harness)	TIMEOUT
+dom/events/EventListener-addEventListener.sub.window.js	EventListener.addEventListener doesn't throw when a cross origin object is passed in.	TIMEOUT
 dom/events/EventListener-handleEvent-cross-realm.html	(harness)	OK
 dom/events/EventListener-handleEvent-cross-realm.html	EventListener is cross-realm plain object without 'handleEvent' property	FAIL
 dom/events/EventListener-handleEvent-cross-realm.html	EventListener is cross-realm plain object with non-callable 'handleEvent' property	FAIL
@@ -553,10 +553,10 @@ dom/events/event-listener-not-fully-active-adopted-node.html	Adopting the target
 dom/events/event-listener-not-fully-active-adopted-node.html	Adopting the target into a removed iframe's document during dispatch	FAIL
 dom/events/event-listener-not-fully-active-adopted-node.html	Event from a node created in a removed iframe's realm still reaches listeners in this document	PASS
 dom/events/event-listener-not-fully-active-callback.html	(harness)	OK
-dom/events/event-listener-not-fully-active-callback.html	Function callback from a removed iframe, with a fully active target	FAIL
+dom/events/event-listener-not-fully-active-callback.html	Function callback from a removed iframe, with a fully active target	PASS
 dom/events/event-listener-not-fully-active-callback.html	handleEvent() callback from a removed iframe, with a fully active target	PASS
 dom/events/event-listener-not-fully-active-callback.html	Event handler attribute set to a function from a removed iframe	PASS
-dom/events/event-listener-not-fully-active-callback.html	Listener added from a removed iframe, with a fully active target and callback	FAIL
+dom/events/event-listener-not-fully-active-callback.html	Listener added from a removed iframe, with a fully active target and callback	PASS
 dom/events/event-listener-not-fully-active-navigated.html	(harness)	OK
 dom/events/event-listener-not-fully-active-navigated.html	Targets in a document that its iframe has navigated away from	FAIL
 dom/events/event-listener-not-fully-active-navigated.html	Targets in a nested iframe whose parent document is no longer fully active	FAIL
@@ -565,7 +565,7 @@ dom/events/event-listener-not-fully-active-target.html	(harness)	OK
 dom/events/event-listener-not-fully-active-target.html	EventTarget created in a removed iframe	FAIL
 dom/events/event-listener-not-fully-active-target.html	EventTarget created in a removed iframe, with an event from that iframe	FAIL
 dom/events/event-listener-not-fully-active-target.html	EventTarget created in a removed iframe, with a listener added after removal	FAIL
-dom/events/event-listener-not-fully-active-target.html	dispatchEvent() on an EventTarget in a removed iframe returns true	FAIL
+dom/events/event-listener-not-fully-active-target.html	dispatchEvent() on an EventTarget in a removed iframe returns true	PASS
 dom/events/event-listener-not-fully-active-target.html	Dispatch still happens for an EventTarget in a removed iframe, only the listeners are skipped	FAIL
 dom/events/event-listener-not-fully-active-target.html	handleEvent is not looked up for an EventTarget in a removed iframe	FAIL
 dom/events/event-listener-not-fully-active-target.html	Removing the iframe from within a listener skips the remaining listeners on the same target	FAIL
@@ -575,9 +575,9 @@ dom/events/event-listener-not-fully-active-target.html	Document of a removed ifr
 dom/events/event-listener-not-fully-active-target.html	Element of a removed iframe	FAIL
 dom/events/event-listener-not-fully-active-target.html	Event handler IDL attribute on an element in a removed iframe	PASS
 dom/events/event-listener-not-fully-active-target.html	Compiled event handler content attribute on an element in a removed iframe	PASS
-dom/events/event-listener-not-fully-active-target.html	AbortSignal from a removed iframe is still aborted	FAIL
+dom/events/event-listener-not-fully-active-target.html	AbortSignal from a removed iframe is still aborted	PASS
 dom/events/event-listener-not-fully-active-target.html	Abort listeners on an AbortSignal from a removed iframe do not run	FAIL
-dom/events/event-listener-not-fully-active-target.html	It is the target's global that matters, not the event's	FAIL
+dom/events/event-listener-not-fully-active-target.html	It is the target's global that matters, not the event's	PASS
 dom/events/event-src-element-nullable.html	(harness)	OK
 dom/events/event-src-element-nullable.html	Event srcElement should be nullable	PASS
 dom/events/focus-event-document-move.html	(harness)	TIMEOUT

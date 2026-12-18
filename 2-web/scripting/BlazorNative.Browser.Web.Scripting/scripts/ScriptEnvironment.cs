@@ -43,6 +43,19 @@ public sealed record ScriptEnvironment
     /// <summary>The navigable the page is a frame's document in; null for a top-level page.</summary>
     internal FrameContext Frame { get; init; }
 
+    /// <summary>
+    /// An external script's text: a <c>blob:</c> URL's from the blob URL store (File API §8, UTF-8), any other through
+    /// <see cref="FetchScript"/>, begun as <see cref="Start"/> begins it.
+    /// </summary>
+    internal Task<string> LoadScript(ScriptRequest request, CancellationToken cancellation)
+    {
+        if (request.Url.Scheme != "blob")
+            return Start(FetchScript, request, cancellation);
+        return BlobUrls.Fetch(request.Url) is { Body: { } body }
+            ? Task.FromResult(new System.Text.UTF8Encoding(false).GetString(body).TrimStart('\uFEFF'))
+            : Task.FromException<string>(new IOException("no blob at this blob: URL"));
+    }
+
     /// <summary><paramref name="fetch"/> begun: a failure it throws at once is its task's, so it reaches the script's <c>error</c>, not the inserting script.</summary>
     internal static Task<string> Start(Func<ScriptRequest, CancellationToken, Task<string>> fetch, ScriptRequest request, CancellationToken cancellation)
     {

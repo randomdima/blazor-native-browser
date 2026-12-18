@@ -1,5 +1,6 @@
 using BlazorNative.Browser.JavaScript;
 using BlazorNative.Dom;
+using BlazorNative.Layout;
 using BlazorNative.Style;
 
 namespace BlazorNative.Browser.Web.Dom;
@@ -48,13 +49,47 @@ public sealed class CssStyleDeclarationNative : LegacyNative
     public string Get(DomRealm dom, string property)
     {
         if (Computed)
-            return ComputedValues.Get(Element, property, dom.Host?.View?.DeviceScale ?? 1);
+            return ResolvedValue(dom, property) ?? ComputedValues.Get(Element, property, dom.Host?.View?.DeviceScale ?? 1);
         foreach (InlineDeclaration d in Declarations())
         {
             if (d.Name == property)
                 return d.Value;
         }
         return "";
+    }
+
+    /// <summary>
+    /// The resolved value (CSSOM §9) of a property whose resolved value is its used value when the element is rendered:
+    /// <c>width</c> and <c>height</c> (by <c>box-sizing</c>), <c>margin-*</c> and <c>padding-*</c>, in CSS px from the
+    /// last layout; null for any other property, or an element with no box for it (not rendered, or <c>width</c> and
+    /// <c>height</c> of a non-replaced inline), whose computed value is then given.
+    /// </summary>
+    private string ResolvedValue(DomRealm dom, string property)
+    {
+        if (property.Length < 5 || property[0] is not ('w' or 'h' or 'm' or 'p') || Geometry.LaidOutBox(dom, Element) is not (_, { } view))
+            return null;
+        view.EnsureLayout();
+        if (view.Layout.BoxFor(Element) is not { } box)
+            return null;
+        bool borderBox = property is "width" or "height" && ComputedValues.Get(Element, "box-sizing", view.DeviceScale) == "border-box";
+        int? units = property switch
+        {
+            "width" when box.Kind != BoxKind.Inline => borderBox ? box.Width : box.ContentWidth,
+            "height" when box.Kind != BoxKind.Inline => borderBox ? box.Height : box.ContentHeight,
+            "margin-top" => box.MarginTop,
+            "margin-right" => box.MarginRight,
+            "margin-bottom" => box.MarginBottom,
+            "margin-left" => box.MarginLeft,
+            "padding-top" => box.PaddingTop,
+            "padding-right" => box.PaddingRight,
+            "padding-bottom" => box.PaddingBottom,
+            "padding-left" => box.PaddingLeft,
+            _ => null,
+        };
+        if (units is not int u)
+            return null;
+        double px = u / (double)LayoutUnits.PerPixel / view.DeviceScale;
+        return Math.Round(px, 4).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) + "px";
     }
 
     public void Set(DomRealm dom, string property, string value, string priority)

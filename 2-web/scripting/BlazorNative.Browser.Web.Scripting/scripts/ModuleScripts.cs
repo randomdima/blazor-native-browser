@@ -90,7 +90,7 @@ internal sealed class ModuleScripts(Realm realm, EventLoop loop, ScriptEnvironme
     private Task<string> Fetching(string url)
     {
         if (!_fetches.TryGetValue(url, out Task<string> task))
-            _fetches[url] = task = ScriptEnvironment.Start(environment.FetchScript, new ScriptRequest(new Uri(url), documentUrl(), null), cancellation);
+            _fetches[url] = task = environment.LoadScript(new ScriptRequest(new Uri(url), documentUrl(), null), cancellation);
         return task;
     }
 

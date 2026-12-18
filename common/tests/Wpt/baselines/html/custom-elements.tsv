@@ -604,7 +604,13 @@ custom-elements/cross-realm-callback-report-exception.html	connectedCallback	FAI
 custom-elements/cross-realm-callback-report-exception.html	disconnectedCallback	FAIL
 custom-elements/cross-realm-callback-report-exception.html	attributeChangedCallback	FAIL
 custom-elements/cross-realm-callback-report-exception.html	adoptedCallback	FAIL
-custom-elements/custom-element-reaction-queue.html	(harness)	ERROR
+custom-elements/custom-element-reaction-queue.html	(harness)	OK
+custom-elements/custom-element-reaction-queue.html	Upgrading a custom element must invoke attributeChangedCallback and connectedCallback before start upgrading another element	FAIL
+custom-elements/custom-element-reaction-queue.html	Upgrading a custom element must not invoke attributeChangedCallback for the attribute that is changed during upgrading	FAIL
+custom-elements/custom-element-reaction-queue.html	Upgrading a custom element must not invoke disconnectedCallback if the element is disconnected during upgrading	FAIL
+custom-elements/custom-element-reaction-queue.html	Upgrading a disconnected custom element must not invoke connectedCallback if the element is connected during upgrading	FAIL
+custom-elements/custom-element-reaction-queue.html	Mutating a undefined custom element while upgrading a custom element must not enqueue or invoke reactions on the mutated element	FAIL
+custom-elements/custom-element-reaction-queue.html	Mutating another custom element inside adopted callback must invoke all pending callbacks on the mutated element	FAIL
 custom-elements/customized-built-in-constructor-exceptions.html	(harness)	OK
 custom-elements/customized-built-in-constructor-exceptions.html	Appending children in customized built-in constructor should work	PASS
 custom-elements/customized-built-in-constructor-exceptions.html	Throwing exception in customized built-in constructor should not crash and should return correct element type (video)	FAIL

@@ -796,7 +796,8 @@ shadow-dom/focus/focus-autofocus.html	Focus should be delegated to the nested di
 shadow-dom/focus/focus-click-on-shadow-host.html	(harness)	OK
 shadow-dom/focus/focus-click-on-shadow-host.html	:focus should be applied to the host and the child node when the focus is moved by mouse click	FAIL
 shadow-dom/focus/focus-delegatesFocus-display-contents.html	(harness)	ERROR
-shadow-dom/focus/focus-method-delegatesFocus-nested-browsing-context.html	(harness)	ERROR
+shadow-dom/focus/focus-method-delegatesFocus-nested-browsing-context.html	(harness)	OK
+shadow-dom/focus/focus-method-delegatesFocus-nested-browsing-context.html	focus delegate step should not be run when the focus target is a shadow-including inclusive ancestor of the current focus.	PASS
 shadow-dom/focus/focus-method-delegatesFocus.html	(harness)	OK
 shadow-dom/focus/focus-method-delegatesFocus.html	focus() on host with delegatesFocus, all tabindex=0	FAIL
 shadow-dom/focus/focus-method-delegatesFocus.html	focus() on host with delegatesFocus & tabindex =-1, all other tabindex=0	FAIL

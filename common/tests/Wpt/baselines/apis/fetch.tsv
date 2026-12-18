@@ -393,7 +393,25 @@ fetch/api/basic/scheme-about.any.js	Fetching about:invalid.com with method GET i
 fetch/api/basic/scheme-about.any.js	Fetching about:config with method GET is KO	PASS
 fetch/api/basic/scheme-about.any.js	Fetching about:unicorn with method GET is KO	PASS
 fetch/api/basic/scheme-about.any.js	Fetching about:blank with range header does not affect behavior	PASS
-fetch/api/basic/scheme-blob.sub.any.js	(harness)	ERROR
+fetch/api/basic/scheme-blob.sub.any.js	(harness)	OK
+fetch/api/basic/scheme-blob.sub.any.js	Fetching [GET] URL.createObjectURL(blob) is OK	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching [GET] blob:http://{{domains[www]}}:{{ports[http][0]}}/ is KO	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching [POST] URL.createObjectURL(blob) is KO	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching [OPTIONS] URL.createObjectURL(blob) is KO	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching [HEAD] URL.createObjectURL(blob) is KO	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching [PUT] URL.createObjectURL(blob) is KO	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching [DELETE] URL.createObjectURL(blob) is KO	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching [INVALID] URL.createObjectURL(blob) is KO	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching [GET] blob:not-backed-by-a-blob/ is KO	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching URL.createObjectURL(empty_blob) is OK	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching URL.createObjectURL(empty_type_blob) is OK	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching URL.createObjectURL(empty_data_blob) is OK	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Fetching URL.createObjectURL(invalid_type_blob) is OK	FAIL
+fetch/api/basic/scheme-blob.sub.any.js	Blob content is not sniffed for a content type [image/png]	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Blob content is not sniffed for a content type [text/xml]	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Set content type to the empty string for slice with invalid content type	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Set content type to the empty string for slice with no content type 	PASS
+fetch/api/basic/scheme-blob.sub.any.js	Blob.slice should not sniff the content for a content type	PASS
 fetch/api/basic/scheme-data.any.js	(harness)	OK
 fetch/api/basic/scheme-data.any.js	Fetching data:,response%27s%20body is OK	PASS
 fetch/api/basic/scheme-data.any.js	Fetching data:,response%27s%20body is OK (same-origin)	PASS
@@ -1019,8 +1037,8 @@ fetch/api/response/response-cancel-stream.any.js	Cancelling a starting Response 
 fetch/api/response/response-cancel-stream.any.js	Cancelling a loading Response stream	PASS
 fetch/api/response/response-cancel-stream.any.js	Cancelling a closed Response stream	PASS
 fetch/api/response/response-cancel-stream.any.js	Accessing .body after canceling it	PASS
-fetch/api/response/response-clone-iframe.window.js	(harness)	TIMEOUT
-fetch/api/response/response-clone-iframe.window.js	clone within removed iframe should not crash	TIMEOUT
+fetch/api/response/response-clone-iframe.window.js	(harness)	OK
+fetch/api/response/response-clone-iframe.window.js	clone within removed iframe should not crash	PASS
 fetch/api/response/response-clone.any.js	(harness)	OK
 fetch/api/response/response-clone.any.js	Check Response's clone with default values, without body	PASS
 fetch/api/response/response-consume-empty.any.js	(harness)	OK
@@ -1056,7 +1074,7 @@ fetch/api/response/response-consume-stream.any.js	Getting a redirect Response st
 fetch/api/response/response-consume-stream.any.js	Reading with offset from Response stream	FAIL
 fetch/api/response/response-consume.html	(harness)	OK
 fetch/api/response/response-consume.html	Consume response's body: from text to text	PASS
-fetch/api/response/response-consume.html	Consume response's body: from text to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from text to blob	PASS
 fetch/api/response/response-consume.html	Consume response's body: from text to arrayBuffer	PASS
 fetch/api/response/response-consume.html	Consume response's body: from text to json	PASS
 fetch/api/response/response-consume.html	Consume response's body: from text with correct multipart type to formData	PASS
@@ -1064,7 +1082,7 @@ fetch/api/response/response-consume.html	Consume response's body: from text with
 fetch/api/response/response-consume.html	Consume response's body: from text without correct multipart type to formData (error case)	PASS
 fetch/api/response/response-consume.html	Consume response's body: from text with correct urlencoded type to formData	PASS
 fetch/api/response/response-consume.html	Consume response's body: from text without correct urlencoded type to formData (error case)	PASS
-fetch/api/response/response-consume.html	Consume response's body: from blob to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from blob to blob	PASS
 fetch/api/response/response-consume.html	Consume response's body: from blob to text	PASS
 fetch/api/response/response-consume.html	Consume response's body: from blob to arrayBuffer	PASS
 fetch/api/response/response-consume.html	Consume response's body: from blob to json	PASS
@@ -1074,15 +1092,15 @@ fetch/api/response/response-consume.html	Consume response's body: from blob with
 fetch/api/response/response-consume.html	Consume response's body: from blob without correct urlencoded type to formData (error case)	PASS
 fetch/api/response/response-consume.html	Consume response's body: from FormData to formData	PASS
 fetch/api/response/response-consume.html	Consume response's body: from FormData without correct type to formData (error case)	PASS
-fetch/api/response/response-consume.html	Consume response's body: from FormData to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from FormData to blob	PASS
 fetch/api/response/response-consume.html	Consume response's body: from FormData to text	PASS
 fetch/api/response/response-consume.html	Consume response's body: from FormData to arrayBuffer	PASS
 fetch/api/response/response-consume.html	Consume response's body: from URLSearchParams to formData	PASS
 fetch/api/response/response-consume.html	Consume response's body: from URLSearchParams without correct type to formData (error case)	PASS
-fetch/api/response/response-consume.html	Consume response's body: from URLSearchParams to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from URLSearchParams to blob	PASS
 fetch/api/response/response-consume.html	Consume response's body: from URLSearchParams to text	PASS
 fetch/api/response/response-consume.html	Consume response's body: from URLSearchParams to arrayBuffer	PASS
-fetch/api/response/response-consume.html	Consume response's body: from stream to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from stream to blob	PASS
 fetch/api/response/response-consume.html	Consume response's body: from stream to text	PASS
 fetch/api/response/response-consume.html	Consume response's body: from stream to arrayBuffer	PASS
 fetch/api/response/response-consume.html	Consume response's body: from stream to json	PASS
@@ -1090,7 +1108,7 @@ fetch/api/response/response-consume.html	Consume response's body: from stream wi
 fetch/api/response/response-consume.html	Consume response's body: from stream without correct multipart type to formData (error case)	PASS
 fetch/api/response/response-consume.html	Consume response's body: from stream with correct urlencoded type to formData	PASS
 fetch/api/response/response-consume.html	Consume response's body: from stream without correct urlencoded type to formData (error case)	PASS
-fetch/api/response/response-consume.html	Consume response's body: from fetch to blob	FAIL
+fetch/api/response/response-consume.html	Consume response's body: from fetch to blob	PASS
 fetch/api/response/response-consume.html	Consume response's body: from fetch to text	PASS
 fetch/api/response/response-consume.html	Consume response's body: from fetch to arrayBuffer	PASS
 fetch/api/response/response-consume.html	Consume response's body: from fetch without correct type to formData (error case)	PASS

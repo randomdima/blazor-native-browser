@@ -137,6 +137,45 @@ public sealed class DomRealm
     /// <summary>A dedicated worker's realm (HTML §10.2): its global a DedicatedWorkerGlobalScope, only what is exposed to workers installed.</summary>
     public bool IsWorker { get; }
 
+    /// <summary>Its document is no longer fully active (unloaded: navigated away from, or its frame removed); set once.</summary>
+    public bool Discarded
+    {
+        get => _discarded;
+        set
+        {
+            _discarded = value;
+            AnyDiscarded |= value;
+        }
+    }
+
+    private bool _discarded;
+
+    /// <summary>Whether any realm of the process was discarded: until then no callback's realm is looked for.</summary>
+    private static volatile bool AnyDiscarded;
+
+    /// <summary>
+    /// Whether <paramref name="callback"/> may be called: DOM's "inner invoke" and HTML's event handler processing skip a
+    /// callback whose realm's global is a window whose document is not fully active. A function's realm is its own; a
+    /// callback object's is the realm whose %Object.prototype% ends its prototype chain, found without reading a property
+    /// (a read of <c>handleEvent</c> here would be observable).
+    /// </summary>
+    public static bool MayCall(JsObject callback)
+    {
+        if (!AnyDiscarded)
+            return true;
+        if (callback is JsFunction f)
+            return Of(f.Realm) is not { Discarded: true };
+        JsObject root = callback;
+        for (int depth = 0; depth < 64 && root is not ProxyObject && root.Shape.Proto is JsObject proto; depth++)
+            root = proto;
+        foreach (KeyValuePair<Realm, DomRealm> known in ByRealm)
+        {
+            if (known.Value.Discarded && known.Key.ObjectPrototype == root)
+                return false;
+        }
+        return true;
+    }
+
     /// <summary>A worker realm's own: its name, its end of the worker's port, how it closes; null in a window.</summary>
     public WorkerScope Worker;
     public InterfaceInfo[] Interfaces { get; } = new InterfaceInfo[InterfaceIds.Count];

@@ -154,7 +154,7 @@ public static class EventHandlers
     /// <summary>The handler's listener at work (HTML §8.1.8.1, "the event handler processing algorithm").</summary>
     internal static void Call(DomRealm dom, JsObject at, EventTargetData data, EventNative e)
     {
-        if (data.Handlers == null || !data.Handlers.TryGetValue(e.Type, out EventHandler handler) || Value(dom, at, e.Type, handler) is not JsFunction callback)
+        if (data.Handlers == null || !data.Handlers.TryGetValue(e.Type, out EventHandler handler) || Value(dom, at, e.Type, handler) is not JsFunction callback || !DomRealm.MayCall(callback))
             return;
         JsValue result;
         if (e is ErrorEventNative error && e.Type == "error" && at == dom.Global)

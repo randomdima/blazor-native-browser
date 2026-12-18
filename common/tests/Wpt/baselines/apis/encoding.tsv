@@ -708,7 +708,7 @@ encoding/streams/invalid-realm.window.js	TextEncoderStream: close in detached re
 encoding/streams/invalid-realm.window.js	TextDecoderStream: close in detached realm should succeed	FAIL
 encoding/streams/readable-writable-properties.any.js	(harness)	OK
 encoding/streams/readable-writable-properties.any.js	TextEncoderStream readable and writable properties must pass brand checks	FAIL
-encoding/streams/realms.window.js	(harness)	TIMEOUT
+encoding/streams/realms.window.js	(harness)	ERROR
 encoding/textdecoder-arguments.any.js	(harness)	OK
 encoding/textdecoder-arguments.any.js	TextDecoder decode() with explicit undefined	PASS
 encoding/textdecoder-byte-order-marks.any.js	(harness)	OK

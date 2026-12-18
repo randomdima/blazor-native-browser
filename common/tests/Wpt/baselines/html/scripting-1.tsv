@@ -123,7 +123,7 @@ html/semantics/scripting-1/the-script-element/execution-timing/037.html	 schedul
 html/semantics/scripting-1/the-script-element/execution-timing/038.html	(harness)	OK
 html/semantics/scripting-1/the-script-element/execution-timing/038.html	 scheduler: DOM movement with appendChild, external	PASS
 html/semantics/scripting-1/the-script-element/execution-timing/039.html	(harness)	OK
-html/semantics/scripting-1/the-script-element/execution-timing/039.html	iframes should load asynchronously after inline script run	FAIL
+html/semantics/scripting-1/the-script-element/execution-timing/039.html	iframes should load asynchronously after inline script run	PASS
 html/semantics/scripting-1/the-script-element/execution-timing/040.html	(harness)	OK
 html/semantics/scripting-1/the-script-element/execution-timing/040.html	 scheduler: IFRAMEs added with DOM (innerHTML), javascript: URL	FAIL
 html/semantics/scripting-1/the-script-element/execution-timing/041.html	(harness)	OK
@@ -217,7 +217,7 @@ html/semantics/scripting-1/the-script-element/execution-timing/096.html	 schedul
 html/semantics/scripting-1/the-script-element/execution-timing/097.html	(harness)	OK
 html/semantics/scripting-1/the-script-element/execution-timing/097.html	 scheduler: slow-loading async script added from document.write	FAIL
 html/semantics/scripting-1/the-script-element/execution-timing/099.html	(harness)	OK
-html/semantics/scripting-1/the-script-element/execution-timing/099.html	 scheduler: defer adding iframe containing script	FAIL
+html/semantics/scripting-1/the-script-element/execution-timing/099.html	 scheduler: defer adding iframe containing script	PASS
 html/semantics/scripting-1/the-script-element/execution-timing/101.html	(harness)	OK
 html/semantics/scripting-1/the-script-element/execution-timing/101.html	 scheduler: defer script after initial onload event	FAIL
 html/semantics/scripting-1/the-script-element/execution-timing/102.html	(harness)	ERROR
@@ -250,7 +250,7 @@ html/semantics/scripting-1/the-script-element/execution-timing/107-import.html	 
 html/semantics/scripting-1/the-script-element/execution-timing/107-noimport.html	(harness)	OK
 html/semantics/scripting-1/the-script-element/execution-timing/107-noimport.html	 scheduler: stylesheets blocking scripts document.write	FAIL
 html/semantics/scripting-1/the-script-element/execution-timing/108.html	(harness)	OK
-html/semantics/scripting-1/the-script-element/execution-timing/108.html	 scheduler: javascript URL in iframe	FAIL
+html/semantics/scripting-1/the-script-element/execution-timing/108.html	 scheduler: javascript URL in iframe	PASS
 html/semantics/scripting-1/the-script-element/execution-timing/109.html	(harness)	OK
 html/semantics/scripting-1/the-script-element/execution-timing/109.html	 scheduler: javascript URL in iframe, src set via DOM	FAIL
 html/semantics/scripting-1/the-script-element/execution-timing/110.html	(harness)	OK
@@ -589,7 +589,7 @@ html/semantics/scripting-1/the-script-element/microtasks/evaluation-order-3.html
 html/semantics/scripting-1/the-script-element/microtasks/evaluation-order-3.html	Module script queueing a microtask then throwing an exception	PASS
 html/semantics/scripting-1/the-script-element/microtasks/evaluation-order-4.html	(harness)	ERROR
 html/semantics/scripting-1/the-script-element/module-script-disabled-scripting.html	(harness)	OK
-html/semantics/scripting-1/the-script-element/module-script-disabled-scripting.html	Module script with syntax error should not report error when scripting is disabled	FAIL
+html/semantics/scripting-1/the-script-element/module-script-disabled-scripting.html	Module script with syntax error should not report error when scripting is disabled	PASS
 html/semantics/scripting-1/the-script-element/module/charset-01.html	(harness)	OK
 html/semantics/scripting-1/the-script-element/module/charset-01.html	UTF-8 module script	FAIL
 html/semantics/scripting-1/the-script-element/module/charset-01.html	UTF-8 module script with wrong charset in attribute	FAIL
@@ -644,13 +644,13 @@ html/semantics/scripting-1/the-script-element/module/dynamic-import/alpha/base-u
 html/semantics/scripting-1/the-script-element/module/dynamic-import/basic-deferred-evaluation.tentative.html	(harness)	ERROR
 html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url-workers.window.js	(harness)	OK
 html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url-workers.window.js	A blob URL created in a window agent can be imported from a worker	FAIL
-html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url-workers.window.js	A blob URL revoked in a window agent will not resolve in a worker	FAIL
-html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url-workers.window.js	A revoked blob URL will not resolve in a worker even if it's in the window's module graph	FAIL
+html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url-workers.window.js	A blob URL revoked in a window agent will not resolve in a worker	PASS
+html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url-workers.window.js	A revoked blob URL will not resolve in a worker even if it's in the window's module graph	PASS
 html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url.any.js	(harness)	OK
 html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url.any.js	Blob URLs are supported in dynamic imports	FAIL
 html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url.any.js	Identical blob URLs resolve to the same module	FAIL
 html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url.any.js	Different blob URLs pointing to the same blob resolve to different modules	FAIL
-html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url.any.js	A revoked blob URL will not resolve	FAIL
+html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url.any.js	A revoked blob URL will not resolve	PASS
 html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url.any.js	A revoked blob URL will resolve if it's already in the module graph	FAIL
 html/semantics/scripting-1/the-script-element/module/dynamic-import/blob-url.any.js	Revoking a blob URL immediately after calling import will not fail	FAIL
 html/semantics/scripting-1/the-script-element/module/dynamic-import/code-cache-base-url.html	(harness)	OK

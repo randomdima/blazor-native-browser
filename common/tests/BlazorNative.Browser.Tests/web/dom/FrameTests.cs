@@ -83,6 +83,66 @@ public sealed class FrameTests
         Assert.Equal("0", page.Text("d.remove(); frames.length - 2"));
     }
 
+    /// <summary>
+    /// An inserted frame with no <c>src</c> fires its <c>load</c> within the insertion, so a handler set after it, with
+    /// the <c>src</c> that follows, hears the navigated document's alone, its scripts run (Speedometer-Plan SM1).
+    /// </summary>
+    [Fact]
+    public async Task AnInsertedBlankFramesLoadFiresWithinTheInsertion()
+    {
+        var fetcher = new PageFetcher(new() { ["child.html"] = "<!DOCTYPE html><input class=x><script>window.ready = 'yes'</script>" });
+        using TestPage page = await LoadAsync("<!DOCTYPE html><body></body>", fetcher);
+        page.Evaluate("""
+            window.log = [];
+            var f = document.createElement('iframe');
+            f.addEventListener('load', () => log.push('sync:' + f.contentDocument.URL));
+            document.body.appendChild(f);
+            log.push('appended');
+            Promise.resolve().then(() => {
+                f.onload = () => log.push('then:' + f.contentDocument.URL.split('/').pop() + ':' + f.contentWindow.ready);
+                f.src = 'child.html';
+            });
+            setTimeout(() => {}, 0);
+            """);
+        await page.WaitForAsync("log.some(e => e.startsWith('then'))");
+        await Task.Delay(100);
+        Assert.Equal("sync:about:blank,appended,sync:http://test.invalid/child.html,then:child.html:yes", page.Text("log.join()"));
+        page.Evaluate("""
+            var s = document.createElement('iframe');
+            s.srcdoc = '<p>from srcdoc</p>';
+            document.body.appendChild(s);
+            s.onload = () => window.srcdocLoaded = s.getAttribute('srcdoc') + '|' + s.contentDocument.URL + '|' + s.contentDocument.body.textContent;
+            setTimeout(() => {}, 0);
+            """);
+        await page.WaitForAsync("window.srcdocLoaded !== undefined");
+        Assert.Equal("<p>from srcdoc</p>|about:srcdoc|from srcdoc", page.Text("srcdocLoaded"));
+    }
+
+    /// <summary>
+    /// A page's and its frame's timers run in the order of their due times, as one event loop's: a frame's work deferred
+    /// with <c>setTimeout</c> is done before its page's timer due later (Speedometer-Plan SM2: a chart deferring its render,
+    /// measured by its page's timer). Before, each document's due timers ran in a turn of their own, the frame's first.
+    /// </summary>
+    [Fact]
+    public async Task APageAndItsFramesTimersRunInDueOrder()
+    {
+        var fetcher = new PageFetcher(new() { ["child.html"] = "<!DOCTYPE html><p>child</p>" });
+        using TestPage page = await LoadAsync("<!DOCTYPE html><iframe id=a src=child.html></iframe>", fetcher);
+        await page.WaitForAsync("a.contentDocument && a.contentDocument.readyState === 'complete' && a.contentDocument.URL.endsWith('child.html')");
+        page.Evaluate("""
+            window.order = [];
+            var w = a.contentWindow;
+            w.setTimeout(() => order.push('frame30'), 30);
+            setTimeout(() => order.push('page10'), 10);
+            w.setTimeout(() => order.push('frame0'), 0);
+            setTimeout(() => order.push('page40'), 40);
+            var until = performance.now() + 60;
+            while (performance.now() < until) {}
+            """);
+        await page.WaitForAsync("order.length === 4");
+        Assert.Equal("frame0,page10,frame30,page40", page.Text("order.join()"));
+    }
+
     [Fact]
     public async Task AFormPostsIntoTheFrameItsTargetNamesAndALinkNavigatesIt()
     {

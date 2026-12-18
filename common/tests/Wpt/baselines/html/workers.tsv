@@ -86,12 +86,12 @@ workers/Worker-timeout-decreasing-order.html	(harness)	OK
 workers/Worker-timeout-decreasing-order.html	Tests timeouts on the worker are fired in decreasing order.	PASS
 workers/Worker-timeout-increasing-order.html	(harness)	OK
 workers/Worker-timeout-increasing-order.html	Tests timeouts on the worker are fired in increasing order.	PASS
-workers/WorkerGlobalScope-close.html	(harness)	TIMEOUT
+workers/WorkerGlobalScope-close.html	(harness)	OK
 workers/WorkerGlobalScope-close.html	Test type of close function.	PASS
-workers/WorkerGlobalScope-close.html	Test sending a message after closing.	TIMEOUT
+workers/WorkerGlobalScope-close.html	Test sending a message after closing.	FAIL
 workers/WorkerGlobalScope-close.html	Test errors are delivered after close.	PASS
 workers/WorkerGlobalScope-close.html	Test workers do not deliver pending events.	FAIL
-workers/WorkerGlobalScope-close.html	Test terminating a worker after close.	TIMEOUT
+workers/WorkerGlobalScope-close.html	Test terminating a worker after close.	PASS
 workers/WorkerGlobalScope_ErrorEvent_colno.htm	(harness)	OK
 workers/WorkerGlobalScope_ErrorEvent_colno.htm	 WorkerGlobalScope onerror event handler argument: col 	PASS
 workers/WorkerGlobalScope_ErrorEvent_filename.htm	(harness)	OK
@@ -187,8 +187,8 @@ workers/Worker_dispatchEvent_ErrorEvent.htm	ErrorEvent constructor called as nor
 workers/Worker_script_mimetype.htm	(harness)	OK
 workers/Worker_script_mimetype.htm	HTTP(S) URLs which respond with text/plain MIME type must not work	FAIL
 workers/Worker_script_mimetype.htm	HTTP(S) URLs which respond with text/plain MIME type must not work on SharedWorkers	FAIL
-workers/Worker_script_mimetype.htm	blob: URLs should load, despite no MIME type for the backing Blob	FAIL
-workers/Worker_script_mimetype.htm	blob: URLs should load, despite the wrong MIME type for the backing Blob	FAIL
+workers/Worker_script_mimetype.htm	blob: URLs should load, despite no MIME type for the backing Blob	PASS
+workers/Worker_script_mimetype.htm	blob: URLs should load, despite the wrong MIME type for the backing Blob	PASS
 workers/Worker_script_mimetype.htm	data: URLs should load, despite the wrong MIME type	PASS
 workers/Worker_terminate_event_queue.htm	(harness)	OK
 workers/Worker_terminate_event_queue.htm	 AbstractWorker terminate(): clear event queue 	FAIL
@@ -261,7 +261,7 @@ workers/constructors/SharedWorker/unresolvable-url.html	resolving broken url	FAI
 workers/constructors/Worker/AbstractWorker.onerror.html	(harness)	OK
 workers/constructors/Worker/AbstractWorker.onerror.html	AbstractWorker.onerror	FAIL
 workers/constructors/Worker/Blob-url.html	(harness)	OK
-workers/constructors/Worker/Blob-url.html	Worker supports Blob url	FAIL
+workers/constructors/Worker/Blob-url.html	Worker supports Blob url	PASS
 workers/constructors/Worker/Worker-constructor.html	(harness)	ERROR
 workers/constructors/Worker/constructor-utf16-bom.html	(harness)	OK
 workers/constructors/Worker/constructor-utf16-bom.html	Worker with UTF-16BE BOM	FAIL
@@ -308,9 +308,9 @@ workers/data-url.html	cross-origin worker	PASS
 workers/data-url.html	worker has opaque origin	PASS
 workers/data-url.html	invalid javascript produces error	PASS
 workers/dedicated-worker-from-blob-url.window.js	(harness)	OK
-workers/dedicated-worker-from-blob-url.window.js	Creating a dedicated worker from a blob URL works.	FAIL
+workers/dedicated-worker-from-blob-url.window.js	Creating a dedicated worker from a blob URL works.	PASS
 workers/dedicated-worker-from-blob-url.window.js	Creating a dedicated worker from a blob URL works immediately before revoking.	FAIL
-workers/dedicated-worker-from-blob-url.window.js	Blob URLs should not resolve relative to document base URL.	FAIL
+workers/dedicated-worker-from-blob-url.window.js	Blob URLs should not resolve relative to document base URL.	PASS
 workers/dedicated-worker-in-data-url-context.window.js	(harness)	OK
 workers/dedicated-worker-in-data-url-context.window.js	Create a dedicated worker in a data url frame	FAIL
 workers/dedicated-worker-in-data-url-context.window.js	Create a dedicated worker in a data url dedicated worker	FAIL
@@ -386,8 +386,8 @@ workers/interfaces/SharedWorkerGlobalScope/name/setting.html	(harness)	OK
 workers/interfaces/SharedWorkerGlobalScope/name/setting.html	setting name	FAIL
 workers/interfaces/WorkerGlobalScope/close/incoming-message.html	(harness)	OK
 workers/interfaces/WorkerGlobalScope/close/incoming-message.html	close() and incoming message	PASS
-workers/interfaces/WorkerGlobalScope/close/sending-messages.html	(harness)	TIMEOUT
-workers/interfaces/WorkerGlobalScope/close/sending-messages.html	close() and sending messages	TIMEOUT
+workers/interfaces/WorkerGlobalScope/close/sending-messages.html	(harness)	OK
+workers/interfaces/WorkerGlobalScope/close/sending-messages.html	close() and sending messages	PASS
 workers/interfaces/WorkerGlobalScope/close/setInterval.html	(harness)	OK
 workers/interfaces/WorkerGlobalScope/close/setInterval.html	close() and setInterval	PASS
 workers/interfaces/WorkerGlobalScope/close/setTimeout.html	(harness)	OK
@@ -479,8 +479,8 @@ workers/interfaces/WorkerUtils/WindowTimers/003.html	(harness)	OK
 workers/interfaces/WorkerUtils/WindowTimers/003.html	setInterval	PASS
 workers/interfaces/WorkerUtils/WindowTimers/004.html	(harness)	OK
 workers/interfaces/WorkerUtils/WindowTimers/004.html	clearInterval	PASS
-workers/interfaces/WorkerUtils/WindowTimers/005.html	(harness)	TIMEOUT
-workers/interfaces/WorkerUtils/WindowTimers/005.html	setInterval when closing	TIMEOUT
+workers/interfaces/WorkerUtils/WindowTimers/005.html	(harness)	OK
+workers/interfaces/WorkerUtils/WindowTimers/005.html	setInterval when closing	PASS
 workers/interfaces/WorkerUtils/importScripts/003.html	(harness)	OK
 workers/interfaces/WorkerUtils/importScripts/003.html	importScripts running scripts	PASS
 workers/interfaces/WorkerUtils/importScripts/004.html	(harness)	OK
@@ -846,7 +846,159 @@ workers/semantics/run-a-worker/002.html	worker global scope, shared worker	FAIL
 workers/semantics/run-a-worker/003.html	(harness)	OK
 workers/semantics/run-a-worker/003.html	worker	PASS
 workers/semantics/run-a-worker/003.html	shared	FAIL
-workers/semantics/structured-clone/dedicated.html	(harness)	ERROR
+workers/semantics/structured-clone/dedicated.html	(harness)	OK
+workers/semantics/structured-clone/dedicated.html	primitive undefined	PASS
+workers/semantics/structured-clone/dedicated.html	primitive null	PASS
+workers/semantics/structured-clone/dedicated.html	primitive true	PASS
+workers/semantics/structured-clone/dedicated.html	primitive false	PASS
+workers/semantics/structured-clone/dedicated.html	primitive string, empty string	PASS
+workers/semantics/structured-clone/dedicated.html	primitive string, lone high surrogate	PASS
+workers/semantics/structured-clone/dedicated.html	primitive string, lone low surrogate	PASS
+workers/semantics/structured-clone/dedicated.html	primitive string, NUL	PASS
+workers/semantics/structured-clone/dedicated.html	primitive string, astral character	PASS
+workers/semantics/structured-clone/dedicated.html	primitive number, 0.2	PASS
+workers/semantics/structured-clone/dedicated.html	primitive number, 0	PASS
+workers/semantics/structured-clone/dedicated.html	primitive number, -0	PASS
+workers/semantics/structured-clone/dedicated.html	primitive number, NaN	PASS
+workers/semantics/structured-clone/dedicated.html	primitive number, Infinity	PASS
+workers/semantics/structured-clone/dedicated.html	primitive number, -Infinity	PASS
+workers/semantics/structured-clone/dedicated.html	primitive number, 9007199254740992	PASS
+workers/semantics/structured-clone/dedicated.html	primitive number, -9007199254740992	PASS
+workers/semantics/structured-clone/dedicated.html	primitive number, 9007199254740994	PASS
+workers/semantics/structured-clone/dedicated.html	primitive number, -9007199254740994	PASS
+workers/semantics/structured-clone/dedicated.html	primitive BigInt, 0n	PASS
+workers/semantics/structured-clone/dedicated.html	primitive BigInt, -0n	PASS
+workers/semantics/structured-clone/dedicated.html	primitive BigInt, -9007199254740994000n	PASS
+workers/semantics/structured-clone/dedicated.html	primitive BigInt, -9007199254740994000900719925474099400090071992547409940009007199254740994000n	PASS
+workers/semantics/structured-clone/dedicated.html	Array primitives	PASS
+workers/semantics/structured-clone/dedicated.html	Object primitives	PASS
+workers/semantics/structured-clone/dedicated.html	Boolean true	PASS
+workers/semantics/structured-clone/dedicated.html	Boolean false	PASS
+workers/semantics/structured-clone/dedicated.html	Array Boolean objects	PASS
+workers/semantics/structured-clone/dedicated.html	Object Boolean objects	PASS
+workers/semantics/structured-clone/dedicated.html	String empty string	PASS
+workers/semantics/structured-clone/dedicated.html	String lone high surrogate	PASS
+workers/semantics/structured-clone/dedicated.html	String lone low surrogate	PASS
+workers/semantics/structured-clone/dedicated.html	String NUL	PASS
+workers/semantics/structured-clone/dedicated.html	String astral character	PASS
+workers/semantics/structured-clone/dedicated.html	Array String objects	PASS
+workers/semantics/structured-clone/dedicated.html	Object String objects	PASS
+workers/semantics/structured-clone/dedicated.html	Number 0.2	PASS
+workers/semantics/structured-clone/dedicated.html	Number 0	PASS
+workers/semantics/structured-clone/dedicated.html	Number -0	PASS
+workers/semantics/structured-clone/dedicated.html	Number NaN	PASS
+workers/semantics/structured-clone/dedicated.html	Number Infinity	PASS
+workers/semantics/structured-clone/dedicated.html	Number -Infinity	PASS
+workers/semantics/structured-clone/dedicated.html	Number 9007199254740992	PASS
+workers/semantics/structured-clone/dedicated.html	Number -9007199254740992	PASS
+workers/semantics/structured-clone/dedicated.html	Number 9007199254740994	PASS
+workers/semantics/structured-clone/dedicated.html	Number -9007199254740994	PASS
+workers/semantics/structured-clone/dedicated.html	BigInt -9007199254740994n	PASS
+workers/semantics/structured-clone/dedicated.html	Array Number objects	PASS
+workers/semantics/structured-clone/dedicated.html	Object Number objects	PASS
+workers/semantics/structured-clone/dedicated.html	Date 0	PASS
+workers/semantics/structured-clone/dedicated.html	Date -0	PASS
+workers/semantics/structured-clone/dedicated.html	Date -8.64e15	PASS
+workers/semantics/structured-clone/dedicated.html	Date 8.64e15	PASS
+workers/semantics/structured-clone/dedicated.html	Array Date objects	PASS
+workers/semantics/structured-clone/dedicated.html	Object Date objects	PASS
+workers/semantics/structured-clone/dedicated.html	RegExp flags and lastIndex	PASS
+workers/semantics/structured-clone/dedicated.html	RegExp sticky flag	PASS
+workers/semantics/structured-clone/dedicated.html	RegExp unicode flag	PASS
+workers/semantics/structured-clone/dedicated.html	RegExp empty	PASS
+workers/semantics/structured-clone/dedicated.html	RegExp slash	PASS
+workers/semantics/structured-clone/dedicated.html	RegExp new line	PASS
+workers/semantics/structured-clone/dedicated.html	Array RegExp object, RegExp flags and lastIndex	PASS
+workers/semantics/structured-clone/dedicated.html	Array RegExp object, RegExp sticky flag	PASS
+workers/semantics/structured-clone/dedicated.html	Array RegExp object, RegExp unicode flag	PASS
+workers/semantics/structured-clone/dedicated.html	Array RegExp object, RegExp empty	PASS
+workers/semantics/structured-clone/dedicated.html	Array RegExp object, RegExp slash	PASS
+workers/semantics/structured-clone/dedicated.html	Array RegExp object, RegExp new line	PASS
+workers/semantics/structured-clone/dedicated.html	Object RegExp object, RegExp flags and lastIndex	PASS
+workers/semantics/structured-clone/dedicated.html	Object RegExp object, RegExp sticky flag	PASS
+workers/semantics/structured-clone/dedicated.html	Object RegExp object, RegExp unicode flag	PASS
+workers/semantics/structured-clone/dedicated.html	Object RegExp object, RegExp empty	PASS
+workers/semantics/structured-clone/dedicated.html	Object RegExp object, RegExp slash	PASS
+workers/semantics/structured-clone/dedicated.html	Object RegExp object, RegExp new line	PASS
+workers/semantics/structured-clone/dedicated.html	Empty Error object	PASS
+workers/semantics/structured-clone/dedicated.html	Error object	FAIL
+workers/semantics/structured-clone/dedicated.html	EvalError object	FAIL
+workers/semantics/structured-clone/dedicated.html	RangeError object	FAIL
+workers/semantics/structured-clone/dedicated.html	ReferenceError object	FAIL
+workers/semantics/structured-clone/dedicated.html	SyntaxError object	FAIL
+workers/semantics/structured-clone/dedicated.html	TypeError object	FAIL
+workers/semantics/structured-clone/dedicated.html	URIError object	FAIL
+workers/semantics/structured-clone/dedicated.html	Blob basic	PASS
+workers/semantics/structured-clone/dedicated.html	Blob unpaired high surrogate (invalid utf-8)	PASS
+workers/semantics/structured-clone/dedicated.html	Blob unpaired low surrogate (invalid utf-8)	PASS
+workers/semantics/structured-clone/dedicated.html	Blob paired surrogates (invalid utf-8)	PASS
+workers/semantics/structured-clone/dedicated.html	Blob empty	PASS
+workers/semantics/structured-clone/dedicated.html	Blob NUL	PASS
+workers/semantics/structured-clone/dedicated.html	Array Blob object, Blob basic	PASS
+workers/semantics/structured-clone/dedicated.html	Array Blob object, Blob unpaired high surrogate (invalid utf-8)	PASS
+workers/semantics/structured-clone/dedicated.html	Array Blob object, Blob unpaired low surrogate (invalid utf-8)	PASS
+workers/semantics/structured-clone/dedicated.html	Array Blob object, Blob paired surrogates (invalid utf-8)	PASS
+workers/semantics/structured-clone/dedicated.html	Array Blob object, Blob empty	PASS
+workers/semantics/structured-clone/dedicated.html	Array Blob object, Blob NUL	PASS
+workers/semantics/structured-clone/dedicated.html	Array Blob object, two Blobs	PASS
+workers/semantics/structured-clone/dedicated.html	Object Blob object, Blob basic	PASS
+workers/semantics/structured-clone/dedicated.html	Object Blob object, Blob unpaired high surrogate (invalid utf-8)	PASS
+workers/semantics/structured-clone/dedicated.html	Object Blob object, Blob unpaired low surrogate (invalid utf-8)	PASS
+workers/semantics/structured-clone/dedicated.html	Object Blob object, Blob paired surrogates (invalid utf-8)	PASS
+workers/semantics/structured-clone/dedicated.html	Object Blob object, Blob empty	PASS
+workers/semantics/structured-clone/dedicated.html	Object Blob object, Blob NUL	PASS
+workers/semantics/structured-clone/dedicated.html	File basic	FAIL
+workers/semantics/structured-clone/dedicated.html	FileList empty	FAIL
+workers/semantics/structured-clone/dedicated.html	Array FileList object, FileList empty	FAIL
+workers/semantics/structured-clone/dedicated.html	Object FileList object, FileList empty	FAIL
+workers/semantics/structured-clone/dedicated.html	ImageData 1x1 transparent black	FAIL
+workers/semantics/structured-clone/dedicated.html	ImageData 1x1 non-transparent non-black	FAIL
+workers/semantics/structured-clone/dedicated.html	Array ImageData object, ImageData 1x1 transparent black	FAIL
+workers/semantics/structured-clone/dedicated.html	Array ImageData object, ImageData 1x1 non-transparent non-black	FAIL
+workers/semantics/structured-clone/dedicated.html	Object ImageData object, ImageData 1x1 transparent black	FAIL
+workers/semantics/structured-clone/dedicated.html	Object ImageData object, ImageData 1x1 non-transparent non-black	FAIL
+workers/semantics/structured-clone/dedicated.html	Array sparse	PASS
+workers/semantics/structured-clone/dedicated.html	Array with non-index property	PASS
+workers/semantics/structured-clone/dedicated.html	Object with index property and length	PASS
+workers/semantics/structured-clone/dedicated.html	Array with circular reference	PASS
+workers/semantics/structured-clone/dedicated.html	Object with circular reference	PASS
+workers/semantics/structured-clone/dedicated.html	Array with identical property values	PASS
+workers/semantics/structured-clone/dedicated.html	Object with identical property values	PASS
+workers/semantics/structured-clone/dedicated.html	Object with property on prototype	PASS
+workers/semantics/structured-clone/dedicated.html	Object with non-enumerable property	PASS
+workers/semantics/structured-clone/dedicated.html	Object with non-writable property	PASS
+workers/semantics/structured-clone/dedicated.html	Object with non-configurable property	PASS
+workers/semantics/structured-clone/dedicated.html	Object with a getter that throws	PASS
+workers/semantics/structured-clone/dedicated.html	ImageBitmap 1x1 transparent black	FAIL
+workers/semantics/structured-clone/dedicated.html	ImageBitmap 1x1 non-transparent non-black	FAIL
+workers/semantics/structured-clone/dedicated.html	Array ImageBitmap object, ImageBitmap 1x1 transparent black	FAIL
+workers/semantics/structured-clone/dedicated.html	Array ImageBitmap object, ImageBitmap 1x1 transparent non-black	FAIL
+workers/semantics/structured-clone/dedicated.html	Object ImageBitmap object, ImageBitmap 1x1 transparent black	FAIL
+workers/semantics/structured-clone/dedicated.html	Object ImageBitmap object, ImageBitmap 1x1 transparent non-black	FAIL
+workers/semantics/structured-clone/dedicated.html	ObjectPrototype must lose its exotic-ness when cloned	PASS
+workers/semantics/structured-clone/dedicated.html	Serializing a non-serializable platform object fails	PASS
+workers/semantics/structured-clone/dedicated.html	An object whose interface is deleted from the global must still deserialize	PASS
+workers/semantics/structured-clone/dedicated.html	A subclass instance will deserialize as its closest serializable superclass	PASS
+workers/semantics/structured-clone/dedicated.html	Resizable ArrayBuffer	FAIL
+workers/semantics/structured-clone/dedicated.html	Growable SharedArrayBuffer	FAIL
+workers/semantics/structured-clone/dedicated.html	Length-tracking TypedArray	PASS
+workers/semantics/structured-clone/dedicated.html	Length-tracking DataView	PASS
+workers/semantics/structured-clone/dedicated.html	Serializing OOB TypedArray throws	PASS
+workers/semantics/structured-clone/dedicated.html	Serializing OOB DataView throws	PASS
+workers/semantics/structured-clone/dedicated.html	ArrayBuffer	PASS
+workers/semantics/structured-clone/dedicated.html	MessagePort	PASS
+workers/semantics/structured-clone/dedicated.html	ImageBitmap	FAIL
+workers/semantics/structured-clone/dedicated.html	OffscreenCanvas	FAIL
+workers/semantics/structured-clone/dedicated.html	A detached ArrayBuffer cannot be transferred	PASS
+workers/semantics/structured-clone/dedicated.html	A detached platform object cannot be transferred	PASS
+workers/semantics/structured-clone/dedicated.html	Transferring a non-transferable platform object fails	PASS
+workers/semantics/structured-clone/dedicated.html	An object whose interface is deleted from the global object must still be received	PASS
+workers/semantics/structured-clone/dedicated.html	A subclass instance will be received as its closest transferable superclass	FAIL
+workers/semantics/structured-clone/dedicated.html	Resizable ArrayBuffer is transferable	FAIL
+workers/semantics/structured-clone/dedicated.html	Length-tracking TypedArray is transferable	FAIL
+workers/semantics/structured-clone/dedicated.html	Length-tracking DataView is transferable	FAIL
+workers/semantics/structured-clone/dedicated.html	Transferring OOB TypedArray throws	PASS
+workers/semantics/structured-clone/dedicated.html	Transferring OOB DataView throws	PASS
 workers/semantics/structured-clone/shared.html	(harness)	ERROR
 workers/semantics/xhr/001.html	(harness)	OK
 workers/semantics/xhr/001.html	async XMLHttpRequest in dedicated worker	PASS
