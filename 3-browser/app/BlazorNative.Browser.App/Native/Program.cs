@@ -80,7 +80,7 @@ public static class BrowserStartup
 }
 
 /// <summary>Navigations on stdout, one line each: what a headless run and os.net's log show.</summary>
-/// <param name="measured">With <c>--Browser:MeasureTabs=true</c>: the scripts whose live realms each tab's close reports, with the managed heap after a full collection (Browser-Plan BR2's gate).</param>
+/// <param name="measured">With <c>--Browser:MeasureTabs=true</c>: the scripts whose live realms each tab's close and each navigation report, with the managed heap after a full collection (Browser-Plan BR2's gate).</param>
 /// <param name="window">The window whose first frame presented after a page is shown is logged as the page drawn: the
 /// scripts a page runs once shown can hold the UI thread past "shown" (Jsfiddle-Plan JF6).</param>
 public sealed class ConsoleBrowserLog(PageScripts measured = null, UiWindow window = null) : IBrowserLog
@@ -89,14 +89,19 @@ public sealed class ConsoleBrowserLog(PageScripts measured = null, UiWindow wind
 
     public void TabClosed(int open)
     {
-        if (measured == null)
-            return;
+        if (measured != null)
+            Console.WriteLine($"browser: tab closed, {open} open: {Measure()}");
+    }
+
+    /// <summary>The realms alive and the managed heap after full collections.</summary>
+    private string Measure()
+    {
         for (int i = 0; i < 3; i++)
         {
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
             GC.WaitForPendingFinalizers();
         }
-        Console.WriteLine($"browser: tab closed, {open} open: {measured.LiveRealms} realms alive, managed heap {GC.GetTotalMemory(forceFullCollection: true) / 1024} KiB");
+        return $"{measured.LiveRealms} realms alive, managed heap {GC.GetTotalMemory(forceFullCollection: true) / 1024} KiB";
     }
 
     public void Navigated(Browser browser)
@@ -107,6 +112,9 @@ public sealed class ConsoleBrowserLog(PageScripts measured = null, UiWindow wind
         Console.WriteLine(line);
         foreach (string diagnostic in browser.Error?.Diagnostics ?? [])
             Console.WriteLine($"browser:   {diagnostic}");
+        // The pages left before this one must be gone with their realms (Tech-Debt J38).
+        if (measured != null)
+            Console.WriteLine($"browser: navigated: {Measure()}");
         if (browser.State == PageState.Shown && window?.Page is { } page)
             LogDrawn(page, browser.Url, System.Diagnostics.Stopwatch.GetTimestamp() - (long)(browser.LoadTime.TotalSeconds * System.Diagnostics.Stopwatch.Frequency));
     }

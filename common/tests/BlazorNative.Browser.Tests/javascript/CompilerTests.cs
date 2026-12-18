@@ -209,6 +209,55 @@ public class CompilerTests
         Assert.InRange(assemblies, 2, 3);
     }
 
+    /// <summary>A realm's emitted assemblies are collected once the realm is dropped, with its promotions, loop entries
+    /// and generators made in the background (Tech-Debt J38).</summary>
+    [Fact]
+    public void ADroppedRealmsBatchesAreCollected()
+    {
+        var batches = MakeRealmsWithBatches(3);
+        Assert.True(batches.Count >= 6, $"{batches.Count} batch assemblies");
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        int alive;
+        do
+        {
+            Thread.Sleep(100);
+            for (int i = 0; i < 3; i++)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+            alive = batches.Count(w => w.IsAlive);
+        }
+        while (alive > 0 && DateTime.UtcNow < deadline);
+        Assert.True(alive == 0, $"{alive} of {batches.Count} batch assemblies of dropped realms alive");
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static List<WeakReference> MakeRealmsWithBatches(int realms)
+    {
+        var options = new CompileOptions { Lazy = true, Tier0 = true, Tier0Loops = true, Tier0Suspending = true, Osr = true, BackgroundPromotion = true };
+        var batches = new List<WeakReference>();
+        for (int r = 0; r < realms; r++)
+        {
+            var realm = new Realm();
+            ScriptCompiler.Install(realm);
+            ScriptCompiler.Evaluate(realm, """
+                var fs = []; for (var i = 0; i < 600; i++) fs.push(new Function('x', 'return x + ' + i));
+                function hot(n) { var s = 0; for (var i = 0; i < n; i++) s += i & 7; return s; }
+                function* gen(n) { for (var i = 0; i < n; i++) yield i; }
+                var total = 0;
+                fs.forEach(f => total += f(1));
+                """, options);
+            foreach (var a in Enumerable.Range(0, 600).Select(i => ((ScriptFunction)ScriptCompiler.Evaluate(realm, $"fs[{i}]").O).Code.Delegate.Method.DeclaringType!.Assembly).Distinct())
+                batches.Add(new WeakReference(a));
+            ScriptCompiler.Evaluate(realm, """
+                for (var k = 0; k < 400; k++) { total += hot(50); for (var v of gen(3)) total += v; fs[k](k); }
+                total += hot(3000000);
+                """, options);
+        }
+        return batches;
+    }
+
     /// <summary>The batch around a failed promotion stays usable: GitHub's four InvalidProgramExceptions were tier-0
     /// methods of a batch emitted while a callee in it had been half promoted (the case above, then the caller called
     /// again by the next event).</summary>

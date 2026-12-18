@@ -61,6 +61,24 @@ public sealed class BrowserTests : IDisposable
         Assert.Equal("A", _browser.Title);
     }
 
+    /// <summary>
+    /// The history keeps the shown document only: an entry left keeps none, so the page left (its realm and compiled
+    /// code with it) can go. Every entry held its page for the tab's life (Tech-Debt J38).
+    /// </summary>
+    [Fact]
+    public async Task AnEntryLeftHoldsNoDocument()
+    {
+        await _browser.NavigateAsync(_server["a.html"]);
+        await _browser.NavigateAsync(_server["b.html"]);
+        Assert.Null(_browser.History.Entries[0].Document);
+        Assert.NotNull(_browser.History.Current.Document);
+        await _browser.BackAsync();
+        Assert.Null(_browser.History.Entries[1].Document);
+        Assert.NotNull(_browser.History.Current.Document);
+        await _browser.NavigateAsync(_server["gone.html"]);
+        Assert.Null(_browser.History.Entries[0].Document);
+    }
+
     [Fact]
     public async Task ALinkFollowedNavigates()
     {

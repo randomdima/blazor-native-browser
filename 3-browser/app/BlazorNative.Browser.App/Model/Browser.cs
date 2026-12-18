@@ -116,8 +116,7 @@ public sealed class Browser : INavigable
         _loading?.Cancel();
         _shown = null;
         // What still holds the tab (a render's stale handler) must not hold its documents through the history.
-        foreach (SessionEntry entry in History.Entries)
-            entry.Document = null;
+        ForgetDocumentsNotShown();
         FrameSource = null;
     }
 
@@ -259,6 +258,7 @@ public sealed class Browser : INavigable
         // A redirect's target is loaded again by GET.
         PageRequest again = response.Url != url || response.Redirects.Count > 0 ? new PageRequest(response.Url, Referrer: request.Referrer) : request;
         SessionEntry entry = Record(again with { Load = PageLoad.Navigate }, move, delta, page);
+        ForgetDocumentsNotShown();
         entry.Title = page.Title;
         (Url, Title, State, Error) = (response.Url, page.Title, PageState.Shown, null);
         if (move == Move.Traverse)
@@ -278,9 +278,24 @@ public sealed class Browser : INavigable
         if (request != null)
             Record(request with { Load = PageLoad.Navigate }, move, delta, document: null);
         _shown = null;
+        ForgetDocumentsNotShown();
         (Url, Title, State, Error, FrameSource) = (request?.Url ?? Url, title, PageState.Failed, error, null);
         Changed?.Invoke();
         Navigated?.Invoke(this);
+    }
+
+    /// <summary>
+    /// Drops the documents of entries whose document is no longer the one shown (<see cref="SessionEntry.Document"/>):
+    /// with no back-forward cache they are loaded again, and a kept one held its page whole, realm and compiled code
+    /// included, for the tab's life (Tech-Debt J38).
+    /// </summary>
+    private void ForgetDocumentsNotShown()
+    {
+        foreach (SessionEntry entry in History.Entries)
+        {
+            if (entry.Document != _shown)
+                entry.Document = null;
+        }
     }
 
     /// <summary>The session history after a navigation ended: an entry pushed, the current one replaced or reloaded, or the one traversed to updated.</summary>
