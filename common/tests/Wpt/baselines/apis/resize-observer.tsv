@@ -1,5 +1,5 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
-# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+# wpt unknown
 resize-observer/calculate-depth-for-node.html	(harness)	OK
 resize-observer/calculate-depth-for-node.html	"Calculate depth for node" algorithm with Shadow DOM	PASS
 resize-observer/callback-cross-realm-report-exception.html	(harness)	OK
@@ -93,8 +93,8 @@ resize-observer/svg-with-css-box-001.html	test1: observe inline SVG in HTML	PASS
 resize-observer/svg.html	(harness)	TIMEOUT
 resize-observer/svg.html	ResizeObserver implemented	PASS
 resize-observer/svg.html	guard	NOTRUN
-resize-observer/svg.html	test0: observe svg:circle	FAIL
-resize-observer/svg.html	test1: observe svg:ellipse	FAIL
+resize-observer/svg.html	test0: observe svg:circle	PASS
+resize-observer/svg.html	test1: observe svg:ellipse	PASS
 resize-observer/svg.html	test2: observe svg:foreignObject	FAIL
 resize-observer/zoom-fractional.html	(harness)	OK
 resize-observer/zoom-fractional.html	contentRect, contentBoxSize and borderBoxSize are not rounded	FAIL

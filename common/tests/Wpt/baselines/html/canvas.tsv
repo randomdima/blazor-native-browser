@@ -1,5 +1,5 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
-# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+# wpt unknown
 html/canvas/element/2d.conformance.requirements.basics.html	(harness)	OK
 html/canvas/element/2d.conformance.requirements.basics.html	void methods return undefined	PASS
 html/canvas/element/2d.conformance.requirements.delete.html	(harness)	OK
@@ -4080,9 +4080,9 @@ html/canvas/element/path-objects/2d.path.rect.zero.5.html	Canvas test: 2d.path.r
 html/canvas/element/path-objects/2d.path.rect.zero.6.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.rect.zero.6.html	Canvas test: 2d.path.rect.zero.6	PASS
 html/canvas/element/path-objects/2d.path.roundrect.1.radius.dompoint.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.1.radius.dompoint.html	Verify that when one radius is given to roundRect(), specified as a DOMPoint, it applies to all corners.	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.1.radius.dompoint.html	Verify that when one radius is given to roundRect(), specified as a DOMPoint, it applies to all corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.1.radius.dompoint.single.argument.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.1.radius.dompoint.single.argument.html	Verify that when one radius is given to roundRect() as a non-array argument, specified as a DOMPoint, it applies to all corners.	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.1.radius.dompoint.single.argument.html	Verify that when one radius is given to roundRect() as a non-array argument, specified as a DOMPoint, it applies to all corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.1.radius.dompointinit.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.1.radius.dompointinit.html	Verify that when one radius is given to roundRect(), specified as a DOMPointInit, applies to all corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.1.radius.dompointinit.single.argument.html	(harness)	OK
@@ -4092,55 +4092,55 @@ html/canvas/element/path-objects/2d.path.roundrect.1.radius.double.html	Verify t
 html/canvas/element/path-objects/2d.path.roundrect.1.radius.double.single.argument.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.1.radius.double.single.argument.html	Verify that when one radius is given to roundRect() as a non-array argument, specified as a double, it applies to all corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.2.radii.1.dompoint.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.2.radii.1.dompoint.html	Verify that when two radii are given to roundRect(), the first radius, specified as a DOMPoint, applies to the top-left and bottom-right corners.	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.2.radii.1.dompoint.html	Verify that when two radii are given to roundRect(), the first radius, specified as a DOMPoint, applies to the top-left and bottom-right corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.2.radii.1.dompointinit.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.2.radii.1.dompointinit.html	Verify that when two radii are given to roundRect(), the first radius, specified as a DOMPointInit, applies to the top-left and bottom-right corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.2.radii.1.double.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.2.radii.1.double.html	Verify that when two radii are given to roundRect(), the first radius, specified as a double, applies to the top-left and bottom-right corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.2.radii.2.dompoint.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.2.radii.2.dompoint.html	Verify that when two radii are given to roundRect(), the second radius, specified as a DOMPoint, applies to the top-right and bottom-left corners.	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.2.radii.2.dompoint.html	Verify that when two radii are given to roundRect(), the second radius, specified as a DOMPoint, applies to the top-right and bottom-left corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.2.radii.2.dompointinit.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.2.radii.2.dompointinit.html	Verify that when two radii are given to roundRect(), the second radius, specified as a DOMPointInit, applies to the top-right and bottom-left corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.2.radii.2.double.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.2.radii.2.double.html	Verify that when two radii are given to roundRect(), the second radius, specified as a double, applies to the top-right and bottom-left corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.1.dompoint.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.3.radii.1.dompoint.html	Verify that when three radii are given to roundRect(), the first radius, specified as a DOMPoint, applies to the top-left corner.	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.3.radii.1.dompoint.html	Verify that when three radii are given to roundRect(), the first radius, specified as a DOMPoint, applies to the top-left corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.1.dompointinit.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.1.dompointinit.html	Verify that when three radii are given to roundRect(), the first radius, specified as a DOMPointInit, applies to the top-left corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.1.double.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.1.double.html	Verify that when three radii are given to roundRect(), the first radius, specified as a double, applies to the top-left corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.2.dompoint.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.3.radii.2.dompoint.html	Verify that when three radii are given to roundRect(), the second radius, specified as a DOMPoint, applies to the top-right and bottom-left corners.	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.3.radii.2.dompoint.html	Verify that when three radii are given to roundRect(), the second radius, specified as a DOMPoint, applies to the top-right and bottom-left corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.2.dompointinit.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.2.dompointinit.html	Verify that when three radii are given to roundRect(), the second radius, specified as a DOMPoint, applies to the top-right and bottom-left corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.2.double.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.2.double.html	Verify that when three radii are given to roundRect(), the second radius, specified as a double, applies to the top-right and bottom-left corners.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.3.dompoint.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.3.radii.3.dompoint.html	Verify that when three radii are given to roundRect(), the third radius, specified as a DOMPoint, applies to the bottom-right corner.	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.3.radii.3.dompoint.html	Verify that when three radii are given to roundRect(), the third radius, specified as a DOMPoint, applies to the bottom-right corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.3.dompointinit.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.3.dompointinit.html	Verify that when three radii are given to roundRect(), the third radius, specified as a DOMPointInit, applies to the bottom-right corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.3.double.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.3.radii.3.double.html	Verify that when three radii are given to roundRect(), the third radius, specified as a double, applies to the bottom-right corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.1.dompoint.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.4.radii.1.dompoint.html	Verify that when four radii are given to roundRect(), the first radius, specified as a DOMPoint, applies to the top-left corner.	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.4.radii.1.dompoint.html	Verify that when four radii are given to roundRect(), the first radius, specified as a DOMPoint, applies to the top-left corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.1.dompointinit.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.1.dompointinit.html	Verify that when four radii are given to roundRect(), the first radius, specified as a DOMPointInit, applies to the top-left corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.1.double.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.1.double.html	Verify that when four radii are given to roundRect(), the first radius, specified as a double, applies to the top-left corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.2.dompoint.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.4.radii.2.dompoint.html	Verify that when four radii are given to roundRect(), the second radius, specified as a DOMPoint, applies to the top-right corner.	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.4.radii.2.dompoint.html	Verify that when four radii are given to roundRect(), the second radius, specified as a DOMPoint, applies to the top-right corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.2.dompointinit.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.2.dompointinit.html	Verify that when four radii are given to roundRect(), the second radius, specified as a DOMPointInit, applies to the top-right corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.2.double.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.2.double.html	Verify that when four radii are given to roundRect(), the second radius, specified as a double, applies to the top-right corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.3.dompoint.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.4.radii.3.dompoint.html	Verify that when four radii are given to roundRect(), the third radius, specified as a DOMPoint, applies to the bottom-right corner.	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.4.radii.3.dompoint.html	Verify that when four radii are given to roundRect(), the third radius, specified as a DOMPoint, applies to the bottom-right corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.3.dompointinit.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.3.dompointinit.html	Verify that when four radii are given to roundRect(), the third radius, specified as a DOMPointInit, applies to the bottom-right corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.3.double.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.3.double.html	Verify that when four radii are given to roundRect(), the third radius, specified as a double, applies to the bottom-right corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.4.dompoint.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.4.radii.4.dompoint.html	Verify that when four radii are given to roundRect(), the fourth radius, specified as a DOMPoint, applies to the bottom-left corner.	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.4.radii.4.dompoint.html	Verify that when four radii are given to roundRect(), the fourth radius, specified as a DOMPoint, applies to the bottom-left corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.4.dompointinit.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.4.dompointinit.html	Verify that when four radii are given to roundRect(), the fourth radius, specified as a DOMPointInit, applies to the bottom-left corner.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.4.radii.4.double.html	(harness)	OK
@@ -4162,13 +4162,13 @@ html/canvas/element/path-objects/2d.path.roundrect.negative.html	Canvas test: 2d
 html/canvas/element/path-objects/2d.path.roundrect.newsubpath.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.newsubpath.html	Canvas test: 2d.path.roundrect.newsubpath	PASS
 html/canvas/element/path-objects/2d.path.roundrect.nonfinite.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.nonfinite.html	roundRect() with Infinity/NaN is ignored	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.nonfinite.html	roundRect() with Infinity/NaN is ignored	PASS
 html/canvas/element/path-objects/2d.path.roundrect.radius.intersecting.1.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.radius.intersecting.1.html	Check that roundRects with intersecting corner arcs are rendered correctly.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.radius.intersecting.2.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.radius.intersecting.2.html	Check that roundRects with intersecting corner arcs are rendered correctly.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.radius.negative.html	(harness)	OK
-html/canvas/element/path-objects/2d.path.roundrect.radius.negative.html	roundRect() with negative radius throws an exception	FAIL
+html/canvas/element/path-objects/2d.path.roundrect.radius.negative.html	roundRect() with negative radius throws an exception	PASS
 html/canvas/element/path-objects/2d.path.roundrect.radius.noargument.html	(harness)	OK
 html/canvas/element/path-objects/2d.path.roundrect.radius.noargument.html	Check that roundRect draws a rectangle when no radii are provided.	PASS
 html/canvas/element/path-objects/2d.path.roundrect.radius.none.html	(harness)	OK

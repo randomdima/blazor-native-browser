@@ -175,10 +175,10 @@ shadow-dom/build-deep-detached-shadow-then-append-text.html	(harness)	OK
 shadow-dom/build-deep-detached-shadow-then-append-text.html	Build detached deeply nested shadow tree, attaching to the document, then appending a text node should not hang or crash	PASS
 shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	(harness)	OK
 shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners on the target without shadow trees	PASS
-shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched inside a shadow tree	FAIL
-shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched inside a doubly nested shadow tree	FAIL
-shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched via a slot	FAIL
-shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched inside a shadow tree which passes through another shadow tree	FAIL
+shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched inside a shadow tree	PASS
+shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched inside a doubly nested shadow tree	PASS
+shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched via a slot	PASS
+shadow-dom/capturing-and-bubbling-event-listeners-across-shadow-trees.html	Capturing event listeners should be invoked before bubbling event listeners when an event is dispatched inside a shadow tree which passes through another shadow tree	PASS
 shadow-dom/declarative/declarative-after-attachshadow.html	(harness)	OK
 shadow-dom/declarative/declarative-after-attachshadow.html	Declarative Shadow DOM: declarative shadow should fail if attachShadow() already called	FAIL
 shadow-dom/declarative/declarative-parser-interaction.html	(harness)	OK

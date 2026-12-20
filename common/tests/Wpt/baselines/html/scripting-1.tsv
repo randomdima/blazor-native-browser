@@ -1903,9 +1903,9 @@ html/semantics/scripting-1/the-template-element/template-element/content-attribu
 html/semantics/scripting-1/the-template-element/template-element/node-document-changes.html	(harness)	ERROR
 html/semantics/scripting-1/the-template-element/template-element/template-as-a-descendant.html	(harness)	ERROR
 html/semantics/scripting-1/the-template-element/template-element/template-content-hierarcy.html	(harness)	OK
-html/semantics/scripting-1/the-template-element/template-element/template-content-hierarcy.html	Template content should throw when its ancestor is being appended.	FAIL
-html/semantics/scripting-1/the-template-element/template-element/template-content-hierarcy.html	Template content should throw exception when its ancestor in a different document but connected via host is being append.	FAIL
-html/semantics/scripting-1/the-template-element/template-element/template-content-hierarcy.html	Template content should throw when an ancestor across two template boundaries is being appended.	FAIL
+html/semantics/scripting-1/the-template-element/template-element/template-content-hierarcy.html	Template content should throw when its ancestor is being appended.	PASS
+html/semantics/scripting-1/the-template-element/template-element/template-content-hierarcy.html	Template content should throw exception when its ancestor in a different document but connected via host is being append.	PASS
+html/semantics/scripting-1/the-template-element/template-element/template-content-hierarcy.html	Template content should throw when an ancestor across two template boundaries is being appended.	PASS
 html/semantics/scripting-1/the-template-element/template-element/template-content-node-document.html	(harness)	ERROR
 html/semantics/scripting-1/the-template-element/template-element/template-content.html	(harness)	ERROR
 html/semantics/scripting-1/the-template-element/template-element/template-descendant-body.html	(harness)	ERROR

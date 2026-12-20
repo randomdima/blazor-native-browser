@@ -173,6 +173,9 @@ public static partial class DocumentImpl
     {
         if (node is Document)
             throw DomError.NotSupported(dom, "A document cannot be adopted.");
+        // "Adopt" (§4.4) removes the node first, with its removing steps: a connected custom element is told it left.
+        if (node.Parent != null)
+            Tree.Remove(node);
         self.Adopt(node);
         return node;
     }

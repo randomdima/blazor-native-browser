@@ -1,5 +1,5 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
-# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+# wpt unknown
 css/cssom-view/CaretPosition-001.html	(harness)	OK
 css/cssom-view/CaretPosition-001.html	Element at (400, 100)	FAIL
 css/cssom-view/CaretPosition-001.html	Element at (400, 900)	PASS
@@ -63,7 +63,7 @@ css/cssom-view/elementFromPoint.html	co-ordinates larger than the viewport from 
 css/cssom-view/elementFromPoint.html	Return first element that is the target for hit testing	PASS
 css/cssom-view/elementFromPoint.html	First element to get mouse events with pointer-events css	PASS
 css/cssom-view/elementFromPoint.html	SVG element at x,y	PASS
-css/cssom-view/elementFromPoint.html	transformed element at x,y	FAIL
+css/cssom-view/elementFromPoint.html	transformed element at x,y	PASS
 css/cssom-view/elementFromPoint.html	no hit target at x,y	PASS
 css/cssom-view/elementFromPoint.html	No viewport available	PASS
 css/cssom-view/elementFromPoint.html	Image Maps	FAIL
@@ -122,7 +122,7 @@ css/cssom-view/elementsFromPoint.html	co-ordinates larger than the viewport from
 css/cssom-view/elementsFromPoint.html	Return first element that is the target for hit testing	PASS
 css/cssom-view/elementsFromPoint.html	First element to get mouse events with pointer-events css	PASS
 css/cssom-view/elementsFromPoint.html	SVG element at x,y	PASS
-css/cssom-view/elementsFromPoint.html	transformed element at x,y	FAIL
+css/cssom-view/elementsFromPoint.html	transformed element at x,y	PASS
 css/cssom-view/elementsFromPoint.html	no hit target at x,y	FAIL
 css/cssom-view/elementsFromPoint.html	No viewport available	PASS
 css/cssom-view/range-bounding-client-rect-rtl-ligature-split.html	(harness)	OK

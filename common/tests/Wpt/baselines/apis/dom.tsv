@@ -122,7 +122,7 @@ dom/lists/DOMTokenList-coverage-for-attributes.html	iframe.relList in http://www
 dom/lists/DOMTokenList-coverage-for-attributes.html	output.relList in http://www.w3.org/1999/xhtml namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	td.relList in http://www.w3.org/1999/xhtml namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	th.relList in http://www.w3.org/1999/xhtml namespace should be undefined.	PASS
-dom/lists/DOMTokenList-coverage-for-attributes.html	a.relList in http://www.w3.org/2000/svg namespace should be DOMTokenList.	FAIL
+dom/lists/DOMTokenList-coverage-for-attributes.html	a.relList in http://www.w3.org/2000/svg namespace should be DOMTokenList.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	area.relList in http://www.w3.org/2000/svg namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	link.relList in http://www.w3.org/2000/svg namespace should be undefined.	PASS
 dom/lists/DOMTokenList-coverage-for-attributes.html	iframe.relList in http://www.w3.org/2000/svg namespace should be undefined.	PASS
@@ -823,7 +823,7 @@ dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() pl
 dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() template.content: adopts fragment + children, returns it	PASS
 dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() template.content into browsing-context document	PASS
 dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() shadow root: throws HierarchyRequestError	FAIL
-dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() <template> element: content follows via template adopting steps	FAIL
+dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() <template> element: content follows via template adopting steps	PASS
 dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	adoptNode() nested <template> elements: all owner documents update	PASS
 dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js	appendChild() template.content: moves children, fragment ownerDocument stays	FAIL
 dom/nodes/Document-adoptNode.html	(harness)	OK
@@ -8698,7 +8698,7 @@ dom/nodes/Text-wholeText.html	(harness)	OK
 dom/nodes/Text-wholeText.html	wholeText returns text of all Text nodes logically adjacent to the node, in document order.	PASS
 dom/nodes/adoption.window.js	(harness)	OK
 dom/nodes/adoption.window.js	appendChild() and DocumentFragment with host	FAIL
-dom/nodes/adoption.window.js	adoptNode() and DocumentFragment with host	FAIL
+dom/nodes/adoption.window.js	adoptNode() and DocumentFragment with host	PASS
 dom/nodes/adoption.window.js	appendChild() and DocumentFragment	FAIL
 dom/nodes/adoption.window.js	adoptNode() and DocumentFragment	PASS
 dom/nodes/adoption.window.js	appendChild() and ShadowRoot	FAIL

@@ -78,7 +78,7 @@ public static class CustomElements
 
     /// <summary>"Look up a custom element definition" (HTML §4.13.4): none in a document with no browsing context (DOMParser's, createHTMLDocument's, a template's contents owner).</summary>
     private static CustomElementDefinition LookUp(DomRealm dom, Element element)
-        => element.Namespace != ElementNamespace.Html || !dom.StateOf(element.Document).HasBrowsingContext ? null
+        => element.Namespace != ElementNamespace.Html || element.Document.IsTemplateContentsOwner || !dom.StateOf(element.Document).HasBrowsingContext ? null
             : LookUp(dom, element.Document.Atoms.Name(element.Tag), element.GetAttribute("is"));
 
     // ---- define, get, whenDefined, upgrade
@@ -295,12 +295,16 @@ public static class CustomElements
 
     // ---- reactions from the bindings' mutations
 
-    /// <summary>After <paramref name="node"/> was inserted: connected custom elements in it called, undefined ones upgraded.</summary>
+    /// <summary>
+    /// After <paramref name="node"/> was inserted: connected custom elements in it called, undefined ones upgraded. The
+    /// elements are those it held when inserted (DOM §4.2.3 insert step 7.7): a callback that adds children (a component
+    /// stamping its template) must not have them called again here, as they were when they were added.
+    /// </summary>
     internal static void Inserted(Node node)
     {
         if (!_any || !node.IsConnected)
             return;
-        foreach (Element element in ShadowIncludingElements(node))
+        foreach (Element element in ShadowIncludingElements(node).ToArray())
         {
             if (DefinitionOf(element) is { } definition)
             {

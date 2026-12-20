@@ -151,4 +151,48 @@ public sealed class ShadowAndCustomElementTests
             log.join('|')
             """));
     }
+
+    /// <summary>A template's contents belong to an inert document: cloning them there upgrades nothing; a template's clone clones them.</summary>
+    [Fact]
+    public async Task TemplateContentsAreInertAndClonedWithTheirTemplate()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><template id=t><x-t a=1></x-t></template></body>");
+        Assert.Equal("false|0|1|0|1|true|1", page.Text("""
+            var made = 0;
+            customElements.define('x-t', class extends HTMLElement { constructor() { super(); made++; } });
+            var t = document.getElementById('t'), r = [t.content.ownerDocument === document, made];
+            t.content.cloneNode(true); r.push(t.content.childNodes.length, made);
+            var copy = t.cloneNode(true); r.push(copy.content.childNodes.length, copy.content.ownerDocument === t.content.ownerDocument);
+            document.body.append(document.importNode(t.content, true)); r.push(made);
+            r.join('|')
+            """));
+    }
+
+    /// <summary>
+    /// A move is a removal then an insertion (DOM §4.4 adopt): a connected custom element is told it left before it is
+    /// told it is connected again, by <c>appendChild</c>, <c>insertBefore</c> and <c>adoptNode</c>; and a child that a
+    /// <c>connectedCallback</c> adds is called once, when it is added.
+    /// </summary>
+    [Fact]
+    public async Task MovesDisconnectBeforeTheyConnectAndCallbacksAddingChildrenCallThemOnce()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><div id=a></div><div id=b></div></body>");
+        Assert.Equal("c:a d c:b d c:b d frag c:a d adopted false c:b", page.Text("""
+            var log = [], a = document.getElementById('a'), b = document.getElementById('b');
+            customElements.define('x-v', class extends HTMLElement { connectedCallback() { log.push('c:' + this.parentNode.id); } disconnectedCallback() { log.push('d'); } });
+            var e = document.createElement('x-v');
+            a.appendChild(e); b.appendChild(e); b.insertBefore(e, null);
+            var f = document.createDocumentFragment(); f.appendChild(e); log.push('frag'); a.appendChild(f);
+            document.adoptNode(e); log.push('adopted ' + e.isConnected); b.appendChild(e);
+            log.join(' ')
+            """));
+        Assert.Equal("outer inner outer inner", page.Text("""
+            var calls = [];
+            customElements.define('x-in', class extends HTMLElement { connectedCallback() { calls.push('inner'); } });
+            customElements.define('x-out', class extends HTMLElement { connectedCallback() { calls.push('outer'); if (!this.firstChild) this.appendChild(document.createElement('x-in')); } });
+            var g = document.createDocumentFragment(); g.appendChild(document.createElement('x-out')); document.body.appendChild(g);
+            document.body.appendChild(document.createElement('x-out'));
+            calls.join(' ')
+            """));
+    }
 }

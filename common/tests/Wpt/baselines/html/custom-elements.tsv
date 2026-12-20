@@ -685,11 +685,11 @@ custom-elements/element-internals-behaviors.tentative.html	behaviors empty array
 custom-elements/element-internals-shadowroot.html	(harness)	ERROR
 custom-elements/enqueue-custom-element-callback-reactions-inside-another-callback.html	(harness)	OK
 custom-elements/enqueue-custom-element-callback-reactions-inside-another-callback.html	Disconnecting an element with disconnectedCallback while it has a connectedCallback in its custom element reaction queue must result in connectedCallback getting invoked before the removal completes	FAIL
-custom-elements/enqueue-custom-element-callback-reactions-inside-another-callback.html	Disconnecting an element without disconnectedCallback while it has a connectedCallback in its custom element reaction queue must not result in connectedCallback getting invoked before the removal completes	FAIL
+custom-elements/enqueue-custom-element-callback-reactions-inside-another-callback.html	Disconnecting an element without disconnectedCallback while it has a connectedCallback in its custom element reaction queue must not result in connectedCallback getting invoked before the removal completes	PASS
 custom-elements/enqueue-custom-element-callback-reactions-inside-another-callback.html	Connecting a element with connectedCallback while it has a disconnectedCallback in its custom element reaction queue must result in disconnectedCallback getting invoked before the insertion completes	FAIL
 custom-elements/enqueue-custom-element-callback-reactions-inside-another-callback.html	Connecting an element without connectedCallback while it has a disconnectedCallback in its custom element reaction queue must not result in disconnectedCallback getting invoked before the insertion completes	FAIL
 custom-elements/enqueue-custom-element-callback-reactions-inside-another-callback.html	Adopting an element with adoptingCallback while it has a connectedCallback in its custom element reaction queue must result in connectedCallback getting invoked before the adoption completes	FAIL
-custom-elements/enqueue-custom-element-callback-reactions-inside-another-callback.html	Adopting an element without adoptingCallback while it has a connectedCallback in its custom element reaction queue must not result in connectedCallback getting invoked before the adoption completes	FAIL
+custom-elements/enqueue-custom-element-callback-reactions-inside-another-callback.html	Adopting an element without adoptingCallback while it has a connectedCallback in its custom element reaction queue must not result in connectedCallback getting invoked before the adoption completes	PASS
 custom-elements/enqueue-custom-element-callback-reactions-inside-another-callback.html	Setting an observed attribute on an element with attributeChangedCallback while it has a connectedCallback in its custom element reaction queue must result in connectedCallback getting invoked before the attribute change completes	FAIL
 custom-elements/enqueue-custom-element-callback-reactions-inside-another-callback.html	Setting an observed attribute on an element with attributeChangedCallback while it has a connectedCallback in its custom element reaction queue must not result in connectedCallback getting invoked before the attribute change completes	PASS
 custom-elements/form-associated/ElementInternals-NotSupportedError.html	(harness)	OK
@@ -1245,7 +1245,7 @@ custom-elements/reactions/ParentNode.html	append on ParentNode must enqueue a co
 custom-elements/reactions/ParentNode.html	append on ParentNode must enqueue a disconnected reaction, an adopted reaction, and a connected reaction when the custom element was in another document	FAIL
 custom-elements/reactions/Range.html	(harness)	OK
 custom-elements/reactions/Range.html	deleteContents on Range must enqueue a disconnected reaction	PASS
-custom-elements/reactions/Range.html	extractContents on Range must enqueue a disconnected reaction	FAIL
+custom-elements/reactions/Range.html	extractContents on Range must enqueue a disconnected reaction	PASS
 custom-elements/reactions/Range.html	cloneContents on Range must enqueue an attributeChanged reaction when cloning an element with an observed attribute	PASS
 custom-elements/reactions/Range.html	cloneContents on Range must not enqueue an attributeChanged reaction when cloning an element with an unobserved attribute	PASS
 custom-elements/reactions/Range.html	cloneContents on Range must enqueue an attributeChanged reaction when cloning an element only for observed attributes	PASS
@@ -1434,7 +1434,7 @@ custom-elements/reactions/customized-builtins/HTMLTableCellElement.html	abbr on 
 custom-elements/reactions/customized-builtins/HTMLTableColElement.html	(harness)	ERROR
 custom-elements/reactions/customized-builtins/HTMLTimeElement.html	(harness)	ERROR
 custom-elements/reactions/with-exceptions.html	(harness)	OK
-custom-elements/reactions/with-exceptions.html	Reaction must run even after the exception is thrown	FAIL
+custom-elements/reactions/with-exceptions.html	Reaction must run even after the exception is thrown	PASS
 custom-elements/registries/Construct.html	(harness)	OK
 custom-elements/registries/Construct.html	A constructor with only a scoped custom element registry definition should fail upon construction	FAIL
 custom-elements/registries/Construct.html	A constructor uses the global registry to create an element	FAIL
@@ -1990,7 +1990,7 @@ custom-elements/registries/upgrade.html	Upgrading an element directly (example f
 custom-elements/registries/upgrade.html	Two elements as children of the upgraded node	PASS
 custom-elements/registries/upgrade.html	Two elements as descendants of the upgraded node	PASS
 custom-elements/registries/upgrade.html	Two elements as shadow-including descendants (and not descendants) of the upgraded node	PASS
-custom-elements/registries/upgrade.html	Elements inside a template contents DocumentFragment node	FAIL
+custom-elements/registries/upgrade.html	Elements inside a template contents DocumentFragment node	PASS
 custom-elements/registries/valid-custom-element-names.html	(harness)	ERROR
 custom-elements/shadow-descendant-lifecycle-order.html	(harness)	OK
 custom-elements/shadow-descendant-lifecycle-order.html	Upgrade, connection, removal, and adoption visit closed and nested shadow trees before light children	FAIL
@@ -2063,8 +2063,8 @@ custom-elements/throw-on-dynamic-markup-insertion-counter-reactions.html	documen
 custom-elements/throw-on-dynamic-markup-insertion-counter-reactions.html	document.write of another document must not throw an InvalidStateError when processing custom element reactions for a synchronous constructed custom element	FAIL
 custom-elements/throw-on-dynamic-markup-insertion-counter-reactions.html	document.writeln of another document must not throw an InvalidStateError when processing custom element reactions for a synchronous constructed custom element	FAIL
 custom-elements/upgrading.html	(harness)	OK
-custom-elements/upgrading.html	Creating an element in the document of the template elements must not enqueue a custom element upgrade reaction because the document does not have a browsing context	FAIL
-custom-elements/upgrading.html	Creating an element in the document of the template elements and inserting into the document must not enqueue a custom element upgrade reaction	FAIL
+custom-elements/upgrading.html	Creating an element in the document of the template elements must not enqueue a custom element upgrade reaction because the document does not have a browsing context	PASS
+custom-elements/upgrading.html	Creating an element in the document of the template elements and inserting into the document must not enqueue a custom element upgrade reaction	PASS
 custom-elements/upgrading.html	Creating an element in the document of the template elements and adopting back to a document with browsing context must enqueue a custom element upgrade reaction	PASS
 custom-elements/upgrading.html	Creating an element in a new document must not enqueue a custom element upgrade reaction because the document does not have a browsing context	PASS
 custom-elements/upgrading.html	Creating an element in a new document and inserting into the document must not enqueue a custom element upgrade reaction	PASS

@@ -613,26 +613,11 @@ public static class HTMLVideoElementImpl
 
 public static class HTMLTemplateElementImpl
 {
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Element, DocumentFragment> Contents = new System.Runtime.CompilerServices.ConditionalWeakTable<Element, DocumentFragment>();
-
     /// <summary>
-    /// A template's contents as a <c>DocumentFragment</c> (HTML §4.12.3), the same each time. The engine keeps a parsed
-    /// template's in a detached element (Blazor Native's E29): they move into the fragment the first time script asks,
-    /// as templating libraries clone the content (<c>importNode(template.content, true)</c>) and must get its children.
+    /// A template's contents (HTML §4.12.3): the engine's fragment, owned by the document's template contents owner, an
+    /// inert document, so nothing in them is upgraded, run or loaded until it is cloned or adopted into the page.
     /// </summary>
-    public static DocumentFragment get_content(DomRealm dom, Element self)
-    {
-        if (Contents.TryGetValue(self, out DocumentFragment content))
-            return content;
-        content = self.Document.CreateDocumentFragment();
-        if (self.Document.TemplateContent(self) is { } parsed)
-        {
-            while (parsed.FirstChild is { } child)
-                content.InsertBefore(child, null);
-        }
-        Contents.AddOrUpdate(self, content);
-        return content;
-    }
+    public static DocumentFragment get_content(DomRealm dom, Element self) => self.TemplateContent;
 }
 
 /// <summary>HTMLBaseElement (HTML §4.2.3): <c>href</c> its frozen base URL, parsed against the document's URL.</summary>

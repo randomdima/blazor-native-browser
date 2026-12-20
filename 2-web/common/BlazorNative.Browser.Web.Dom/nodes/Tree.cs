@@ -22,6 +22,17 @@ public static class Tree
         return false;
     }
 
+    /// <summary>DOM §4.2.1's host-including inclusive ancestor: a template's contents count their template and its ancestors.</summary>
+    private static bool IsHostIncludingInclusiveAncestor(Node ancestor, Node node)
+    {
+        for (Node n = node; n != null; n = n.Parent ?? (n as DocumentFragment)?.TemplateHost)
+        {
+            if (n == ancestor)
+                return true;
+        }
+        return false;
+    }
+
     public static Node Root(Node node)
     {
         Node n = node;
@@ -35,7 +46,7 @@ public static class Tree
     {
         if (parent is not (Document or DocumentFragment or Element))
             throw DomError.HierarchyRequest(dom, "The parent cannot have children.");
-        if (IsInclusiveAncestor(node, parent))
+        if (IsHostIncludingInclusiveAncestor(node, parent))
             throw DomError.HierarchyRequest(dom, "The new child contains the parent.");
         if (child != null && child.Parent != parent)
             throw DomError.NotFound(dom, replacing ? "The node to be replaced is not a child of this node." : "The node before which the new node is to be inserted is not a child of this node.");
@@ -117,6 +128,10 @@ public static class Tree
     /// <summary>"Insert" (§4.2.3): <paramref name="node"/>, or a fragment's children, before <paramref name="reference"/> (null: last), its records queued.</summary>
     public static void Insert(ParentNode parent, Node node, Node reference)
     {
+        // Adopt's "remove" first (§4.4): a node moved within its tree leaves it, so its custom elements are told they
+        // were disconnected before they are connected again, as Shady DOM's distribution expects of a move.
+        if (node is not DocumentFragment && node.Parent != null)
+            Remove(node);
         Node[] inserted = node is DocumentFragment fragment ? Children(fragment) : null;
         InsertObserved(parent, node, reference);
         foreach (Node n in inserted ?? [node])
@@ -199,6 +214,8 @@ public static class Tree
         Node reference = child.NextSibling;
         if (reference == node)
             reference = node.NextSibling;
+        if (node != child && node is not DocumentFragment && node.Parent != null)
+            Remove(node);
         var p = (ParentNode)parent;
         if (Mutations.Active)
         {

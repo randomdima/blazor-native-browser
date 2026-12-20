@@ -174,6 +174,13 @@ public static class NodeImpl
             for (Node child = parent.FirstChild; child != null; child = child.NextSibling)
                 ((ParentNode)copy).InsertBefore(Clone(child, document, true, made, dom), null);
         }
+        // HTML §4.12.3's cloning steps: a deep clone of a template clones its contents into the copy's, in the copy's
+        // template contents owner, so nothing there is upgraded.
+        if (deep && node is Element { TemplateContent: { } contents } && copy is Element { TemplateContent: { } copied })
+        {
+            for (Node child = contents.FirstChild; child != null; child = child.NextSibling)
+                copied.InsertBefore(Clone(child, copied.Document, true, made, dom), null);
+        }
         return copy;
     }
 

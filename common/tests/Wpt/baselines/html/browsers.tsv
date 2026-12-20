@@ -1,5 +1,5 @@
 # web-platform-tests baseline: the last accepted run (common/tests/Wpt). A subtest passing here may not fail.
-# wpt 3d7a5a5ccb0373abe7072dab20be08072ac99753
+# wpt unknown
 html/browsers/the-window-object/BarProp.window.js	(harness)	OK
 html/browsers/the-window-object/BarProp.window.js	BarBrop objects of a nested Window	FAIL
 html/browsers/the-window-object/BarProp.window.js	BarProp objects of an auxiliary Window	FAIL
@@ -924,12 +924,12 @@ html/semantics/embedded-content/the-iframe-element/move-node-local-root-events-s
 html/semantics/embedded-content/the-iframe-element/move-node-local-root-events-still-fire.html	Event handler-bearing node moved across local roots and its event listeners still work	FAIL
 html/semantics/embedded-content/the-iframe-element/move-node-local-root.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/move-node-local-root.html	Event handler-bearing node moved across local roots in the same tab/page	FAIL
-html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_01.html	(harness)	TIMEOUT
-html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_01.html	moving modified IFRAME in document (original page about:blank, DOM modification)	NOTRUN
+html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_01.html	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_01.html	moving modified IFRAME in document (original page about:blank, DOM modification)	PASS
 html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_02.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_02.html	moving modified IFRAME in document (original page about:blank, document.write modification)	FAIL
-html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_03.html	(harness)	TIMEOUT
-html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_03.html	moving modified IFRAME in document (original page from server, DOM modification)	NOTRUN
+html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_03.html	(harness)	OK
+html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_03.html	moving modified IFRAME in document (original page from server, DOM modification)	PASS
 html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_04.html	(harness)	OK
 html/semantics/embedded-content/the-iframe-element/move_iframe_in_dom_04.html	moving modified IFRAME in document (original page from server, document.write modification)	FAIL
 html/semantics/embedded-content/the-iframe-element/same-origin-contextual-fragment.html	(harness)	OK
