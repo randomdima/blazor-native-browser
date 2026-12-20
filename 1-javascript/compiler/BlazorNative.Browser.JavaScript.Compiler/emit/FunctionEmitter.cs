@@ -155,7 +155,11 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Stloc, constantsLocal);
         if (info.Tier0)
             EmitHeat(!bodyMode && CompilationUnit.HasLoops(info) ? nameof(Op.Tier0LoopCall) : nameof(Op.Tier0Call));
-        Undefined();
+        // A script's chunk gives the hole while no statement of it set the completion value.
+        if (info.ChunkOf is not null && TracksCompletion)
+            il.Emit(OpCodes.Ldsfld, R.Hole);
+        else
+            Undefined();
         il.Emit(OpCodes.Stloc, returnLocal);
         if (info.Tier0 && !bodyMode)
             info.OsrLoops = OsrFunction && unit.Options.Osr ? [] : null;
@@ -193,13 +197,21 @@ sealed partial class FunctionEmitter
                 EmitScriptBody(script);
                 break;
             case Module module:
-                EmitStatements(module.Body);
+                EmitStatementsOrChunks(module.Body);
+                break;
+            case FunctionBody chunkBody when info.ChunkOf is not null:
+                EmitStatementsOrChunks(chunkBody.Body);
+                if (!TracksCompletion)
+                {
+                    il.Emit(OpCodes.Ldsfld, R.Hole);
+                    il.Emit(OpCodes.Stloc, returnLocal);
+                }
                 break;
             case IFunction f when !info.IsDefaultConstructor:
                 if (info.IsClassConstructor && info.Kind == FunctionKind.BaseConstructor)
                     EmitInitializeInstance();
                 if (f.Body is FunctionBody body)
-                    EmitStatements(body.Body);
+                    EmitStatementsOrChunks(body.Body);
                 else
                 {
                     EmitValue((Expression)f.Body);
@@ -480,11 +492,43 @@ sealed partial class FunctionEmitter
             scope = s.Parent;
     }
 
+    /// <summary>Runs of at least <see cref="FillRun"/> consecutive environment slots of captured vars, each set to
+    /// undefined by one call; the bindings so set, or null.</summary>
+    HashSet<Binding> FillUndefinedVars(Scope s)
+    {
+        if (s.EnvironmentLocal is null)
+            return null;
+        static bool Fillable(Binding b) => b is { Kind: BindingKind.Var, Captured: true, IsNumber: false } && b.Name != Analyzer.EvalVarsBinding;
+        var slots = s.Bindings.Where(Fillable).OrderBy(b => b.Slot).ToList();
+        HashSet<Binding> filled = null;
+        for (int i = 0; i < slots.Count;)
+        {
+            int j = i + 1;
+            while (j < slots.Count && slots[j].Slot == slots[j - 1].Slot + 1)
+                j++;
+            if (j - i >= FillRun)
+            {
+                il.Emit(OpCodes.Ldloc, s.EnvironmentLocal);
+                il.Emit(OpCodes.Ldc_I4, slots[i].Slot);
+                il.Emit(OpCodes.Ldc_I4, j - i);
+                Call(nameof(Op.FillUndefined));
+                filled ??= [];
+                for (int k = i; k < j; k++)
+                    filled.Add(slots[k]);
+            }
+            i = j;
+        }
+        return filled;
+    }
+
+    const int FillRun = 4;
+
     void InitializeScopeBindings(Scope s)
     {
+        var filled = FillUndefinedVars(s);
         foreach (var b in s.Bindings)
         {
-            if (b.Name == Analyzer.EvalVarsBinding)
+            if (b.Name == Analyzer.EvalVarsBinding || filled?.Contains(b) == true)
                 continue;
             switch (b.Kind)
             {
@@ -849,12 +893,12 @@ sealed partial class FunctionEmitter
             Call(nameof(Op.DeclareGlobals));
         }
         HoistFunctions(info.Scope);
-        EmitStatements(script.Body);
+        EmitStatementsOrChunks(script.Body);
     }
 
     /// <summary>A script's (and eval code's) statements keep its completion value in <c>returnLocal</c>: an expression
     /// statement sets it, and a statement that UpdateEmpty gives undefined resets it first (ECMA-262 §14).</summary>
-    bool TracksCompletion => info.Kind == FunctionKind.Script || info.IsEval;
+    bool TracksCompletion => info.Kind == FunctionKind.Script || info.IsEval || info.ChunkRoot.Kind == FunctionKind.Script;
 
     void ResetCompletion()
     {
@@ -875,6 +919,43 @@ sealed partial class FunctionEmitter
             il.Emit(OpCodes.Ldstr, items[i]);
             il.Emit(OpCodes.Stelem_Ref);
         }
+    }
+
+    /// <summary>The top level's statements, or the calls of its chunks when the analysis split it.</summary>
+    void EmitStatementsOrChunks(in NodeList<Statement> statements)
+    {
+        if (info.Scope.Chunks is { } chunks)
+            EmitChunkCalls(chunks);
+        else
+            EmitStatements(statements);
+    }
+
+    /// <summary>A split body (YT2): each chunk made and called in order. A chunk that ran to its end gives
+    /// <see cref="JsValue.Hole"/>; any other value is what a <c>return</c> in it gave, and ends the function, or for a
+    /// script's chunk the completion value its statements left.</summary>
+    void EmitChunkCalls(List<FunctionInfo> chunks)
+    {
+        var result = Temp(typeof(JsValue));
+        var hole = typeof(Tag).GetField(nameof(Tag.Hole));
+        foreach (var chunk in chunks)
+        {
+            EmitClosure(chunk, JsValue.EmptyString);
+            Undefined();
+            MarkCall(chunk.Node);
+            Call(nameof(Op.Call0));
+            il.Emit(OpCodes.Stloc, result);
+            var next = il.DefineLabel();
+            il.Emit(OpCodes.Ldloca, result);
+            il.Emit(OpCodes.Ldfld, R.O);
+            il.Emit(OpCodes.Ldsfld, hole);
+            il.Emit(OpCodes.Beq, next);
+            il.Emit(OpCodes.Ldloc, result);
+            il.Emit(OpCodes.Stloc, returnLocal);
+            if (!TracksCompletion)
+                Jump(ReturnTarget);
+            il.MarkLabel(next);
+        }
+        Free(result);
     }
 
     void EmitStatements(in NodeList<Statement> statements)
@@ -946,7 +1027,10 @@ sealed partial class FunctionEmitter
                 var bs = block.UserData as Scope;
                 LabelSet set = pendingLabels is not null ? PushLabels(false) : null;
                 EnterScope(bs);
-                EmitStatements(block.Body);
+                if (bs?.Chunks is { } chunks)
+                    EmitChunkCalls(chunks);
+                else
+                    EmitStatements(block.Body);
                 ExitScope(bs);
                 if (set is not null)
                     PopLabels(set);
@@ -1070,7 +1154,7 @@ sealed partial class FunctionEmitter
                 EmitNamed((Expression)ed.Declaration, "default");
                 break;
         }
-        StoreBinding(info.Module.Default, Kind.Value);
+        StoreBinding(info.ChunkRoot.Module.Default, Kind.Value);
     }
 
     /// <summary>A function declaration where it stands: hoisted already, but in sloppy code a block's function also sets

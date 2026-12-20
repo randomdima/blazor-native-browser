@@ -126,7 +126,7 @@ public static class ErrorStacks
     {
         var frames = new List<ScriptFrame>();
         bool skipping = skipThrough is not null;
-        FunctionCode previous = null;
+        FunctionCode previous = null, chunkOf = null;
         bool previousBody = false, rethrown = false;
         foreach (var f in trace.GetFrames())
         {
@@ -139,8 +139,8 @@ public static class ErrorStacks
             }
             if (!TryFind(method, out var code, out bool body))
                 continue;
-            bool same = code == previous && (previousBody && !body || rethrown);
-            (previous, previousBody, rethrown) = (code, body, false);
+            bool same = code == previous && (previousBody && !body || rethrown) || code == chunkOf;
+            (previous, previousBody, rethrown, chunkOf) = (code, body, false, code.ChunkOf);
             if (same)
                 continue;
             if (skipping)

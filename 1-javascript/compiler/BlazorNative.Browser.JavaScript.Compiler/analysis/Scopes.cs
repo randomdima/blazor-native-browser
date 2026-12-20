@@ -83,6 +83,9 @@ sealed class Scope
     /// <summary>Slots of the environment array, slot 0 for the parent: more than one means the scope has an environment.</summary>
     public int EnvironmentSize = 1;
     public LocalBuilder EnvironmentLocal;
+    /// <summary>A long statement list split into chunks (Youtube-Plan YT2): the function body's or the block's statements
+    /// run as these arrow-like functions, called in order; the scope's bindings all live in its environment.</summary>
+    public List<FunctionInfo> Chunks;
     /// <summary>A <c>for (let …)</c> head whose bindings closures capture: copied per iteration.</summary>
     public bool PerIteration;
 
@@ -189,6 +192,11 @@ sealed class FunctionInfo
     /// <summary>Analysed: scopes and bindings are final (after the lazy parse, for a skipped function).</summary>
     public bool Analyzed;
     public readonly List<FunctionInfo> Children = [];
+    /// <summary>For a chunk (<see cref="Scope.Chunks"/>): the function whose statements it runs, a chunk itself when they
+    /// are in a block of one. Its node is a <see cref="FunctionBody"/> of the statements.</summary>
+    public FunctionInfo ChunkOf;
+    /// <summary>The function a chunk's statements belong to, through chunks of chunks; the function itself otherwise.</summary>
+    public FunctionInfo ChunkRoot => ChunkOf?.ChunkRoot ?? this;
     /// <summary>Every scope whose bindings belong to this function (a class scope belongs to the function the class is in).</summary>
     public readonly List<Scope> AllScopes = [];
 

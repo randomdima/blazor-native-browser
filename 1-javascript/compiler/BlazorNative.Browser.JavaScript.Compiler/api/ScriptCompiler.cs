@@ -42,6 +42,15 @@ public sealed class CompileOptions
     public bool BackgroundPromotion { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_BACKGROUND_PROMOTION") != "0";
     /// <summary>Keep locals that only ever hold numbers as <c>double</c> IL locals.</summary>
     public bool InferNumbers { get; init; } = true;
+    /// <summary>A function body of at least twice this many characters (of its parse: skipped functions' bodies are not
+    /// counted) runs as chunks of about this size, each a method of its own compiled at its first call (Youtube-Plan
+    /// YT2): the JIT's cost grows with the square of a method's size. 0 never splits.</summary>
+    /// <remarks>The environment variable <c>BNB_JS_CHUNK_CHARS</c> sets it, for measuring.</remarks>
+    public int ChunkChars { get; init; } = int.TryParse(Environment.GetEnvironmentVariable("BNB_JS_CHUNK_CHARS"), out int chunk) ? chunk : 2048;
+    /// <summary>A function's chunks are emitted and compiled on background threads once it is emitted, in source order,
+    /// ahead of their calls (<see cref="ChunkPrefetch"/>).</summary>
+    /// <remarks>The environment variable <c>BNB_JS_CHUNK_PREFETCH=0</c> turns it off, for measuring.</remarks>
+    public bool PrefetchChunks { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_CHUNK_PREFETCH") != "0";
     /// <summary>Emit async functions' bodies as runtime-async methods instead of state machines. Off: measured slower
     /// to make and to compile at a first call, no faster per <c>await</c> (Browser-Plan JS3's results, "Runtime async").</summary>
     /// <remarks>The environment variable <c>BNB_JS_RUNTIME_ASYNC=1</c> turns it on by default, for measuring the two.</remarks>
@@ -75,6 +84,8 @@ public sealed class CompilerStatistics
     /// <summary>Functions the script holds, skipped ones counted once parsed.</summary>
     public int FunctionsSeen;
     public int IlBytes;
+    /// <summary>The IL of the largest method emitted: the JIT's cost per method grows with the square of its size (YT2).</summary>
+    public int LargestMethodIl;
     public double AssemblyMs, CreateTypeMs, FlushMs;
     public int Batches, Promotions;
     /// <summary>Loop entries made for tier-0 frames to leave hot loops by (J23).</summary>
@@ -93,6 +104,7 @@ public sealed class CompilerStatistics
         FunctionsCompiled += other.FunctionsCompiled;
         FunctionsSeen += other.FunctionsSeen;
         IlBytes += other.IlBytes;
+        LargestMethodIl = Math.Max(LargestMethodIl, other.LargestMethodIl);
         AssemblyMs += other.AssemblyMs;
         CreateTypeMs += other.CreateTypeMs;
         FlushMs += other.FlushMs;

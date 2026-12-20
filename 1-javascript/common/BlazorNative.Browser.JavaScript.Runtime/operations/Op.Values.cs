@@ -5,6 +5,10 @@ namespace BlazorNative.Browser.JavaScript;
 /// <summary>Operators for compiled code: numbers inline, everything else out of line.</summary>
 public static partial class Op
 {
+    /// <summary>A run of an environment's <c>var</c> slots set to undefined at its scope's entry: one call where a module
+    /// wrapper's thousands of vars took a store each (YouTube's app: 300 KB of IL before its first statement).</summary>
+    public static void FillUndefined(JsValue[] environment, int start, int count) => environment.AsSpan(start, count).Fill(JsValue.Undefined);
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static JsValue Add(JsValue a, JsValue b)
     {

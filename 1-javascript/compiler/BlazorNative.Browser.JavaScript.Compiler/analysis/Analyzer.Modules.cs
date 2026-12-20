@@ -39,10 +39,13 @@ sealed partial class Analyzer
             HoistVarNames(Declaration(s) ?? s, info.Scope);
         foreach (var s in module.Body)
             DeclareModuleItem(s, info.Scope, analysis);
-        foreach (var s in module.Body)
-            VisitModuleItem(s, analysis);
         analysis.HasTopLevelAwait = HasTopLevelAwait(module);
         info.IsAsync = analysis.HasTopLevelAwait;
+        if (CanSplit(info, module.Body))
+            VisitChunked(info.Scope, module.Body, s => VisitModuleItem(s, analysis), s => IsHoistedFunction(Declaration(s) ?? s));
+        else
+            foreach (var s in module.Body)
+                VisitModuleItem(s, analysis);
         info.Code.IsAsync = info.IsAsync;
         Finish(info);
         return info;
@@ -159,6 +162,8 @@ sealed partial class Analyzer
 
     void VisitModuleItem(Statement s, ModuleAnalysis analysis)
     {
+        // The module's scope, also from a chunk of its top level.
+        var top = function.ChunkRoot.Scope;
         switch (s)
         {
             case ImportDeclaration or ExportAllDeclaration:
@@ -166,7 +171,7 @@ sealed partial class Analyzer
             case ExportNamedDeclaration { Declaration: Statement d }:
                 Visit(d);
                 foreach (var id in DeclaredNames(d))
-                    analysis.LocalExports.Add((id, scope.Find(id)));
+                    analysis.LocalExports.Add((id, top.Find(id)));
                 return;
             case ExportNamedDeclaration { Source: null } ex:
                 foreach (var spec in ex.Specifiers)
@@ -192,11 +197,11 @@ sealed partial class Analyzer
                 return;
             case ExportDefaultDeclaration { Declaration: FunctionDeclaration { Id: { } fid } named }:
                 Visit(named);
-                analysis.LocalExports.Add(("default", scope.Find(fid.Name)));
+                analysis.LocalExports.Add(("default", top.Find(fid.Name)));
                 return;
             case ExportDefaultDeclaration { Declaration: ClassDeclaration { Id: { } cid } namedClass }:
                 Visit(namedClass);
-                analysis.LocalExports.Add(("default", scope.Find(cid.Name)));
+                analysis.LocalExports.Add(("default", top.Find(cid.Name)));
                 return;
             case ExportDefaultDeclaration ed:
                 Visit(ed.Declaration);

@@ -86,6 +86,9 @@ public sealed class FunctionCode
     /// <remarks>Per code, not per frame: frames of one function in a recursion all show the innermost's call, and a frame
     /// read after its error was thrown shows a later call if the function ran again meanwhile (ErrorStacks).</remarks>
     public int Position = -1;
+    /// <summary>For a chunk of a long function's body (the compiler's split, Youtube-Plan YT2): that function's code. An
+    /// error stack shows the chunk's frame, named as the function, in place of the function's own.</summary>
+    public FunctionCode ChunkOf;
 
     /// <summary>The properties a constructor's body assigns on <c>this</c> (and a class's fields): its instances' preset size.</summary>
     public int ThisProperties;

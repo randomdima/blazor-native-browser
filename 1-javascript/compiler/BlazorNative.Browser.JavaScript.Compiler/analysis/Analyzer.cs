@@ -37,8 +37,11 @@ sealed partial class Analyzer
         foreach (var s in script.Body)
             DeclareLexical(s, info.Scope);
         PreDeclareAnnexB(script.Body, info.Scope);
-        foreach (var s in script.Body)
-            Visit(s);
+        if (CanSplit(info, script.Body))
+            VisitChunked(info.Scope, script.Body);
+        else
+            foreach (var s in script.Body)
+                Visit(s);
         Finish(info);
         return info;
     }
@@ -219,10 +222,11 @@ sealed partial class Analyzer
             b.Captured = true;
             if (b.HasTdz && !b.NeedsTdz)
             {
+                // A chunk runs where its statements stand, so its own reads are checked as the function's would be.
                 var f = function;
-                while (f.Parent is not null && f.Parent != b.Scope.Function)
+                while (f.Parent is not null && f.Parent != b.Scope.Function && f.Parent.ChunkOf != b.Scope.Function)
                     f = f.Parent;
-                if (f.CreationPosition < b.DeclarationEnd)
+                if (f.ChunkOf == b.Scope.Function ? position < b.DeclarationEnd : f.CreationPosition < b.DeclarationEnd)
                     b.NeedsTdz = true;
             }
         }
@@ -435,8 +439,11 @@ sealed partial class Analyzer
                 var s = Push(ScopeKind.Block, bs);
                 foreach (var st in bs.Body)
                     DeclareLexical(st, s);
-                foreach (var st in bs.Body)
-                    Visit(st);
+                if (openedBlocks?.Contains(bs) == true)
+                    VisitChunked(s, bs.Body);
+                else
+                    foreach (var st in bs.Body)
+                        Visit(st);
                 scope = saved;
                 return;
             }
@@ -663,8 +670,11 @@ sealed partial class Analyzer
             foreach (var s in body.Body)
                 DeclareLexical(s, info.Scope);
             PreDeclareAnnexB(body.Body, info.Scope);
-            foreach (var s in body.Body)
-                Visit(s);
+            if (CanSplit(info, body.Body))
+                VisitChunked(info.Scope, body.Body);
+            else
+                foreach (var s in body.Body)
+                    Visit(s);
         }
         else
             Visit(f.Body);
@@ -695,6 +705,12 @@ sealed partial class Analyzer
         if (info.HasMappedArguments)
             foreach (var p in info.Parameters)
                 p.Captured = true;
+        // Its chunks reach them all, some through names resolved without a reference (a class declaration's own).
+        foreach (var s in info.AllScopes)
+            if (s.Chunks is not null)
+                foreach (var b in s.Bindings)
+                    if (b.Kind != BindingKind.Import)
+                        b.Captured = true;
         foreach (var s in info.AllScopes)
         {
             foreach (var b in s.Bindings)

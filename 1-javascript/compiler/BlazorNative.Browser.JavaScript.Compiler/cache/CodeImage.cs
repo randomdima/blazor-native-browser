@@ -14,7 +14,7 @@ sealed class CodeImage
 {
     const int Magic = 0x434A4E42; // "BNJC"
     /// <summary>The container's and the table's layout; the engine's version is in the key.</summary>
-    const int Format = 2;
+    const int Format = 3;
 
     const int Header = 28;
     /// <summary>Loaded images by their identity: a key names a script, not one recording of it (another cache, a lost
@@ -41,7 +41,7 @@ sealed class CodeImage
     public static string Key(string source, CompileOptions options, bool module)
     {
         var o = options;
-        string shape = $"{Format}|{EngineVersion}|{(module ? "module" : "script")}|{o.Lazy}{o.InterruptChecks}{o.DirectCalls}{o.Tier0}{o.Tier0Loops}{o.Osr}{o.Tier0Suspending}{o.InferNumbers}{o.RuntimeAsync}{o.StrictEval}|";
+        string shape = $"{Format}|{EngineVersion}|{(module ? "module" : "script")}|{o.Lazy}{o.InterruptChecks}{o.DirectCalls}{o.Tier0}{o.Tier0Loops}{o.Osr}{o.Tier0Suspending}{o.InferNumbers}{o.RuntimeAsync}{o.StrictEval}{o.ChunkChars}|";
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hash.AppendData(Encoding.UTF8.GetBytes(shape));
         hash.AppendData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(source.AsSpan()));

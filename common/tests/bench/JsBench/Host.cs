@@ -53,6 +53,7 @@ static class Host
             ["analyzeMs"] = Math.Round(s.AnalyzeMs, 3),
             ["emitMs"] = Math.Round(s.EmitMs, 3),
             ["ilBytes"] = s.IlBytes,
+            ["largestMethodIl"] = s.LargestMethodIl,
             ["jitMs"] = Math.Round(((long)System.Runtime.JitInfo.GetCompilationTime().TotalMicroseconds - jitBefore) / 1000.0, 3),
         };
         Console.WriteLine("COMPILE " + JsonSerializer.Serialize(compile));

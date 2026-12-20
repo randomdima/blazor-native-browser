@@ -16,7 +16,7 @@ static class CodeTable
     }
 
     [Flags]
-    enum CodeFlags : byte { Strict = 1, Generator = 2, Async = 4, Promotable = 8 }
+    enum CodeFlags : byte { Strict = 1, Generator = 2, Async = 4, Promotable = 8, Chunk = 16 }
 
     /// <summary>Whether the table can rebuild every one of <paramref name="constants"/>.</summary>
     public static bool Rebuildable(object[] constants, CompilationUnit unit)
@@ -183,8 +183,10 @@ static class CodeTable
             Str(code.Name);
             w.Write((byte)code.Kind);
             var flags = (code.Strict ? CodeFlags.Strict : 0) | (code.IsGenerator ? CodeFlags.Generator : 0) | (code.IsAsync ? CodeFlags.Async : 0)
-                | (code.Promoter is not null ? CodeFlags.Promotable : 0);
+                | (code.Promoter is not null ? CodeFlags.Promotable : 0) | (code.ChunkOf is not null ? CodeFlags.Chunk : 0);
             w.Write((byte)flags);
+            if (code.ChunkOf is not null)
+                w.Write(Id(code.ChunkOf));
             w.Write(code.Length);
             w.Write(code.Signature);
             w.Write(code.SourceStart);
@@ -374,6 +376,11 @@ static class CodeTable
             code.Strict = flags.HasFlag(CodeFlags.Strict);
             code.IsGenerator = flags.HasFlag(CodeFlags.Generator);
             code.IsAsync = flags.HasFlag(CodeFlags.Async);
+            if (flags.HasFlag(CodeFlags.Chunk))
+            {
+                int chunkOf = r.ReadInt32();
+                fixups.Add(() => code.ChunkOf = (FunctionCode)At(chunkOf));
+            }
             code.Length = r.ReadInt32();
             code.Signature = r.ReadInt32();
             code.SourceStart = r.ReadInt32();

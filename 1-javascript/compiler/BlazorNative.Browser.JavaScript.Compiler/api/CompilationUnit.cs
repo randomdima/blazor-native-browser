@@ -456,6 +456,7 @@ sealed class CompilationUnit
                 bodyIl = BodyIl(info).ILOffset;
             }
             Statistics.IlBytes += il + bodyIl;
+            Statistics.LargestMethodIl = Math.Max(Statistics.LargestMethodIl, Math.Max(il, bodyIl));
             if (info.Tier0)
             {
                 batchIl += il + bodyIl;
@@ -473,9 +474,43 @@ sealed class CompilationUnit
                 promoting--;
         }
         unfinished.Add(info);
+        PrefetchChunks(info);
         CodeCaching.LastEmit = Stopwatch.GetTimestamp();
         Statistics.FunctionsCompiled++;
         Statistics.EmitMs += ScriptCompiler.Elapsed(t);
+    }
+
+    /// <summary>Queues the chunks <paramref name="info"/> calls to be emitted ahead (<see cref="ChunkPrefetch"/>); not
+    /// where direct eval code may be analysed against this unit's scopes on the page's thread, outside its lock.</summary>
+    void PrefetchChunks(FunctionInfo info)
+    {
+        if (!Options.PrefetchChunks || HasDynamicScopes || Promoting)
+            return;
+        foreach (var s in info.AllScopes)
+            if (s.Chunks is { } chunks)
+                ChunkPrefetch.Enqueue(this, chunks);
+    }
+
+    /// <summary>A chunk emitted ahead of its first call, on <see cref="ChunkPrefetch"/>'s thread, as its call would: the
+    /// method for the JIT to compile, or null when it was emitted already or its batch failed (its call then compiles it
+    /// and reports the error).</summary>
+    internal System.Reflection.MethodInfo EmitAhead(FunctionInfo chunk)
+    {
+        lock (gate)
+        {
+            if (chunk.Method is not null || chunk.Code.Delegate is not null)
+                return null;
+            DirectCallBudget = 32;
+            try
+            {
+                EmitBatch(chunk);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+            return chunk.Tier0 ? chunk.RuntimeMethod : chunk.Method;
+        }
     }
 
     public static ILGenerator MainIl(FunctionInfo info) => info.Method switch
