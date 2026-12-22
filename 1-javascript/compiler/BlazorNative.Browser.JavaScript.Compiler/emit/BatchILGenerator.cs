@@ -88,6 +88,9 @@ sealed class BatchILGenerator(ILGenerator inner, BatchILGenerator.Tokens tokens)
 
     /// <summary>Whether this runtime's generator has the members a call by token needs (CoreCLR's has; another runtime's
     /// may not, and then keeps its own generator).</summary>
+    /// <remarks>os.net has no <c>RuntimeILGenerator</c> (its emitted assemblies are <see cref="PersistedAssemblyBuilder"/>s):
+    /// the accessor throws <see cref="TypeLoadException"/> there, which the lazy value would otherwise rethrow at every
+    /// batch, and no page showed.</remarks>
     static readonly Lazy<bool> Supported = new(() =>
     {
         try
@@ -97,7 +100,7 @@ sealed class BatchILGenerator(ILGenerator inner, BatchILGenerator.Tokens tokens)
             UpdateStackSize(il, OpCodes.Nop, 0);
             return true;
         }
-        catch (Exception e) when (e is MissingMemberException or NotSupportedException or PlatformNotSupportedException or InvalidCastException)
+        catch (Exception e) when (e is MissingMemberException or NotSupportedException or PlatformNotSupportedException or InvalidCastException or TypeLoadException)
         {
             return false;
         }
