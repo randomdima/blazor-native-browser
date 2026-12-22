@@ -15,9 +15,9 @@ internal static class PageParser
     private const int PieceSize = 16 * 1024;
 
     /// <summary>Markup the browser made or holds whole (a text file's page, a built-in page).</summary>
-    public static async Task<Document> ParseAsync(Uri url, string markup, string source, IPageScripts scripts, CancellationToken cancellation)
+    public static async Task<Document> ParseAsync(Uri url, string markup, string source, IPageScripts scripts, CancellationToken cancellation, Action<Document> begun = null)
     {
-        HtmlDocumentParser parser = Create(source, charset: null, scripts);
+        HtmlDocumentParser parser = Create(source, charset: null, scripts, begun);
         PageScripting scripting = Begin(url, parser, scripts);
         try
         {
@@ -38,9 +38,9 @@ internal static class PageParser
     /// encoding a <c>meta</c> declares when the parser could not change to it on the fly (Blazor Native's Tech-Debt S132),
     /// as a browser loads the page again, its scripts with it.
     /// </summary>
-    public static async Task<Document> ParseAsync(PageResponse response, string source, IPageScripts scripts, CancellationToken cancellation)
+    public static async Task<Document> ParseAsync(PageResponse response, string source, IPageScripts scripts, CancellationToken cancellation, Action<Document> begun = null)
     {
-        HtmlDocumentParser parser = Create(source, response.Charset, scripts);
+        HtmlDocumentParser parser = Create(source, response.Charset, scripts, begun);
         PageScripting scripting = Begin(response.Url, parser, scripts);
         try
         {
@@ -75,7 +75,7 @@ internal static class PageParser
             await RunAsync(parser, scripting, cancellation);
             scripting?.Dispose();
             scripting = null;
-            HtmlDocumentParser again = Create(source, declared, scripts);
+            HtmlDocumentParser again = Create(source, declared, scripts, begun);
             scripting = Begin(response.Url, again, scripts);
             again.Append(bytes.GetBuffer().AsSpan(0, (int)bytes.Length));
             again.Close();
@@ -89,8 +89,13 @@ internal static class PageParser
         }
     }
 
-    private static HtmlDocumentParser Create(string source, string charset, IPageScripts scripts)
-        => new HtmlDocumentParser(source) { TransportCharset = charset, Scripting = scripts?.RunsScripts == true };
+    /// <summary>A parser for the page; <paramref name="begun"/> is given its document before anything is parsed into it.</summary>
+    private static HtmlDocumentParser Create(string source, string charset, IPageScripts scripts, Action<Document> begun)
+    {
+        var parser = new HtmlDocumentParser(source) { TransportCharset = charset, Scripting = scripts?.RunsScripts == true };
+        begun?.Invoke(parser.Document);
+        return parser;
+    }
 
     private static PageScripting Begin(Uri url, HtmlDocumentParser parser, IPageScripts scripts)
         => scripts?.RunsScripts == true ? scripts.Begin(url, parser) : null;

@@ -100,37 +100,42 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     public Task Ready => _hub.Ready;
 
     public Task<PreparedPage> PrepareAsync(Uri url, string markup, CancellationToken cancellation)
-        => Prepare(url, c => PageParser.ParseAsync(url, markup, NameOf(url), _scripts, c), cancellation);
+        => Prepare(url, (begun, c) => PageParser.ParseAsync(url, markup, NameOf(url), _scripts, c, begun), cancellation);
 
     public Task<PreparedPage> PrepareAsync(PageResponse response, CancellationToken cancellation)
-        => Prepare(response.Url, c => PageParser.ParseAsync(response, NameOf(response.Url), _scripts, c), cancellation);
+        => Prepare(response.Url, (begun, c) => PageParser.ParseAsync(response, NameOf(response.Url), _scripts, c, begun), cancellation);
 
-    private Task<PreparedPage> Prepare(Uri url, Func<CancellationToken, Task<Document>> parse, CancellationToken cancellation)
+    /// <summary>A page's parse: the action is given its document as the parse begins.</summary>
+    private delegate Task<Document> Parse(Action<Document> begun, CancellationToken cancellation);
+
+    private Task<PreparedPage> Prepare(Uri url, Parse parse, CancellationToken cancellation)
         => _mirror != null ? Prepare(_network, url, parse, cancellation) : PrepareView(url, parse, cancellation);
 
     /// <summary>
-    /// In a window: the page parsed off the UI thread as it arrives, then the engine's view of it made once what blocks its
-    /// rendering arrived.
+    /// In a window: the page parsed off the UI thread as it arrives, its sheets read as the parser meets them
+    /// (<see cref="DocumentLoader.PrepareSheets"/>), then the engine's view of it made once what blocks its rendering arrived.
     /// </summary>
-    private async Task<PreparedPage> PrepareView(Uri url, Func<CancellationToken, Task<Document>> parse, CancellationToken cancellation)
+    private async Task<PreparedPage> PrepareView(Uri url, Parse parse, CancellationToken cancellation)
     {
         await _hub.Ready.WaitAsync(cancellation);
         BlazorNative.Text.TextPort text = _window.Page.Text;
         var resources = new PageResources(_network, url);
+        var fetched = new FetchedResources(resources);
         var diagnostics = new Diagnostics();
         DocumentView view;
         try
         {
             view = await Task.Run(async () =>
             {
-                Document document = await parse(cancellation);
+                Document document = await parse(d => DocumentLoader.PrepareSheets(d, url.AbsoluteUri, fetched), cancellation);
                 resources.Images = PageScripts.ImagesOf(_scripts, document);
-                return await DocumentLoader.LoadAsync(url.AbsoluteUri, document, text, resources, diagnostics, cancellation);
+                return await DocumentLoader.LoadAsync(url.AbsoluteUri, document, text, fetched, diagnostics, cancellation);
             }, cancellation);
         }
         catch (OperationCanceledException)
         {
             resources.Cancel();
+            fetched.Cancel();
             throw;
         }
         // The page's own iframes: their documents loaded after the page is shown and given to the engine once their views
@@ -156,15 +161,15 @@ public sealed class NativeContentArea : IContentArea, IDisposable
     /// fonts) and images fetched for the mirror's synchronous reads.
     /// </summary>
     internal static Task<PreparedPage> Prepare(WebNetwork network, Uri url, string markup, CancellationToken cancellation)
-        => Prepare(network, url, c => PageParser.ParseAsync(url, markup, NameOf(url), scripts: null, c), cancellation);
+        => Prepare(network, url, (begun, c) => PageParser.ParseAsync(url, markup, NameOf(url), scripts: null, c, begun), cancellation);
 
     /// <summary>As <see cref="Prepare(WebNetwork, Uri, string, CancellationToken)"/>, the page an HTML response's body as it arrives.</summary>
     internal static Task<PreparedPage> Prepare(WebNetwork network, PageResponse response, CancellationToken cancellation)
-        => Prepare(network, response.Url, c => PageParser.ParseAsync(response, NameOf(response.Url), scripts: null, c), cancellation);
+        => Prepare(network, response.Url, (begun, c) => PageParser.ParseAsync(response, NameOf(response.Url), scripts: null, c, begun), cancellation);
 
-    private static Task<PreparedPage> Prepare(WebNetwork network, Uri url, Func<CancellationToken, Task<Document>> parse, CancellationToken cancellation) => Task.Run(async () =>
+    private static Task<PreparedPage> Prepare(WebNetwork network, Uri url, Parse parse, CancellationToken cancellation) => Task.Run(async () =>
     {
-        Document document = await parse(cancellation);
+        Document document = await parse(null, cancellation);
         var resources = new PageResources(network, url);
         await PrefetchAsync(document, url.AbsoluteUri, resources).WaitAsync(cancellation);
         return new PreparedPage(url, TitleOf(document), Refused: false, [], new Prepared(document, resources, null));
