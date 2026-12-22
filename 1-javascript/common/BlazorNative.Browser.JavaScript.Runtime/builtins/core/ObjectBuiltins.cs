@@ -70,7 +70,16 @@ static class ObjectBuiltins
             r.NewArray(Conversions.ToObject(Arg(a, 0)).OwnPropertyKeys().Where(k => k is string).Select(k => new JsValue(k))));
         r.Method(ctor, "getOwnPropertySymbols", 1, (_, a) =>
             r.NewArray(Conversions.ToObject(Arg(a, 0)).OwnPropertyKeys().Where(k => k is JsSymbol).Select(k => new JsValue(k))));
-        r.Method(ctor, "keys", 1, (_, a) => r.NewArray(EnumerableOwn(Conversions.ToObject(Arg(a, 0))).Select(k => new JsValue(k))));
+        r.Method(ctor, "keys", 1, (_, a) =>
+        {
+            var o = Conversions.ToObject(Arg(a, 0));
+            if (o.CachedEnumerableOwnKeys() is not { } cached)
+                return r.NewArray(EnumerableOwn(o).Select(k => new JsValue(k)));
+            var items = new JsValue[cached.Length];
+            for (int i = 0; i < cached.Length; i++)
+                items[i] = new JsValue(cached[i]);
+            return r.NewArray(items);
+        });
         r.Method(ctor, "values", 1, (_, a) =>
         {
             var o = Conversions.ToObject(Arg(a, 0));
@@ -89,6 +98,15 @@ static class ObjectBuiltins
                 if (a[i].IsNullish)
                     continue;
                 var from = Conversions.ToObject(a[i]);
+                if (from.CachedEnumerableOwnKeys(out bool symbols) is { } cached && !symbols)
+                {
+                    // A getter or a setter of the target can change the source: a key is checked again once its shape moved.
+                    Shape shape = from.Shape;
+                    foreach (string key in cached)
+                        if (from.Shape == shape || from.GetOwnProperty(key, out var d) && d.Enumerable)
+                            SetOrThrow(target, key, from.Get(key));
+                    continue;
+                }
                 foreach (var key in from.OwnPropertyKeys())
                     if (from.GetOwnProperty(key, out var d) && d.Enumerable)
                         SetOrThrow(target, key, from.Get(key));

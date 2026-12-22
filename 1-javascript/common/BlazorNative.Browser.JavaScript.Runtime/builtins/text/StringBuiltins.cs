@@ -420,6 +420,11 @@ static class StringBuiltins
         string pattern = Conversions.ToString(search);
         var fn = replace.O as JsFunction;
         string replacement = fn is null ? Conversions.ToString(replace) : null;
+        if (!all && replacement is not null && replacement.IndexOf('$') < 0)
+        {
+            int at = s.IndexOf(pattern, StringComparison.Ordinal);
+            return at < 0 ? s : string.Concat(s.AsSpan(0, at), replacement, s.AsSpan(at + pattern.Length));
+        }
         var positions = new List<int>();
         int advance = Math.Max(1, pattern.Length);
         int p = s.IndexOf(pattern, 0, StringComparison.Ordinal);

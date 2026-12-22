@@ -42,6 +42,15 @@ public sealed class Shape
     public bool Extensible = true;
     public readonly PropertyMap Map;
 
+    /// <summary>Not for a dictionary shape: its ordinary objects' own enumerable string keys, made at first use
+    /// (<see cref="JsObject.CachedEnumerableOwnKeys"/>); valid for the shape's life, as its keys and flags never change.</summary>
+    internal string[] EnumerableOwnKeys;
+    /// <summary>Whether its objects have symbol keys, which <see cref="EnumerableOwnKeys"/> leaves out; set with it.</summary>
+    internal bool OwnSymbolKeys;
+    /// <summary>Not for a dictionary shape: the keys a <c>for-in</c> over its ordinary objects visits, with the prototype
+    /// chain they were taken from (<see cref="Op.ForInIterator"/>).</summary>
+    internal Op.ForInKeys ForInKeys;
+
     readonly object[] keys;
     readonly PropertyFlags[] flags;
     Dictionary<object, int> index;

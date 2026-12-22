@@ -184,7 +184,26 @@ public static partial class Op
 
     public static JsValue MakeFunction(FunctionCode code, JsValue[] env, Realm realm, JsValue name)
     {
-        var f = new ScriptFunction(FunctionShape(realm, code), realm, code, env);
+        Shape root = FunctionShape(realm, code);
+        if (root == code.ClosureRoot && !code.IsGenerator)
+        {
+            // The properties the slow path below adds, in its order, stored at once under the shapes it reached before.
+            var fast = new ScriptFunction(code.ClosureShape, realm, code, env);
+            JsValue[] slots;
+            if (code.PrototypeShape is { } protoShape)
+            {
+                var prototype = new Preset2(protoShape);
+                prototype.Inline(0) = new JsValue(fast);
+                slots = code.Strict
+                    ? [new JsValue((double)code.Length), name, new JsValue(prototype)]
+                    : [new JsValue((double)code.Length), name, JsValue.Null, JsValue.Null, new JsValue(prototype)];
+            }
+            else
+                slots = [new JsValue((double)code.Length), name];
+            fast.Overflow = slots;
+            return new JsValue(fast);
+        }
+        var f = new ScriptFunction(root, realm, code, env);
         f.InitLengthAndName(code.Length, name);
         if (code.IsGenerator)
             AddGeneratorPrototype(f, realm);
@@ -200,19 +219,41 @@ public static partial class Op
             var proto = new Preset2(realm.EmptyFunctionPrototypeShape);
             proto.AddProperty("constructor", new JsValue(f), PropertyFlags.Hidden);
             f.AddProperty("prototype", new JsValue(proto), PropertyFlags.Writable);
+            if (proto.Shape.Kind == ShapeKind.Shared)
+                LearnClosureShape(code, root, f, proto.Shape);
         }
+        else if (!code.IsGenerator)
+            LearnClosureShape(code, root, f, null);
         return new JsValue(f);
+    }
+
+    /// <summary>Keeps the shapes a closure reached by the slow path, when they are shared ones its later closures can take.</summary>
+    static void LearnClosureShape(FunctionCode code, Shape root, ScriptFunction f, Shape prototypeShape)
+    {
+        int slots = prototypeShape is null ? 2 : code.Strict ? 3 : 5;
+        if (f.Shape.Kind != ShapeKind.Shared || f.Shape.InlineCapacity != 0 || f.Shape.Count != slots
+            || prototypeShape is not null && (prototypeShape.Count != 1 || prototypeShape.InlineCapacity < 1))
+            return;
+        (code.ClosureShape, code.PrototypeShape, code.ClosureRoot) = (f.Shape, prototypeShape, root);
     }
 
     /// <summary>An arrow function: it takes <c>this</c>, <c>super</c> and <c>new.target</c> from the function it is made in.</summary>
     public static JsValue MakeArrow(FunctionCode code, JsValue[] env, ScriptFunction current, JsValue name)
     {
         var realm = current.Realm;
-        var f = new ScriptFunction(FunctionShape(realm, code), realm, code, env);
+        Shape root = FunctionShape(realm, code);
+        bool learnt = root == code.ClosureRoot;
+        var f = new ScriptFunction(learnt ? code.ClosureShape : root, realm, code, env);
         var outer = current.Code.Kind == FunctionKind.Arrow ? current.Outer : current;
         f.Outer = outer;
         f.HomeObject = outer?.HomeObject;
-        f.InitLengthAndName(code.Length, name);
+        if (learnt)
+            f.Overflow = [new JsValue((double)code.Length), name];
+        else
+        {
+            f.InitLengthAndName(code.Length, name);
+            LearnClosureShape(code, root, f, null);
+        }
         return new JsValue(f);
     }
 

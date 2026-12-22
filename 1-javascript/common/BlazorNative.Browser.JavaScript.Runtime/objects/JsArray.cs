@@ -98,6 +98,8 @@ public sealed class JsArray : JsObject
         Array.Fill(Items, JsValue.Hole, old, size - old);
     }
 
+    public override bool HasOrdinaryKeys => false;
+
     public override bool IsExoticKey(object key) => key is string s && (s == "length" || Conversions.TryGetArrayIndex(s, out _));
 
     public override bool TryGetOwnSlot(object key, out JsValue value, out PropertyFlags flags)

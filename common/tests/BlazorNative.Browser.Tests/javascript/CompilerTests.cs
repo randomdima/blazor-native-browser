@@ -26,6 +26,22 @@ public class CompilerTests
     [InlineData("var s = 0; outer: for (var i = 0; i < 5; i++) { for (var j = 0; j < 5; j++) { if (j == 2) continue outer; if (i == 3) break outer; s += j; } } s", "3")]
     [InlineData("`x${1 + 1}y`", "x2y")]
     [InlineData("var r = ''; for (var k in { a: 1, b: 2 }) r += k; for (var v of [3, 4]) r += v; r", "ab34")]
+    // for-in's keys cached per shape and chain (W46): each case runs a loop twice or more over objects of one shape, a
+    // change between or during the loops.
+    [InlineData("function ks(o) { var r = []; for (var k in o) { r.push(k); if (k === 'a') delete o.c; } return r.join(); } ks({ a: 1, b: 2, c: 3 }) + '|' + ks({ a: 1, b: 2, c: 3 })", "a,b|a,b")]
+    [InlineData("var p = { x: 1 }; function C() { this.a = 1; } C.prototype = p; function ks(o) { var r = ''; for (var k in o) r += k; return r; } var s = ks(new C()); p.y = 2; s += '|' + ks(new C()); delete p.x; s += '|' + ks(new C()); Object.defineProperty(p, 'y', { enumerable: false }); s + '|' + ks(new C())", "ax|axy|ay|a")]
+    [InlineData("var p = { x: 1, y: 2 }; function ks(o) { var r = ''; for (var k in o) r += k; return r; } var o = Object.create(p); o.z = 3; Object.defineProperty(o, 'x', { value: 0, enumerable: false }); var q = Object.create(p); q.z = 3; ks(q) + '|' + ks(o) + '|' + ks(q)", "zxy|zy|zxy")]
+    [InlineData("var a = { m: 1 }, b = { n: 2 }; function ks(o) { var r = ''; for (var k in o) r += k; return r; } var p = Object.create(a); var o = Object.create(p); o.z = 1; var s = ks(o); Object.setPrototypeOf(p, b); s + '|' + ks(o)", "zm|zn")]
+    [InlineData("function ks(o) { var r = ''; for (var k in o) r += k; return r; } var o = { b: 1, 2: 1, a: 1, 1: 1 }; var s = ks(o) + Object.keys(o).join(); Object.defineProperty(o, 'a', { enumerable: false }); s + '|' + ks(o) + Object.keys(o).join() + '|' + ks({ b: 1, 2: 1, a: 1, 1: 1 })", "12ba1,2,b,a|12b1,2,b|12ba")]
+    [InlineData("function ks(o) { var r = ''; for (var k in o) { r += k; o.added = 1; } return r; } ks({ a: 1 }) + '|' + ks({ a: 1 })", "a|a")]
+    // Object.assign over a source's cached keys, checked again once a getter changed the source (W46).
+    [InlineData("var mk = () => ({ a: 1, get b() { delete this.c; return 2; }, c: 3 }); var t = Object.assign({}, mk()); var u = Object.assign({}, mk()); Object.keys(t).join() + '|' + Object.keys(u).join() + '|' + Object.keys(Object.assign({}, { x: 1, y: 2 }, { y: 3, z: 4 })).join()", "a,b|a,b|x,y,z")]
+    [InlineData("var s = Symbol('k'); var o = { a: 1, [s]: 2 }; var t = Object.assign({}, o); var t2 = Object.assign({}, o); t2[s] + Object.keys(t2).join()", "2a")]
+    // Bound functions passing arguments on without an array for none or one bound argument (W46).
+    [InlineData("function f(a, b, c) { return [this.k, a, b, c].join('-'); } var o = { k: 'o' }; var g = f.bind(o), h = f.bind(o, 1), q = f.bind(o, 1, 2); [g(), g(1), g(1, 2), g(1, 2, 3), h(), h(2), h(2, 3), q(), q(3)].join('|')", "o---|o-1--|o-1-2-|o-1-2-3|o-1--|o-1-2-|o-1-2-3|o-1-2-|o-1-2-3")]
+    // A closure's own properties stored at once from its code's learnt shapes (W46).
+    [InlineData("function mk() { return function f(a, b) {}; } var a = mk(), b = mk(); b.prototype.x = 1; [Object.getOwnPropertyNames(b).join(), b.prototype.constructor === b, a.prototype !== b.prototype, a.prototype.x, b.name, b.length, b.arguments].join()", "length,name,arguments,caller,prototype,true,true,,f,2,")]
+    [InlineData("function mk() { 'use strict'; return [function g(a) {}, (x, y) => x, async function h() {}]; } mk(); var [g, arrow, h] = mk(); [Object.getOwnPropertyNames(g).join(), Object.getOwnPropertyNames(arrow).join(), Object.getOwnPropertyNames(h).join(), arrow.length, g.prototype.constructor === g].join('|')", "length,name,prototype|length,name|length,name|2|true")]
     [InlineData("'use strict'; var e; try { undefinedName; } catch (x) { e = x; } e instanceof ReferenceError", "true")]
     [InlineData("function outer() { var n = 0; function inc() { n++; } inc(); inc(); return n; } outer()", "2")]
     [InlineData("(1.5).toFixed(2) + ',' + (255).toString(16) + ',' + 1e21 + ',' + 0.000001", "1.50,ff,1e+21,0.000001")]

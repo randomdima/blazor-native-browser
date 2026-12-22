@@ -257,6 +257,8 @@ public sealed class TypedArrayObject : ArrayBufferView
 
     // ---- the integer-indexed exotic object's internal methods (§10.4.5)
 
+    public override bool HasOrdinaryKeys => false;
+
     public override bool IsExoticKey(object key) => Conversions.TryCanonicalNumericIndex(key, out _);
 
     public override bool TryGetOwnSlot(object key, out JsValue value, out PropertyFlags flags)

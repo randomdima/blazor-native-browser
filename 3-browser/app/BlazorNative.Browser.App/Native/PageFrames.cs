@@ -41,7 +41,26 @@ internal static class PageFrames
         state.View = view;
         state.Token = "browser-frame:" + Interlocked.Increment(ref _tokens);
         host.Frames.Navigate(frame, state.Token);
+        SizeAsPainted(host, frame, view);
         window.RequestAnimationFrame(static _ => { });
+    }
+
+    /// <summary>
+    /// The view laid out now at the content box the host last painted the frame with, as the host's next update would lay
+    /// it out: the frame's document is shown (and its <c>load</c> fires) before that update, and script reading its
+    /// geometry or the viewport in between read 0 (a chart sized at 0 there was drawn again at its first resize).
+    /// </summary>
+    private static void SizeAsPainted(DocumentView host, Element frame, DocumentView view)
+    {
+        foreach (BlazorNative.Paint.DisplayFrame painted in host.List.Frames)
+        {
+            if (painted.Element != frame)
+                continue;
+            view.DeviceScale = host.DeviceScale;
+            view.Preferences = host.Frames.PreferencesOf(frame);
+            view.Update(painted.Content.Width, painted.Content.Height);
+            return;
+        }
     }
 
     /// <summary>

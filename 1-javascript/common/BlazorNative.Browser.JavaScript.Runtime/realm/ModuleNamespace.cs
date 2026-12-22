@@ -20,6 +20,8 @@ public sealed class ModuleNamespace : JsObject
 
     void OrdinaryAddToStringTag() => AddProperty(JsSymbol.ToStringTag, "Module", PropertyFlags.None);
 
+    public override bool HasOrdinaryKeys => false;
+
     public override bool IsExoticKey(object key) => true;
 
     public override JsObject GetPrototypeOf() => null;

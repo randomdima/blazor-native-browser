@@ -6,6 +6,8 @@ A target-site plan, a companion to [Browser-Plan.md](../Browser-Plan.md), modell
 
 **2026-12-18, after SM4:** the default run (20 suites, 10 iterations) completes with no uncaught error and shows a score: 7.80 ± 1.3 and 8.20 ± 1.3 in two runs headless, against Chromium 159's 34.1 ± 1.9 and 35.0 ± 1.8 on the same machine (§9, SM4). The survey below is the starting point.
 
+**2026-12-22, after W46's first step** (Tech-Debt W46): 9.04, 8.86 and 9.67 against 8.79, 8.94 and 8.75 before, alternated in one session, Chromium 29.5–36.4 (§9, "W46").
+
 ### The starting point (2026-12-18, at `fb48d98`, headless at 1280×800)
 
 Speedometer's runner (`resources/main.mjs`, `benchmark-runner.mjs`, `tests.mjs`) puts one `iframe` in its page, navigates it to each workload (TodoMVC in many frameworks, two news sites, two editors, four chart workloads), drives it synchronously with synthetic events from the page's realm, and times each step with `requestAnimationFrame`, `setTimeout` and `performance.mark`/`measure`. Its URL parameters isolate the work: `?suites=A,B`, `?iterationCount=N`, `?startAutomatically`, `?developerMode`. The default run is 20 suites at 10 iterations.
@@ -146,3 +148,42 @@ SM2 and SM3 are independent; SM4 needs both.
 
 - **Where the rest goes** is not profiled further (Tech-Debt W46 holds the leads): the first iteration takes about twice the later ones (324–340 ms against 154–210 ms; Chromium 41–43 against 32–36), which is the engine compiling the workloads; chart.js draws on the CPU canvas (11 times Chromium); the stock chart's SVG is rebuilt as a picture at each layout (Blazor Native's E13; a probe saw frames of about a second while the chart was drawn); the React suites are 7.5–9.5 times Chromium.
 - **Not done:** a run at a window's ratio 2, and on os.net (W45).
+
+**W46 (2026-12-22): the first step on the score.** Each suite profiled with `.tmp/w46/profile.cs` (Engineering-Notes, "Profiling Speedometer"), the code cache on, the largest cost taken, fixed as a general mechanism and measured alternated against the commit before (`8c10475`), alone and in whole runs; the machine shared with other agents' test262, WPT and QEMU runs (load average 2–35; the numbers below at 2–8).
+
+- **for-in walked the prototype chain's every key at each loop:** `ForInIterator` listed each object's own keys (three lists and a sort), then Object.prototype's, checked each with `GetOwnProperty` into a visited set. It was 36 % of React-Redux's UI thread. The keys a for-in visits are now cached per receiver shape with the chain's shapes they came from (V8's enum cache: `Op.ForInKeys`, on `Shape`), valid while every prototype keeps its shape (a dictionary prototype also by `Shape.Epoch`); while the loop runs, a key is looked up again only after the receiver's shape or a prototype changed. Objects whose keys are not all in their shape (arrays, typed arrays, string wrappers, arguments, namespaces, proxies, legacy platform objects) say so (`JsObject.HasOrdinaryKeys`) and keep the old walk. `Object.keys` takes the same per-shape list of own enumerable keys. A for-in microbenchmark: 269 → 55 ms (Node 17), `Object.keys` 321 → 87 ms (Node 7). React suites 20–27 % faster alone.
+- **A frame's first step ran before the frame was laid out:** an `iframe`'s document fired `load`, and the runner started the step, before the host's next update gave the frame's view a size; script read 0 × 0 (`innerWidth`, `getBoundingClientRect`, empty computed values), so chart.js made its chart 84 × 42 and redrew it whole at its resize observer's first report, inside the next step. `PageFrames.Show` now lays the view out at the content box the host last painted the frame with. chart.js 900 → 650 ms alone (its tooltip step 405 → 122 ms; the draw step now draws at the right size), and every frame's initial layout moved out of its first step's time. Test: `AppTests.AFrameIsLaidOutByItsLoad` (0 × 0 before).
+- **A closure cost five shape transitions and two arrays:** `MakeFunction` and `MakeArrow` added `length`, `name` (and a sloppy function's `arguments`, `caller`, `prototype`) one by one, growing the slot array from 4 to 8. A function's code now learns the shapes its first closure reached (`FunctionCode.ClosureShape`, the prototype object's too) and later closures store their slots at once: 1 M closures 235 → 109 ms.
+- **`Object.assign`** walks a source's cached keys (above), checking a key again only once a getter changed the source's shape; **bound functions** with no or one bound argument pass arguments on without an array (`BoundFunction.Call0`–`Call3`); **`String.prototype.replace`** with a string pattern and replacement and no `$` is one search and one concatenation.
+- **Tried and not kept** (Tech-Debt J47): the code cache's fallback promotions (each realm analysing CodeMirror's 1.9 MB module again, 70–110 ms inside a step) removed by an optimisable copy of each tier-0 image method: fallbacks 197 → 77 and images 19 % larger, no measurable change at a low load. GC settings: a 64 MiB gen0 budget made a quarter as many collections and the same total pause.
+- **The whole run** (ms, each suite's mean over three runs before and after, four of Chromium 159; three pairs alternated):
+
+| Suite | Before | After | Chromium | Before × | After × |
+|---|---:|---:|---:|---:|---:|
+| TodoMVC-JavaScript-ES5 | 87.4 | 93.0 | 26.2 | 3.3 | 3.6 |
+| TodoMVC-JavaScript-ES6-Webpack-Complex-DOM | 119.4 | 131.1 | 25.7 | 4.6 | 5.1 |
+| TodoMVC-WebComponents | 39.2 | 43.3 | 15.0 | 2.6 | 2.9 |
+| TodoMVC-React-Complex-DOM | 181.4 | 157.2 | 24.6 | 7.4 | 6.4 |
+| TodoMVC-React-Redux | 245.1 | 172.4 | 26.0 | 9.4 | 6.6 |
+| TodoMVC-Backbone | 70.6 | 73.7 | 20.4 | 3.5 | 3.6 |
+| TodoMVC-Angular-Complex-DOM | 120.5 | 121.8 | 24.9 | 4.8 | 4.9 |
+| TodoMVC-Vue | 46.0 | 44.7 | 18.1 | 2.5 | 2.5 |
+| TodoMVC-jQuery | 272.3 | 288.0 | 79.9 | 3.4 | 3.6 |
+| TodoMVC-Preact-Complex-DOM | 32.6 | 27.6 | 11.7 | 2.8 | 2.4 |
+| TodoMVC-Svelte-Complex-DOM | 29.8 | 28.2 | 10.4 | 2.9 | 2.7 |
+| TodoMVC-Lit-Complex-DOM | 45.6 | 61.8 | 14.5 | 3.1 | 4.3 |
+| NewsSite-Next | 254.1 | 265.5 | 87.2 | 2.9 | 3.0 |
+| NewsSite-Nuxt | 244.7 | 239.6 | 65.6 | 3.7 | 3.7 |
+| Editor-CodeMirror | 134.2 | 156.4 | 20.0 | 6.7 | 7.8 |
+| Editor-TipTap | 156.7 | 170.3 | 49.0 | 3.2 | 3.5 |
+| Charts-observable-plot | 183.5 | 181.1 | 38.9 | 4.7 | 4.7 |
+| Charts-chartjs | 700.7 | 463.6 | 67.9 | 10.3 | 6.8 |
+| React-Stockcharts-SVG | 290.4 | 266.9 | 61.2 | 4.7 | 4.4 |
+| Perf-Dashboard | 312.4 | 340.9 | 56.4 | 5.5 | 6.0 |
+| Geomean | 122.4 | 120.2 | 30.1 | 4.1 | 4.0 |
+| **Score** | **8.79, 8.94, 8.75** | **9.04, 8.86, 9.67** | **29.5, 36.4, 33.4, 35.3** | | |
+
+- **What moved and what did not:** React-Redux −30 %, React −13 %, chart.js −34 %, the stock chart −8 %. CodeMirror, Lit, TipTap, ES6 and Perf-Dashboard were 9–35 % slower in the whole runs, consistently across five pairs (with and without the dropped copies), but not when run alone or five at a time (Perf-Dashboard 446 against 465 ms, CodeMirror 152 against 158 ms): a cost that comes from running after the other suites, not found (Tech-Debt W46). The JS5 benchmarks alternated twice in one session: within noise or faster (splay −9 %, raytrace −4 %, cdjs −3 %; nbody, crypto, richards, hash-map ±2 %).
+- **Where the rest goes** (Tech-Debt W46, J47): GC pauses (6–7 s of a 120 s run), quadratic string concatenation (jQuery, ES5), the CPU canvas's rasterizer and text (chart.js, Perf-Dashboard), the frame's rendering after each step (the light TodoMVC suites), the code cache's fallback analysis (CodeMirror), the first two iterations' compiling.
+- **Gates** (rebased on `5a9c3df`: `-t:Test` 425 of 425, test262 eager and lazy at their baselines, promote-at-1 but for J15's `S7.4_A6.js` at a load average of 10, `-t:Sites` 0 engine errors; before, in a worktree at `8c10475` with the change, under load): `-t:Test` 419, the known flakes B6 and C6 failing in some whole runs and passing alone; test262 eager, lazy and promote-at-1 at their baselines but for J15's two timeouts under load (both also timing out without the change); `-t:Sites` GitHub with 0 engine errors; `-t:Wpt` no subtest lost but W14's flake and C8's.
+- **Never run on os.net** (Tech-Debt W45's rule): none of it ran on the device.

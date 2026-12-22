@@ -23,6 +23,8 @@ public sealed class MappedArgumentsObject : JsObject
 
     void Unmap(object key) => slots[int.Parse((string)key, System.Globalization.CultureInfo.InvariantCulture)] = -1;
 
+    public override bool HasOrdinaryKeys => false;
+
     public override bool IsExoticKey(object key) => Mapped(key) >= 0;
 
     public override bool TryGetOwnSlot(object key, out JsValue value, out PropertyFlags flags)

@@ -353,6 +353,35 @@ public sealed class AppTests : IDisposable
     }
 
     /// <summary>
+    /// A frame inserted by script once the page is shown is laid out by its <c>load</c> (Speedometer-Plan, W46): its
+    /// viewport and body have the iframe's size there, as the page's frame callbacks right after read them. The frame's
+    /// view used to get its size at the host's next update only, so script at <c>load</c> read 0 × 0.
+    /// </summary>
+    [Fact]
+    public void AFrameIsLaidOutByItsLoad()
+    {
+        _server.Add("framer.html", "text/html", """
+            <!DOCTYPE html><html><head><style>body { margin: 0; } iframe { width: 500px; height: 300px; border: 0; }</style></head><body>
+            <script>
+            setTimeout(() => {
+                const frame = document.createElement('iframe');
+                document.body.append(frame);
+                frame.onload = () => requestAnimationFrame(() => console.log('frame callback ' + frame.contentDocument.body.getBoundingClientRect().width));
+                frame.src = 'framer-child.html';
+            }, 300);
+            </script></body></html>
+            """)
+            .Add("framer-child.html", "text/html", """
+                <!DOCTYPE html><html><body style="margin: 0"><div style="height: 40px"></div>
+                <script>addEventListener('load', () => console.log('child load ' + innerWidth + 'x' + innerHeight + ' body ' + document.body.getBoundingClientRect().width + ' ' + getComputedStyle(document.body).width));</script>
+                </body></html>
+                """, delayMilliseconds: 500);
+        (string output, _) = Run("framer", _server["framer.html"], null, seconds: 4);
+        Assert.Contains("browser: console.log: child load 500x300 body 500 500px", output);
+        Assert.Contains("browser: console.log: frame callback 500", output);
+    }
+
+    /// <summary>
     /// Browser-Plan WP3's gate: a page's <c>pushState</c> entries and the toolbar's Back and Forward are one session
     /// history: Back stays in the document, fires <c>popstate</c> with the entry's state, and the page draws it.
     /// </summary>

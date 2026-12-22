@@ -47,6 +47,11 @@ public sealed class FunctionCode
     public string Name;
     public FunctionKind Kind;
     public bool Strict;
+    /// <summary>The shape a closure of this code starts from and the shape its own properties (<c>length</c>, <c>name</c>
+    /// and a sloppy function's legacy ones and <c>prototype</c>) give it, learned from the first closure made
+    /// (<see cref="Op.MakeFunction"/>, <see cref="Op.MakeArrow"/>); with <see cref="PrototypeShape"/>, the
+    /// <c>prototype</c> object's with its <c>constructor</c>.</summary>
+    internal Shape ClosureRoot, ClosureShape, PrototypeShape;
     /// <summary>A generator, an async function or both: its calls bind the parameters and start <see cref="Body"/>.</summary>
     public bool IsGenerator, IsAsync;
     /// <summary>The <c>length</c> property: parameters before the first with a default.</summary>

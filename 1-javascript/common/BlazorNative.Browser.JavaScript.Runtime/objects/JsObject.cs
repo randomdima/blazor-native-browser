@@ -412,6 +412,39 @@ public class JsObject
         return keys;
     }
 
+    /// <summary>Whether the object's own keys are all in its shape, as an ordinary object's: false for objects with
+    /// elements, virtual or trapped keys (<see cref="AddIndexKeys"/>, <see cref="AddVirtualKeys"/>, <see cref="OwnPropertyKeys"/>
+    /// or <see cref="TryGetOwnSlot"/> overridden), whose key lists are never cached per shape.</summary>
+    public virtual bool HasOrdinaryKeys => true;
+
+    /// <summary>The own enumerable string keys in [[OwnPropertyKeys]] order, shared by every object of the shape, or null
+    /// when they are not cacheable (a dictionary shape, keys outside the shape). Callers do not change the array.</summary>
+    public string[] CachedEnumerableOwnKeys() => CachedEnumerableOwnKeys(out _);
+
+    /// <inheritdoc cref="CachedEnumerableOwnKeys()"/>
+    /// <param name="symbols">Whether the object has symbol keys too, which the array leaves out.</param>
+    public string[] CachedEnumerableOwnKeys(out bool symbols)
+    {
+        Shape s = Shape;
+        symbols = false;
+        if (s.IsDictionary || !HasOrdinaryKeys)
+            return null;
+        if (s.EnumerableOwnKeys is null)
+        {
+            var keys = new List<string>();
+            foreach (object key in OwnPropertyKeys())
+            {
+                if (key is not string k)
+                    s.OwnSymbolKeys = true;
+                else if (TryGetOwnSlot(k, out _, out var flags) && (flags & PropertyFlags.Enumerable) != 0)
+                    keys.Add(k);
+            }
+            s.EnumerableOwnKeys = keys.ToArray();
+        }
+        symbols = s.OwnSymbolKeys;
+        return s.EnumerableOwnKeys;
+    }
+
     static void Classify(object key, List<uint> indices, List<object> strings, List<object> symbols)
     {
         if (key is string s)

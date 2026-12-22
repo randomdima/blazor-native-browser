@@ -18,6 +18,8 @@ public sealed class PrimitiveObject : JsObject
 
     string Text => Primitive.O as string;
 
+    public override bool HasOrdinaryKeys => Text is null;
+
     public override bool IsExoticKey(object key) => Text is not null && key is string s && (s == "length" || Conversions.TryGetArrayIndex(s, out _));
 
     public override bool TryGetOwnSlot(object key, out JsValue value, out PropertyFlags flags)

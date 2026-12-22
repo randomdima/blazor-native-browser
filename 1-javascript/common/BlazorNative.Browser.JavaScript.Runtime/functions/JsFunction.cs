@@ -105,11 +105,40 @@ public sealed class BoundFunction : JsFunction
 
     public override JsValue Call(JsValue thisValue, ReadOnlySpan<JsValue> args) => Target.Call(BoundThis, Concat(args));
 
+    // A bound function with no bound arguments, or one, passes the arguments on without an array (W46: React-Redux's
+    // bound callbacks made one per call).
+    public override JsValue Call0(JsValue thisValue) => BoundArgs.Length switch
+    {
+        0 => Target.Call0(BoundThis),
+        1 => Target.Call1(BoundThis, BoundArgs[0]),
+        _ => Target.Call(BoundThis, BoundArgs),
+    };
+
+    public override JsValue Call1(JsValue thisValue, JsValue a0) => BoundArgs.Length switch
+    {
+        0 => Target.Call1(BoundThis, a0),
+        1 => Target.Call2(BoundThis, BoundArgs[0], a0),
+        _ => Target.Call(BoundThis, Concat([a0])),
+    };
+
+    public override JsValue Call2(JsValue thisValue, JsValue a0, JsValue a1) => BoundArgs.Length switch
+    {
+        0 => Target.Call2(BoundThis, a0, a1),
+        1 => Target.Call3(BoundThis, BoundArgs[0], a0, a1),
+        _ => Target.Call(BoundThis, Concat([a0, a1])),
+    };
+
+    public override JsValue Call3(JsValue thisValue, JsValue a0, JsValue a1, JsValue a2) => BoundArgs.Length == 0
+        ? Target.Call3(BoundThis, a0, a1, a2)
+        : Target.Call(BoundThis, Concat([a0, a1, a2]));
+
     public override JsObject Construct(ReadOnlySpan<JsValue> args, JsObject newTarget) =>
         Target.Construct(Concat(args), newTarget == this ? Target : newTarget);
 
-    JsValue[] Concat(ReadOnlySpan<JsValue> args)
+    ReadOnlySpan<JsValue> Concat(ReadOnlySpan<JsValue> args)
     {
+        if (BoundArgs.Length == 0)
+            return args;
         var all = new JsValue[BoundArgs.Length + args.Length];
         BoundArgs.CopyTo(all, 0);
         args.CopyTo(all.AsSpan(BoundArgs.Length));

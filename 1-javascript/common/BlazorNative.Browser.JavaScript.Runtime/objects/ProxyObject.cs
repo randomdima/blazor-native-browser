@@ -335,6 +335,8 @@ public sealed class ProxyObject : JsObject
 
     public ProxyObject(ProxyCore core) : base(ProxyCore.ProxyShape) => Core = core;
 
+    public override bool HasOrdinaryKeys => false;
+
     public override string BuiltinTag => Core.IsArray ? "Array" : "Object";
     public override bool IsArray => Core.IsArray;
     public override bool IsExoticKey(object key) => true;
@@ -364,6 +366,7 @@ public sealed class ProxyFunction : JsFunction
     }
 
     public override bool IsConstructor => isConstructor;
+    public override bool HasOrdinaryKeys => false;
     public override string BuiltinTag => Core.IsArray ? "Array" : "Function";
     public override bool IsArray => Core.IsArray;
     public override bool IsExoticKey(object key) => true;

@@ -186,12 +186,41 @@ public static partial class Op
         JsObject current;
         List<object> keys;
         int index;
-        readonly HashSet<string> visited = new(StringComparer.Ordinal);
+        HashSet<string> visited;
+        // The keys cached for the receiver's shape and chain, while the receiver keeps the shape and no prototype changes
+        // (Shape.Epoch); after a change each key is looked up again before it is visited.
+        readonly string[] cached;
+        readonly Shape cachedShape;
+        readonly int cachedEpoch;
 
-        public ForInIterator(JsObject o) => current = o;
+        public ForInIterator(JsObject o)
+        {
+            current = o;
+            if (o is not null && ForInKeys.For(o) is { } keys)
+            {
+                cached = keys;
+                cachedShape = o.Shape;
+                cachedEpoch = Shape.Epoch;
+            }
+        }
 
         public bool Next(out JsValue key)
         {
+            if (cached is not null)
+            {
+                while (index < cached.Length)
+                {
+                    string k = cached[index++];
+                    if (current.Shape == cachedShape && Shape.Epoch == cachedEpoch || StillEnumerable(current, k))
+                    {
+                        key = new JsValue(k);
+                        return true;
+                    }
+                }
+                key = default;
+                return false;
+            }
+            visited ??= new(StringComparer.Ordinal);
             while (current is not null)
             {
                 keys ??= current.OwnPropertyKeys();
@@ -211,6 +240,84 @@ public static partial class Op
             }
             key = default;
             return false;
+        }
+
+        /// <summary>Whether the first object along the chain that has <paramref name="k"/> has it enumerable.</summary>
+        static bool StillEnumerable(JsObject o, string k)
+        {
+            for (; o is not null; o = o.GetPrototypeOf())
+                if (o.GetOwnProperty(k, out var d))
+                    return d.Enumerable;
+            return false;
+        }
+    }
+
+    /// <summary>The keys a <c>for-in</c> visits for an ordinary object of a shape (V8's enum cache), kept on the shape with
+    /// the shapes of the prototype chain they were taken from.</summary>
+    /// <remarks>A prototype with a shape that is not a dictionary gets a new shape whenever its keys or their flags change,
+    /// so comparing the chain's shapes suffices; a dictionary prototype changes in place, so a chain holding one is also
+    /// checked against <see cref="Shape.Epoch"/>, which every change to a prototype bumps.</remarks>
+    public sealed class ForInKeys
+    {
+        readonly Shape[] chain;
+        readonly int epoch;
+        readonly bool hasDictionary;
+        readonly string[] keys;
+
+        ForInKeys(Shape[] chain, int epoch, bool hasDictionary, string[] keys)
+        {
+            this.chain = chain;
+            this.epoch = epoch;
+            this.hasDictionary = hasDictionary;
+            this.keys = keys;
+        }
+
+        /// <summary>The keys for <paramref name="o"/>, or null when they cannot be cached (a dictionary receiver, an exotic
+        /// object or a proxy anywhere on the chain).</summary>
+        public static string[] For(JsObject o)
+        {
+            Shape s = o.Shape;
+            if (s.IsDictionary || !o.HasOrdinaryKeys)
+                return null;
+            if (s.ForInKeys is { } cached && cached.Valid(s))
+                return cached.keys;
+            var made = Make(o);
+            s.ForInKeys = made;
+            return made?.keys;
+        }
+
+        bool Valid(Shape s)
+        {
+            if (hasDictionary && epoch != Shape.Epoch)
+                return false;
+            JsObject p = s.Proto;
+            foreach (Shape expected in chain)
+            {
+                if (p is null || p.Shape != expected)
+                    return false;
+                p = p.GetPrototypeOf();
+            }
+            return p is null;
+        }
+
+        static ForInKeys Make(JsObject o)
+        {
+            var chain = new List<Shape>();
+            bool hasDictionary = false;
+            for (JsObject p = o.GetPrototypeOf(); p is not null; p = p.GetPrototypeOf())
+            {
+                if (p.IsProxy || !p.HasOrdinaryKeys || chain.Count == 32)
+                    return null;
+                hasDictionary |= p.Shape.IsDictionary;
+                chain.Add(p.Shape);
+            }
+            var visited = new HashSet<string>(StringComparer.Ordinal);
+            var keys = new List<string>();
+            for (JsObject p = o; p is not null; p = p.GetPrototypeOf())
+                foreach (object key in p.OwnPropertyKeys())
+                    if (key is string k && visited.Add(k) && p.TryGetOwnSlot(k, out _, out var flags) && (flags & PropertyFlags.Enumerable) != 0)
+                        keys.Add(k);
+            return new ForInKeys(chain.ToArray(), Shape.Epoch, hasDictionary, keys.ToArray());
         }
     }
 

@@ -38,6 +38,8 @@ public sealed class PlatformObject : Preset2
 
     // ---- legacy platform objects (Web IDL §3.9): indexed and named properties
 
+    public override bool HasOrdinaryKeys => _legacy == null;
+
     public override bool IsExoticKey(object key) => _legacy != null && key is string s && (IsIndex(s, out _) && _legacy.HasIndexedProperties || _legacy.HasNamedProperties && _legacy.IsSupportedName(s));
 
     private static bool IsIndex(string s, out uint index) => Conversions.TryGetArrayIndex(s, out index);
