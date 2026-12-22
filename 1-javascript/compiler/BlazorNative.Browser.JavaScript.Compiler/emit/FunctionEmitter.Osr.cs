@@ -115,7 +115,7 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Stfld, R.CodeOsrState);
         il.Emit(OpCodes.Ldloc, entry);
         var type = R.DelegateType(info.Code.Signature);
-        il.Emit(OpCodes.Call, R.UnsafeAs.MakeGenericMethod(type));
+        il.Emit(OpCodes.Call, R.UnsafeAs(type));
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldarg_1);
         il.Emit(OpCodes.Ldarg_2);

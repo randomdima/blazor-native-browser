@@ -37,6 +37,36 @@ sealed class CompilationUnit
     /// while the page's thread may prepare more of it (a cached script's fallback).</summary>
     internal Lock Gate => gate;
 
+    /// <summary>First calls on the page's thread waiting for <see cref="gate"/>: background work (chunks emitted ahead,
+    /// promotions) lets them in first.</summary>
+    int pageWaiting;
+
+    /// <summary>Enters <see cref="gate"/> for a first call: the page's thread waits for no more than the background
+    /// emission in progress.</summary>
+    /// <remarks>The lock is not fair: the thread emitting YouTube's app script's chunks ahead took it again at once after
+    /// each chunk, and its page's thread waited 2.5 s in all for it while compiling the functions the chunks called.</remarks>
+    Lock.Scope EnterFirst()
+    {
+        Interlocked.Increment(ref pageWaiting);
+        try
+        {
+            return gate.EnterScope();
+        }
+        finally
+        {
+            Interlocked.Decrement(ref pageWaiting);
+        }
+    }
+
+    /// <summary>Enters <see cref="gate"/> for background work, once no first call waits for it.</summary>
+    internal Lock.Scope EnterBackground()
+    {
+        var spin = new SpinWait();
+        while (Volatile.Read(ref pageWaiting) > 0)
+            spin.SpinOnce(sleep1Threshold: 20);
+        return gate.EnterScope();
+    }
+
     /// <summary>A literal's pattern is checked by the engine's own parser (Browser-Plan §3.6), its early errors reported as
     /// the script's: the hook replaces Acornima's validation.</summary>
     static readonly ParserOptions ParserOptions = new() { EcmaVersion = EcmaVersion.Latest, OnRegExp = ValidateRegExp };
@@ -73,19 +103,27 @@ sealed class CompilationUnit
         return default;
     }
 
-    public CompilationUnit(Realm realm, string source, CompileOptions options, CompilerStatistics statistics = null)
+    /// <param name="onRealmThread">False for a unit made off the realm's thread (<see cref="ScriptCompiler.Prepare"/>),
+    /// which only parses and analyses until <see cref="CompileAnalyzedScript"/> on that thread.</param>
+    public CompilationUnit(Realm realm, string source, CompileOptions options, CompilerStatistics statistics = null, bool onRealmThread = true)
     {
         Statistics = statistics ?? new();
         Realm = realm;
-        // Every root shape an object literal's allocation site may take, made here on the realm's thread: an emission
-        // off it (a background promotion) only reads them (Shape.Root writes the prototype's table at first).
-        foreach (int capacity in PresetObjects.Capacities)
-            Shape.Root(realm.ObjectPrototype, capacity);
+        if (onRealmThread)
+            MakeRootShapes();
         Source = source;
         Options = options;
         parser = new Parser(ParserOptions);
         Statistics.SourceChars = source.Length;
         Referrer = new ModuleCode { BaseUrl = options.BaseUrl };
+    }
+
+    /// <summary>Every root shape an object literal's allocation site may take, made on the realm's thread: an emission off
+    /// it (a background promotion) only reads them (Shape.Root writes the prototype's table at first).</summary>
+    void MakeRootShapes()
+    {
+        foreach (int capacity in PresetObjects.Capacities)
+            Shape.Root(Realm.ObjectPrototype, capacity);
     }
 
     public GlobalDeclarations Globals(FunctionInfo script) =>
@@ -197,10 +235,18 @@ sealed class CompilationUnit
     }
 
     /// <summary>Parses the script (its skeleton when lazy), analyses it and emits its top level.</summary>
-    public FunctionCode CompileScript()
+    public FunctionCode CompileScript() => EmitScript(AnalyzeScript());
+
+    /// <summary>On the realm's thread, emits the top level of a script <see cref="AnalyzeScript"/> analysed off it.</summary>
+    public FunctionCode CompileAnalyzedScript(FunctionInfo info)
     {
-        var info = AnalyzeScript();
-        lock (gate)
+        MakeRootShapes();
+        return EmitScript(info);
+    }
+
+    FunctionCode EmitScript(FunctionInfo info)
+    {
+        using (EnterFirst())
         {
             DirectCallBudget = 32;
             EmitBatch(info);
@@ -209,7 +255,8 @@ sealed class CompilationUnit
         return info.Code;
     }
 
-    FunctionInfo AnalyzeScript()
+    /// <summary>Parses the script (its skeleton when lazy) and analyses it; on any thread while nothing else uses the unit.</summary>
+    internal FunctionInfo AnalyzeScript()
     {
         long t0 = Stopwatch.GetTimestamp();
         Skeleton skeleton;
@@ -250,7 +297,7 @@ sealed class CompilationUnit
         var code = ModuleCodeOf(info, analysis);
         Referrer = code;
         Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t2);
-        lock (gate)
+        using (EnterFirst())
         {
             DirectCallBudget = 32;
             EmitBatch(info);
@@ -337,7 +384,14 @@ sealed class CompilationUnit
 
     /// <summary>Direct eval code: parsed (strict as its caller or its directive makes it), analysed against the caller's
     /// scopes at <paramref name="site"/>, and emitted as an arrow-like function over the caller's environment.</summary>
+    /// <remarks>Under the caller's unit's lock, as its promotions and chunks are emitted from those scopes on other threads.</remarks>
     public FunctionCode CompileEval(EvalSite site)
+    {
+        using (site.Unit.EnterFirst())
+            return CompileEvalCode(site);
+    }
+
+    FunctionCode CompileEvalCode(EvalSite site)
     {
         // The caller's context decides what eval code may name (§19.2.1.1 PerformEval): new.target in a function,
         // super in a method, private names the enclosing classes declare (checked by the analysis).
@@ -384,7 +438,7 @@ sealed class CompilationUnit
     /// <summary>The first call of a function: emits it (and its direct callees) and makes the delegates.</summary>
     Delegate Compile(FunctionCode code)
     {
-        lock (gate)
+        using (EnterFirst())
         {
             if (code.Delegate is null)
             {
@@ -480,11 +534,10 @@ sealed class CompilationUnit
         Statistics.EmitMs += ScriptCompiler.Elapsed(t);
     }
 
-    /// <summary>Queues the chunks <paramref name="info"/> calls to be emitted ahead (<see cref="ChunkPrefetch"/>); not
-    /// where direct eval code may be analysed against this unit's scopes on the page's thread, outside its lock.</summary>
+    /// <summary>Queues the chunks <paramref name="info"/> calls to be emitted ahead (<see cref="ChunkPrefetch"/>).</summary>
     void PrefetchChunks(FunctionInfo info)
     {
-        if (!Options.PrefetchChunks || HasDynamicScopes || Promoting)
+        if (!Options.PrefetchChunks || Promoting)
             return;
         foreach (var s in info.AllScopes)
             if (s.Chunks is { } chunks)
@@ -496,7 +549,7 @@ sealed class CompilationUnit
     /// and reports the error).</summary>
     internal System.Reflection.MethodInfo EmitAhead(FunctionInfo chunk)
     {
-        lock (gate)
+        using (EnterBackground())
         {
             if (chunk.Method is not null || chunk.Code.Delegate is not null)
                 return null;
@@ -516,7 +569,7 @@ sealed class CompilationUnit
     public static ILGenerator MainIl(FunctionInfo info) => info.Method switch
     {
         DynamicMethod d => d.GetILGenerator(),
-        MethodBuilder b => b.GetILGenerator(),
+        MethodBuilder b => BatchILGenerator.For(b),
         _ => throw new InvalidOperationException("no method"),
     };
 
@@ -634,12 +687,6 @@ sealed class CompilationUnit
     {
         if (code.Promoter is null)
             return;
-        if (HasDynamicScopes)
-        {
-            // Direct eval code is analysed against this unit's scopes on the page's thread, outside its lock.
-            Promote(code);
-            return;
-        }
         code.Promoter = null;
         BackgroundPromotions.Enqueue(() => PromoteQueued(code));
     }
@@ -654,7 +701,7 @@ sealed class CompilationUnit
     void PromoteQueued(FunctionCode code)
     {
         List<PromotedInstall> installs = [];
-        lock (gate)
+        using (EnterBackground())
         {
             if (code.Pending is not FunctionInfo info || code.Constants is null || info.Lazy is not null && !TryPrepare(info))
                 return;
@@ -678,7 +725,7 @@ sealed class CompilationUnit
         {
             foreach (var install in installs)
                 install.Compile();
-            lock (gate)
+            using (EnterBackground())
             {
                 foreach (var install in installs)
                     install.Install();
@@ -738,7 +785,7 @@ sealed class CompilationUnit
     {
         if (info.OsrPending || ++info.OsrLoopHeat[loop] != EntryAfterBackEdges)
             return null;
-        if (!Options.BackgroundPromotion || HasDynamicScopes)
+        if (!Options.BackgroundPromotion)
             return MakeOsrEntry(info, loop, background: false);
         info.OsrPending = true;
         BackgroundPromotions.Enqueue(() =>
@@ -761,7 +808,7 @@ sealed class CompilationUnit
         var code = info.Code;
         List<PromotedInstall> installs = background ? [] : null;
         DynamicMethod entry;
-        lock (gate)
+        using (background ? EnterBackground() : gate.EnterScope())
         {
             if (info.Tier0 || info.Method is not DynamicMethod promotedMethod || code.Constants is null || info.OsrLoops is not { } loops)
                 return null;
@@ -810,7 +857,7 @@ sealed class CompilationUnit
             foreach (var install in installs)
                 install.Compile();
             BackgroundPromotions.Compile(entry);
-            lock (gate)
+            using (EnterBackground())
             {
                 foreach (var install in installs)
                     install.Install();
@@ -1070,7 +1117,7 @@ sealed class CompilationUnit
     public static ILGenerator BodyIl(FunctionInfo info) => info.BodyMethod switch
     {
         DynamicMethod d => d.GetILGenerator(),
-        MethodBuilder b => b.GetILGenerator(),
+        MethodBuilder b => BatchILGenerator.For(b),
         _ => throw new InvalidOperationException("no body method"),
     };
 

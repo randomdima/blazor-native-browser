@@ -60,20 +60,28 @@ static class CodeCaching
     }
 
     /// <summary>The cached script for <paramref name="source"/>, or null with <paramref name="key"/> to record it under.</summary>
-    public static CachedScript TryLoad(Realm realm, string source, CompileOptions options, bool module, out string key)
+    public static CachedScript TryLoad(Realm realm, string source, CompileOptions options, bool module, out string key) =>
+        Lookup(source, options, module, out key) is { } data ? Load(realm, source, options, data) : null;
+
+    /// <summary>The stored image of <paramref name="source"/>, or null (a miss) with <paramref name="key"/> to record it
+    /// under (null when it is not to be cached); any thread.</summary>
+    public static byte[] Lookup(string source, CompileOptions options, bool module, out string key)
     {
         key = null;
         if (!Eligible(source, options))
             return null;
-        long t = Stopwatch.GetTimestamp();
         key = CodeImage.Key(source, options, module);
         var data = options.CodeCache.Load(key);
-        var stats = ScriptCompiler.CodeCacheStatistics;
         if (data is null)
-        {
-            Interlocked.Increment(ref stats.Misses);
-            return null;
-        }
+            Interlocked.Increment(ref ScriptCompiler.CodeCacheStatistics.Misses);
+        return data;
+    }
+
+    /// <summary>The script of a stored image, on the realm's thread; null when the image cannot be loaded.</summary>
+    public static CachedScript Load(Realm realm, string source, CompileOptions options, byte[] data)
+    {
+        long t = Stopwatch.GetTimestamp();
+        var stats = ScriptCompiler.CodeCacheStatistics;
         try
         {
             var script = CachedScript.Load(realm, source, options, data);
@@ -95,6 +103,13 @@ static class CodeCaching
     /// <summary>Starts recording <paramref name="unit"/>'s image under <paramref name="key"/>.</summary>
     public static void Record(CompilationUnit unit, string key)
     {
+        StartRecorder(unit, key);
+        Track(unit);
+    }
+
+    /// <summary>Gives <paramref name="unit"/> its recorder before its analysis, which names duplicate functions for it.</summary>
+    public static void StartRecorder(CompilationUnit unit, string key)
+    {
         if (key is null)
             return;
         try
@@ -104,8 +119,14 @@ static class CodeCaching
         catch (PlatformNotSupportedException)
         {
             unsupported = true;
-            return;
         }
+    }
+
+    /// <summary>Saves <paramref name="unit"/>'s recording once the process is idle (or the unit long quiet).</summary>
+    public static void Track(CompilationUnit unit)
+    {
+        if (unit.Recorder is null)
+            return;
         lock (Recording)
         {
             Recording.Add(new WeakReference<CompilationUnit>(unit));

@@ -26,6 +26,16 @@ static class ChunkPrefetch
 
     const int CompileThreads = 2;
 
+    /// <summary>A cached script's chunks (their image's methods, in source order), compiled by the JIT ahead of their
+    /// calls as emitted ones are: the image holds their IL, not their code.</summary>
+    public static void CompileAhead(IEnumerable<MethodInfo> chunks)
+    {
+        lock (QueueGate)
+            thread ??= Start();
+        foreach (var method in chunks)
+            Compiles.Add(method);
+    }
+
     public static void Enqueue(CompilationUnit unit, IEnumerable<FunctionInfo> chunks)
     {
         lock (QueueGate)

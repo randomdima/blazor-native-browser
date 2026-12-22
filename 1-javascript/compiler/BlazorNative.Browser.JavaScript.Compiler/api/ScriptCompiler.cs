@@ -114,6 +114,27 @@ public sealed class CompilerStatistics
     }
 }
 
+/// <summary>A script's source as <see cref="ScriptCompiler.Prepare"/> left it: its stored image, or its unit analysed.</summary>
+public sealed class PreparedScript
+{
+    internal readonly string Source;
+    internal readonly CompileOptions Options;
+    internal readonly string Key;
+    internal readonly byte[] Image;
+    internal readonly CompilationUnit Unit;
+    internal readonly FunctionInfo Script;
+
+    internal PreparedScript(string source, CompileOptions options, string key, byte[] image, CompilationUnit unit, FunctionInfo script)
+    {
+        Source = source;
+        Options = options;
+        Key = key;
+        Image = image;
+        Unit = unit;
+        Script = script;
+    }
+}
+
 /// <summary>A compiled script, ready to run in its realm.</summary>
 public sealed class CompiledScript
 {
@@ -173,6 +194,56 @@ public static class ScriptCompiler
         var unit = new CompilationUnit(realm, source, options);
         CodeCaching.Record(unit, key);
         var code = unit.CompileScript();
+        if (unit.Recorder is { } recorder)
+            recorder.Root = code;
+        return new CompiledScript(realm, code, unit.Statistics);
+    }
+
+    /// <summary>
+    /// Does what <see cref="Compile(Realm, string, CompileOptions)"/> can do off the realm's thread, on the calling
+    /// thread: the code cache's look-up, or the pre-parse, the parse and the analysis. A host calls it once a script's
+    /// source has arrived and before its turn to run, as browsers parse scripts while they download (Youtube-Plan YT18:
+    /// YouTube's 9.6 MB app script took 0.4–0.5 s of this on the page's thread, while the script before it ran).
+    /// </summary>
+    /// <returns>What <see cref="Compile(Realm, string, CompileOptions, PreparedScript)"/> continues from; null when
+    /// anything failed (a syntax error included), which the realm's thread then meets and reports itself.</returns>
+    public static PreparedScript Prepare(Realm realm, string source, CompileOptions options)
+    {
+        try
+        {
+            if (CodeCaching.Lookup(source, options, module: false, out string key) is { } data)
+                return new PreparedScript(source, options, key, data, null, null);
+            var unit = new CompilationUnit(realm, source, options, onRealmThread: false);
+            CodeCaching.StartRecorder(unit, key);
+            return new PreparedScript(source, options, key, null, unit, unit.AnalyzeScript());
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary><see cref="Compile(Realm, string, CompileOptions)"/> continued from <paramref name="prepared"/> (made by
+    /// <see cref="Prepare"/> for the same source and options), or from the start when it is null.</summary>
+    public static CompiledScript Compile(Realm realm, string source, CompileOptions options, PreparedScript prepared)
+    {
+        if (prepared is null || !ReferenceEquals(prepared.Source, source) || prepared.Options != options || prepared.Unit?.Realm is { } r && r != realm)
+            return Compile(realm, source, options);
+        if (prepared.Image is { } image)
+        {
+            if (CodeCaching.Load(realm, source, options, image) is { } cached)
+                return new CompiledScript(realm, (FunctionCode)cached.Root, cached.Statistics) { FromCache = true };
+            var again = new CompilationUnit(realm, source, options);
+            CodeCaching.Record(again, prepared.Key);
+            return Finish(realm, again, again.CompileScript());
+        }
+        var unit = prepared.Unit;
+        CodeCaching.Track(unit);
+        return Finish(realm, unit, unit.CompileAnalyzedScript(prepared.Script));
+    }
+
+    static CompiledScript Finish(Realm realm, CompilationUnit unit, FunctionCode code)
+    {
         if (unit.Recorder is { } recorder)
             recorder.Root = code;
         return new CompiledScript(realm, code, unit.Statistics);

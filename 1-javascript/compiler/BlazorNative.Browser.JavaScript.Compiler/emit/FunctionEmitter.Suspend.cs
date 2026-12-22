@@ -345,7 +345,7 @@ sealed partial class FunctionEmitter
             {
                 case 0:
                     il.Emit(OpCodes.Ldelem_Ref);
-                    il.Emit(OpCodes.Call, R.UnsafeAs.MakeGenericMethod(local.LocalType));
+                    il.Emit(OpCodes.Call, R.UnsafeAs(local.LocalType));
                     break;
                 case 1:
                     il.Emit(OpCodes.Ldelem, R.V);

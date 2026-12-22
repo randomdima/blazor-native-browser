@@ -12,8 +12,11 @@ static class CodeTable
     enum Tag : byte
     {
         Code, PropertySite, GlobalSite, RegExpSite, BigInt, AllocationSite, TemplateSite, Strings, Ints, Codes, Globals,
-        ScriptReferrer, Module, ImportCell,
+        ScriptReferrer, Module, ImportCell, LiteralTemplate,
     }
+
+    /// <summary>A template's value kinds (a nested literal is written in place).</summary>
+    enum ValueTag : byte { Undefined, Null, True, False, Hole, Number, String, Nested }
 
     [Flags]
     enum CodeFlags : byte { Strict = 1, Generator = 2, Async = 4, Promotable = 8, Chunk = 16 }
@@ -25,7 +28,7 @@ static class CodeTable
             return true;
         foreach (var c in constants)
             if (c is not (FunctionCode or GlobalSite or RegExpSite or JsBigInt or AllocationSite or TemplateSite or string[] or int[]
-                or FunctionCode[] or GlobalDeclarations or ImportCell or PropertySite { Key: string })
+                or FunctionCode[] or GlobalDeclarations or ImportCell or PropertySite { Key: string } or LiteralTemplate)
                 && !(c is ModuleCode && c == unit.Referrer))
                 return false;
         return true;
@@ -164,6 +167,10 @@ static class CodeTable
                     w.Write((byte)Tag.ImportCell);
                     w.Write(cell.Name);
                     break;
+                case LiteralTemplate t:
+                    w.Write((byte)Tag.LiteralTemplate);
+                    Template(t);
+                    break;
                 case ModuleCode m when m == unit.Referrer && unit.Script?.Kind != FunctionKind.Module:
                     w.Write((byte)Tag.ScriptReferrer);
                     break;
@@ -198,6 +205,44 @@ static class CodeTable
             w.Write(kept ? e.Body : -1);
             Refs(kept ? code.Constants : null);
             Refs(kept && e.Body >= 0 ? code.BodyConstants : null);
+        }
+
+        /// <summary>A string as its UTF-16 code units: a literal may hold a lone surrogate, which UTF-8 cannot carry.</summary>
+        void Utf16(string s)
+        {
+            w.Write(s.Length);
+            w.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(s.AsSpan()));
+        }
+
+        void Template(LiteralTemplate t)
+        {
+            w.Write(t.Values.Length);
+            w.Write(t.Keys is not null);
+            for (int i = 0; i < t.Values.Length; i++)
+            {
+                if (t.Keys is not null)
+                    Utf16(t.Keys[i]);
+                if (t.Nested?[i] is { } nested)
+                {
+                    w.Write((byte)ValueTag.Nested);
+                    Template(nested);
+                    continue;
+                }
+                var v = t.Values[i];
+                if (v.IsNumber)
+                {
+                    w.Write((byte)ValueTag.Number);
+                    w.Write(v.D);
+                }
+                else if (v.O is string s)
+                {
+                    w.Write((byte)ValueTag.String);
+                    Utf16(s);
+                }
+                else
+                    w.Write((byte)(v.IsHole ? ValueTag.Hole : v.IsNull ? ValueTag.Null : v.IsUndefined ? ValueTag.Undefined
+                        : ReferenceEquals(v.O, JsValue.True.O) ? ValueTag.True : ReferenceEquals(v.O, JsValue.False.O) ? ValueTag.False : throw new InvalidOperationException("no record for a template's " + v)));
+            }
         }
 
         void Module(ModuleCode m)
@@ -354,6 +399,8 @@ static class CodeTable
                 }
                 case Tag.ImportCell:
                     return new ImportCell(r.ReadString());
+                case Tag.LiteralTemplate:
+                    return Template();
                 case Tag.ScriptReferrer:
                     return scriptReferrer;
                 case Tag.Module:
@@ -361,6 +408,49 @@ static class CodeTable
                 default:
                     throw new InvalidDataException("code cache table: tag " + tag);
             }
+        }
+
+        string Utf16()
+        {
+            int length = r.ReadInt32();
+            return new string(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, char>(r.ReadBytes(length * 2)));
+        }
+
+        LiteralTemplate Template()
+        {
+            int n = r.ReadInt32();
+            var keys = r.ReadBoolean() ? new string[n] : null;
+            var values = new JsValue[n];
+            LiteralTemplate[] nested = null;
+            for (int i = 0; i < n; i++)
+            {
+                if (keys is not null)
+                    keys[i] = Utf16();
+                switch ((ValueTag)r.ReadByte())
+                {
+                    case ValueTag.Nested:
+                        (nested ??= new LiteralTemplate[n])[i] = Template();
+                        break;
+                    case ValueTag.Number:
+                        values[i] = new JsValue(r.ReadDouble());
+                        break;
+                    case ValueTag.String:
+                        values[i] = new JsValue(Utf16());
+                        break;
+                    case var tag:
+                        values[i] = tag switch
+                        {
+                            ValueTag.Undefined => JsValue.Undefined,
+                            ValueTag.Null => JsValue.Null,
+                            ValueTag.True => JsValue.True,
+                            ValueTag.False => JsValue.False,
+                            ValueTag.Hole => JsValue.Hole,
+                            _ => throw new InvalidDataException("code cache table: template value " + tag),
+                        };
+                        break;
+                }
+            }
+            return new LiteralTemplate(realm, keys, values, nested);
         }
 
         FunctionCode Code()

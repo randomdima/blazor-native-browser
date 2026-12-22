@@ -358,6 +358,8 @@ sealed partial class FunctionEmitter
 
     void EmitArray(ArrayExpression ae)
     {
+        if (TryEmitTemplate(ae))
+            return;
         if (ae.Elements.Any(el => el is SpreadElement))
         {
             var list = Temp(typeof(List<JsValue>));
@@ -386,6 +388,99 @@ sealed partial class FunctionEmitter
             il.Emit(OpCodes.Stelem, R.V);
         }
         Call(nameof(Op.NewArray));
+    }
+
+    // ---- literals of constants (Tech-Debt J42)
+
+    /// <summary>Constants a literal holds, nested ones included, from which it is copied from a template rather than
+    /// emitted: below it, its own IL costs less than the call.</summary>
+    const int MinTemplateConstants = 16;
+
+    /// <summary>A literal made only of constants, at least <see cref="MinTemplateConstants"/> of them, as a copy of its
+    /// <see cref="LiteralTemplate"/>.</summary>
+    bool TryEmitTemplate(Expression literal)
+    {
+        int constants = 0;
+        if (!CountConstants(literal, ref constants) || constants < MinTemplateConstants)
+            return false;
+        EmitConstant(Template(literal));
+        LoadRealm();
+        Call(nameof(Op.FromTemplate));
+        return true;
+    }
+
+    /// <summary>Whether <paramref name="e"/> is a constant or a literal of constants, counting them.</summary>
+    static bool CountConstants(Node e, ref int count)
+    {
+        switch (e)
+        {
+            case null:
+                count++;
+                return true;
+            case ArrayExpression a:
+                foreach (var element in a.Elements)
+                    if (!CountConstants(element, ref count))
+                        return false;
+                return true;
+            case ObjectExpression o:
+                foreach (var node in o.Properties)
+                    if (node is not Property { Kind: PropertyKind.Init, Method: false, Computed: false, Shorthand: false } p
+                        || StaticKey(p.Key, false) is not { } key || key == "__proto__" || p.Key is BigIntLiteral || !CountConstants(p.Value, ref count))
+                        return false;
+                return true;
+            default:
+                if (e is not Expression constant || ConstantOf(constant) is null)
+                    return false;
+                count++;
+                return true;
+        }
+    }
+
+    /// <summary>A constant expression's value, or null: a literal, <c>-n</c>, <c>!n</c> (minifiers' booleans) and
+    /// <c>void n</c>.</summary>
+    static JsValue? ConstantOf(Expression e) => e switch
+    {
+        NumericLiteral n => (JsValue?)new JsValue(n.Value),
+        StringLiteral s => new JsValue(s.Value),
+        BooleanLiteral b => b.Value ? JsValue.True : JsValue.False,
+        NullLiteral => JsValue.Null,
+        UnaryExpression { Operator: Operator.UnaryNegation, Argument: NumericLiteral n } and not UpdateExpression => new JsValue(-n.Value),
+        UnaryExpression { Operator: Operator.LogicalNot, Argument: NumericLiteral n } and not UpdateExpression => n.Value == 0 || double.IsNaN(n.Value) ? JsValue.True : JsValue.False,
+        UnaryExpression { Operator: Operator.Void, Argument: NumericLiteral or StringLiteral } and not UpdateExpression => JsValue.Undefined,
+        _ => null,
+    };
+
+    /// <summary>The template of a literal <see cref="CountConstants"/> accepted.</summary>
+    LiteralTemplate Template(Node literal)
+    {
+        List<Node> items = [];
+        string[] keys = null;
+        if (literal is ArrayExpression a)
+            foreach (var element in a.Elements)
+                items.Add(element);
+        else
+        {
+            var properties = ((ObjectExpression)literal).Properties;
+            keys = new string[properties.Count];
+            for (int i = 0; i < properties.Count; i++)
+            {
+                var p = (Property)properties[i];
+                keys[i] = StaticKey(p.Key, false);
+                items.Add(p.Value);
+            }
+        }
+        var values = new JsValue[items.Count];
+        LiteralTemplate[] nested = null;
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (items[i] is null)
+                values[i] = JsValue.Hole;
+            else if (items[i] is ArrayExpression or ObjectExpression)
+                (nested ??= new LiteralTemplate[items.Count])[i] = Template(items[i]);
+            else
+                values[i] = ConstantOf((Expression)items[i]).Value;
+        }
+        return new LiteralTemplate(unit.Realm, keys, values, nested);
     }
 
     /// <summary>Adds an element, a hole or a spread's values to a list of values held in <paramref name="list"/>.</summary>
@@ -458,6 +553,8 @@ sealed partial class FunctionEmitter
 
     void EmitObject(ObjectExpression oe)
     {
+        if (TryEmitTemplate(oe))
+            return;
         var obj = Temp(typeof(JsObject));
         EmitConstant(new AllocationSite(unit.Realm, oe.Properties.Count));
         Call(nameof(Op.NewObject));
@@ -819,7 +916,7 @@ sealed partial class FunctionEmitter
             EmitIdentifier(evalName);
             EmitArgumentArray(ce.Arguments);
             il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
-            EmitConstant(new EvalSite { Scope = info.EvalSites.GetValueOrDefault(ce, scope), Function = info, Strict = strict, Position = ce.Start });
+            EmitConstant(new EvalSite { Unit = unit, Scope = info.EvalSites.GetValueOrDefault(ce, scope), Function = info, Strict = strict, Position = ce.Start });
             EmitParentEnvironment();
             il.Emit(OpCodes.Ldarg_0);
             EmitConstant(unit.Referrer);
@@ -953,7 +1050,7 @@ sealed partial class FunctionEmitter
             return;
         EmitConstant(target.Code);
         il.Emit(OpCodes.Ldfld, R.CodeDelegate);
-        il.Emit(OpCodes.Call, R.UnsafeAs.MakeGenericMethod(R.DelegateType(target.Code.Signature)));
+        il.Emit(OpCodes.Call, R.UnsafeAs(R.DelegateType(target.Code.Signature)));
     }
 
     void EmitDirectInvoke(FunctionInfo target, Cross cross)

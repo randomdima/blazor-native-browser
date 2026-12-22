@@ -49,7 +49,22 @@ public sealed class PageScripting : IDomHost, IDisposable
     /// <summary>An external script on its way, or arrived.</summary>
     /// <param name="Module">A module script: its graph run by <see cref="ModuleScripts"/>, <paramref name="Inline"/> its text when it has no <c>src</c>.</param>
     /// <param name="Parsed">The parser's script, not one the bindings inserted.</param>
-    private sealed record PendingScript(Element Element, Uri Url, Task<string> Source, bool Module = false, string Inline = null, bool Parsed = false);
+    private sealed record PendingScript(Element Element, Uri Url, Task<string> Source, bool Module = false, string Inline = null, bool Parsed = false)
+    {
+        /// <summary>An external classic script's compile options and its source prepared off the page's thread once it
+        /// arrived (<see cref="ScriptCompiler.Prepare"/>), null for a short one.</summary>
+        public CompileOptions Options { get; init; }
+        public Task<PreparedScript> Prepared { get; init; }
+    }
+
+    /// <summary>Sources from this long are parsed and analysed off the page's thread as soon as they arrive.</summary>
+    private const int PrepareFromChars = 16 * 1024;
+
+    /// <summary>A classic script's source prepared once it arrives, on the thread pool.</summary>
+    private Task<PreparedScript> PrepareWhenLoaded(Task<string> source, CompileOptions options) => source.ContinueWith(
+        loaded => loaded.IsCompletedSuccessfully && loaded.Result is { Length: >= PrepareFromChars } text && !Loop.IsDisposed
+            ? ScriptCompiler.Prepare(Realm, text, options) : null,
+        CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
 
     public PageScripting(Uri url, HtmlDocumentParser parser, ScriptEnvironment environment)
     {
@@ -347,7 +362,11 @@ public sealed class PageScripting : IDomHost, IDisposable
             return true;
         }
         else
-            pending = new PendingScript(script, url, _environment.LoadScript(new ScriptRequest(url, Url, ScriptElements.Attribute(script, "charset")), _fetches.Token), Parsed: parser);
+        {
+            Task<string> source = _environment.LoadScript(new ScriptRequest(url, Url, ScriptElements.Attribute(script, "charset")), _fetches.Token);
+            var options = new CompileOptions { SourceName = url.AbsoluteUri };
+            pending = new PendingScript(script, url, source, Parsed: parser) { Options = options, Prepared = PrepareWhenLoaded(source, options) };
+        }
         // Step 32: an external classic script or a module script.
         if (hasAsync || flags.ForceAsync)
         {
@@ -503,7 +522,7 @@ public sealed class PageScripting : IDomHost, IDisposable
             FireScriptEvent(script.Element, "error");
             return;
         }
-        Execute(script.Element, script.Url.AbsoluteUri, source, script.Parsed);
+        Execute(script.Element, script.Url.AbsoluteUri, source, script.Parsed, script.Options, script.Prepared);
         FireScriptEvent(script.Element, "load");
     }
 
@@ -512,7 +531,10 @@ public sealed class PageScripting : IDomHost, IDisposable
     /// microtasks after when no script is running. <paramref name="parsed"/>: the parser's, after which the elements it
     /// made since its last script are upgraded and its frames found first.
     /// </summary>
-    private void Execute(Element script, string name, string source, bool parsed = true)
+    /// <param name="options">The options <paramref name="prepared"/> was made with.</param>
+    /// <param name="prepared">The source prepared off the page's thread: waited for if it is still being prepared, as it is
+    /// the work its compile would do.</param>
+    private void Execute(Element script, string name, string source, bool parsed = true, CompileOptions options = null, Task<PreparedScript> prepared = null)
     {
         if (source == null || Loop.IsDisposed || script.Document != Document)
             return;
@@ -523,6 +545,7 @@ public sealed class PageScripting : IDomHost, IDisposable
         }
         double compileMs = 0, runMs = 0;
         bool failed = true;
+        CompiledScript compiledScript = null;
         Realm previous = Realm.CurrentOrNull;
         Realm.Current = Realm;
         Element previousScript = _currentScript;
@@ -536,7 +559,10 @@ public sealed class PageScripting : IDomHost, IDisposable
                 CompiledScript compiled;
                 try
                 {
-                    compiled = ScriptCompiler.Compile(Realm, source, new CompileOptions { SourceName = name });
+                    compiled = prepared is null
+                        ? ScriptCompiler.Compile(Realm, source, new CompileOptions { SourceName = name })
+                        : ScriptCompiler.Compile(Realm, source, options, prepared.GetAwaiter().GetResult());
+                    compiledScript = compiled;
                 }
                 finally
                 {
@@ -559,8 +585,17 @@ public sealed class PageScripting : IDomHost, IDisposable
             Realm.Current = previous;
             _currentScript = previousScript;
             _runs.Add(new ScriptRun(name, compileMs, runMs, failed));
+            if (LogScripts)
+                Console.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                    $"script: {name} {source.Length} chars{(compiledScript?.FromCache == true ? " (cached)" : "")}, compiled {compileMs:F1} ms, ran {runMs:F1} ms{Describe(compiledScript?.Statistics)}, ended {(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds:F0} ms after the process started"));
         }
     }
+
+    private static string Describe(CompilerStatistics s) => s is null ? "" : string.Create(System.Globalization.CultureInfo.InvariantCulture,
+        $" (pre-parse {s.PreParseMs:F0}, parse {s.ParseMs:F0}, analysis {s.AnalyzeMs:F0}, emission {s.EmitMs:F0} ms; {s.FunctionsCompiled} functions in {s.Batches} batches, {s.IlBytes / 1024} KiB of IL, largest {s.LargestMethodIl / 1024} KiB)");
+
+    /// <summary><c>BNB_PAGE_SCRIPTS=1</c>: each classic script's compile and run logged as it ends, for measuring a load.</summary>
+    private static readonly bool LogScripts = System.Environment.GetEnvironmentVariable("BNB_PAGE_SCRIPTS") == "1";
 
     // ---- the document as the DOM's bindings see it (IDomHost)
 

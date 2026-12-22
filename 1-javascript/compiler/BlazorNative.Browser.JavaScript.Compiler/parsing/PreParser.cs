@@ -14,16 +14,66 @@ sealed class LazyFunction
     /// <summary>The body's <c>{</c> and <c>}</c>.</summary>
     public int BodyOpen, BodyClose;
     public readonly List<LazyFunction> Children = [];
-    public HashSet<string> Names = new(StringComparer.Ordinal);
+    /// <summary>The scan's identifiers, and the range of them its text holds (its children's included).</summary>
+    internal LazyNames Record;
+    internal int NamesStart, NamesEnd;
+    HashSet<string> names, assigned;
+
+    /// <summary>Every identifier its text holds; made from the scan's record when first asked (by its parent's analysis).</summary>
+    public HashSet<string> Names
+    {
+        get
+        {
+            if (names is null)
+            {
+                names = new(StringComparer.Ordinal);
+                assigned = new(StringComparer.Ordinal);
+                for (int i = NamesStart; i < NamesEnd; i++)
+                {
+                    names.Add(Record.Names[i]);
+                    if (Record.Assigned[i])
+                        assigned.Add(Record.Names[i]);
+                }
+            }
+            return names;
+        }
+    }
+
     /// <summary>Names its tokens may assign (before an assignment operator, beside <c>++</c>/<c>--</c>, before
     /// <c>in</c>/<c>of</c>): a function declaration named here is not called directly.</summary>
-    public HashSet<string> Assigned = new(StringComparer.Ordinal);
+    public HashSet<string> Assigned
+    {
+        get
+        {
+            _ = Names;
+            return assigned;
+        }
+    }
     /// <summary>Its body holds <c>import.meta</c>, or a lazy child's does: parsed alone (an expression, a script's
     /// goal) it would not parse, so in a module it is not skipped.</summary>
     public bool UsesImportMeta;
 
     public int End => BodyClose + 1;
     public override string ToString() => $"lazy [{Start}, {End})";
+}
+
+/// <summary>
+/// The identifiers a scan met inside functions, in source order, each marked when its token may be assigned: a function's
+/// are a range of them, so no function's set is built until its parent is analysed.
+/// </summary>
+/// <remarks>Each function's set was a hash set merged into its parent's at its end, every identifier added once per
+/// enclosing function: about half of the scan of YouTube's 9.6 MB app script, whose functions all sit in one wrapper
+/// (Youtube-Plan YT18).</remarks>
+sealed class LazyNames
+{
+    public readonly List<string> Names = [];
+    public readonly List<bool> Assigned = [];
+
+    public void Add(string name, bool assigned)
+    {
+        Names.Add(name);
+        Assigned.Add(assigned);
+    }
 }
 
 /// <summary>Source with the bodies of some lazy functions cut out, and the map back to the original positions.</summary>
@@ -101,7 +151,10 @@ static class PreParser
         var state = Header.None;
         LazyFunction candidate = null;
         int parameterDepth = 0;
-        string prev = null, prevIdentifier = null;
+        var record = new LazyNames();
+        // The record's entry of the token before, when it was an identifier recorded.
+        int prevRecorded = -1;
+        string prev = null;
         bool prevIsName = false, prevIsUpdate = false, ambiguous = false;
         int prevStart = 0, prevEnd = 0;
         while (true)
@@ -122,19 +175,18 @@ static class PreParser
             var owner = candidate ?? (open.Count > 0 ? open.Peek() : null);
             // A private name a skipped body uses is captured from its class like any name (the class scope declares `#m`).
             // (Acornima gives `#m` as an identifier token starting at its `#`.)
-            if (t.Kind == TokenKind.Identifier && source[t.Start] == '#')
-                owner?.Names.Add("#" + (string)t.Value);
-            if (t.Kind == TokenKind.Identifier)
+            if (prevRecorded >= 0 && (punct is not null && IsAssignment(punct) || t.Kind is TokenKind.Keyword or TokenKind.Identifier && (string)t.Value is "in" or "of"))
+                record.Assigned[prevRecorded] = true;
+            prevRecorded = -1;
+            if (t.Kind == TokenKind.Identifier && owner is not null)
             {
-                owner?.Names.Add((string)t.Value);
-                if (prevIsUpdate)
-                    owner?.Assigned.Add((string)t.Value);
+                if (source[t.Start] == '#')
+                    record.Add("#" + (string)t.Value, false);
+                record.Add((string)t.Value, prevIsUpdate);
+                prevRecorded = record.Names.Count - 1;
             }
             if (punct == "." && prev == "import" && open.Count > 0)
                 open.Peek().UsesImportMeta = true;
-            if (prevIdentifier is not null && (punct is not null && IsAssignment(punct) || t.Kind is TokenKind.Keyword or TokenKind.Identifier && (string)t.Value is "in" or "of"))
-                owner?.Assigned.Add(prevIdentifier);
-            prevIdentifier = t.Kind == TokenKind.Identifier ? (string)t.Value : null;
             prevIsUpdate = punct is "++" or "--";
 
             switch (state)
@@ -175,12 +227,7 @@ static class PreParser
                     state = Header.None;
                     goto Next;
                 case not Header.None:
-                    // Not a plain function after all: its tokens count as the enclosing function's.
-                    if (open.Count > 0)
-                    {
-                        open.Peek().Names.UnionWith(candidate.Names);
-                        open.Peek().Assigned.UnionWith(candidate.Assigned);
-                    }
+                    // Not a plain function after all: its tokens are the enclosing function's (within its range).
                     candidate = null;
                     state = Header.None;
                     break;
@@ -191,7 +238,7 @@ static class PreParser
                 ambiguous = prevIsName ? prev is "static" or "get" or "set" or "async" : prev is "{" or "," or "}" or ";";
                 // `async function` starts at `async` (no line break between them), so the re-parse sees an async function.
                 bool isAsync = prev == "async" && prevIsName && source.AsSpan(prevEnd, t.Start - prevEnd).IndexOfAny('\n', '\r') < 0;
-                candidate = new LazyFunction { Start = isAsync ? prevStart : t.Start };
+                candidate = new LazyFunction { Start = isAsync ? prevStart : t.Start, Record = record, NamesStart = record.Names.Count };
                 state = Header.AfterFunction;
                 goto Next;
             }
@@ -200,13 +247,10 @@ static class PreParser
             else if (punct == "}" && braces.Count > 0 && braces.Pop() is { } closed)
             {
                 closed.BodyClose = t.Start;
+                closed.NamesEnd = record.Names.Count;
                 open.Pop();
                 if (open.Count > 0)
-                {
-                    open.Peek().Names.UnionWith(closed.Names);
-                    open.Peek().Assigned.UnionWith(closed.Assigned);
                     open.Peek().UsesImportMeta |= closed.UsesImportMeta;
-                }
             }
         Next:
             prev = punct ?? t.Value as string;

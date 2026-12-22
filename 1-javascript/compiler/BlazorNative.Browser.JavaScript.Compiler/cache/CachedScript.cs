@@ -35,6 +35,8 @@ sealed class CachedScript
         foreach (var f in reader.Functions)
             Bind(f);
         Statistics.SourceChars = source.Length;
+        if (options.PrefetchChunks && reader.Functions.Where(f => f.Code.ChunkOf is not null && f.Tier0 >= 0).ToList() is { Count: > 0 } chunks)
+            ChunkPrefetch.CompileAhead(chunks.OrderBy(f => f.Code.SourceStart).Select(f => image.Method(f.Tier0)).ToList());
     }
 
     public static CachedScript Load(Realm realm, string source, CompileOptions options, byte[] data)

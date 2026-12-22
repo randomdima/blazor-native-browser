@@ -60,7 +60,11 @@ static class R
     /// <summary>A method of <see cref="Op"/> by name; the runtime keeps them unoverloaded.</summary>
     public static MethodInfo Op(string name) => ops.TryGetValue(name, out var m) ? m : throw new MissingMethodException(nameof(BlazorNative.Browser.JavaScript.Op), name);
 
-    public static readonly MethodInfo UnsafeAs = typeof(Unsafe).GetMethods().Single(m => m.Name == nameof(Unsafe.As) && m.GetGenericArguments().Length == 1);
+    static readonly MethodInfo UnsafeAsDefinition = typeof(Unsafe).GetMethods().Single(m => m.Name == nameof(Unsafe.As) && m.GetGenericArguments().Length == 1);
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, MethodInfo> unsafeAs = [];
+
+    /// <summary><c>Unsafe.As&lt;T&gt;</c> for <paramref name="type"/>, made once: every constant's load names it.</summary>
+    public static MethodInfo UnsafeAs(Type type) => unsafeAs.GetOrAdd(type, static t => UnsafeAsDefinition.MakeGenericMethod(t));
 
     /// <summary>The delegate type of a compiled function with <paramref name="signature"/> IL arguments (or the array form).</summary>
     public static Type DelegateType(int signature) => signature switch

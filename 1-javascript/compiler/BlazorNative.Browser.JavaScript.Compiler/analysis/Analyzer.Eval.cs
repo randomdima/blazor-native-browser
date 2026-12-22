@@ -182,6 +182,8 @@ sealed partial class Analyzer
 /// <summary>A direct eval's call site, as its caller's compilation saw it.</summary>
 sealed class EvalSite
 {
+    /// <summary>The caller's unit, whose lock its eval code's analysis and emission hold.</summary>
+    public CompilationUnit Unit;
     public Scope Scope;
     public FunctionInfo Function;
     public bool Strict;

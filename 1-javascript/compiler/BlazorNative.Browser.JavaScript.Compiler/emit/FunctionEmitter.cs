@@ -76,6 +76,10 @@ sealed partial class FunctionEmitter
 
     // ---- constants and temporaries
 
+    /// <summary>Loads a constant of the method as its type for the IL that uses it.</summary>
+    /// <remarks>An element of the constants' <c>object[]</c> used as a <typeparamref name="T"/> with no cast: the JIT
+    /// does not verify the reference types of the stack, and an <c>Unsafe.As&lt;T&gt;</c> at each load was 9 % of
+    /// YouTube's app script's IL, a call for the JIT to resolve at every one (Youtube-Plan YT18).</remarks>
     void EmitConstant<T>(T value) where T : class
     {
         int index = constants.Count;
@@ -83,7 +87,6 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Ldloc, constantsLocal);
         il.Emit(OpCodes.Ldc_I4, index);
         il.Emit(OpCodes.Ldelem_Ref);
-        il.Emit(OpCodes.Call, R.UnsafeAs.MakeGenericMethod(typeof(T)));
     }
 
     readonly Dictionary<Type, Stack<LocalBuilder>> temps = [];
