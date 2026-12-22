@@ -4,13 +4,27 @@ A web browser built as a Blazor Native app. It loads real pages over HTTPS, show
 
 It is a project of its own beside Blazor Native (`../blazor-native`), whose engine it consumes as packages, and os.net (`../os.net`), which runs it as an app. This project holds the JavaScript compiler and runtime library, the web APIs, the network layer and the browser app; HTML and CSS are Blazor Native's.
 
+## Trying it
+
+On Linux with Wayland and a Vulkan driver, with the .NET 11 SDK, git and `glslc` (shaderc) installed. Blazor Native is checked out beside this repository and packed first: the browser consumes its engine as packages from `../blazor-native/build/packages`.
+
+```sh
+git clone https://github.com/randomdima/blazor-native.git
+git clone https://github.com/randomdima/blazor-native-browser.git
+dotnet build blazor-native/BlazorNative.proj -t:Pack
+cd blazor-native-browser
+dotnet run --project 3-browser/app/BlazorNative.Browser.App -c Release -- --Browser:Url=https://jsfiddle.net/
+```
+
+The first build also fetches webref's Web IDL and the Unicode data, so it needs the network once. More options, headless runs and running it on os.net: [Running the browser](#running-the-browser). What works and what does not: [Status.md](Status.md) and [Tech-Debt.md](Tech-Debt.md); playback of video and audio is not implemented yet.
+
 ## Docs
 
 - [Browser-Plan.md](Browser-Plan.md): the plan, its options, decisions, stages and open questions.
 - [CLAUDE.md](CLAUDE.md): how to work here (stages, gates, rules, where knowledge goes).
 - [Tech-Debt.md](Tech-Debt.md): open defects, gaps and cleanups.
 - [Engineering-Notes.md](Engineering-Notes.md): gotchas, tools and environment facts.
-- [sites/Speedometer-Plan.md](sites/Speedometer-Plan.md): the target-site plan for Speedometer 3.1 (Jsfiddle-Plan.md, jsfiddle's, is at the root).
+- [sites/](sites/): the target-site plans, each taking one site from "shows" to "works": [Jsfiddle-Plan.md](sites/Jsfiddle-Plan.md) (jsfiddle.net), [Speedometer-Plan.md](sites/Speedometer-Plan.md) (Speedometer 3.1), [Youtube-Plan.md](sites/Youtube-Plan.md) (YouTube up to playback).
 - [Status.md](Status.md): where it stands: the last milestone (M1), its gate results and the target sites on both machines.
 
 ## Layout
@@ -59,3 +73,6 @@ What shows: pages as Blazor Native's HTML parser reads them, malformed ones reco
 
 On os.net: pack it here (`-t:Pack`), then in os.net `dotnet run --project common/tools/qemu -- --image=browser` boots into it full screen (os.net's `4-apps/ui/README.md`). From the desktop's home screen it opens as a tab, a view of the desktop's page, where pages show as well (Blazor Native's Mirror-Plan N10).
 
+## Licence
+
+MIT: [LICENSE](LICENSE). Third-party code and data: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

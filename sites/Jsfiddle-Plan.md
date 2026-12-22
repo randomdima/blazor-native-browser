@@ -1,6 +1,6 @@
 # Jsfiddle plan: jsfiddle.net works in the browser
 
-A target-site plan, a companion to [Browser-Plan.md](Browser-Plan.md). Its stages, JF1 to JF7, take https://jsfiddle.net/ from "shows" to "works": code is typed into its three Monaco editors, Run shows the result, and the result's console reaches the page's console panel. HTML and CSS gaps are Blazor Native's and are fixed there, under its own instructions. The engine's and the web platform's gaps are this repository's. Performance comes last (JF6), once the site works.
+A target-site plan, a companion to [Browser-Plan.md](../Browser-Plan.md). Its stages, JF1 to JF7, take https://jsfiddle.net/ from "shows" to "works": code is typed into its three Monaco editors, Run shows the result, and the result's console reaches the page's console panel. HTML and CSS gaps are Blazor Native's and are fixed there, under its own instructions. The engine's and the web platform's gaps are this repository's. Performance comes last (JF6), once the site works.
 
 ## 1. Where it stands (2026-12-17, at `6591204`, headless at 1280×800)
 

@@ -1,6 +1,6 @@
 # Speedometer plan: Speedometer 3.1 runs to a score in the browser
 
-A target-site plan, a companion to [Browser-Plan.md](../Browser-Plan.md), modelled on [Jsfiddle-Plan.md](../Jsfiddle-Plan.md). Its stages, SM1 to SM4, take https://browserbench.org/Speedometer3.1/ from "shows" to "runs every default suite to completion and shows a score", with each workload doing the work it is driven to do. Correctness comes first; speed is recorded as a baseline at the end (SM4) and only obvious blockers are optimised. HTML and CSS gaps are Blazor Native's and are fixed there, under its own instructions. The engine's and the web platform's gaps are this repository's.
+A target-site plan, a companion to [Browser-Plan.md](../Browser-Plan.md), modelled on [Jsfiddle-Plan.md](Jsfiddle-Plan.md). Its stages, SM1 to SM4, take https://browserbench.org/Speedometer3.1/ from "shows" to "runs every default suite to completion and shows a score", with each workload doing the work it is driven to do. Correctness comes first; speed is recorded as a baseline at the end (SM4) and only obvious blockers are optimised. HTML and CSS gaps are Blazor Native's and are fixed there, under its own instructions. The engine's and the web platform's gaps are this repository's.
 
 ## 1. Where it stands
 

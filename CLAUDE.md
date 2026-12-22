@@ -17,7 +17,7 @@ Put what you learn where the next person will look, not in an agent's private me
 
 Update the doc in the same commit as the change that taught it. A doc that has gone stale is fixed when found. Docs are cited by name and ID (`Browser-Plan JS3`, `Tech-Debt J4`), so names and IDs are stable.
 
-The project-wide docs sit at the root (Browser-Plan §4.5); a doc about one layer goes beside it. The root holds at most 15 files, so new target-site plans (a site taken from "shows" to "works", as Jsfiddle-Plan.md did) go in `sites/`. A move is a renames-only commit first, then the link fixes.
+The project-wide docs sit at the root (Browser-Plan §4.5); a doc about one layer goes beside it. The root holds at most 15 files, so new target-site plans (a site taken from "shows" to "works", as [Jsfiddle-Plan.md](sites/Jsfiddle-Plan.md) did) go in `sites/`. A move is a renames-only commit first, then the link fixes.
 
 ## How work is done
 

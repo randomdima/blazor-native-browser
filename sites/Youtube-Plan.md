@@ -1,6 +1,6 @@
 # YouTube plan: youtube.com is usable, and a video plays
 
-A target-site plan, a companion to [Browser-Plan.md](../Browser-Plan.md), modelled on [Jsfiddle-Plan.md](../Jsfiddle-Plan.md). It covers three levels, each with its own goal and stages:
+A target-site plan, a companion to [Browser-Plan.md](../Browser-Plan.md), modelled on [Jsfiddle-Plan.md](Jsfiddle-Plan.md). It covers three levels, each with its own goal and stages:
 
 1. **Home and search:** the home page and the search results render and can be used.
 2. **Watch page:** the player's chrome, the comments and the recommendations render.
