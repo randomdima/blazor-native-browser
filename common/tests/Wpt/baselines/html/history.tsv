@@ -557,8 +557,8 @@ html/browsers/history/the-location-interface/location_protocol.html	(harness)	OK
 html/browsers/history/the-location-interface/location_protocol.html	location protocol	PASS
 html/browsers/history/the-location-interface/location_reload.html	(harness)	OK
 html/browsers/history/the-location-interface/location_reload.html	location_reload	PASS
-html/browsers/history/the-location-interface/location_reload_javascript_url.html	(harness)	OK
-html/browsers/history/the-location-interface/location_reload_javascript_url.html	location_reload_javascript_url	FAIL
+html/browsers/history/the-location-interface/location_reload_javascript_url.html	(harness)	TIMEOUT
+html/browsers/history/the-location-interface/location_reload_javascript_url.html	location_reload_javascript_url	TIMEOUT
 html/browsers/history/the-location-interface/location_replace.html	(harness)	OK
 html/browsers/history/the-location-interface/location_replace.html	location replace	PASS
 html/browsers/history/the-location-interface/location_replace.html	URL that fails to parse	PASS

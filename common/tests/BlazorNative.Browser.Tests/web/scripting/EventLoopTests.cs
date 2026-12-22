@@ -1,3 +1,5 @@
+using BlazorNative.Browser.Web.Scripting;
+
 namespace BlazorNative.Browser.Tests.Web.Scripting;
 
 /// <summary>The event loop through script (Browser-Plan WP1): tasks, timers, microtasks and animation frames in HTML's order.</summary>
@@ -172,5 +174,64 @@ public sealed class EventLoopTests
         await Task.Delay(50);
         page.Dispose();
         return realm;
+    }
+
+    [Fact]
+    public void APageAndItsFramesPostOneTurnAtATimeSoADrainLeavesRoomForAFrame()
+    {
+        var host = new QueueHost();
+        using var page = new EventLoop();
+        using var frame = new EventLoop(agent: page);
+        page.Attach(host);
+        frame.Attach(host);
+        host.Drain();
+        var ran = new List<string>();
+        page.Queue(() =>
+        {
+            ran.Add("page");
+            Thread.Sleep(EventLoop.TurnBudget * 2);
+        });
+        frame.Queue(() => ran.Add("frame"));
+        Assert.Equal(1, host.Waiting);
+        host.Drain();
+        Assert.Equal(["page"], ran);
+        host.Drain();
+        Assert.Equal(["page", "frame"], ran);
+    }
+
+    [Fact]
+    public void ALoopsFirstTurnWaitsADrainSoThePageShownIsDrawnFirst()
+    {
+        var host = new QueueHost();
+        using var page = new EventLoop();
+        bool ran = false;
+        page.Queue(() => ran = true);
+        page.Attach(host);
+        page.Queue(() => { });
+        Assert.Equal(1, host.Waiting);
+        host.Drain();
+        Assert.False(ran);
+        host.Drain();
+        Assert.True(ran);
+    }
+
+    /// <summary>A host whose posted work waits until <see cref="Drain"/> runs what was posted before it, as the UI thread's dispatcher does before a frame.</summary>
+    private sealed class QueueHost : EventLoopHost
+    {
+        private readonly Queue<Action> _posted = new Queue<Action>();
+
+        public int Waiting => _posted.Count;
+
+        public override void Post(Action work) => _posted.Enqueue(work);
+
+        public override void RequestFrame(Action<double> callback)
+        {
+        }
+
+        public void Drain()
+        {
+            for (int count = _posted.Count; count > 0; count--)
+                _posted.Dequeue()();
+        }
     }
 }

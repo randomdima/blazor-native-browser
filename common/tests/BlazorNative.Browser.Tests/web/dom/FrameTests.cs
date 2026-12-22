@@ -118,6 +118,23 @@ public sealed class FrameTests
         Assert.Equal("<p>from srcdoc</p>|about:srcdoc|from srcdoc", page.Text("srcdocLoaded"));
     }
 
+    [Fact]
+    public async Task AParsedFrameWhoseSrcdocALaterScriptSetsLoadsOnceForTheSrcdoc()
+    {
+        using TestPage page = await LoadAsync("""
+            <!DOCTYPE html><iframe id=f></iframe>
+            <script>
+            window.log = [];
+            var f = document.getElementById('f');
+            f.srcdoc = '<p>from srcdoc</p>';
+            f.onload = () => log.push(f.contentDocument.URL + ':' + f.contentDocument.body.textContent);
+            </script>
+            """, new PageFetcher(new()));
+        await page.WaitForAsync("log.length > 0");
+        await Task.Delay(100);
+        Assert.Equal("about:srcdoc:from srcdoc", page.Text("log.join()"));
+    }
+
     /// <summary>
     /// A page's and its frame's timers run in the order of their due times, as one event loop's: a frame's work deferred
     /// with <c>setTimeout</c> is done before its page's timer due later (Speedometer-Plan SM2: a chart deferring its render,

@@ -42,7 +42,7 @@ public sealed class EventLoop : IDisposable
     private readonly PriorityQueue<TimerEntry, (long Due, long Order)> _due = new PriorityQueue<TimerEntry, (long, long)>();
     private readonly List<FrameCallback> _frames = new List<FrameCallback>();
     private EventLoopHost _host;
-    private bool _turnPosted, _workSignaled, _frameRequested, _disposed, _renderingWanted, _noUpdates;
+    private bool _workSignaled, _frameRequested, _disposed, _renderingWanted, _noUpdates;
     private IDisposable _updates;
     private TaskCompletionSource _work;
     private TimerEntry _runningTimer;
@@ -73,6 +73,14 @@ public sealed class EventLoop : IDisposable
         public bool Checkpointing;
         public readonly List<EventLoop> Loops = new List<EventLoop>();
         public long Sequence, TimerOrder;
+
+        /// <summary>
+        /// The hosts a turn is posted to and has not begun on (under its own lock): one at a time per host, since a turn runs
+        /// the tasks of all the agent's loops there. With a turn per loop, one drain of the host's queue ran every loop's
+        /// turn, each with a budget of its own, and the frame waited for all of them: jsfiddle's module script, posted
+        /// after its page was shown, ran before the page's first frame (4 s on os.net).
+        /// </summary>
+        public readonly HashSet<EventLoopHost> TurnPosted = new HashSet<EventLoopHost>();
     }
 
     /// <summary>The microtask queue, set as every realm's <see cref="Realm.Jobs"/> of this loop (and of the loops sharing it).</summary>
@@ -218,6 +226,9 @@ public sealed class EventLoop : IDisposable
     public void RunReady() => Turn(budgeted: false);
 
     /// <summary>The page is shown: the loop runs on <paramref name="host"/>'s thread from now on. Called on that thread.</summary>
+    /// <remarks>Its first turn is posted from posted work, so the host runs it a drain later: the page shown is drawn
+    /// before the tasks that waited for it, of which one may be long (a script of seconds, on os.net). Work queued
+    /// meanwhile joins that turn.</remarks>
     public void Attach(EventLoopHost host)
     {
         lock (_gate)
@@ -226,7 +237,12 @@ public sealed class EventLoop : IDisposable
             AskFrame();
         if (_renderingWanted)
             FollowUpdates();
-        Wake();
+        lock (_agent.TurnPosted)
+        {
+            if (!_agent.TurnPosted.Add(host))
+                return;
+        }
+        host.Post(() => host.Post(() => PostedTurn(host)));
     }
 
     private void Wake()
@@ -245,18 +261,27 @@ public sealed class EventLoop : IDisposable
                 work?.TrySetResult();
                 return;
             }
-            if (_turnPosted)
-                return;
-            _turnPosted = true;
         }
-        host.Post(PostedTurn);
+        lock (_agent.TurnPosted)
+        {
+            if (!_agent.TurnPosted.Add(host))
+                return;
+        }
+        host.Post(() => PostedTurn(host));
     }
 
-    private void PostedTurn()
+    private void PostedTurn(EventLoopHost host)
     {
-        lock (_gate)
-            _turnPosted = false;
-        Turn(budgeted: true);
+        lock (_agent.TurnPosted)
+            _agent.TurnPosted.Remove(host);
+        // The turn is the agent's: a loop disposed since it posted (its frame removed) hands it to one still there.
+        EventLoop runner = this;
+        if (_disposed)
+        {
+            lock (_agent.Loops)
+                runner = _agent.Loops.Find(l => l._host == host && !l._disposed);
+        }
+        runner?.Turn(budgeted: true);
     }
 
     /// <summary>
@@ -281,13 +306,17 @@ public sealed class EventLoop : IDisposable
                 break;
         }
         foreach (EventLoop loop in loops)
-        {
             loop.ArmWake();
+        foreach (EventLoop loop in loops)
+        {
             bool more;
             lock (loop._gate)
-                more = loop._tasks.Count > 0;
+                more = loop._tasks.Count > 0 && !loop._disposed;
             if (more)
+            {
                 loop.Wake();
+                break;
+            }
         }
     }
 

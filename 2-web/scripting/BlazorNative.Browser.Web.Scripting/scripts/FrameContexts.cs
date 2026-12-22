@@ -311,7 +311,17 @@ internal sealed class FrameContext(PageScripting parent, Element element) : INav
             if (initial && synchronousLoad)
                 FireLoad();
             else if (initial)
-                Parent.Loop.Queue(FireLoad);
+            {
+                // Queued only because the frame was found after its insertion, where the load would have fired before any
+                // later script: a navigation started since (a srcdoc or src the page's script set) has its own load, and
+                // this one, heard by a handler that script set, would run it against the blank document.
+                int generation = _generation;
+                Parent.Loop.Queue(() =>
+                {
+                    if (generation == _generation)
+                        FireLoad();
+                });
+            }
             else
                 Navigate(new NavigationRequest(new Uri("about:blank")) { Referrer = Parent.Url });
             return;
