@@ -236,10 +236,36 @@ sealed partial class Analyzer
 
     /// <summary>A name in a skipped function's text: if it resolves to an enclosing binding, the function may use it,
     /// so it is captured (and checked for the TDZ if the function can be made before the binding is initialized).</summary>
-    void CaptureFromLazy(string name, int creationPosition, bool assigned)
+    void CaptureFromLazy(string name, int creationPosition, bool assigned, bool arrow)
     {
         if (name == "eval")
             DirectEvalSite();
+        if (name is "this" or "super" or "new.target")
+        {
+            // A function's own; an arrow's are its enclosing function's (`super()` reads new.target there too), whose
+            // layout comes before the arrow's parse.
+            var owner = function.ThisOwner;
+            if (!arrow || owner.Kind is FunctionKind.Script or FunctionKind.Module && name != "this")
+                return;
+            if (name != "new.target" && owner.This is { } self)
+                self.Captured = true;
+            if (name != "this" && owner.Kind is not (FunctionKind.Script or FunctionKind.Module))
+                (owner.NewTarget ??= owner.Scope.Declare("new.target", BindingKind.NewTarget, 0)).Captured = true;
+            return;
+        }
+        if (name == "arguments" && arrow && FindDeclared(name) is null)
+        {
+            // Not declared on the way: the enclosing function's arguments object, made for the arrow (Resolve's rule).
+            for (var s = scope; s is not null; s = s.Parent)
+                if (s.Kind == ScopeKind.Function && !s.Function.IsArrow && s.Function.Kind is not (FunctionKind.Initializer or FunctionKind.Module))
+                {
+                    var owner = s.Function;
+                    owner.UsesArguments = true;
+                    (owner.Arguments ??= owner.Scope.Declare("arguments", BindingKind.Arguments, 0)).Captured = true;
+                    return;
+                }
+            return;
+        }
         for (var s = scope; s is not null; s = s.Parent)
         {
             if (s.Names.TryGetValue(name, out var b))
@@ -654,7 +680,7 @@ sealed partial class Analyzer
         {
             // Its closures exist before its parse: their length is read from the skeleton's parameter list.
             info.Code.Length = FormalLength(f);
-            info.Lazy.VisitNames((n, assigned) => CaptureFromLazy(n, info.CreationPosition, assigned));
+            info.Lazy.VisitNames((n, assigned) => CaptureFromLazy(n, info.CreationPosition, assigned, info.IsArrow));
             return info;
         }
         var (savedF, savedS) = (function, scope);
@@ -818,7 +844,8 @@ sealed partial class Analyzer
                         md.Key.UserData = cs.Find("#" + pk.Name);
                     var kind = md.Kind switch { PropertyKind.Get => FunctionKind.Getter, PropertyKind.Set => FunctionKind.Setter, _ => FunctionKind.Method };
                     var m = Function(md.Value, KeyName(md.Key, md.Computed), kind);
-                    m.Lazy = null;
+                    if (m.Lazy is not null)
+                        m.Lazy.InClass = true;
                     break;
                 }
                 case PropertyDefinition pd:

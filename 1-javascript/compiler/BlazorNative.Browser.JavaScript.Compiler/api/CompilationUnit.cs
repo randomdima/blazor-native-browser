@@ -76,6 +76,19 @@ sealed class CompilationUnit
     Parser lazyParser;
     Parser LazyParser => lazyParser ??= new Parser(LazyParserOptions);
 
+    /// <summary>A skipped arrow's own parse: its <c>super</c> and <c>new.target</c> are its enclosing function's, outside
+    /// its text (checked there, as for eval code).</summary>
+    static readonly ParserOptions LazyArrowParserOptions = new()
+    {
+        EcmaVersion = EcmaVersion.Latest,
+        OnRegExp = ValidateRegExp,
+        CheckPrivateFields = false,
+        AllowNewTargetOutsideFunction = true,
+        AllowSuperOutsideMethod = true,
+        AllowSuperCallOutsideConstructor = true,
+    };
+    Parser lazyArrowParser;
+
     FunctionDeclaration ParseDeclaration(string text, bool strict)
     {
         try
@@ -147,7 +160,10 @@ sealed class CompilationUnit
         Statistics.FunctionsSeen++;
         var range = info.Class?.Node is Node classNode ? classNode : info.Node;
         int start = 0, end = 0;
-        if (info.Lazy is not null)
+        if (info.Lazy is { Kind: LazyKind.Method } method && info.Node is not null && info.Skeleton is { } methodSkeleton)
+            // From its parameters, as a method parsed with its parent gives (Tech-Debt J8), whose key it is.
+            (start, end) = (methodSkeleton.ToOriginal(info.Node.Start), method.End);
+        else if (info.Lazy is not null)
             (start, end) = (info.Lazy.Start, info.Lazy.End);
         else if (range is not null && info.Skeleton is { } sk)
             (start, end) = (sk.ToOriginal(range.Start), sk.ToOriginal(range.End));
@@ -259,35 +275,90 @@ sealed class CompilationUnit
     {
         long t0 = Stopwatch.GetTimestamp();
         Skeleton skeleton;
+        List<LazyFunction> lazy = [];
         if (Options.Lazy)
         {
-            var lazy = PreParser.Scan(Source);
+            lazy = PreParser.Scan(Source);
             Statistics.PreParseMs += ScriptCompiler.Elapsed(t0);
             skeleton = PreParser.Build(Source, 0, Source.Length, lazy);
         }
         else
             skeleton = PreParser.Build(Source, 0, Source.Length, []);
         long t1 = Stopwatch.GetTimestamp();
+        var validation = StartValidation(lazy, module: false);
         Script script;
+        FunctionInfo info;
         try
         {
-            // Not a parser kept with the unit: it would keep the skeleton's text.
-            script = new Parser(ParserOptions).ParseScript(skeleton.Text, Options.SourceName, Options.StrictEval);
-        }
-        catch (ParseErrorException e)
-        {
-            throw JsException.SyntaxError(e.Message);
-        }
-        Statistics.ParseMs += ScriptCompiler.Elapsed(t1);
+            try
+            {
+                // Not a parser kept with the unit: it would keep the skeleton's text.
+                script = new Parser(ParserOptions).ParseScript(skeleton.Text, Options.SourceName, Options.StrictEval);
+            }
+            catch (ParseErrorException e)
+            {
+                throw JsException.SyntaxError(e.Message);
+            }
+            Statistics.ParseMs += ScriptCompiler.Elapsed(t1);
 
-        long t2 = Stopwatch.GetTimestamp();
-        var analyzer = new Analyzer(this, skeleton);
-        currentSkeleton = skeleton;
-        var info = analyzer.AnalyzeScript(script);
-        LayOutTree(info);
+            long t2 = Stopwatch.GetTimestamp();
+            var analyzer = new Analyzer(this, skeleton);
+            currentSkeleton = skeleton;
+            info = analyzer.AnalyzeScript(script);
+            LayOutTree(info);
+            Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t2);
+        }
+        catch (JsException)
+        {
+            ThrowIfInvalid(validation);
+            throw;
+        }
+        ThrowIfInvalid(validation);
         skeleton.Parsed();
-        Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t2);
         return info;
+    }
+
+    /// <summary>
+    /// The parse that reports a skipped arrow's or method's early errors at load (<see cref="PreParser.PlainFunctions"/>):
+    /// for a large script on a thread of its own beside the skeleton's parse and analysis, else done now; null when the
+    /// skeleton hides none.
+    /// </summary>
+    /// <remarks>Run alone before the skeleton's parse, it cost Monaco's load a third more parse than before arrows and
+    /// methods were skipped (Memory-Plan ME7). Not on the thread pool: a script prepared on a pool thread waits for it,
+    /// which can starve the pool where every pool thread compiles (test262's runner).</remarks>
+    Task<string> StartValidation(List<LazyFunction> lazy, bool module)
+    {
+        if (!PreParser.HidesEarlyErrors(lazy))
+            return null;
+        string text = PreParser.Build(Source, 0, Source.Length, PreParser.PlainFunctions(lazy)).Text;
+        var (name, strict) = (Options.SourceName, Options.StrictEval);
+        string Validate()
+        {
+            try
+            {
+                if (module)
+                    new Parser(ParserOptions).ParseModule(text, name);
+                else
+                    new Parser(ParserOptions).ParseScript(text, name, strict);
+                return null;
+            }
+            catch (ParseErrorException e)
+            {
+                return e.Message;
+            }
+        }
+        return text.Length < ParallelValidationChars ? Task.FromResult(Validate())
+            : Task.Factory.StartNew(Validate, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+    }
+
+    /// <summary>Below this, a validation parse costs less than the thread it would run on.</summary>
+    const int ParallelValidationChars = 64 * 1024;
+
+    /// <summary>The validation's error, which comes before any of the skeleton's: its text is what the load parsed before.</summary>
+    static void ThrowIfInvalid(Task<string> validation)
+    {
+        if (validation?.GetAwaiter().GetResult() is { } error)
+            throw JsException.SyntaxError(error);
     }
 
     /// <summary>Parses the module (its skeleton when lazy), analyses it, emits its top level and lays out its record's code.</summary>
@@ -310,9 +381,27 @@ sealed class CompilationUnit
     FunctionInfo AnalyzeModule(out ModuleAnalysis analysis)
     {
         long t0 = Stopwatch.GetTimestamp();
-        var skeleton = PreParser.Build(Source, 0, Source.Length, Options.Lazy ? PreParser.ForModule(PreParser.Scan(Source)) : []);
+        var lazy = Options.Lazy ? PreParser.ForModule(PreParser.Scan(Source)) : [];
+        var skeleton = PreParser.Build(Source, 0, Source.Length, lazy);
         Statistics.PreParseMs += ScriptCompiler.Elapsed(t0);
         long t1 = Stopwatch.GetTimestamp();
+        var validation = StartValidation(lazy, module: true);
+        FunctionInfo info;
+        try
+        {
+            info = AnalyzeModuleSkeleton(skeleton, t1, out analysis);
+        }
+        catch (JsException)
+        {
+            ThrowIfInvalid(validation);
+            throw;
+        }
+        ThrowIfInvalid(validation);
+        return info;
+    }
+
+    FunctionInfo AnalyzeModuleSkeleton(Skeleton skeleton, long t1, out ModuleAnalysis analysis)
+    {
         Acornima.Ast.Module module;
         try
         {
@@ -1261,11 +1350,20 @@ sealed class CompilationUnit
     {
         var lazy = info.Lazy;
         long t0 = Stopwatch.GetTimestamp();
-        var skeleton = PreParser.Build(Source, lazy.Start, lazy.End, lazy.Children);
+        // A method is no expression alone: it is parsed as the one member of an object literal or class.
+        var (prefix, suffix) = lazy.Kind != LazyKind.Method ? ("", "") : lazy.InClass ? ("(class{", "})") : ("({", "})");
+        var skeleton = PreParser.Build(Source, lazy.Start, lazy.End, lazy.Children, prefix, suffix);
         IFunction node;
         try
         {
-            node = (IFunction)LazyParser.ParseExpression(skeleton.Text, Options.SourceName, info.Strict);
+            var parser = lazy.Kind == LazyKind.Arrow ? lazyArrowParser ??= new Parser(LazyArrowParserOptions) : LazyParser;
+            node = parser.ParseExpression(skeleton.Text, Options.SourceName, info.Strict) switch
+            {
+                ObjectExpression { Properties: [Property { Value: IFunction method }] } when lazy.Kind == LazyKind.Method => method,
+                ClassExpression { Body.Body: [MethodDefinition { Value: IFunction method }] } when lazy.Kind == LazyKind.Method => method,
+                IFunction f when lazy.Kind != LazyKind.Method => f,
+                _ => throw JsException.SyntaxError("Unexpected token"),
+            };
         }
         catch (ParseErrorException) when (info.IsDeclaration && ParseDeclaration(skeleton.Text, info.Strict) is { } declaration)
         {

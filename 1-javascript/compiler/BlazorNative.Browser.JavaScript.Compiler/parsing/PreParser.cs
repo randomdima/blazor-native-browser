@@ -3,13 +3,29 @@ using Acornima.Ast;
 
 namespace BlazorNative.Browser.JavaScript.Compiler;
 
+/// <summary>What a skipped function's text is, for its parse alone.</summary>
+enum LazyKind : byte
+{
+    /// <summary>A <c>function</c> declaration or expression, from <c>function</c> (or <c>async</c>).</summary>
+    Function,
+    /// <summary>An arrow with a block body, from its parameters (or <c>async</c>).</summary>
+    Arrow,
+    /// <summary>A method, getter or setter of an object literal or class, from its modifiers and name (not <c>static</c>).</summary>
+    Method,
+}
+
 /// <summary>
-/// A plain function (<c>function</c> declaration or expression) whose body the pre-parse skipped (Browser-Plan §4.1, step
-/// 1): its source range, the lazy functions directly inside its body, and every identifier its text contains, a
-/// superset of the names it uses from enclosing functions (those names are compiled as captured).
+/// A function whose body the pre-parse skipped (Browser-Plan §4.1, step 1): its source range, the lazy functions
+/// directly inside its body, and every identifier its text contains (with <c>this</c>, <c>super</c> and
+/// <c>new.target</c>, which an arrow takes from its enclosing function), a superset of the names it uses from enclosing
+/// functions (those names are compiled as captured).
 /// </summary>
 sealed class LazyFunction
 {
+    public LazyKind Kind;
+    /// <summary>A method of a class body (set by the analysis of its class): parsed alone inside a class, for its
+    /// private names.</summary>
+    public bool InClass;
     public int Start;
     /// <summary>The body's <c>{</c> and <c>}</c>.</summary>
     public int BodyOpen, BodyClose;
@@ -172,10 +188,10 @@ sealed class Skeleton
 }
 
 /// <summary>
-/// The lazy pre-parse: Acornima's tokenizer over the whole source (no tree), finding the plain functions whose bodies can
-/// be skipped. A function is skipped only where the tokens cannot be a method named <c>function</c>; functions inside a
-/// parameter list stay with their function. The skeleton of a region (the script, or one function at its first call)
-/// is its text with its lazy children's bodies cut, parsed by Acornima as usual.
+/// The lazy pre-parse: Acornima's tokenizer over the whole source (no tree), finding the functions whose bodies can be
+/// skipped (<see cref="Scan"/>: plain functions, arrows with block bodies, methods). The skeleton of a region (the
+/// script, or one function at its first call) is its text with its lazy children's bodies cut, parsed by Acornima as
+/// usual; a method's is parsed inside an object literal or class of its own.
 /// </summary>
 /// <remarks>Early errors inside a skipped body are reported when the function is first called, not when the script is
 /// loaded (Tech-Debt J1).</remarks>
@@ -192,8 +208,31 @@ static class PreParser
 
     enum Header { None, AfterFunction, AfterStar, AfterName, InParameters, AfterParameters }
 
-    /// <summary>The top-level lazy functions of <paramref name="source"/>, each with its lazy children; empty if the
-    /// tokens do not balance (the parse then reports the error).</summary>
+    /// <summary>A token as the scan keeps the last few: its kind, its punctuator or name, its range, and the record's
+    /// count before it.</summary>
+    readonly record struct Seen(TokenKind Kind, string Text, int Start, int End, int Record)
+    {
+        public bool Is(string punct) => Kind == TokenKind.Punctuator && Text == punct;
+        public bool IsName(string name) => Kind == TokenKind.Identifier && Text == name;
+    }
+
+    /// <summary>An open parenthesis: where an arrow whose parameters it holds starts (at an <c>async</c> before it), and
+    /// where a method whose parameters it holds starts (-1 when the tokens before it cannot head a method).</summary>
+    readonly record struct Paren(int ArrowStart, int ArrowRecord, int MethodStart, int MethodRecord);
+
+    /// <summary>Statement keywords followed by a parenthesis and a block: <c>if (x) {</c> is no method.</summary>
+    static bool HeadsStatement(string keyword) => keyword is "if" or "for" or "while" or "switch" or "catch" or "with" or "function";
+
+    /// <summary>
+    /// The top-level lazy functions of <paramref name="source"/>, each with its lazy children; empty if the tokens do not
+    /// balance (the parse then reports the error). Skipped are block bodies of plain functions, of arrows (<c>=&gt; {</c>,
+    /// from their parameters on) and of methods, getters and setters (Memory-Plan ME7): a method is a name, after
+    /// <c>{</c>, <c>,</c>, <c>;</c>, <c>}</c> or <c>static</c> and its modifiers, then its parameters and <c>{</c> on
+    /// the same line, which in a valid script nothing but a method is, a statement's head (<see cref="HeadsStatement"/>)
+    /// apart. Functions inside a plain function's parameter list stay with it; an arrow's or method's parameters are
+    /// only known as such at their end, so functions in them are skipped as their enclosing function's children and
+    /// parsed whole with them later.
+    /// </summary>
     public static List<LazyFunction> Scan(string source)
     {
         var top = new List<LazyFunction>();
@@ -202,15 +241,22 @@ static class PreParser
         // Per open brace: the lazy function whose body it opens, or null.
         var braces = new Stack<LazyFunction>();
         var open = new Stack<LazyFunction>();
+        var parens = new Stack<Paren>();
+        Paren closedParen = default;
         var state = Header.None;
         LazyFunction candidate = null;
         int parameterDepth = 0;
         var record = new LazyNames();
         // The record's entry of the token before, when it was an identifier recorded.
         int prevRecorded = -1;
-        string prev = null;
-        bool prevIsName = false, prevIsUpdate = false, ambiguous = false;
-        int prevStart = 0, prevEnd = 0;
+        // The last four tokens, the latest at `count - 1`.
+        var ring = new Seen[4];
+        int count = 4;
+        bool prevIsUpdate = false, ambiguous = false;
+        // An arrow's parameters followed by `=>`, waiting for its body's `{`.
+        int arrowStart = -1, arrowRecord = 0;
+        // Arrow bodies open: inside one, `this` and `super` are recorded.
+        int openArrows = 0;
         while (true)
         {
             Token t;
@@ -224,24 +270,66 @@ static class PreParser
             }
             if (t.Kind == TokenKind.EOF)
                 break;
+            ref readonly Seen prev = ref ring[(count - 1) & 3], prev2 = ref ring[(count - 2) & 3], prev3 = ref ring[(count - 3) & 3], prev4 = ref ring[count & 3];
             string punct = t.Kind == TokenKind.Punctuator ? (string)t.Value : null;
             bool isName = t.Kind is TokenKind.Identifier or TokenKind.Keyword;
-            var owner = candidate ?? (open.Count > 0 ? open.Peek() : null);
-            // A private name a skipped body uses is captured from its class like any name (the class scope declares `#m`).
-            // (Acornima gives `#m` as an identifier token starting at its `#`.)
-            if (prevRecorded >= 0 && (punct is not null && IsAssignment(punct) || t.Kind is TokenKind.Keyword or TokenKind.Identifier && (string)t.Value is "in" or "of"))
+            var seen = new Seen(t.Kind, punct ?? (isName ? (string)t.Value : null), t.Start, t.End, record.Count);
+            if (prevRecorded >= 0 && (punct is not null && IsAssignment(punct) || isName && seen.Text is "in" or "of"))
                 record.MarkAssigned(prevRecorded);
             prevRecorded = -1;
-            if (t.Kind == TokenKind.Identifier && owner is not null)
+            if (t.Kind == TokenKind.Identifier)
             {
+                // A private name a skipped body uses is captured from its class like any name (the class scope declares
+                // `#m`). (Acornima gives `#m` as an identifier token starting at its `#`.)
                 if (source[t.Start] == '#')
-                    record.Add("#" + (string)t.Value, false);
-                record.Add((string)t.Value, prevIsUpdate);
+                    record.Add("#" + seen.Text, false);
+                record.Add(seen.Text, prevIsUpdate);
                 prevRecorded = record.Count - 1;
+                if (seen.Text == "target" && prev.Is(".") && prev2.Kind == TokenKind.Keyword && prev2.Text == "new")
+                    record.Add("new.target", false);
             }
-            if (punct == "." && prev == "import" && open.Count > 0)
+            else if (openArrows > 0 && t.Kind == TokenKind.Keyword && seen.Text is "this" or "super")
+                // What an arrow takes from its enclosing function (in its parameters: OpenArrow).
+                record.Add(seen.Text, false);
+            if (punct == "." && prev.Kind == TokenKind.Keyword && prev.Text == "import" && open.Count > 0)
                 open.Peek().UsesImportMeta = true;
             prevIsUpdate = punct is "++" or "--";
+
+            if (punct == "(")
+                parens.Push(OpenParen(source, t.Start, in prev, in prev2, in prev3, in prev4, record.Count));
+            else if (punct == ")" && parens.Count > 0)
+                closedParen = parens.Pop();
+            bool free = state == Header.None && candidate is null;
+            if (arrowStart >= 0)
+            {
+                int at = arrowStart;
+                arrowStart = -1;
+                if (punct == "{" && free)
+                {
+                    // Its parameters were scanned before it was known for an arrow: what they take from its enclosing
+                    // function is found in their text (a superset: `thisArg` counts).
+                    var parameters = source.AsSpan(at, t.Start - at);
+                    foreach (string taken in (ReadOnlySpan<string>)["this", "super"])
+                        if (parameters.Contains(taken, StringComparison.Ordinal))
+                            record.Add(taken, false);
+                    Open(new LazyFunction { Kind = LazyKind.Arrow, Start = at, BodyOpen = t.Start, Record = record, NamesStart = arrowRecord });
+                    openArrows++;
+                    goto Next;
+                }
+            }
+            if (punct == "=>" && free)
+            {
+                if (prev.Is(")"))
+                    (arrowStart, arrowRecord) = (closedParen.ArrowStart, closedParen.ArrowRecord);
+                else if (prev.Kind == TokenKind.Identifier)
+                    (arrowStart, arrowRecord) = prev2.IsName("async") && OnOneLine(source, prev2.End, prev.Start) ? (prev2.Start, prev2.Record) : (prev.Start, prev.Record);
+                goto Next;
+            }
+            if (punct == "{" && free && prev.Is(")") && closedParen.MethodStart >= 0 && OnOneLine(source, prev.End, t.Start))
+            {
+                Open(new LazyFunction { Kind = LazyKind.Method, Start = closedParen.MethodStart, BodyOpen = t.Start, Record = record, NamesStart = closedParen.MethodRecord });
+                goto Next;
+            }
 
             switch (state)
             {
@@ -271,12 +359,7 @@ static class PreParser
                     break;
                 case Header.AfterParameters when punct == "{":
                     candidate.BodyOpen = t.Start;
-                    braces.Push(candidate);
-                    if (open.Count > 0)
-                        open.Peek().Children.Add(candidate);
-                    else
-                        top.Add(candidate);
-                    open.Push(candidate);
+                    Open(candidate);
                     candidate = null;
                     state = Header.None;
                     goto Next;
@@ -287,12 +370,13 @@ static class PreParser
                     break;
             }
 
-            if (state == Header.None && t.Kind == TokenKind.Keyword && (string)t.Value == "function" && prev is not ("." or "?."))
+            if (state == Header.None && t.Kind == TokenKind.Keyword && seen.Text == "function" && !prev.Is(".") && !prev.Is("?."))
             {
-                ambiguous = prevIsName ? prev is "static" or "get" or "set" or "async" : prev is "{" or "," or "}" or ";";
+                bool prevIsName = prev.Kind is TokenKind.Identifier or TokenKind.Keyword;
+                ambiguous = prevIsName ? prev.Text is "static" or "get" or "set" or "async" : prev.Kind == TokenKind.Punctuator && prev.Text is "{" or "," or "}" or ";";
                 // `async function` starts at `async` (no line break between them), so the re-parse sees an async function.
-                bool isAsync = prev == "async" && prevIsName && source.AsSpan(prevEnd, t.Start - prevEnd).IndexOfAny('\n', '\r') < 0;
-                candidate = new LazyFunction { Start = isAsync ? prevStart : t.Start, Record = record, NamesStart = record.Count };
+                bool isAsync = prev.Text == "async" && prevIsName && OnOneLine(source, prev.End, t.Start);
+                candidate = new LazyFunction { Start = isAsync ? prev.Start : t.Start, Record = record, NamesStart = record.Count };
                 state = Header.AfterFunction;
                 goto Next;
             }
@@ -303,17 +387,81 @@ static class PreParser
                 closed.BodyClose = t.Start;
                 closed.NamesEnd = record.Count;
                 open.Pop();
+                if (closed.Kind == LazyKind.Arrow)
+                    openArrows--;
                 if (open.Count > 0)
                     open.Peek().UsesImportMeta |= closed.UsesImportMeta;
             }
         Next:
-            prev = punct ?? t.Value as string;
-            prevIsName = isName;
-            prevStart = t.Start;
-            prevEnd = t.End;
+            ring[count++ & 3] = seen;
         }
         record.Compact();
         return open.Count == 0 && braces.Count == 0 ? top : [];
+
+        void Open(LazyFunction f)
+        {
+            braces.Push(f);
+            (open.Count > 0 ? open.Peek().Children : top).Add(f);
+            open.Push(f);
+        }
+    }
+
+    /// <summary>The <see cref="Paren"/> of a <c>(</c> at <paramref name="at"/>, from the tokens before it.</summary>
+    static Paren OpenParen(string source, int at, in Seen prev, in Seen prev2, in Seen prev3, in Seen prev4, int record)
+    {
+        var (arrowStart, arrowRecord) = prev.IsName("async") && OnOneLine(source, prev.End, at) ? (prev.Start, prev.Record) : (at, record);
+        // A method's name: an identifier, a private name or a keyword (`delete`, `return`), never `constructor`.
+        bool named = prev.Kind == TokenKind.Identifier && prev.Text != "constructor" || prev.Kind == TokenKind.Keyword && !HeadsStatement(prev.Text);
+        if (!named)
+            return new Paren(arrowStart, arrowRecord, -1, 0);
+        var head = prev;
+        Seen before = prev2, earlier = prev3, earliest = prev4;
+        if (before.Is("*"))
+        {
+            head = before;
+            (before, earlier) = (earlier, earliest);
+        }
+        // `async` before a method on its line, `get` and `set` before a name.
+        if (before.Kind == TokenKind.Identifier && (before.Text == "async" || before.Text is "get" or "set" && head.Kind != TokenKind.Punctuator)
+            && OnOneLine(source, before.End, head.Start))
+        {
+            head = before;
+            before = earlier;
+        }
+        bool member = before.Kind == TokenKind.Punctuator ? before.Text is "{" or "," or ";" or "}" : before.Kind is TokenKind.Identifier or TokenKind.Keyword && before.Text == "static";
+        return member ? new Paren(arrowStart, arrowRecord, head.Start, head.Record) : new Paren(arrowStart, arrowRecord, -1, 0);
+    }
+
+    static readonly System.Buffers.SearchValues<char> LineTerminators = System.Buffers.SearchValues.Create("\n\r\u2028\u2029");
+
+    static bool OnOneLine(string source, int from, int to) => source.AsSpan(from, to - from).IndexOfAny(LineTerminators) < 0;
+
+    /// <summary>Whether cutting <paramref name="lazy"/> hides an arrow's or method's body from a script's or module's
+    /// parse, and with it the early errors that parse reports at load.</summary>
+    public static bool HidesEarlyErrors(List<LazyFunction> lazy) => lazy.Exists(f => f.Kind != LazyKind.Function);
+
+    /// <summary>
+    /// The plain functions among <paramref name="lazy"/> and, through the others, their descendants: a skeleton cutting
+    /// only these is what the load parsed before arrows and methods were skipped (Memory-Plan ME7). Parsed and dropped
+    /// at a script's or module's load, it keeps their early errors reported there, as test262 and ECMA-262 require;
+    /// plain functions' stay at their first call (Tech-Debt J1), and so do those of the arrows and methods inside them.
+    /// </summary>
+    public static List<LazyFunction> PlainFunctions(List<LazyFunction> lazy)
+    {
+        var plain = new List<LazyFunction>();
+        Collect(lazy);
+        return plain;
+
+        void Collect(List<LazyFunction> list)
+        {
+            foreach (var f in list)
+            {
+                if (f.Kind == LazyKind.Function)
+                    plain.Add(f);
+                else
+                    Collect(f.Children);
+            }
+        }
     }
 
     /// <summary>For a module: <paramref name="lazy"/> without the functions that use <c>import.meta</c>, their own lazy
@@ -383,16 +531,18 @@ static class PreParser
     static bool IsAssignment(string punct) => punct is "=" or "+=" or "-=" or "*=" or "/=" or "%=" or "**=" or "<<=" or ">>=" or ">>>="
         or "&=" or "|=" or "^=" or "&&=" or "||=" or "??=" or "++" or "--";
 
-    /// <summary>The text of [<paramref name="start"/>, <paramref name="end"/>) with the bodies of <paramref name="lazy"/> cut to <c>{}</c>.</summary>
-    public static Skeleton Build(string source, int start, int end, List<LazyFunction> lazy)
+    /// <summary>The text of [<paramref name="start"/>, <paramref name="end"/>) with the bodies of <paramref name="lazy"/>
+    /// cut to <c>{}</c>, between <paramref name="prefix"/> and <paramref name="suffix"/> (a method's object or class).</summary>
+    public static Skeleton Build(string source, int start, int end, List<LazyFunction> lazy, string prefix = "", string suffix = "")
     {
-        var skeleton = new Skeleton { Origin = start };
+        var skeleton = new Skeleton { Origin = start - prefix.Length };
         if (lazy.Count == 0)
         {
-            skeleton.Text = start == 0 && end == source.Length ? source : source[start..end];
+            skeleton.Text = prefix.Length == 0 && suffix.Length == 0 && start == 0 && end == source.Length ? source : string.Concat(prefix, source.AsSpan(start, end - start), suffix);
             return skeleton;
         }
-        var sb = new System.Text.StringBuilder(end - start);
+        var sb = new System.Text.StringBuilder(end - start + prefix.Length + suffix.Length);
+        sb.Append(prefix);
         int at = start;
         foreach (var f in lazy)
         {
@@ -402,6 +552,7 @@ static class PreParser
             at = f.BodyClose;
         }
         sb.Append(source, at, end - at);
+        sb.Append(suffix);
         skeleton.Text = sb.ToString();
         return skeleton;
     }
