@@ -56,6 +56,7 @@ Every blocker is fixed as a general web-platform, engine or layout mechanism wit
 - **Chromium is the reference** for behaviour and for the baseline's numbers (`/usr/bin/chromium-browser --headless=new`), run in the same session as the browser's runs, as the machine is shared (Engineering-Notes, "Benchmarks").
 - **Speed:** only obvious blockers (a step that takes seconds where Chromium takes milliseconds because of one cause found by a profile). The engine's general speed is outside this plan.
 - **Situational extras go to Tech-Debt** by the QOL rule (the results page's gauge drawing, `revokeObjectURL` at unload).
+- **String accumulators stay** (the user's decision, 2026-12-23): the closure builder of the strings' first step (§9), a captured string variable's `StringAccumulator` kept in a hidden environment slot beside the binding, is accepted as compiler-internal storage, not a second string representation, which the user's constraint forbids (Memory-Plan §4): a value read is always a .NET `string`.
 
 ## 5. Stages
 
