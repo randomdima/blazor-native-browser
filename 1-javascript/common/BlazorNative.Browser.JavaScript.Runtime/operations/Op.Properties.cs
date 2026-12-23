@@ -101,7 +101,7 @@ public static partial class Op
     {
         object key = site.Key;
         Shape s = receiver.Shape;
-        bool cacheable = !s.IsDictionary;
+        bool cacheable = !s.IsDictionary && site.Caches(receiver);
         int epoch = Shape.Epoch;
         for (JsObject o = receiver; o is not null; o = o.GetPrototypeOf())
         {
@@ -283,7 +283,7 @@ public static partial class Op
             return;
         }
         Shape after = o.Shape;
-        if (before.Kind != ShapeKind.Shared || o.IsExoticKey(site.Key))
+        if (before.Kind != ShapeKind.Shared || o.IsExoticKey(site.Key) || !site.Caches(o))
             return;
         if (after == before)
         {
@@ -449,7 +449,7 @@ public static partial class Op
                 return false;
             if (o is PrimitiveObject { Primitive.O: string text } && text.Length > 0)
                 return false;
-            if (o.GetType() != typeof(JsObject) && o is not JsArray && o is not Preset2 && o is not JsFunction && o is not PrimitiveObject)
+            if (o.GetType() != typeof(JsObject) && o is not RealmObjectPrototype && o is not JsArray && o is not Preset2 && o is not JsFunction && o is not PrimitiveObject)
                 return false;
             foreach (var key in o.OwnPropertyKeys())
                 if (key is string s && Conversions.TryGetArrayIndex(s, out _))

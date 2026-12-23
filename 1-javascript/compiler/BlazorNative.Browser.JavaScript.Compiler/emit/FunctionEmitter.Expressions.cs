@@ -583,7 +583,7 @@ sealed partial class FunctionEmitter
                 {
                     il.Emit(OpCodes.Ldloc, obj);
                     EmitNamed(value, name);
-                    EmitConstant(new PropertySite(name, strict));
+                    EmitConstant(NewSite(name));
                     Call(nameof(Op.InitProperty));
                 }
                 else
@@ -764,7 +764,7 @@ sealed partial class FunctionEmitter
     /// object takes the ordinary read.</summary>
     void EmitThisGet(MemberExpression me, string name)
     {
-        var site = new PropertySite(name, strict, Pos(me.Property));
+        var site = NewSite(name, Pos(me.Property));
         var end = il.DefineLabel();
         var generic = il.DefineLabel();
         if (!thisIsObject)
@@ -797,7 +797,7 @@ sealed partial class FunctionEmitter
         string name = StaticKey(me.Property, me.Computed);
         if (name is not null && !Conversions.TryGetArrayIndex(name, out _))
         {
-            EmitConstant(new PropertySite(name, strict, Pos(me.Property)));
+            EmitConstant(NewSite(name, Pos(me.Property)));
             Call(name == "length" ? nameof(Op.GetLength) : nameof(Op.GetNamed));
             return;
         }
@@ -930,7 +930,7 @@ sealed partial class FunctionEmitter
         if (!ce.Optional && ce.Callee is MemberExpression { Object: not Super, Computed: false, Property: Identifier pname, Optional: false } m && args.Count <= 3 && AllPure(args))
         {
             EmitValue(m.Object);
-            EmitConstant(new PropertySite(pname.Name, strict, Pos(pname)));
+            EmitConstant(NewSite(pname.Name, Pos(pname)));
             EmitArguments(args);
             MarkCall(pname);
             Call(args.Count switch { 0 => nameof(Op.CallMethod0), 1 => nameof(Op.CallMethod1), 2 => nameof(Op.CallMethod2), _ => nameof(Op.CallMethod3) });

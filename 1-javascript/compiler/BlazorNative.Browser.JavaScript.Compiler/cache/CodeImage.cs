@@ -70,24 +70,54 @@ sealed class CodeImage
             throw new InvalidDataException("code cache image cut short");
         var id = new Guid(data.AsSpan(12, 16));
         var table = data.AsSpan(Header, tableLength).ToArray();
+        int bytes = data.Length - Header - tableLength;
         lock (Loaded)
             if (Loaded.TryGetValue(id, out var weak) && weak.TryGetTarget(out var shared))
-                return (table, shared);
+                return (table, Keep(shared, bytes));
         // Loaded outside the lock, so threads loading different images do not wait on each other (test262's 16); two
         // loading the same one both load it, and the first kept is shared from then on.
-        var assembly = new ImageContext().LoadFromStream(new MemoryStream(data, Header + tableLength, data.Length - Header - tableLength, writable: false));
-        var image = new CodeImage(assembly, data.Length - Header - tableLength);
+        var assembly = new ImageContext().LoadFromStream(new MemoryStream(data, Header + tableLength, bytes, writable: false));
+        var image = new CodeImage(assembly, bytes);
         lock (Loaded)
         {
             if (Loaded.TryGetValue(id, out var weak) && weak.TryGetTarget(out var first))
-                return (table, first);
+                return (table, Keep(first, bytes));
             Loaded[id] = new WeakReference<CodeImage>(image);
             if (Loaded.Count > 256)
                 foreach (var (k, w) in Loaded.ToArray())
                     if (!w.TryGetTarget(out _))
                         Loaded.Remove(k);
-            return (table, image);
+            return (table, Keep(image, bytes));
         }
+    }
+
+    /// <summary>The images opened last, newest at the end, kept loaded though no realm uses them any more, up to
+    /// <see cref="RecentCount"/> images and <see cref="RecentBytes"/> of them.</summary>
+    /// <remarks>A document loaded again (a frame navigated back to the same page, as Speedometer's iterations do, or a site
+    /// revisited) then takes the methods the JIT already compiled. Once the realms left were no longer kept alive by
+    /// mistake, an image no realm used for a few seconds was collected and its methods compiled again at its next load:
+    /// 13.1 s of the UI thread's JIT in a default Speedometer run went to image methods, 4.2 s with these kept
+    /// (sites/Speedometer-Plan.md, "W46, second step").</remarks>
+    static readonly List<(CodeImage Image, int Bytes)> Recent = [];
+    const int RecentCount = 64;
+    const long RecentBytes = 64L << 20;
+    static long recentBytes;
+
+    /// <remarks>Called under <see cref="Loaded"/>'s lock.</remarks>
+    static CodeImage Keep(CodeImage image, int bytes)
+    {
+        int i = Recent.FindIndex(r => r.Image == image);
+        if (i >= 0)
+            Recent.RemoveAt(i);
+        else
+            recentBytes += bytes;
+        Recent.Add((image, bytes));
+        while (Recent.Count > RecentCount || recentBytes > RecentBytes && Recent.Count > 1)
+        {
+            recentBytes -= Recent[0].Bytes;
+            Recent.RemoveAt(0);
+        }
+        return image;
     }
 
     /// <summary>One image's context: collectible, its references resolved where the compiler's own are.</summary>

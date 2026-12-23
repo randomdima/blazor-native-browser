@@ -352,7 +352,7 @@ static class CodeTable
                 case Tag.Code:
                     return Code();
                 case Tag.PropertySite:
-                    return new PropertySite(r.ReadString(), r.ReadBoolean(), r.ReadInt32());
+                    return new PropertySite(r.ReadString(), r.ReadBoolean(), r.ReadInt32(), realm?.ObjectPrototype);
                 case Tag.GlobalSite:
                     return new GlobalSite(r.ReadString(), r.ReadBoolean(), r.ReadInt32());
                 case Tag.RegExpSite:

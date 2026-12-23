@@ -154,7 +154,7 @@ sealed partial class FunctionEmitter
             string name = StaticKey(p.Key, p.Computed);
             if (name is not null && keys is null && !Conversions.TryGetArrayIndex(name, out _))
             {
-                var site = new PropertySite(name, strict);
+                var site = NewSite(name);
                 EmitPatternElement(p.Value, () =>
                 {
                     il.Emit(OpCodes.Ldloc, value);

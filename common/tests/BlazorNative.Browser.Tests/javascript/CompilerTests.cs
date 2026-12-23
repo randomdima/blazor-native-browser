@@ -225,6 +225,35 @@ public class CompilerTests
         Assert.InRange(assemblies, 2, 3);
     }
 
+    /// <summary>A realm whose objects a longer-lived realm's code read is collected once dropped: the reader's inline caches
+    /// keep none of its shapes or values (Speedometer's runner kept the frames it drove, Speedometer-Plan "W46, second step").</summary>
+    [Fact]
+    public void ARealmWhoseObjectsAnotherReadIsCollected()
+    {
+        var reader = new Realm();
+        ScriptCompiler.Install(reader);
+        var read = (ScriptFunction)ScriptCompiler.Evaluate(reader,
+            "(function (o) { var s = 0; for (var i = 0; i < 100; i++) s += o.x + o.toString().length; o.y = s; return s; })").O;
+        var other = ReadObjectsOfADroppedRealm(read);
+        for (int i = 0; i < 3 && other.IsAlive; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+        Assert.False(other.IsAlive, "the dropped realm is kept alive");
+        Assert.Equal(1600.0, read.Call1(JsValue.Undefined, ScriptCompiler.Evaluate(reader, "({ x: 1 })")).D);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static WeakReference ReadObjectsOfADroppedRealm(ScriptFunction read)
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        var o = ScriptCompiler.Evaluate(realm, "({ x: 1 })");
+        Assert.Equal(1600.0, read.Call1(JsValue.Undefined, o).D);
+        return new WeakReference(realm);
+    }
+
     /// <summary>A realm's emitted assemblies are collected once the realm is dropped, with its promotions, loop entries
     /// and generators made in the background (Tech-Debt J38).</summary>
     [Fact]

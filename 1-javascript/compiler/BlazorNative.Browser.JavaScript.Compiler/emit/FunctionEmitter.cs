@@ -106,6 +106,8 @@ sealed partial class FunctionEmitter
 
     void LoadRealm() => il.Emit(OpCodes.Ldloc, realmLocal);
 
+    PropertySite NewSite(object key, int position = -1) => new(key, strict, position, unit.Realm?.ObjectPrototype);
+
     // ---- source positions (ErrorStacks)
 
     /// <summary><paramref name="node"/>'s position in the script's source; -1 inside an inlined callee, whose source is

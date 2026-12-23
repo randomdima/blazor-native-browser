@@ -6,6 +6,7 @@ namespace BlazorNative.Browser.JavaScript;
 /// <see cref="Shape.Epoch"/> is unchanged; up to four earlier entries stay in <see cref="Poly"/> for polymorphic sites.
 /// A write caches an own writable slot or an add transition.
 /// </summary>
+/// <remarks>Objects of another realm are not cached (<see cref="Caches"/>).</remarks>
 public sealed class PropertySite
 {
     public enum HitKind : byte { None, Own, ProtoValue, ProtoGetter, Missing }
@@ -44,11 +45,30 @@ public sealed class PropertySite
     public JsValue StringValue;
     public object StringRealm;
 
-    public PropertySite(object key, bool strict, int position = -1)
+    public PropertySite(object key, bool strict, int position = -1, JsObject home = null)
     {
         Key = key;
         Strict = strict;
         Position = position;
+        Home = home;
+    }
+
+    /// <summary>The %Object.prototype% of the realm whose code holds the site; null: objects of any realm are cached.</summary>
+    public readonly JsObject Home;
+
+    /// <summary>Whether the site may cache <paramref name="receiver"/>: not when it is an object of another realm, told by
+    /// the %Object.prototype% ending its prototype chain.</summary>
+    /// <remarks>A long-lived page's code driving a frame's objects (Speedometer's runner clicking its workloads) would
+    /// otherwise keep the documents the frame left alive, through the shapes, prototypes and values its entries hold: 37 of
+    /// the 80 realms alive 80 s into a Speedometer run were held so (sites/Speedometer-Plan.md, "W46, second step").</remarks>
+    internal bool Caches(JsObject receiver)
+    {
+        if (Home is null)
+            return true;
+        JsObject end = receiver;
+        for (JsObject p = receiver.Shape.Proto; p is not null; p = p.Shape.Proto)
+            end = p;
+        return end == Home || end is not RealmObjectPrototype;
     }
 
     /// <summary>The read's source position, for the stack of the error reading a property of undefined or null throws.</summary>

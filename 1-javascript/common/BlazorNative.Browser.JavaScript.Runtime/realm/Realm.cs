@@ -131,7 +131,7 @@ public sealed partial class Realm
 
     public Realm()
     {
-        ObjectPrototype = new JsObject(Shape.Root(null, 0));
+        ObjectPrototype = new RealmObjectPrototype(Shape.Root(null, 0));
         FunctionPrototype = new NativeFunction(this, "", 0, static (_, _) => JsValue.Undefined, proto: ObjectPrototype);
         GlobalObject = new JsObject(Shape.NewDictionary(ObjectPrototype, 0));
         EmptyObjectShape = Shape.Root(ObjectPrototype, 4);
@@ -210,3 +210,7 @@ public sealed partial class Realm
 
     public static JsValue Arg(ReadOnlySpan<JsValue> args, int i) => i < args.Length ? args[i] : JsValue.Undefined;
 }
+
+/// <summary>A realm's %Object.prototype%: what tells an object's realm by the end of its prototype chain
+/// (<see cref="PropertySite.Caches"/>) from a chain ending in an object made with a null prototype.</summary>
+sealed class RealmObjectPrototype(Shape shape) : JsObject(shape);

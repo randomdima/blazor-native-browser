@@ -61,7 +61,7 @@ sealed partial class FunctionEmitter
                     r.PrivateName = pid;
                 }
                 else if (StaticKey(me.Property, me.Computed) is { } name && !Conversions.TryGetArrayIndex(name, out _))
-                    r.Site = new PropertySite(name, strict, Pos(me.Property));
+                    r.Site = NewSite(name, Pos(me.Property));
                 else
                 {
                     r.ElementKey = Temp(typeof(JsValue));
@@ -276,7 +276,7 @@ sealed partial class FunctionEmitter
                     il.Emit(OpCodes.Dup);
                     il.Emit(OpCodes.Stloc, storeTemp);
                 }
-                EmitConstant(new PropertySite(thisName, strict));
+                EmitConstant(NewSite(thisName));
                 Call(nameof(Op.SetNamedObject));
                 if (want)
                     il.Emit(OpCodes.Ldloc, storeTemp);
@@ -291,7 +291,7 @@ sealed partial class FunctionEmitter
                     il.Emit(OpCodes.Dup);
                     il.Emit(OpCodes.Stloc, storeTemp);
                 }
-                EmitConstant(new PropertySite(name, strict));
+                EmitConstant(NewSite(name));
                 Call(nameof(Op.SetNamed));
             }
             else
