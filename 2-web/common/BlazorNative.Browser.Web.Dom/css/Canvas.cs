@@ -23,6 +23,8 @@ public static class HTMLCanvasElementImpl
 
     private static readonly ConditionalWeakTable<Element, Surface> Surfaces = new ConditionalWeakTable<Element, Surface>();
 
+    internal static void Forget(Element canvas) => Surfaces.Remove(canvas);
+
     /// <summary>
     /// The fonts a canvas draws text in when its page is not shown yet (its scripts then run off the UI thread, where the
     /// shown page's port is not to be touched): set by the browser app; null draws no text and measures it empty.

@@ -44,6 +44,12 @@ public static class Mutations
     private static readonly ConditionalWeakTable<Node, List<Registration>> Observed = new ConditionalWeakTable<Node, List<Registration>>();
     private static int _registrations;
 
+    internal static void Forget(Node node)
+    {
+        if (Observed.TryGetValue(node, out List<Registration> list) && Observed.Remove(node))
+            Registered(-list.Count);
+    }
+
     /// <summary>Whether any node of any realm has a registered observer.</summary>
     public static bool Active
     {

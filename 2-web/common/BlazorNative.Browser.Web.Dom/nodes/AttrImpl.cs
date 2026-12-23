@@ -13,6 +13,8 @@ public sealed class AttrNative : DomNative
 {
     private static readonly ConditionalWeakTable<Element, Dictionary<string, AttrNative>> Attached = new ConditionalWeakTable<Element, Dictionary<string, AttrNative>>();
 
+    internal static void Forget(Element owner) => Attached.Remove(owner);
+
     public Element Owner { get; private set; }
     public Document Document { get; private set; }
     public string Name { get; private set; }

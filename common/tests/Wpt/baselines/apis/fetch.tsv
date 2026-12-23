@@ -67,9 +67,9 @@ fetch/api/abort/general.any.js	Stream will not error if body is empty. It's clos
 fetch/api/abort/general.any.js	Readable stream synchronously cancels with AbortError if aborted before reading	FAIL
 fetch/api/abort/general.any.js	Signal state is cloned	PASS
 fetch/api/abort/general.any.js	Clone aborts with original controller	FAIL
-fetch/api/abort/keepalive.html	(harness)	TIMEOUT
+fetch/api/abort/keepalive.html	(harness)	OK
 fetch/api/abort/keepalive.html	aborting a keepalive fetch should work	FAIL
-fetch/api/abort/keepalive.html	aborting a detached keepalive fetch should not do anything	TIMEOUT
+fetch/api/abort/keepalive.html	aborting a detached keepalive fetch should not do anything	FAIL
 fetch/api/abort/request.any.js	(harness)	OK
 fetch/api/abort/request.any.js	Calling arrayBuffer() on an aborted request	PASS
 fetch/api/abort/request.any.js	Aborting a request after calling arrayBuffer()	PASS

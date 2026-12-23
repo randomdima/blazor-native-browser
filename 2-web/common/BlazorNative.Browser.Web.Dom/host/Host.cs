@@ -265,6 +265,7 @@ public static class Host
         InterfaceInfo info = dom.InterfaceOf(node);
         var wrapper = new PlatformObject(info.InstanceShape, node, info);
         node.HostData = wrapper;
+        dom.Wrapped(node);
         dom.WrappersMade++;
         if (info.HasUnforgeables)
             Unforgeables(info, wrapper);
@@ -293,7 +294,10 @@ public static class Host
         if (native is DomNative d)
             d.Wrapper = wrapper;
         else if (native is Node node)
+        {
             node.HostData = wrapper;
+            dom.Wrapped(node);
+        }
         Unforgeables(info, wrapper);
         return wrapper;
     }

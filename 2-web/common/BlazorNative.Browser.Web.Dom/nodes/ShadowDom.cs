@@ -14,6 +14,8 @@ public static class Shadows
 {
     private static readonly ConditionalWeakTable<ShadowRoot, ShadowRootState> States = new ConditionalWeakTable<ShadowRoot, ShadowRootState>();
 
+    internal static void Forget(ShadowRoot root) => States.Remove(root);
+
     /// <summary>What a shadow root keeps beside the engine's: its <c>attachShadow</c> options and adopted sheets.</summary>
     internal sealed class ShadowRootState
     {

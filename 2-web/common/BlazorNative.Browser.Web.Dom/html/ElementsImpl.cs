@@ -234,6 +234,8 @@ public static class HTMLImageElementImpl
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Element, ImageRequest> Requests = new System.Runtime.CompilerServices.ConditionalWeakTable<Element, ImageRequest>();
 
+    internal static void Forget(Element image) => Requests.Remove(image);
+
     private static (float Width, float Height) Box(DomRealm dom, Element e) => Geometry.BoundingBox(dom, e) is { } r ? (r.Width, r.Height) : (0, 0);
 
     private static ImageRequest Available(Element e) => Requests.TryGetValue(e, out ImageRequest r) && r.State == RequestState.Available ? r : null;

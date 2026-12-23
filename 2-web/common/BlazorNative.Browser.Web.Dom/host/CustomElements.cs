@@ -48,6 +48,8 @@ public static class CustomElements
 
     private static readonly ConditionalWeakTable<Element, ElementState> States = new ConditionalWeakTable<Element, ElementState>();
 
+    internal static void Forget(Element element) => States.Remove(element);
+
     /// <summary>Whether any realm of the process defined a custom element: until then the mutation hooks cost one read.</summary>
     private static volatile bool _any;
 

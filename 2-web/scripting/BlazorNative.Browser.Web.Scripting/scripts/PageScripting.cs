@@ -765,9 +765,7 @@ public sealed class PageScripting : IDomHost, IDisposable
         _parser.ScriptReached = null;
         if (Document.EventHost is UiEvents)
             Document.EventHost = null;
-        DomRealm.Detach(Document);
-        if (Dom != null)
-            Dom.Discarded = true;
+        Dom?.Detach();
         _workers?.TerminateAll();
         Loop.Dispose();
         _fetches.Cancel();

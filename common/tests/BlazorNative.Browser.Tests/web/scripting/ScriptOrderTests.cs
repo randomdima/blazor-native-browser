@@ -110,6 +110,61 @@ public sealed class ScriptOrderTests : IDisposable
         Assert.True(after - before < 4 << 20, $"the heap grew {(after - before) >> 10} KiB over 20 navigations");
     }
 
+    /// <summary>
+    /// A page left is collected though the engine keeps nodes of it that are not in its connected tree (Memory-Plan ME6),
+    /// as Blazor Native's image store kept an SVG scene's elements: a shadow tree's, a template's contents', a removed
+    /// subtree's with a listener, an attribute node and a mutation observer, a custom element removed, a canvas and its
+    /// gradient, and the document, whose state holds the history's state and its selection.
+    /// </summary>
+    [Fact]
+    public async Task ARealmIsCollectedThoughTheEngineKeepsNodesOfItsPageLeft()
+    {
+        (WeakReference realm, List<object> kept) = await LoadAndLeaveAsync();
+        Collect();
+        Assert.False(realm.IsAlive, "the page's realm outlived it through a node the engine kept");
+        GC.KeepAlive(kept);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static async Task<(WeakReference, List<object>)> LoadAndLeaveAsync()
+    {
+        var page = await TestPage.LoadAsync("""
+            <body><p>page</p><template id="t"><b>in a template</b></template>
+            <script>
+            const host = document.createElement('div');
+            document.body.append(host);
+            const root = host.attachShadow({ mode: 'open' });
+            root.innerHTML = '<span>in a shadow tree</span>';
+            root.firstChild.onclick = () => {};
+            document.getElementById('t').content.firstChild.expando = { big: new Array(1000) };
+            const gone = document.createElement('section');
+            gone.innerHTML = '<i a="1">removed</i>';
+            document.body.append(gone);
+            gone.firstChild.addEventListener('click', () => {});
+            const attr = gone.firstChild.getAttributeNode('a');
+            new MutationObserver(() => {}).observe(gone, { childList: true, subtree: true });
+            gone.remove();
+            customElements.define('x-kept', class extends HTMLElement { connectedCallback() { this.seen = true; } });
+            const custom = document.createElement('x-kept');
+            document.body.append(custom);
+            custom.remove();
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            context.fillStyle = context.createLinearGradient(0, 0, 10, 10);
+            context.fillRect(0, 0, 5, 5);
+            history.replaceState({ state: [1, 2, 3] }, '');
+            document.getSelection().selectAllChildren(document.body);
+            var kept = [root.firstChild, document.getElementById('t').content.firstChild, gone.firstChild, gone, custom, canvas, document];
+            </script></body>
+            """);
+        var kept = new List<object>();
+        for (int i = 0; i < 7; i++)
+            kept.Add(((BlazorNative.Browser.Web.Dom.PlatformObject)page.Evaluate($"kept[{i}]").O).Native);
+        var realm = new WeakReference(page.Scripting.Realm);
+        page.Dispose();
+        return (realm, kept);
+    }
+
     private static long Collect()
     {
         for (int i = 0; i < 3; i++)

@@ -449,6 +449,8 @@ public sealed class SelectionNative : DomNative
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Document, SelectionNative> Selections = new System.Runtime.CompilerServices.ConditionalWeakTable<Document, SelectionNative>();
 
+    internal static void Forget(Document document) => Selections.Remove(document);
+
     public static SelectionNative Of(DomRealm dom, Document document)
         => Selections.GetValue(document, _ => Host.Make(dom, new SelectionNative(), InterfaceIds.Selection));
 }

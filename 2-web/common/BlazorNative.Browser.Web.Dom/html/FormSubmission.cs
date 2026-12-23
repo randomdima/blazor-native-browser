@@ -37,6 +37,8 @@ public static class FormSubmission
 
     private static readonly ConditionalWeakTable<Element, FormState> States = new ConditionalWeakTable<Element, FormState>();
 
+    internal static void Forget(Element form) => States.Remove(form);
+
     /// <summary>An <c>enctype</c> attribute's state (§4.10.18.6), null for missing or invalid (the default).</summary>
     public static string Enctype(string value) => value == null ? null : Ascii.Lower(value) is UrlEncoded or Multipart or Plain ? Ascii.Lower(value) : null;
 

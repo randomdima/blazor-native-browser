@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using BlazorNative.Browser.JavaScript;
 using BlazorNative.Dom;
 
@@ -309,15 +310,101 @@ public sealed class DomRealm
     /// <summary>The atom table the realm's other documents share with the page's, so nodes move between them without their names interned again.</summary>
     public AtomTable Atoms => CurrentDocument.Atoms;
 
+    private readonly WrappedNodes _wrapped = new WrappedNodes();
+
+    internal void Wrapped(Node node) => _wrapped.Add(node);
+
     /// <summary>
-    /// The page is gone: its nodes let go of their wrappers, which hold the realm, so a document something still holds
-    /// (the browser's history, a test) does not keep the page's realm alive.
+    /// The page is gone: nothing of the engine's DOM may reach the realm any more (Memory-Plan ME6), so a node something
+    /// still holds (the browser's history, Blazor Native's image store, a test) does not keep the page alive. Every tree
+    /// that holds the document or a node the realm wrapped (removed subtrees, other documents' nodes), with its shadow trees
+    /// and template contents, lets go of its wrappers and of the bindings' state kept beside its nodes (a mutation
+    /// observer's transient registration is on nodes script never touched); the documents' states let go of
+    /// <c>history.state</c>, the only script value they hold.
     /// </summary>
-    public static void Detach(Document document)
+    /// <remarks>
+    /// A node whose document is another live page's (adopted there) keeps its wrapper and state, whatever realm made them:
+    /// that page still uses them, and a realm whose node it adopted lives as long as it holds that node. Any other node lets
+    /// go of every wrapper, another realm's too, so the listeners another realm added on a node adopted into this document
+    /// run no more (its node document is not fully active). The documents' states stay, so a document kept still has its
+    /// URL; clearing their table would not even let them go at once, as a cleared
+    /// <see cref="ConditionalWeakTable{TKey, TValue}"/> keeps its values alive through their dependent handles until its
+    /// old container is finalized.
+    /// </remarks>
+    public void Detach()
     {
-        document.HostData = null;
-        for (Node n = document.FirstChild; n != null; n = Tree.Next(n, document))
+        Discarded = true;
+        var live = new HashSet<Document>();
+        foreach (KeyValuePair<Realm, DomRealm> known in ByRealm)
+        {
+            if (known.Value != this && !known.Value.Discarded && known.Value.Host?.Document is { } page)
+                live.Add(page);
+        }
+        var roots = new HashSet<Node>();
+        if (Host?.Document is { } document)
+            roots.Add(document);
+        foreach (Node node in _wrapped.TakeAll())
+            roots.Add(RootOf(node));
+        var walked = new HashSet<Node>();
+        foreach (Node root in roots)
+            DetachTree(root, live, walked);
+        foreach (KeyValuePair<Document, DocumentState> known in _documents)
+            known.Value.HistoryState = JsValue.Null;
+    }
+
+    /// <summary>The root of <paramref name="node"/>'s tree, through shadow hosts (a template's contents are a root of their own).</summary>
+    private static Node RootOf(Node node)
+    {
+        while (true)
+        {
+            while (node.Parent != null)
+                node = node.Parent;
+            if (node is not ShadowRoot { Host: { } host })
+                return node;
+            node = host;
+        }
+    }
+
+    private void DetachTree(Node root, HashSet<Document> live, HashSet<Node> walked)
+    {
+        if (!walked.Add(root))
+            return;
+        for (Node n = root; n != null; n = Tree.Next(n, root))
+        {
+            if (live.Contains(n as Document ?? n.Document))
+                continue;
             n.HostData = null;
+            ForgetState(n);
+            if (n is Element e)
+            {
+                if (e.ShadowRoot is { } shadow)
+                    DetachTree(shadow, live, walked);
+                if (e.TemplateContent is { } content)
+                    DetachTree(content, live, walked);
+            }
+        }
+    }
+
+    /// <summary>Drops what the bindings keep beside <paramref name="node"/> that can hold a realm: wrappers, callbacks, promises.</summary>
+    private static void ForgetState(Node node)
+    {
+        Mutations.Forget(node);
+        switch (node)
+        {
+            case Element e:
+                BlazorNative.Browser.Web.Dom.CustomElements.Forget(e);
+                AttrNative.Forget(e);
+                HTMLImageElementImpl.Forget(e);
+                HTMLCanvasElementImpl.Forget(e);
+                FormSubmission.Forget(e);
+                break;
+            case ShadowRoot root:
+                Shadows.Forget(root);
+                break;
+            case Document d:
+                SelectionNative.Forget(d);
+                break;
+        }
     }
 
     public DocumentState StateOf(Document document) => _documents.GetValue(document, static _ => new DocumentState());
@@ -388,6 +475,57 @@ public sealed class DomRealm
             return id;
         // A valid custom element name is an HTMLElement (HTML §4.13.2); anything else unknown.
         return name.Contains('-') && name[0] is >= 'a' and <= 'z' ? InterfaceIds.HTMLElement : InterfaceIds.HTMLUnknownElement;
+    }
+}
+
+/// <summary>Weak handles to nodes, kept with amortized pruning of the dead; the handles are freed with it.</summary>
+internal sealed class WrappedNodes
+{
+    private WeakGCHandle<Node>[] _handles = new WeakGCHandle<Node>[64];
+    private int _count;
+
+    public void Add(Node node)
+    {
+        if (_count == _handles.Length)
+            Prune();
+        _handles[_count++] = new WeakGCHandle<Node>(node);
+    }
+
+    /// <summary>The nodes still alive; the handles are freed.</summary>
+    public List<Node> TakeAll()
+    {
+        var nodes = new List<Node>();
+        for (int i = 0; i < _count; i++)
+        {
+            if (_handles[i].TryGetTarget(out Node node))
+                nodes.Add(node);
+            _handles[i].Dispose();
+        }
+        _count = 0;
+        return nodes;
+    }
+
+    /// <summary>Frees the dead nodes' handles, and grows when more than half are alive, so an add costs O(1) amortized.</summary>
+    private void Prune()
+    {
+        int alive = 0;
+        for (int i = 0; i < _count; i++)
+        {
+            if (_handles[i].TryGetTarget(out _))
+                _handles[alive++] = _handles[i];
+            else
+                _handles[i].Dispose();
+        }
+        Array.Clear(_handles, alive, _count - alive);
+        _count = alive;
+        if (alive > _handles.Length / 2)
+            Array.Resize(ref _handles, _handles.Length * 2);
+    }
+
+    ~WrappedNodes()
+    {
+        for (int i = 0; i < _count; i++)
+            _handles[i].Dispose();
     }
 }
 
