@@ -6,7 +6,7 @@ using BlazorNative.Components;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-// browser [--Browser:Url=URL] [--Browser:Home=URL] [--Browser:Downloads=DIR] [--Browser:Profile=DIR] [--Browser:CodeCache=false] [--Browser:Scripts=false] [--Environment:NAME=VALUE]… [--Seconds=N]: the browser's native startup
+// browser [--Browser:Url=URL] [--Browser:Home=URL] [--Browser:Downloads=DIR] [--Browser:Profile=DIR] [--Browser:CodeCache=false] [--Browser:Scripts=false] [--Browser:CollectLeftPages=false] [--Environment:NAME=VALUE]… [--Seconds=N]: the browser's native startup
 // (Browser-Plan BR0). It opens URL, else the home page (about:home); --Seconds ends it after N seconds (headless runs),
 // then logs what the JavaScript code cache did. --Environment:NAME=VALUE sets an environment variable before anything
 // reads it: the engine's measuring switches (BNB_JS_TIER0=0, …) where processes start with none, os.net's.
@@ -72,6 +72,8 @@ public static class BrowserStartup
             builder.Services.AddSingleton<IPageScripts, PageScripts>();
         else
             builder.Services.AddSingleton<IPageScripts, NoPageScripts>();
+        // A page left's memory given back once the pages are idle (Memory-Plan ME1), unless --Browser:CollectLeftPages=false.
+        builder.Services.AddSingleton(services => new LeftPageCollector(services.GetRequiredService<IPageScripts>(), configuration.GetValue("Browser:CollectLeftPages", true)));
         builder.Services.AddSingleton<IContentAreas, NativeContentAreas>();
         bool measureTabs = configuration.GetValue("Browser:MeasureTabs", false);
         builder.Services.AddSingleton<IBrowserLog>(services => new ConsoleBrowserLog(measureTabs ? services.GetRequiredService<IPageScripts>() as PageScripts : null,

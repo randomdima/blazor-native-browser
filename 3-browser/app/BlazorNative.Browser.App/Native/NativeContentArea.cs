@@ -200,6 +200,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
             };
         }
         _scripts.DocumentLoaded(shown);
+        _hub.Collector?.Showing();
         string source = _hub.Name(this);
         foreach (Entry stale in _pending.Values)
             Unload(stale);
@@ -322,7 +323,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
 
     private static string NameOf(Uri url) => Path.GetFileName(url.AbsolutePath) is { Length: > 0 } name ? name : url.Host;
 
-    /// <summary>A document no longer shown: its scripts told, its loads still on their way ended.</summary>
+    /// <summary>A document no longer shown: its scripts told, its loads still on their way ended, its memory to be given back.</summary>
     private void Unload(Entry entry)
     {
         _hub.Forget(entry.Source);
@@ -330,6 +331,7 @@ public sealed class NativeContentArea : IContentArea, IDisposable
         entry.Resources.Cancel();
         if (entry.Page.View?.Sheets?.Resources is FetchedResources fetched)
             fetched.Cancel();
+        _hub.Collector?.PageLeft();
     }
 
     /// <summary>The tab is closed: its documents unloaded (their realms, loops and workers let go), its sources forgotten.</summary>
@@ -361,9 +363,9 @@ public sealed class NativeContentAreas : IContentAreas, IDisposable
     private FrameResolver _before;
     private int _next;
 
-    public NativeContentAreas(UiWindow window, WebNetwork network, IPageScripts scripts)
+    public NativeContentAreas(UiWindow window, WebNetwork network, IPageScripts scripts, LeftPageCollector collector = null)
     {
-        (_window, _network, _scripts, _mirror) = (window, network, scripts, window.Mirror);
+        (_window, _network, _scripts, _mirror, Collector) = (window, network, scripts, window.Mirror, collector);
         if (_mirror != null)
         {
             _mirror.FrameResolver = ResolveAsView;
@@ -377,6 +379,9 @@ public sealed class NativeContentAreas : IContentAreas, IDisposable
     }
 
     internal Task Ready => _ready.Task;
+
+    /// <summary>What gives a page left's memory back once the pages are idle; null for none.</summary>
+    internal LeftPageCollector Collector { get; }
 
     /// <summary>The window page's frames; null before its first render and as a view.</summary>
     internal DocumentFrames Frames { get; private set; }

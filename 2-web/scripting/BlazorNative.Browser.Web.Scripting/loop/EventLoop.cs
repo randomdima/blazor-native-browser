@@ -484,6 +484,9 @@ public sealed class EventLoop : IDisposable
         public bool Cancelled;
     }
 
+    /// <summary>Whether an animation frame callback waits for the next frame: the page animates by script.</summary>
+    public bool Animating => _frames.Count > 0;
+
     /// <summary>Runs <paramref name="callback"/> before the next frame, with the frame's time on <see cref="Stopwatch"/>'s clock in ms.</summary>
     public int RequestAnimationFrame(Action<double> callback)
     {

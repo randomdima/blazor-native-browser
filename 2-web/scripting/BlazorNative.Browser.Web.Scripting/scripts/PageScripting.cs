@@ -128,6 +128,9 @@ public sealed class PageScripting : IDomHost, IDisposable
 
     public string ReadyState => _readyState;
 
+    /// <summary>When the person last pressed or typed in the page, in <see cref="Stopwatch"/> ticks; <see cref="long.MinValue"/> for never.</summary>
+    public long LastActivation => _window?.Dom.ActivatedAt ?? long.MinValue;
+
     // ---- the parser's flow
 
     /// <summary>

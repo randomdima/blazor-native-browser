@@ -35,6 +35,9 @@ public sealed class Tabs
 
     public Tab Active { get; private set; }
 
+    /// <summary>Whether a tab is loading a page.</summary>
+    public bool Loading => _tabs.Exists(tab => tab.Browser.State == PageState.Loading);
+
     /// <summary>A tab opened, activated, closed or changed what it shows: the page renders again.</summary>
     public event Action Changed;
 

@@ -4,6 +4,7 @@
 @inject BrowserSettings Options
 @inject BrowsingData Data
 @inject IBrowserLog Log
+@inject BlazorNative.Browser.App.Native.LeftPageCollector Collector
 
 <html lang="en">
 <head>
@@ -68,6 +69,7 @@
         tabs = new Tabs(Loader, Areas, Data, Options.Home) { Dispatch = InvokeAsync };
         tabs.Changed += OnChanged;
         tabs.Navigated += Log.Navigated;
+        Collector.Navigating = () => tabs.Loading;
         tabs.Open(Options.Start ?? Options.Home);
         if (Options.TabCycles > 0)
             _ = CycleTabsAsync(Options.TabCycles);
@@ -160,5 +162,6 @@
     {
         tabs.Changed -= OnChanged;
         tabs.Navigated -= Log.Navigated;
+        Collector.Navigating = null;
     }
 }

@@ -163,7 +163,7 @@ ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any or
 
 ## 8. Open decisions
 
-- **Where the GC policy lives** (ME1): the browser's app after a navigation, or Blazor Native's host for every app that unloads a page; and whether os.net also sets a GC configuration (`GCConserveMemory`, a hard limit) for the device.
+- **Where the GC policy lives** (ME1): the browser's app after a navigation, or Blazor Native's host for every app that unloads a page; and whether os.net also sets a GC configuration (`GCConserveMemory`, a hard limit) for the device. ME1 put the collections in the browser's app, in code, where §7 placed them, and touches no GC configuration (§9); moving them to Blazor Native's host, and os.net's configuration, stay open.
 - **The caches' budgets** (ME5): the HTTP cache's 64 MiB, the kept images' count and native budget, the in-memory image copy; one memory budget for all of them, or each its own.
 - **C or E** (ME7): whether the pre-parse can tell arrows and methods apart cheaply enough, measured on YouTube's 9.6 MB app script's pre-parse time.
 - **Whether this plan moves** to a folder of cross-layer plans if more such plans come (the root is full).
@@ -190,3 +190,22 @@ Measured headless, before and after in one session, on Blazor Native's packages 
 The session leaked no realm before either (its 8 and 9 are YouTube's and jsfiddle's frames while shown). In Speedometer what was still live beyond the page shown was the image store's own (1.1 GiB of the 1.4: the frames' documents and SVG scenes it kept), no longer the realms. Blazor Native fixed the store meanwhile (its `8ceab5f`, Browser-Plan §4.2); with its packages, again at 110 s: before 3 realms (2 through the store), live 281 MiB, RSS 1,138; after 1 realm, live 252 MiB, RSS 1,015. The review's "41 realms held by other paths" (§1.4, item 9) were the bindings' tables keyed by engine nodes: its analysis left out the edges from the engine's DOM into the bindings but followed the tables' dependent handles.
 
 Cost: one weak handle per wrapper. A loop that makes, appends and removes 200,000 elements with a text child (400,000 wrappers, a throwaway program over `PageScripting`) took 82–92 ms a round after against 59–93 before, about 45 ns a wrapper; that page's dispose 10 ms against 1.2. Speedometer's score, alternated: 9.37 and 8.39 before, 9.55 and 7.67 after (the last at a load average of 13, the others 4–5): within the machine's noise.
+
+### ME1: memory given back after a navigation (2026-12-23)
+
+`LeftPageCollector` (`3-browser/app/…/Native/LeftPageCollector.cs`) is told by the content area when a tab's page is unloaded (`NativeContentArea.Unload`: a navigation, a closed tab; a frame's document leaving starts nothing, or Speedometer would collect after every suite). It then waits until every page is idle: no tab loading (`Tabs.Loading`), every shown page past its `load` and asking for no animation frame (`PageScripts.AnyBusy`, over `EventLoop.Animating`; a page still busy 30 s after the navigation no longer holds it back), and no press or key in a page (`PageScripting.LastActivation`) for 2 s, which must also have passed since the page was left. Then it runs, each as work posted to the UI thread and each only while the pages are still idle, two background full collections 1 s apart and one aggressive collection (`GCCollectionMode.Aggressive`: blocking, compacting, decommitting), and logs the last (`browser: memory given back after a navigation, …`). `--Browser:CollectLeftPages=false` turns it off. No GC setting changed (§8).
+
+Two findings shaped it. The first full collection after a page is left frees none of it: jsfiddle left for example.com kept 433 MiB of heap through a first collection whether blocking, forced or aggressive, and the next one took it to 40 MiB, so the page's objects are still reachable from objects waiting for their finalizers when the first runs (the review's measurement, §1.3, had run long after the navigation). Both background collections cost no pause. And the aggressive collection's pause is about 1 ms per MiB still live (57 ms for 40 MiB, 289 ms for GitHub's 482, 717 ms for YouTube's 738 in a first version), whatever it gives back: it now runs only when the background collections left at least as much of the committed heap free as live, and otherwise the browser logs that it kept the memory, which the page shown reuses as it allocates (YouTube after GitHub, jsfiddle after example.com).
+
+The §1.3 session headless (RSS in MiB at each point, the collections on and off in one build and session, Blazor Native's packages with its image store fix):
+
+| After | off | on | the collection |
+|---|---|---|---|
+| jsfiddle | 831 | 827 | |
+| GitHub | 1,769 | 772 | 289 ms, working set 1,645 → 785 |
+| YouTube | 2,616 | 1,665 | kept: 749 MiB live of 1,255 committed |
+| example.com | 2,623 | 494 | 67 ms, 1,669 → 507 |
+| jsfiddle | 2,691 | 896 | kept: 373 of 428 |
+| example.com | 2,691 | 581 | 31 ms, 899 → 582 |
+
+§2's first criterion is met: example.com after the session at 581 MiB RSS (494 after YouTube), against 2.7 GiB. Each collection logged no realm of a page left alive; the dump at the end found one realm and 109 MiB live (118 MiB with the collections off: the same page, before its garbage was collected). An earlier version with one background collection before the aggressive one and no free-against-live rule gave 513 and 575 MiB at the two example.com points, with the 717 ms pause on YouTube. Speedometer makes no top-level navigation, so it runs none there. On os.net the GC heap is never decommitted (Tech-Debt B11): there the collections compact and free the shared heap for the other apps but give the device nothing back.

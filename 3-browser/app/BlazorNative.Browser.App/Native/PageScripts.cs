@@ -112,6 +112,51 @@ public sealed class PageScripts : IPageScripts, IFrameHost
         }
     }
 
+    /// <summary>The realms still alive of documents unloaded: what a page left keeps after a collection.</summary>
+    internal int LeftRealmsAlive
+    {
+        get
+        {
+            var current = new HashSet<BlazorNative.Browser.JavaScript.Realm>();
+            foreach (KeyValuePair<Document, PageScripting> page in _pages)
+            {
+                if (page.Value.Realm is { } realm)
+                    current.Add(realm);
+            }
+            lock (_realms)
+                return _realms.Count(r => r.TryGetTarget(out var realm) && !current.Contains(realm));
+        }
+    }
+
+    /// <summary>
+    /// Whether a page or frame shown and not unloaded has not reached its <c>load</c> event yet, or animates by script
+    /// (an animation frame callback waits); one parsed and never shown (superseded) does not count.
+    /// </summary>
+    internal bool AnyBusy
+    {
+        get
+        {
+            foreach (KeyValuePair<Document, PageScripting> page in _pages)
+            {
+                if (page.Value.Loop.Attached && (page.Value.ReadyState != "complete" || page.Value.Loop.Animating))
+                    return true;
+            }
+            return false;
+        }
+    }
+
+    /// <summary>When the person last pressed or typed in any page, in <see cref="System.Diagnostics.Stopwatch"/> ticks.</summary>
+    internal long LastActivation
+    {
+        get
+        {
+            long last = long.MinValue;
+            foreach (KeyValuePair<Document, PageScripting> page in _pages)
+                last = Math.Max(last, page.Value.LastActivation);
+            return last;
+        }
+    }
+
     public IPageScripts ForTab() => new TabScripts(this);
 
     /// <summary>One tab's view of the scripts: its navigable, the rest the shared <see cref="PageScripts"/>'.</summary>
