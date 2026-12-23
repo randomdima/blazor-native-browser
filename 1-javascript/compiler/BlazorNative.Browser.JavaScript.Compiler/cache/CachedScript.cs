@@ -93,12 +93,16 @@ sealed class CachedScript
         }, (Cache: cache, Key: fallbackMark), preferLocal: false);
     }
 
+    /// <summary>The image's codes' delegates, one each for the script, not one per function (Memory-Plan ME8).</summary>
+    Func<FunctionCode, Delegate> compileFallback;
+    Action<FunctionCode> promoteCached, promoteFallback;
+
     void Bind(CodeTable.Function f)
     {
         var code = f.Code;
         codes[new FunctionKey(code.SourceStart, code.SourceEnd, code.Kind, code.Name, f.Duplicate)] = code;
         functions[code] = f;
-        code.Compiler = CompileFallback;
+        code.Compiler = compileFallback ??= CompileFallback;
         if (!f.Kept)
             return;
         // Delegates now, not at first calls: a cell call reads the callee's delegate without compiling it.
@@ -112,9 +116,9 @@ sealed class CachedScript
             ErrorStacks.Register(image.Method(f.Body), code, body: true);
         }
         if (f.Tier0 >= 0 && f.Optimized >= 0)
-            code.Promoter = PromoteCached;
+            code.Promoter = promoteCached ??= PromoteCached;
         else if (f.Tier0 >= 0 && f.Promotable)
-            code.Promoter = PromoteFallback;
+            code.Promoter = promoteFallback ??= PromoteFallback;
     }
 
     void PromoteCached(FunctionCode code)

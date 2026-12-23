@@ -155,6 +155,11 @@ sealed class CompilationUnit
     /// through the function object, so one first call does not compile a whole call graph.</summary>
     public int DirectCallBudget;
 
+    /// <summary>Every code's <see cref="FunctionCode.Compiler"/> and <see cref="FunctionCode.Promoter"/>: one delegate each
+    /// for the unit, not one per function (Memory-Plan ME8).</summary>
+    Func<FunctionCode, Delegate> compiler;
+    Action<FunctionCode> promote, queuePromotion;
+
     public FunctionCode NewCode(FunctionInfo info)
     {
         Statistics.FunctionsSeen++;
@@ -188,7 +193,7 @@ sealed class CompilationUnit
             Strict = info.Strict,
             IsGenerator = info.IsGenerator,
             IsAsync = info.IsAsync,
-            Compiler = Compile,
+            Compiler = compiler ??= Compile,
             Pending = info,
             Source = Source,
             SourceStart = start,
@@ -567,7 +572,7 @@ sealed class CompilationUnit
                 body.SetImplementationFlags(MethodImplAttributes.NoOptimization);
                 info.BodyMethod = body;
             }
-            info.Code.Promoter = RunsOnce(info) ? null : Options.BackgroundPromotion ? QueuePromotion : Promote;
+            info.Code.Promoter = RunsOnce(info) ? null : Options.BackgroundPromotion ? queuePromotion ??= QueuePromotion : promote ??= Promote;
         }
         else
         {

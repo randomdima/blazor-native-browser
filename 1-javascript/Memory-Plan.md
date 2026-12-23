@@ -278,3 +278,31 @@ Time, alternated with the commit before ME3 in ME3's session: YouTube's cold sho
 | jsfiddle, tiers and code cache off | 270 | 199 | 68 | 15 |
 
 Measured against ME2's commit, both on Blazor Native's packages of 18:34 (§9's earlier rows used the packages before; within each table the packages are the same). YouTube's app script is ES5, with nothing more to skip. Time, alternated with ME2's commit: YouTube's cold shown time 4,912, 5,041, 5,085, 4,903 and 6,095 ms against 4,935, 5,072, 4,921, 5,023 and 5,752; jsfiddle's 1,821, 1,811, 1,778 and 1,823 against 1,915, 1,805, 1,793 and 1,857; Speedometer 3.1 9.60 and 9.66 against 9.45 and 9.73 (and 9.60 and 9.81 before ME3), 485 and 488 gen1 collections against 481 and 476 (510 and 532 before ME3), their summed time 5.0 and 4.8 s against 5.6 and 5.5 s before ME3. All within the spread.
+
+### ME8: per-site and per-function overhead (2026-12-23)
+
+- **A site's string-primitive entry made on demand** (`PropertySite.Strings`, `Op.GetPrimitiveNamed`): the epoch, value and realm of a property found on `String.prototype` were three fields of every site, which most sites never fill; they are now an object made at a site's first read of a string's property, one indirection on that path (not inlined into compiled code). A site is 144 B where it was 160.
+- **One compiler and promoter delegate per unit** (`CompilationUnit`, `CachedScript`): every `FunctionCode` had a delegate of its own for `Compiler`, and every tier-0 one for `Promoter`, made from the same method group of the same unit; one each now serves the unit (an image's script likewise).
+- **Not done:** sites by kind (read sites without the write and add entries, 32 B each: the inlined write paths would need a write site type of their own, Tech-Debt J49); and the emit builders: a made batch's `MethodBuilder`s stay reachable through their module builder whatever `FunctionInfo` holds, so dropping its reference freed nothing (measured on YouTube: 10,900 method builders before and after; Engineering-Notes).
+
+| Page (MiB, cold, at 30 s) | live before | after | sites before | after | compiler delegates before | after |
+|---|---|---|---|---|---|---|
+| jsfiddle | 321 | 318 | 13.4 | 12.1 | 1.5 | 0 |
+| YouTube | 602 | 596 | 29.1 | 26.2 | 2.8 | 0 |
+
+Measured against ME7's commit, both on Blazor Native's packages of 18:34.
+
+### ME2 to ME8 together (2026-12-23)
+
+The commit before ME3 against ME8's, both on Blazor Native's packages of 18:34, cold, MiB, in one session (load average 5–13):
+
+| Page | live before | after | RSS before | after |
+|---|---|---|---|---|
+| jsfiddle (30 s) | 442 | 321 | 844 | 727 |
+| YouTube (30 s) | 698 | 596 | 1,256 | 1,185 |
+| GitHub (25 s) | 403 | 298 | 1,001 | 899 |
+| jsfiddle, tiers and code cache off (30 s) | 368 | 191 | 751 | 587 |
+| YouTube, tiers and code cache off (45 s: shown at 19 s) | 609 | 399 | 1,110 | 965 |
+| Speedometer 3.1 running (45 s) | 601 | 543 | 1,119 | 1,054 |
+
+§2's third criterion (40 % less on jsfiddle and YouTube with the tiers on) is met on neither: jsfiddle 27 %, GitHub 26 %, YouTube 15 %, whose app script has no arrow or method for ME7 to skip and whose largest item left is the trees of its promotable tier-0 functions (100 MiB, ME9's). With the tiers off (os.net's setting; its 35 % target) jsfiddle is 48 % lower and YouTube 34 %. Speedometer's default run, alternated: 9.15 and 9.40 against 8.69 and 8.82, gen1 collections 485 and 477 against 513 and 503, their summed time 5.0 and 5.0 s against 6.1 and 5.9 s, all pauses 8.1 and 8.0 s against 9.3 and 9.1 s. YouTube's and jsfiddle's cold shown times stayed within their spread through each stage (above).

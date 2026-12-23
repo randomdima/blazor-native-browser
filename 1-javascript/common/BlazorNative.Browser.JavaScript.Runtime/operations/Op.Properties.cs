@@ -159,8 +159,8 @@ public static partial class Op
             if (site.Key is string k && k == "length")
                 return new JsValue((double)str.Length);
             var realm = Realm.Current;
-            if (site.StringEpoch == Shape.Epoch && site.StringRealm == realm)
-                return site.StringValue;
+            if (site.Strings is { } cached && cached.Epoch == Shape.Epoch && cached.Realm == realm)
+                return cached.Value;
             var proto = realm.StringPrototype;
             if (!Conversions.TryGetArrayIndex(site.Key as string ?? "-", out _))
             {
@@ -173,9 +173,8 @@ public static partial class Op
                     {
                         if ((flags & PropertyFlags.Accessor) != 0)
                             break;
-                        site.StringEpoch = epoch;
-                        site.StringValue = value;
-                        site.StringRealm = realm;
+                        var entry = site.Strings ??= new PropertySite.StringEntry();
+                        (entry.Epoch, entry.Value, entry.Realm) = (epoch, value, realm);
                         return value;
                     }
                 }

@@ -40,10 +40,16 @@ public sealed class PropertySite
     public Shape AddFrom, AddTo;
     public int AddEpoch = -1;
 
-    // Reads on string primitives: found on String.prototype while the epoch holds.
-    public int StringEpoch = -1;
-    public JsValue StringValue;
-    public object StringRealm;
+    /// <summary>Reads on string primitives: found on String.prototype while the epoch holds; made at a site's first such
+    /// read, as most sites never see one (Memory-Plan ME8).</summary>
+    public sealed class StringEntry
+    {
+        public int Epoch = -1;
+        public JsValue Value;
+        public object Realm;
+    }
+
+    public StringEntry Strings;
 
     public PropertySite(object key, bool strict, int position = -1, JsObject home = null)
     {
