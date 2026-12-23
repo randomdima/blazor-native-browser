@@ -871,7 +871,7 @@ sealed partial class FunctionEmitter
 
     void EmitArguments(in NodeList<Expression> args)
     {
-        if (args.Count <= 3 && !HasSpread(args))
+        if (args.Count <= FunctionCode.MaxRegisterParameters && !HasSpread(args))
         {
             foreach (var a in args)
                 EmitValue(a);
@@ -900,7 +900,11 @@ sealed partial class FunctionEmitter
 
     static string CallOp(in NodeList<Expression> args) => HasSpread(args) ? nameof(Op.CallN) : CallOp(args.Count);
 
-    static string CallOp(int count) => count switch { 0 => nameof(Op.Call0), 1 => nameof(Op.Call1), 2 => nameof(Op.Call2), 3 => nameof(Op.Call3), _ => nameof(Op.CallN) };
+    static string CallOp(int count) => count switch
+    {
+        0 => nameof(Op.Call0), 1 => nameof(Op.Call1), 2 => nameof(Op.Call2), 3 => nameof(Op.Call3),
+        4 => nameof(Op.Call4), 5 => nameof(Op.Call5), 6 => nameof(Op.Call6), _ => nameof(Op.CallN),
+    };
 
     void EmitCall(CallExpression ce)
     {
@@ -1216,7 +1220,7 @@ sealed partial class FunctionEmitter
         il.MarkLabel(slow);
         il.Emit(OpCodes.Ldloc, callee);
         Undefined();
-        if (args.Length <= 3)
+        if (args.Length <= FunctionCode.MaxRegisterParameters)
         {
             foreach (var a in args)
                 il.Emit(OpCodes.Ldloc, a);
@@ -1271,7 +1275,7 @@ sealed partial class FunctionEmitter
         il.MarkLabel(slow);
         il.Emit(OpCodes.Ldloc, callee);
         Undefined();
-        if (args.Length <= 3)
+        if (args.Length <= FunctionCode.MaxRegisterParameters)
         {
             foreach (var a in args)
                 LoadArgumentValue(a);

@@ -26,15 +26,24 @@ static class ChunkPrefetch
 
     const int CompileThreads = 2;
 
-    /// <summary>A cached script's chunks (their image's methods, in source order), compiled by the JIT ahead of their
-    /// calls as emitted ones are: the image holds their IL, not their code.</summary>
-    public static void CompileAhead(IEnumerable<MethodInfo> chunks)
+    /// <summary>Methods of a code cache image compiled by the JIT ahead of their calls, in the order given: a cached script's
+    /// chunks, in source order, as emitted ones are; and at an image's first load its other methods, in the order they
+    /// were emitted when it was recorded (<see cref="CompileOptions.PrefetchImages"/>). The image holds their IL, not
+    /// their code.</summary>
+    public static void CompileAhead(IReadOnlyCollection<MethodInfo> chunks, bool optional = false)
     {
+        // Many realms loading images at once (test262 through the cache, 16 threads) outrun the two JIT threads: what
+        // would wait behind thousands of methods is compiled at its call as before, and keeps no image alive meanwhile.
+        if (optional && Compiles.Count > OptionalBacklog)
+            return;
         lock (QueueGate)
             thread ??= Start();
         foreach (var method in chunks)
             Compiles.Add(method);
     }
+
+    /// <summary>The most methods already queued for the JIT threads that an optional compile ahead still joins.</summary>
+    const int OptionalBacklog = 2048;
 
     public static void Enqueue(CompilationUnit unit, IEnumerable<FunctionInfo> chunks)
     {

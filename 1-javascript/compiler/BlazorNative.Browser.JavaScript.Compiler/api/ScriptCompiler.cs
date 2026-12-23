@@ -51,6 +51,9 @@ public sealed class CompileOptions
     /// ahead of their calls (<see cref="ChunkPrefetch"/>).</summary>
     /// <remarks>The environment variable <c>BNB_JS_CHUNK_PREFETCH=0</c> turns it off, for measuring.</remarks>
     public bool PrefetchChunks { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_CHUNK_PREFETCH") != "0";
+    /// <summary>A code cache image's tier-0 methods compiled by the JIT ahead of their first calls, in the order they were
+    /// emitted when the image was recorded, at its first load (<c>BNB_JS_IMAGE_PREFETCH=0</c> turns it off).</summary>
+    public bool PrefetchImages { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_IMAGE_PREFETCH") != "0";
     /// <summary>Emit async functions' bodies as runtime-async methods instead of state machines. Off: measured slower
     /// to make and to compile at a first call, no faster per <c>await</c> (Browser-Plan JS3's results, "Runtime async").</summary>
     /// <remarks>The environment variable <c>BNB_JS_RUNTIME_ASYNC=1</c> turns it on by default, for measuring the two.</remarks>

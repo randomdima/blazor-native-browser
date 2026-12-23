@@ -36,6 +36,15 @@ sealed class CodeImage
 
     public MethodInfo Method(int serial) => methods["m" + serial];
 
+    int loads;
+
+    /// <summary>A realm's load of the image needed a fallback unit (a function or promotion it does not hold): the next
+    /// loads begin that analysis as they load (<see cref="CachedScript"/>).</summary>
+    public volatile bool NeededFallback;
+
+    /// <summary>True for the image's first load only: its methods are compiled once, whichever realm loads it.</summary>
+    public bool TakeFirstLoad() => Interlocked.Increment(ref loads) == 1;
+
     /// <summary>The key of <paramref name="source"/> compiled with <paramref name="options"/> as a script or a module:
     /// a hash of the source, the engine's assemblies' versions and the options that change the code emitted.</summary>
     public static string Key(string source, CompileOptions options, bool module)

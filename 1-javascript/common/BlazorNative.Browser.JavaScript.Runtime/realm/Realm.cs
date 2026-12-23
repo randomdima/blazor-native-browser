@@ -128,6 +128,9 @@ public sealed partial class Realm
     /// <summary>The shape a function's own <c>prototype</c> object starts with (it gets <c>constructor</c>, often more).</summary>
     public readonly Shape EmptyFunctionPrototypeShape;
     public readonly Shape ArrayShape;
+    /// <summary>The shapes unmapped arguments objects reach, by argument count, once one has (<see cref="Op.CreateArguments"/>).</summary>
+    internal readonly Shape[] ArgumentsShapes = new Shape[LearntArgumentsShapes];
+    internal const int LearntArgumentsShapes = 8;
 
     public Realm()
     {

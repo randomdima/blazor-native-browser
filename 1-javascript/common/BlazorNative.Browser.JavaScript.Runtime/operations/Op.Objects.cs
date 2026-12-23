@@ -417,14 +417,29 @@ public static partial class Op
     // ---- arguments, new.target
 
     /// <summary>An unmapped arguments object (CreateUnmappedArgumentsObject).</summary>
+    /// <remarks>The shape its properties reach is learnt per argument count (up to <see cref="Realm.LearntArgumentsShapes"/>),
+    /// and later objects take it with their slots at once, as closures do (<see cref="MakeFunction"/>).</remarks>
     public static JsValue CreateArguments(JsValue[] args, Realm realm)
     {
+        int n = args.Length;
+        var learnt = realm.ArgumentsShapes;
+        if (n < learnt.Length && learnt[n] is { } shape)
+        {
+            var slots = new JsValue[n + 3];
+            args.CopyTo(slots, 0);
+            slots[n] = new JsValue((double)n);
+            slots[n + 1] = new JsValue(realm.ArrayProtoValues);
+            slots[n + 2] = new JsValue(new Accessor(realm.ThrowTypeError, realm.ThrowTypeError));
+            return new JsValue(new ArgumentsObject(shape) { Overflow = slots });
+        }
         var o = new ArgumentsObject(Shape.Root(realm.ObjectPrototype, 0));
-        for (int i = 0; i < args.Length; i++)
+        for (int i = 0; i < n; i++)
             o.AddProperty(Conversions.IndexToString((uint)i), args[i], PropertyFlags.Default);
-        o.AddProperty("length", new JsValue((double)args.Length), PropertyFlags.Hidden);
+        o.AddProperty("length", new JsValue((double)n), PropertyFlags.Hidden);
         o.AddProperty(JsSymbol.Iterator, new JsValue(realm.ArrayProtoValues), PropertyFlags.Hidden);
         o.AddProperty("callee", new JsValue(new Accessor(realm.ThrowTypeError, realm.ThrowTypeError)), PropertyFlags.Accessor);
+        if (n < learnt.Length && o.Shape is { Kind: ShapeKind.Shared, InlineCapacity: 0 } reached && reached.Count == n + 3)
+            learnt[n] = reached;
         return new JsValue(o);
     }
 

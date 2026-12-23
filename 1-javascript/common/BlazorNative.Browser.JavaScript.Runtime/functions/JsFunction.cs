@@ -19,6 +19,9 @@ public abstract class JsFunction : JsObject
     public virtual JsValue Call1(JsValue thisValue, JsValue a0) => Call(thisValue, [a0]);
     public virtual JsValue Call2(JsValue thisValue, JsValue a0, JsValue a1) => Call(thisValue, [a0, a1]);
     public virtual JsValue Call3(JsValue thisValue, JsValue a0, JsValue a1, JsValue a2) => Call(thisValue, [a0, a1, a2]);
+    public virtual JsValue Call4(JsValue thisValue, JsValue a0, JsValue a1, JsValue a2, JsValue a3) => Call(thisValue, [a0, a1, a2, a3]);
+    public virtual JsValue Call5(JsValue thisValue, JsValue a0, JsValue a1, JsValue a2, JsValue a3, JsValue a4) => Call(thisValue, [a0, a1, a2, a3, a4]);
+    public virtual JsValue Call6(JsValue thisValue, JsValue a0, JsValue a1, JsValue a2, JsValue a3, JsValue a4, JsValue a5) => Call(thisValue, [a0, a1, a2, a3, a4, a5]);
 
     /// <summary>[[Construct]]; only for objects whose <see cref="JsObject.IsConstructor"/> is true.</summary>
     public virtual JsObject Construct(ReadOnlySpan<JsValue> args, JsObject newTarget) => throw JsException.TypeError("not a constructor");

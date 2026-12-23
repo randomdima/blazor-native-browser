@@ -19,6 +19,10 @@ public class CompilerTests
     [InlineData("1 + 2 * 3", "7")]
     [InlineData("'a' + 1 + 2", "a12")]
     [InlineData("function fib(n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); } fib(20)", "6765")]
+    // Unmapped arguments objects, the later ones of a count taking the shape the first reached (W46's second step).
+    [InlineData("'use strict'; function f() { var a = arguments; a[0] = 9; return [a.length, a[0], a[1], [...a].join('-'), Object.keys(a).join(), typeof Object.getOwnPropertyDescriptor(a, 'callee').get].join('|'); } [f(1, 2), f(3, 4), f(), f()].join(';')", "2|9|2|9-2|0,1|function;2|9|4|9-4|0,1|function;0|9|||0|function;0|9|||0|function")]
+    // Calls with four to six arguments in registers, to callees of every signature (W46's second step).
+    [InlineData("function f(a, b, c, d) { return a + b + c + d; } function g() { return arguments.length; } function h(...r) { return r.length; } function k(a, b) { return a + b; } var o = { m(a, b, c, d, e) { return e; } }; var p = { f }; [f(1, 2, 3, 4), g(1, 2, 3, 4, 5), h(1, 2, 3, 4, 5, 6), k(1, 2, 3, 4), Math.max(1, 9, 3, 4, 5), o.m(1, 2, 3, 4, 5), f.bind(null, 1)(2, 3, 4, 5, 6), g(1, 2, 3, 4, 5, 6, 7), p.f(1, 2, 3, 4, 5), h(...[1, 2], 3, 4)].join()", "10,5,6,3,9,5,10,7,10,4")]
     [InlineData("var fs = []; for (let i = 0; i < 3; i++) fs.push(() => i); fs.map(f => f()).join()", "0,1,2")]
     [InlineData("class A { #x = 2; get x() { return this.#x; } } class B extends A { constructor() { super(); this.y = 3; } } new B().x * new B().y", "6")]
     [InlineData("var o = { a: 1, get b() { return this.a + 1; } }; o.b + Object.keys(o).length", "4")]

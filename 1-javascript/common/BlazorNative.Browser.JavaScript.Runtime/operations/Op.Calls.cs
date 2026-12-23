@@ -23,8 +23,21 @@ public static partial class Op
     public static JsValue Call3(JsValue f, JsValue thisValue, JsValue a0, JsValue a1, JsValue a2) =>
         f.O is ScriptFunction sf ? sf.Call3(thisValue, a0, a1, a2) : CallSlow(f, thisValue, [a0, a1, a2], null);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue Call4(JsValue f, JsValue thisValue, JsValue a0, JsValue a1, JsValue a2, JsValue a3) =>
+        f.O is ScriptFunction sf ? sf.Call4(thisValue, a0, a1, a2, a3) : CallSlow(f, thisValue, [a0, a1, a2, a3], null);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue Call5(JsValue f, JsValue thisValue, JsValue a0, JsValue a1, JsValue a2, JsValue a3, JsValue a4) =>
+        f.O is ScriptFunction sf ? sf.Call5(thisValue, a0, a1, a2, a3, a4) : CallSlow(f, thisValue, [a0, a1, a2, a3, a4], null);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static JsValue Call6(JsValue f, JsValue thisValue, JsValue a0, JsValue a1, JsValue a2, JsValue a3, JsValue a4, JsValue a5) =>
+        f.O is ScriptFunction sf ? sf.Call6(thisValue, a0, a1, a2, a3, a4, a5) : CallSlow(f, thisValue, [a0, a1, a2, a3, a4, a5], null);
+
+    /// <remarks><paramref name="args"/> is made for this call alone (compiled code's spread or tagged template).</remarks>
     public static JsValue CallN(JsValue f, JsValue thisValue, JsValue[] args) =>
-        f.O is ScriptFunction sf ? sf.Call(thisValue, args) : CallSlow(f, thisValue, args, null);
+        f.O is ScriptFunction sf ? sf.CallArray(thisValue, args) : CallSlow(f, thisValue, args, null);
 
     /// <summary>A built-in or bound function, or not a function (a TypeError naming the member when there is one).</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -84,7 +97,7 @@ public static partial class Op
     public static JsValue CallMethodN(JsValue target, PropertySite site, JsValue[] args)
     {
         var f = GetNamed(target, site);
-        return f.O is ScriptFunction sf ? sf.Call(target, args) : CallSlow(f, target, args, site);
+        return f.O is ScriptFunction sf ? sf.CallArray(target, args) : CallSlow(f, target, args, site);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

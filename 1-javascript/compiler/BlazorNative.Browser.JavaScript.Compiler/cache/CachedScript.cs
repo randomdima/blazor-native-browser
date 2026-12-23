@@ -37,7 +37,18 @@ sealed class CachedScript
         Statistics.SourceChars = source.Length;
         if (options.PrefetchChunks && reader.Functions.Where(f => f.Code.ChunkOf is not null && f.Tier0 >= 0).ToList() is { Count: > 0 } chunks)
             ChunkPrefetch.CompileAhead(chunks.OrderBy(f => f.Code.SourceStart).Select(f => image.Method(f.Tier0)).ToList());
+        if (options.BackgroundPromotion && image.NeededFallback && source.Length >= AheadChars)
+            AnalyzeAhead();
+        if (options.PrefetchImages && image.TakeFirstLoad()
+            && reader.Functions.Where(f => f.Code.ChunkOf is null).SelectMany(f => (int[])[f.Tier0 >= 0 ? f.Tier0 : f.Optimized, f.Body]).Where(serial => serial >= 0).ToList() is { Count: >= AheadMethods } ahead)
+            ChunkPrefetch.CompileAhead(ahead.Order().Select(image.Method).ToList(), optional: true);
     }
+
+    /// <summary>Below these an image's methods are compiled at their calls and its fallback analysed when needed, as the
+    /// work done ahead would cost about as much as it saves: and each queued item keeps its image or realm alive until
+    /// it runs, which test262 through the cache (thousands of small scripts on 16 threads) turned into tens of
+    /// gigabytes.</summary>
+    const int AheadMethods = 64, AheadChars = 64 * 1024;
 
     public static CachedScript Load(Realm realm, string source, CompileOptions options, byte[] data)
     {
@@ -117,10 +128,11 @@ sealed class CachedScript
         {
             if (fallback is null)
             {
-                var unit = new CompilationUnit(realm, source, options, Statistics) { CachedCodes = codes, Referrer = referrer };
-                unit.AnalyzeForCache(Root as ModuleCode);
-                fallback = unit;
+                fallback = Analyzed(onRealmThread: true);
+                image.NeededFallback = true;
             }
+            else
+                fallback.MakeRootShapes();
             lock (fallback.Gate)
             {
                 while (code.Pending is not FunctionInfo)
@@ -134,6 +146,36 @@ sealed class CachedScript
     }
 
     /// <summary>The innermost function not parsed yet whose source holds <paramref name="code"/>'s.</summary>
+    CompilationUnit Analyzed(bool onRealmThread)
+    {
+        var unit = new CompilationUnit(realm, source, options, Statistics, onRealmThread) { CachedCodes = codes, Referrer = referrer };
+        unit.AnalyzeForCache(Root as ModuleCode);
+        return unit;
+    }
+
+    /// <summary>The fallback unit's analysis begun on the thread pool as the script loads, for an image whose earlier loads
+    /// needed one: a promotion then finds it done, or waits for the rest, instead of analysing the whole script on the
+    /// page's thread inside a step.</summary>
+    /// <remarks>Tech-Debt J47: CodeMirror's 1.9 MB module took 70–110 ms of each Speedometer iteration's steps so.</remarks>
+    void AnalyzeAhead() => ThreadPool.UnsafeQueueUserWorkItem(static weak =>
+    {
+        if (!weak.TryGetTarget(out var script))
+            return;
+        lock (script.gate)
+        {
+            if (script.fallback is not null)
+                return;
+            try
+            {
+                script.fallback = script.Analyzed(onRealmThread: false);
+            }
+            catch (Exception)
+            {
+                // Left to the page's thread, which meets the same failure where it can report it.
+            }
+        }
+    }, new WeakReference<CachedScript>(this), preferLocal: false);
+
     static FunctionInfo Enclosing(FunctionInfo info, FunctionCode code)
     {
         foreach (var child in Nested(info))

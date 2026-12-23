@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Text;
 using static BlazorNative.Browser.JavaScript.Builtins;
@@ -218,6 +219,11 @@ static class JsonBuiltins
         readonly Realm realm;
         readonly string s;
         int i;
+        /// <summary>The keys read so far: objects of one kind repeat theirs, and each is made once per parse.</summary>
+        readonly Dictionary<string, string> keys = new(StringComparer.Ordinal);
+
+        /// <summary>What ends a string's plain run: its closing quote, an escape, or a control character (a syntax error).</summary>
+        static readonly SearchValues<char> StringStops = SearchValues.Create("\"\\\0\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f");
 
         public Parser(Realm r, string text)
         {
@@ -306,10 +312,28 @@ static class JsonBuiltins
             return double.Parse(s.AsSpan(start, i - start), NumberStyles.Float, CultureInfo.InvariantCulture);
         }
 
-        JsValue String()
+        /// <remarks>A string with no escape is cut from the text at once; one with escapes goes character by character.</remarks>
+        JsValue String(bool key = false)
         {
             i++;
+            int run = s.AsSpan(i).IndexOfAny(StringStops);
+            if (run >= 0 && s[i + run] == '"')
+            {
+                var text = s.AsSpan(i, run);
+                i += run + 1;
+                if (!key)
+                    return new string(text);
+                var lookup = keys.GetAlternateLookup<ReadOnlySpan<char>>();
+                if (!lookup.TryGetValue(text, out string known))
+                    lookup[text] = known = new string(text);
+                return known;
+            }
             var sb = new StringBuilder();
+            if (run > 0)
+            {
+                sb.Append(s, i, run);
+                i += run;
+            }
             while (true)
             {
                 if (i >= s.Length)
@@ -398,7 +422,7 @@ static class JsonBuiltins
                 Space();
                 if (i >= s.Length || s[i] != '"')
                     Fail();
-                string key = String().AsString;
+                string key = String(key: true).AsString;
                 Space();
                 if (i >= s.Length || s[i] != ':')
                     Fail();

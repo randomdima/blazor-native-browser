@@ -100,10 +100,17 @@ public static class Shadows
             Refresh(root);
     }
 
-    /// <summary>A shadow tree's node had its children replaced (innerHTML, textContent): its sheets read again.</summary>
+    /// <summary>Before <paramref name="parent"/>'s children are replaced (innerHTML, textContent): whether they hold a
+    /// sheet of a shadow tree, which <see cref="Replaced"/> then reads again; the children inserted are seen by
+    /// <see cref="Changed"/>.</summary>
+    /// <remarks>Every <c>textContent</c> set in a shadow tree parsed its sheets again: a third of the CSS parser's work in
+    /// Speedometer's web component suites (sites/Speedometer-Plan.md, "W46, second step").</remarks>
+    internal static bool HoldsSheet(ParentNode parent) =>
+        parent.Document?.HasShadowRoots == true && (parent is Element { Tag: KnownAtoms.Style } || Contains(parent, KnownAtoms.Style)) && RootOf(parent) is ShadowRoot;
+
     internal static void Replaced(ParentNode parent)
     {
-        if (parent.Document?.HasShadowRoots == true && RootOf(parent) is ShadowRoot root)
+        if (RootOf(parent) is ShadowRoot root)
             Refresh(root);
     }
 
@@ -126,7 +133,7 @@ public static class Shadows
         for (Node n = root.FirstChild; n != null; n = Tree.Next(n, root))
         {
             if (n is Element { Tag: KnownAtoms.Style, Namespace: ElementNamespace.Html } style)
-                sheets.Add(CssStyleSheet.Parse(style.TextContent, "shadow style", CssOrigin.Author, root.Document.Atoms, new Diagnostics(), root.Document.Source));
+                sheets.Add(Parsed(root.Document, style.TextContent));
         }
         foreach (CssStyleSheetNative adopted in StateOf(root).Adopted)
         {
@@ -134,6 +141,23 @@ public static class Shadows
                 sheets.Add(sheet);
         }
         root.StyleSheets = sheets;
+    }
+
+    /// <summary>A document's shadow trees' style texts parsed, by text and the base URL: the instances of one component
+    /// share their sheet's text, parsed once (a parsed sheet is immutable, and its atoms are the document's).</summary>
+    private static readonly ConditionalWeakTable<Document, Dictionary<(string Base, string Text), CssStyleSheet>> ParsedSheets = new ConditionalWeakTable<Document, Dictionary<(string, string), CssStyleSheet>>();
+    private const int ParsedSheetsKept = 256;
+
+    private static CssStyleSheet Parsed(Document document, string text)
+    {
+        Dictionary<(string, string), CssStyleSheet> parsed = ParsedSheets.GetValue(document, static _ => new Dictionary<(string, string), CssStyleSheet>());
+        if (parsed.TryGetValue((document.Source, text), out CssStyleSheet sheet))
+            return sheet;
+        if (parsed.Count >= ParsedSheetsKept)
+            parsed.Clear();
+        sheet = CssStyleSheet.Parse(text, "shadow style", CssOrigin.Author, document.Atoms, new Diagnostics(), document.Source);
+        parsed.Add((document.Source, text), sheet);
+        return sheet;
     }
 }
 

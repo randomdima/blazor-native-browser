@@ -278,12 +278,12 @@ public static class Tree
                 (frames ??= new List<Element>()).AddRange(framed);
         }
         Node[] inserted = node is DocumentFragment fragment ? Children(fragment) : node == null ? [] : [node];
-        bool hadChildren = parent.FirstChild != null;
+        bool heldSheet = parent.FirstChild != null && Shadows.HoldsSheet(parent);
         while (parent.FirstChild != null)
             parent.RemoveChild(parent.FirstChild);
         if (node != null)
             parent.InsertBefore(node, null);
-        if (hadChildren)
+        if (heldSheet)
             Shadows.Replaced(parent);
         CustomElements.Removed(leaving);
         Frames.Removed(parent.Document ?? parent as Document, frames);

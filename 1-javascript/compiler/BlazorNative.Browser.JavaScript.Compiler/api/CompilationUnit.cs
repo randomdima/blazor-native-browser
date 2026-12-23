@@ -120,7 +120,8 @@ sealed class CompilationUnit
 
     /// <summary>Every root shape an object literal's allocation site may take, made on the realm's thread: an emission off
     /// it (a background promotion) only reads them (Shape.Root writes the prototype's table at first).</summary>
-    void MakeRootShapes()
+    /// <remarks>Called again for a unit made off the realm's thread, before its first emission; finds them made then.</remarks>
+    internal void MakeRootShapes()
     {
         foreach (int capacity in PresetObjects.Capacities)
             Shape.Root(Realm.ObjectPrototype, capacity);

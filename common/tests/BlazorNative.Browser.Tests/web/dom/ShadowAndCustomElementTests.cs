@@ -113,6 +113,30 @@ public sealed class ShadowAndCustomElementTests
             r.join('|')
             """));
     }
+    /// <summary>A shadow tree's <c>style</c> sheets follow its changes: a style's text set, a style replaced with its
+    /// parent's children, a sheet shared by two roots of the same text; other children replaced keep them.</summary>
+    [Fact]
+    public async Task ShadowSheetsFollowTheirStyleElements()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><div id=h1></div><div id=h2></div></body>", viewport: (800, 600));
+        Assert.Equal("rgb(1, 2, 3)|rgb(1, 2, 3)|rgb(1, 2, 3)|rgb(4, 5, 6)|rgb(1, 2, 3)|rgb(7, 8, 9)|rgb(0, 0, 0)", page.Text("""
+            var css = 'p { color: rgb(1, 2, 3) }', r = [];
+            var roots = ['h1', 'h2'].map(id => document.getElementById(id).attachShadow({ mode: 'open' }));
+            roots.forEach(root => root.innerHTML = '<style>' + css + '</style><div id=box><p id=p>x</p><span id=s>a</span></div>');
+            var color = root => getComputedStyle(root.getElementById('p')).color;
+            r.push(color(roots[0]), color(roots[1]));
+            roots[0].getElementById('s').textContent = 'b';
+            r.push(color(roots[0]));
+            roots[0].querySelector('style').textContent = 'p { color: rgb(4, 5, 6) }';
+            r.push(color(roots[0]), color(roots[1]));
+            roots[1].getElementById('box').innerHTML = '<style>p { color: rgb(7, 8, 9) }</style><p id=p>y</p>';
+            r.push(color(roots[1]));
+            roots[0].innerHTML = '<p id=p>z</p>';
+            r.push(color(roots[0]));
+            r.join('|')
+            """));
+    }
+
     /// <summary><c>:defined</c> (Blazor Native's WE8): a custom element matches once it is upgraded; GitHub queries it.</summary>
     [Fact]
     public async Task DefinedMatchesOnceUpgraded()

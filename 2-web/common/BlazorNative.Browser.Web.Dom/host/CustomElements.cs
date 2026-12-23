@@ -170,29 +170,53 @@ public static class CustomElements
         // The parser's script points ask again and again: nothing to do while the tree and the definitions are as they were.
         if (root is Document document && dom.UpgradedAt == (document.TreeVersion, dom.CustomElements.ByName.Count))
             return;
-        foreach (Element element in ShadowIncludingElements(root))
-            TryUpgrade(dom, element);
+        if (ShadowIncludingElements(root, MayUpgrade) is { } undefined)
+        {
+            foreach (Element element in undefined)
+                TryUpgrade(dom, element);
+        }
         if (root is Document scanned)
             dom.UpgradedAt = (scanned.TreeVersion, dom.CustomElements.ByName.Count);
     }
 
-    private static IEnumerable<Element> ShadowIncludingElements(Node root)
+    /// <summary>The elements of <paramref name="root"/>'s shadow-including inclusive descendants for which
+    /// <paramref name="wanted"/> holds, in shadow-including tree order (an element, its shadow tree, then its children);
+    /// null for none.</summary>
+    /// <remarks>A walk with a stack, allocating only for what it finds: a recursive iterator made an object per node and
+    /// yielded each through every level above it, at every insertion and removal once a page had defined a custom element
+    /// (650 MB a Speedometer run, sites/Speedometer-Plan.md "W46, third step"). <paramref name="wanted"/> must not change
+    /// the tree.</remarks>
+    private static List<Element> ShadowIncludingElements(Node root, Func<Element, bool> wanted)
     {
-        if (root is Element self)
-            yield return self;
-        if (root is not ParentNode parent)
-            yield break;
-        if (root is Element { ShadowRoot: { } own })
+        if (root is not ParentNode)
+            return null;
+        List<Element> found = null;
+        var pending = walk ??= new Stack<Node>();
+        int bottom = pending.Count;
+        pending.Push(root);
+        while (pending.Count > bottom)
         {
-            foreach (Element e in ShadowIncludingElements(own))
-                yield return e;
+            Node node = pending.Pop();
+            if (node is Element element && wanted(element))
+                (found ??= new List<Element>()).Add(element);
+            if (node is not ParentNode parent)
+                continue;
+            for (Node child = parent.LastChild; child != null; child = child.PreviousSibling)
+                pending.Push(child);
+            if (node is Element { ShadowRoot: { } own })
+                pending.Push(own);
         }
-        for (Node child = parent.FirstChild; child != null; child = child.NextSibling)
-        {
-            foreach (Element e in ShadowIncludingElements(child))
-                yield return e;
-        }
+        return found;
     }
+
+    [ThreadStatic]
+    private static Stack<Node> walk;
+
+    /// <summary>Whether an element not custom may become so: an HTML element whose name could be a definition's, or with
+    /// an <c>is</c> value (a customized built-in).</summary>
+    private static bool MayUpgrade(Element element)
+        => DefinitionOf(element) is null && element.Namespace == ElementNamespace.Html
+           && (element.Document.Atoms.Name(element.Tag).Contains('-') || element.GetAttribute("is") != null);
 
     /// <summary>"Try to upgrade" (HTML §4.13.5): an element not yet custom whose definition exists now is upgraded.</summary>
     internal static void TryUpgrade(DomRealm dom, Element element)
@@ -304,7 +328,9 @@ public static class CustomElements
     {
         if (!_any || !node.IsConnected)
             return;
-        foreach (Element element in ShadowIncludingElements(node).ToArray())
+        if (ShadowIncludingElements(node, static e => DefinitionOf(e) is { Connected: not null } || MayUpgrade(e)) is not { } elements)
+            return;
+        foreach (Element element in elements)
         {
             if (DefinitionOf(element) is { } definition)
             {
@@ -321,13 +347,7 @@ public static class CustomElements
     {
         if (!_any || !node.IsConnected)
             return null;
-        List<Element> leaving = null;
-        foreach (Element element in ShadowIncludingElements(node))
-        {
-            if (DefinitionOf(element) is { Disconnected: not null })
-                (leaving ??= new List<Element>()).Add(element);
-        }
-        return leaving;
+        return ShadowIncludingElements(node, static e => DefinitionOf(e) is { Disconnected: not null });
     }
 
     internal static void Removed(List<Element> leaving)

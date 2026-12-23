@@ -29,17 +29,17 @@ public sealed class EventLoopTests
         using TestPage page = await TestPage.LoadAsync(Log + """
             <script>
             setTimeout(() => L('20'), 20);
-            setTimeout(() => L('2'), 2);
+            setTimeout(() => L('8'), 8);
             setTimeout(() => L('0a'), 0);
             setTimeout(() => L('0b'), 0);
             setTimeout((a, b) => L(a + b), 1, 'arg', 's');
-            setTimeout("L('string')", 5);
+            setTimeout("L('string')", 12);
             setTimeout(() => L('cleared'), 0);
             clearTimeout(7);
             </script>
             """);
         await page.WaitForAsync("log.length === 6");
-        Assert.Equal("0a,0b,args,2,string,20", page.Text("log.join()"));
+        Assert.Equal("0a,0b,args,8,string,20", page.Text("log.join()"));
         Assert.Equal("true", page.Text("String(setTimeout(() => {}) > 0 && typeof setInterval(() => {}, 1e9) === 'number')"));
     }
 

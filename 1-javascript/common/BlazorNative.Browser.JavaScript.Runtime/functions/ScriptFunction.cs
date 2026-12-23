@@ -178,7 +178,33 @@ public sealed class ScriptFunction : JsFunction
         return Code.Signature == 3 ? Unsafe.As<Code3>(d)(this, t, null, a0, a1, a2) : Invoke(t, null, [a0, a1, a2]);
     }
 
+    public override JsValue Call4(JsValue t, JsValue a0, JsValue a1, JsValue a2, JsValue a3)
+    {
+        var d = Compiled();
+        return Code.Signature == 4 ? Unsafe.As<Code4>(d)(this, t, null, a0, a1, a2, a3) : Invoke(t, null, [a0, a1, a2, a3]);
+    }
+
+    public override JsValue Call5(JsValue t, JsValue a0, JsValue a1, JsValue a2, JsValue a3, JsValue a4)
+    {
+        var d = Compiled();
+        return Code.Signature == 5 ? Unsafe.As<Code5>(d)(this, t, null, a0, a1, a2, a3, a4) : Invoke(t, null, [a0, a1, a2, a3, a4]);
+    }
+
+    public override JsValue Call6(JsValue t, JsValue a0, JsValue a1, JsValue a2, JsValue a3, JsValue a4, JsValue a5)
+    {
+        var d = Compiled();
+        return Code.Signature == 6 ? Unsafe.As<Code6>(d)(this, t, null, a0, a1, a2, a3, a4, a5) : Invoke(t, null, [a0, a1, a2, a3, a4, a5]);
+    }
+
     public override JsValue Call(JsValue thisValue, ReadOnlySpan<JsValue> args) => Invoke(thisValue, null, args);
+
+    /// <summary>A call whose argument array was made for it alone (compiled code's): a callee taking its arguments as an
+    /// array takes this one, where <see cref="Invoke"/> copies a span it may not keep.</summary>
+    public JsValue CallArray(JsValue t, JsValue[] args)
+    {
+        var d = Compiled();
+        return Code.Signature == FunctionCode.ArraySignature ? Unsafe.As<CodeArray>(d)(this, t, null, args) : Invoke(t, null, args);
+    }
 
     /// <summary>Calls the compiled method whatever its signature: missing arguments are undefined, extra ones dropped
     /// unless it takes them as an array.</summary>
