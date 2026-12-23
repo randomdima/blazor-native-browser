@@ -328,10 +328,54 @@ sealed partial class FunctionEmitter
         FreeReference(r);
     }
 
+    /// <summary>
+    /// <c>s += x</c>, <c>s = s + x</c> or <c>s = s + "…" + …</c> as a statement, <c>s</c> an accumulating binding (Tech-Debt
+    /// W46): the left side marked, the right evaluated (the operands after the literal as one concatenation), then appended
+    /// to <c>s</c>'s accumulator, its string made only when read.
+    /// </summary>
+    bool TryEmitAppend(AssignmentExpression ae)
+    {
+        if (ae.Left is not Identifier { UserData: Binding { Accumulates: true, NeedsTdz: false } b } || DynamicChain(b) is not null)
+            return false;
+        Expression x = null;
+        List<Expression> parts = null;
+        if (ae.Operator == Operator.AdditionAssignment)
+            x = ae.Right;
+        else if (ae.Operator == Operator.Assignment && ae.Right is BinaryExpression { Operator: Operator.Addition } add
+                 && AdditionOperands(add) is [Identifier { UserData: Binding lb }, var first, ..] operands && lb == b)
+        {
+            if (operands.Count == 2)
+                x = first;
+            else if (first is StringLiteral or TemplateLiteral)
+                parts = operands.GetRange(1, operands.Count - 1);
+        }
+        // A suspension in the right side would leave the mark on the IL stack.
+        if (x is null && parts is null || NeedsSpill(ae.Right))
+            return false;
+        EmitAccumulatorRefs(b);
+        if (parts is null)
+        {
+            Call(nameof(Op.MarkAccumulated));
+            EmitValue(x);
+        }
+        else
+        {
+            // `s + "…"` is a string whatever s holds, so s is converted first and every later operand as a string's.
+            Call(nameof(Op.MarkAccumulatedAsString));
+            EmitConcat(parts.ConvertAll(p => (Action)(() => EmitConcatPart(p))));
+            il.Emit(OpCodes.Newobj, R.ObjectValue);
+        }
+        EmitAccumulatorRefs(b);
+        Call(nameof(Op.AppendAccumulated));
+        return true;
+    }
+
     Kind EmitAssignment(AssignmentExpression ae, bool want)
     {
         if (ae.Left is ObjectPattern or ArrayPattern)
             return EmitPatternAssignment(ae, want);
+        if (!want && TryEmitAppend(ae))
+            return Kind.Value;
         var target = (Expression)ae.Left;
         if (ae.Operator == Operator.Assignment)
         {

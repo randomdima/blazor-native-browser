@@ -84,6 +84,13 @@ public class CompilerTests
     // unresolvable name, with a name typeof never gives.
     [InlineData("function k(v) { switch (typeof v) { case \"number\": return \"n\"; case \"string\": return \"s\"; case \"object\": return v === null ? \"N\" : \"o\"; case \"function\": return \"f\"; case \"undefined\": return \"u\"; case \"boolean\": return \"b\"; case \"symbol\": return \"y\"; case \"bigint\": return \"g\"; default: return \"?\"; } } var vs = [1, \"a\", null, {}, k, undefined, true, Symbol(), 1n]; [vs.map(k).join(\"\"), vs.map(function (v) { return (typeof v == \"object\") + \"\" + (typeof v !== typeof 1) + (typeof v === \"nope\"); }).join(\" \"), typeof undeclaredName === \"undefined\", \"string\" == typeof \"x\"].join(\"|\")", "nsNofubyg|falsefalsefalse falsetruefalse truetruefalse truetruefalse falsetruefalse falsetruefalse falsetruefalse falsetruefalse falsetruefalse|true|true")]
     [InlineData("function d(t = Array) { return t; } function p([a] = [9]) { return a; } function r(...xs) { return xs; } [d() === Array, d(undefined) === Array, d(1), p(), p([2]) + 1, r(1, 2).length].join()", "true,true,1,9,3,2")]
+    // A concatenation chain is one string from its first string on (Tech-Debt W46): the operands before it added as
+    // values, each later one converted as it is evaluated, with the default hint (a template's with the string hint).
+    [InlineData("var log = []; function v(n, x) { return { valueOf() { log.push(n); return x; }, toString() { log.push('t' + n); return 'T'; } }; } var r = v('a', 1) + v('b', 2) + 's' + v('c', 3) + `${v('d', 4)}`; r + '|' + log.join()", "3s3T|a,b,c,td")]
+    [InlineData("'a' + 1 + 'b' + 2.5 + 'c' + null + true + undefined + 10n + -0 + 1e21 + 0.000001", "a1b2.5cnulltrueundefined1001e+210.000001")]
+    // JSON.stringify writes every value once into one text: skipped members, indentation, empty containers.
+    [InlineData("JSON.stringify({ a: [1, { b: undefined, c: 'x\\\"\\ud800' }], d: undefined, e: -0, f: 1.5, g: [] }, null, 1) + JSON.stringify([undefined, function () {}, new Date(0)]) + JSON.stringify({}, ['a'])", "{\n \"a\": [\n  1,\n  {\n   \"c\": \"x\\\"\\ud800\"\n  }\n ],\n \"e\": 0,\n \"f\": 1.5,\n \"g\": []\n}[null,null,\"1970-01-01T00:00:00.000Z\"]{}")]
+    [InlineData("[1, null, 'a', undefined, 2.5].join() + [].join('-') + [, 'x'].join('+') + 'xy'.split('').join('|') + 'abc'[1] + 'abc'.slice(1, 2) + Number('12') + Number(' 7 ') + Number('0x1f') + Number('') + String(0.1 + 0.2) + String(-1e-7)", "1,,a,,2.5+xx|ybb1273100.30000000000000004-1e-7")]
     public void Runs(string source, string expected)
     {
         Assert.Equal(expected, Run(source, lazy: false));
@@ -419,5 +426,54 @@ public class CompilerTests
         Assert.Equal("sync", Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, "log.join()")));
         ((MicrotaskQueue)realm.Jobs).RunJobs();
         Assert.Equal("sync,f21,then42,g1,g2,c3", Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, "log.join()")));
+    }
+
+    /// <summary>Appends to a string binding go to its accumulator (Tech-Debt W46): every way the right side, a conversion
+    /// or a closure can read or write the binding meanwhile gives what concatenation gives, in each mode.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void StringAccumulatorsGiveWhatConcatenationGives(bool lazy, bool tier0)
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        var result = ScriptCompiler.Evaluate(realm, """
+            var out = [];
+            function check(name, got, want) { if (got !== want) out.push(name + ": " + String(got).slice(0, 40) + " != " + String(want).slice(0, 40)); }
+            var long = "x".repeat(300);
+            for (var round = 0; round < 40; round++) {
+            (function () { var v = ""; for (var i = 0; i < 100; i++) v = v + long; check("local", v.length, 30000); })();
+            (function () { let t = ""; [1, 2, 3].forEach(function (x) { t += long + x; }); check("captured", t, long + "1" + long + "2" + long + "3"); })();
+            (function () { let t = ""; var lens = 0; for (var i = 0; i < 50; i++) { t += long; lens += t.length; } check("readloop", lens, 300 * 50 * 51 / 2); })();
+            (function () { let t = long; function f() { return t.length; } t += f(); check("rhsread", t, long + "300"); t += f(); check("rhsread2", t, long + "300303"); })();
+            (function () { let t = long; function f() { t = "reset"; return "!"; } t += f(); check("rhswrite", t, long + "!"); t += f(); check("rhswrite2", t, long + "!!"); })();
+            (function () { let t = long; function f() { t += "a"; return "b"; } t += long; t += f(); check("rhsappend", t, long + long + "b"); })();
+            (function () { let t = long; t += long; var o = { valueOf: function () { t = "zz"; return 7; }, toString: function () { return "S"; } }; t += o; check("valueof", t, long + long + "7"); })();
+            (function () { var t = ""; t = 5; t += 1; check("num", t, 6); t += long; check("num2", t, "6" + long); })();
+            (function () { var t = long; t += "a"; var threw = false; try { t += Symbol(); } catch (e) { threw = e instanceof TypeError; } check("sym", threw, true); check("sym2", t, long + "a"); })();
+            (function () { var t = long; var r = (t += "q"); check("want", r, long + "q"); })();
+            (function () { var s = ""; var get = function () { return s; }; for (var i = 0; i < 10; i++) s += long; check("closureget", get().length, 3000); s = "y"; check("reset", get(), "y"); })();
+            (function () { function* g() { var s = ""; for (var i = 0; i < 3; i++) { s += long; yield s.length; } s += (yield 0) + "!"; return s.length; } var it = g(); var r = []; var x; while (!(x = it.next("ab")).done) r.push(x.value); r.push(x.value); check("gen", r.join(), "300,600,900,0,903"); })();
+            (function () { function each(arr, fn) { var i = ""; function c(k) { i += fn(arr[k]); } for (var k = 0; k < arr.length; k++) c(k); return i; } check("each", each([1, 2, 3], function (x) { return "<" + x + ">"; }), "<1><2><3>"); })();
+            (function () { var fs = []; for (let s = ""; s.length < 3; s += "a") fs.push(function () { return s; }); check("forlet", fs.map(function (f) { return f(); }).join(), ",a,aa"); })();
+            (function () { var all = []; for (var j = 0; j < 3; j++) { let s = ""; [1, 2].forEach(function (x) { s += long + x; }); all.push(s.length); } check("letbody", all.join(), "602,602,602"); })();
+            (function () { var s = long; try { s += (function () { throw 1; })(); } catch (e) {} check("throw", s, long); s += "k"; check("throw2", s, long + "k"); })();
+            (function () { var threw = false; try { (function () { s += "a"; let s = ""; })(); } catch (e) { threw = e instanceof ReferenceError; } check("tdz", threw, true); })();
+            (function () { var s = ""; for (var i = 0; i < 50; i++) s = s + "<li>" + i + "</li>" + long; check("chainacc", s.length, 50 * 309 + 10 + 40 * 2); })();
+            (function () { var s = ""; s = 5; s = s + "a" + 1 + 2; check("chainnum", s, "5a12"); var o = ""; o = { valueOf: function () { return 7; }, toString: function () { return "X"; } }; o = o + "b" + 3; check("chainobj", o, "7b3"); })();
+            (function () { var s = long; function f() { s = "Z"; return "y"; } s = s + "a" + f() + "b"; check("chainrhs", s, long + "ayb"); })();
+            (function () { let t = ""; [1, 2, 3].forEach(function (x) { t = t + `<${x}>` + x; }); check("chaintmpl", t, "<1>1<2>2<3>3"); })();
+            }
+            out.join("; ")
+            """, new CompileOptions { Lazy = lazy, Tier0 = tier0 });
+        Assert.Equal("", Conversions.ToDisplayString(result));
+        // Linear, not quadratic: 2,000 appends of 300 characters copy about 1.2 MB, not 1.2 GB, local or captured.
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        ScriptCompiler.Evaluate(realm, """
+            (function () { var v = ""; for (var i = 0; i < 2000; i++) v += long; return v.length; })();
+            (function () { let t = ""; for (var i = 0; i < 2000; i++) [1].forEach(function () { t += long; }); return t.length; })();
+            """, new CompileOptions { Lazy = lazy, Tier0 = tier0 });
+        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 64L << 20);
     }
 }

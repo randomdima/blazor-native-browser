@@ -55,6 +55,8 @@ sealed partial class FunctionEmitter
                 if (b.Captured || b.Kind is BindingKind.Import or BindingKind.SelfName || b.Name == Analyzer.EvalVarsBinding)
                     continue;
                 items.Add(b.Argument >= 0 ? new OsrItem(null, b, null, b.Argument) : new OsrItem(null, b, LocalOf(b), -1));
+                if (b.Accumulates)
+                    items.Add(new OsrItem(null, null, AccumulatorLocalOf(b), -1));
             }
         }
         return items;

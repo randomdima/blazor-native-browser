@@ -668,7 +668,12 @@ sealed partial class FunctionEmitter
             il.Emit(OpCodes.Ldloc, arg.Local);
             return arg.Kind;
         }
-        if (b.Captured)
+        if (b.Accumulates)
+        {
+            EmitAccumulatorRefs(b);
+            Call(nameof(Op.ReadAccumulated));
+        }
+        else if (b.Captured)
         {
             EmitEnvironmentOf(b);
             il.Emit(OpCodes.Ldc_I4, b.Slot);
@@ -724,6 +729,41 @@ sealed partial class FunctionEmitter
             Convert(kind, b.IsNumber ? Kind.Number : Kind.Value);
             il.Emit(OpCodes.Stloc, LocalOf(b));
         }
+        if (b.Accumulates)
+        {
+            EmitAccumulatorRef(b);
+            Call(nameof(Op.DropAccumulated));
+        }
+    }
+
+    /// <summary>The IL local holding a binding's accumulator when no closure captures it.</summary>
+    LocalBuilder AccumulatorLocalOf(Binding b) => b.AccumulatorLocal ??= DeclareLocal(typeof(JsValue));
+
+    /// <summary>A reference to an accumulating binding's accumulator: the environment slot after its own, or its local.</summary>
+    void EmitAccumulatorRef(Binding b)
+    {
+        if (b.Captured)
+        {
+            EmitEnvironmentOf(b);
+            il.Emit(OpCodes.Ldc_I4, b.Slot + 1);
+            il.Emit(OpCodes.Ldelema, R.V);
+        }
+        else
+            il.Emit(OpCodes.Ldloca, AccumulatorLocalOf(b));
+    }
+
+    /// <summary>References to an accumulating binding's value and its accumulator, as <c>Op</c>'s accumulator methods take them.</summary>
+    void EmitAccumulatorRefs(Binding b)
+    {
+        if (b.Captured)
+        {
+            EmitEnvironmentOf(b);
+            il.Emit(OpCodes.Ldc_I4, b.Slot);
+            il.Emit(OpCodes.Ldelema, R.V);
+        }
+        else
+            il.Emit(OpCodes.Ldloca, LocalOf(b));
+        EmitAccumulatorRef(b);
     }
 
     /// <summary>An assignment to an existing binding: TDZ and const checks first.</summary>

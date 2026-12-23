@@ -878,6 +878,7 @@ sealed class CompilationUnit
             foreach (var b in s.Bindings)
             {
                 b.Local = null;
+                b.AccumulatorLocal = null;
                 b.Argument = -1;
             }
         }

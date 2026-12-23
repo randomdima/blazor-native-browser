@@ -327,16 +327,123 @@ sealed partial class FunctionEmitter
 
     void EmitTemplate(TemplateLiteral t)
     {
-        il.Emit(OpCodes.Ldstr, t.Quasis[0].Value.Cooked);
-        for (int i = 0; i < t.Expressions.Count; i++)
-        {
-            EmitValue(t.Expressions[i]);
-            Call(nameof(Op.TemplateString));
-            Call(nameof(Op.Concat));
-            il.Emit(OpCodes.Ldstr, t.Quasis[i + 1].Value.Cooked);
-            Call(nameof(Op.Concat));
-        }
+        EmitTemplateString(t);
         il.Emit(OpCodes.Newobj, R.ObjectValue);
+    }
+
+    /// <summary>A template literal's string, concatenated once from its quasis and substitutions.</summary>
+    void EmitTemplateString(TemplateLiteral t)
+    {
+        var parts = new List<Action>();
+        for (int i = 0; i < t.Quasis.Count; i++)
+        {
+            string quasi = t.Quasis[i].Value.Cooked;
+            if (quasi.Length > 0 || t.Expressions.Count == 0)
+                parts.Add(() => il.Emit(OpCodes.Ldstr, quasi));
+            if (i < t.Expressions.Count)
+            {
+                var x = t.Expressions[i];
+                parts.Add(() =>
+                {
+                    EmitValue(x);
+                    Call(nameof(Op.TemplateString));
+                });
+            }
+        }
+        EmitConcat(parts);
+    }
+
+    /// <summary>One string from parts that each push a string, in order: <c>string.Concat</c> of two to four, else of
+    /// an array, so no part but the last is copied twice.</summary>
+    void EmitConcat(List<Action> parts)
+    {
+        if (parts.Count <= 4)
+        {
+            foreach (var part in parts)
+                part();
+            if (parts.Count > 1)
+                Call(parts.Count switch { 2 => nameof(Op.Concat), 3 => nameof(Op.Concat3), _ => nameof(Op.Concat4) });
+            return;
+        }
+        il.Emit(OpCodes.Ldc_I4, parts.Count);
+        il.Emit(OpCodes.Newarr, typeof(string));
+        for (int i = 0; i < parts.Count; i++)
+        {
+            il.Emit(OpCodes.Dup);
+            il.Emit(OpCodes.Ldc_I4, i);
+            parts[i]();
+            il.Emit(OpCodes.Stelem_Ref);
+        }
+        Call(nameof(Op.ConcatParts));
+    }
+
+    /// <summary>
+    /// A chain <c>a + b + c + …</c> that is a string concatenation from a string literal or template on: the operands
+    /// before it added as values, then every operand from there converted as it is evaluated (ToPrimitive, then
+    /// ToString, as each <c>+</c> would once its left side is a string) and concatenated once. Null when the chain has
+    /// fewer than three string parts or suspends.
+    /// </summary>
+    Kind? TryEmitConcatChain(BinaryExpression be)
+    {
+        var adds = new List<BinaryExpression>();
+        var operands = AdditionOperands(be, adds);
+        int first = operands.FindIndex(x => x is StringLiteral or TemplateLiteral);
+        if (first < 0 || operands.Count - first + (first > 0 ? 1 : 0) < 3 || NeedsSpill(be))
+            return null;
+        var parts = new List<Action>();
+        if (first > 0)
+        {
+            // The operands before the first string, added as values: the chain's left part up to there.
+            var prefix = first == 1 ? operands[0] : adds[first - 2];
+            parts.Add(() => EmitConcatPart(prefix));
+        }
+        for (int i = first; i < operands.Count; i++)
+        {
+            var operand = operands[i];
+            parts.Add(() => EmitConcatPart(operand));
+        }
+        EmitConcat(parts);
+        il.Emit(OpCodes.Newobj, R.ObjectValue);
+        return Kind.Value;
+    }
+
+    /// <summary>The operands of a left-nested chain <c>a + b + c + …</c> in order, and its additions, innermost first.</summary>
+    static List<Expression> AdditionOperands(BinaryExpression be, List<BinaryExpression> adds = null)
+    {
+        var operands = new List<Expression>();
+        Expression e = be;
+        while (e is BinaryExpression { Operator: Operator.Addition } add)
+        {
+            operands.Add(add.Right);
+            adds?.Add(add);
+            e = add.Left;
+        }
+        operands.Add(e);
+        operands.Reverse();
+        adds?.Reverse();
+        return operands;
+    }
+
+    /// <summary>An operand of a string concatenation as its string: ToString(ToPrimitive(v)).</summary>
+    void EmitConcatPart(Expression e)
+    {
+        switch (e)
+        {
+            case StringLiteral s:
+                il.Emit(OpCodes.Ldstr, s.Value);
+                return;
+            case TemplateLiteral t:
+                EmitTemplateString(t);
+                return;
+        }
+        var kind = Emit(e);
+        if (kind == Kind.Number)
+        {
+            il.Emit(OpCodes.Call, R.NumberToString);
+            return;
+        }
+        Convert(kind, Kind.Value);
+        Call(nameof(Op.ConcatPart));
     }
 
     int templateSites;
@@ -1639,6 +1746,8 @@ sealed partial class FunctionEmitter
                     il.Emit(OpCodes.Add);
                     return Kind.Number;
                 }
+                if (TryEmitConcatChain(be) is { } chain)
+                    return chain;
                 EmitValue(be.Left);
                 EmitValue(be.Right);
                 Call(nameof(Op.Add));

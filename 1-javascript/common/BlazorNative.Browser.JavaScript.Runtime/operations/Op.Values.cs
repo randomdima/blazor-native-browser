@@ -79,12 +79,24 @@ public static partial class Op
         return o.FindPrivate(name) >= 0;
     }
 
-    public static string ToStringForConcat(JsValue v) => Conversions.ToString(v);
+    /// <summary>An operand of a string concatenation (<c>+</c> with a string on one side): ToString(ToPrimitive(v)), the
+    /// hint the default one, so an object's <c>valueOf</c> comes before its <c>toString</c>.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string ConcatPart(JsValue v) => v.O as string ?? ConcatPartSlow(v);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static string ConcatPartSlow(JsValue v) => Conversions.ToString(Conversions.ToPrimitive(v));
 
     /// <summary>A template literal's substitution.</summary>
     public static string TemplateString(JsValue v) => v.O as string ?? Conversions.ToString(v);
 
     public static string Concat(string a, string b) => string.Concat(a, b);
+
+    public static string Concat3(string a, string b, string c) => string.Concat(a, b, c);
+
+    public static string Concat4(string a, string b, string c, string d) => string.Concat(a, b, c, d);
+
+    public static string ConcatParts(string[] parts) => string.Concat(parts);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsNullish(JsValue v) => v.IsNullish;

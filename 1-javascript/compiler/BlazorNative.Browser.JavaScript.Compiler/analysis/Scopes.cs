@@ -60,6 +60,18 @@ sealed class Binding
     public ImportCell ImportCell;
     /// <summary>Source starts of the binding's references, for the numeric inference's checks.</summary>
     public List<int> References;
+    /// <summary>Declared with a string literal or template in its own function's code.</summary>
+    public bool StringInit;
+    /// <summary>Its own function's code appends to it: <c>s += x</c> or <c>s = s + x</c>.</summary>
+    public bool OwnAppend;
+    /// <summary>
+    /// Appends go to a <c>StringAccumulator</c> in the environment slot after <see cref="Slot"/>, or in
+    /// <see cref="AccumulatorLocal"/> when not captured (Tech-Debt W46): every read goes through <c>Op.ReadAccumulated</c>,
+    /// every other write drops it. Decided by <see cref="Analyzer.LayOut"/> from the declaring function's own code, which
+    /// eager and lazy analyses see alike, so every method agrees.
+    /// </summary>
+    public bool Accumulates;
+    public LocalBuilder AccumulatorLocal;
 
     public bool IsLexical => Kind is BindingKind.Let or BindingKind.Const or BindingKind.Class or BindingKind.ClassInner;
     /// <summary>Has a temporal dead zone: a lexical binding, or a parameter of a list with parameter expressions (an

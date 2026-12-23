@@ -284,6 +284,24 @@ sealed partial class Analyzer
         (b.Writes ??= []).Add(writer);
         if (writer is not VariableDeclarator)
             b.Reassigned = true;
+        if (function.ChunkRoot == b.Scope.Function.ChunkRoot)
+        {
+            if (writer is VariableDeclarator { Init: StringLiteral or TemplateLiteral })
+                b.StringInit = true;
+            else if (writer is AssignmentExpression { Operator: Acornima.Operator.AdditionAssignment }
+                     || writer is AssignmentExpression { Operator: Acornima.Operator.Assignment, Right: BinaryExpression { Operator: Acornima.Operator.Addition } add }
+                        && FirstAddend(add) is Identifier left && left.Name == id.Name)
+                b.OwnAppend = true;
+        }
+    }
+
+    /// <summary>The leftmost operand of <c>a + b + …</c>.</summary>
+    static Expression FirstAddend(BinaryExpression add)
+    {
+        Expression e = add;
+        while (e is BinaryExpression { Operator: Acornima.Operator.Addition } inner)
+            e = inner.Left;
+        return e;
     }
 
     Scope Push(ScopeKind kind, Node node)
@@ -710,11 +728,24 @@ sealed partial class Analyzer
                 foreach (var b in s.Bindings)
                     if (b.Kind != BindingKind.Import)
                         b.Captured = true;
+        // String accumulators (Tech-Debt W46): a function's own string binding it appends to, or one a closure may append
+        // to; a captured one's accumulator in the environment slot after the binding's. Script and module bindings are
+        // read from elsewhere by name, eval and `with` reach bindings by name, a loop head's are copied per iteration.
+        if (info.Kind is not (FunctionKind.Script or FunctionKind.Module) && !info.IsEval && !info.HasDynamicScope)
+            foreach (var s in info.AllScopes)
+                if (s.Kind != ScopeKind.Loop)
+                    foreach (var b in s.Bindings)
+                        if (b is { StringInit: true, Kind: BindingKind.Var or BindingKind.Let, IsNumber: false, NeedsTdz: false, Slot: < 0 } && (b.OwnAppend || b.Captured))
+                            b.Accumulates = true;
         foreach (var s in info.AllScopes)
         {
             foreach (var b in s.Bindings)
                 if (b.Captured && b.Slot < 0 && b.Kind != BindingKind.Import)
+                {
                     b.Slot = s.EnvironmentSize++;
+                    if (b.Accumulates)
+                        s.EnvironmentSize++;
+                }
             if (s.Kind == ScopeKind.Loop && s.Node is ForStatement && s.HasEnvironment)
                 s.PerIteration = true;
         }
