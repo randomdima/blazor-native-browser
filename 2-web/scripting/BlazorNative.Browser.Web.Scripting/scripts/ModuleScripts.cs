@@ -115,7 +115,12 @@ internal sealed class ModuleScripts(Realm realm, EventLoop loop, ScriptEnvironme
         Fetching(url).ContinueWith(task => loop.Queue(() =>
         {
             if (task.IsCompletedSuccessfully)
+            {
+                // The module map holds the record from here on; a failure stays for its error (Memory-Plan ME2).
+                if (_fetches.TryGetValue(url, out Task<string> kept) && kept == task)
+                    _fetches.Remove(url);
                 loaded(task.Result);
+            }
             else
             {
                 JsValue error = JsException.TypeError($"Failed to fetch the module {url}: {task.Exception?.InnerException?.Message ?? "cancelled"}").GetValue(realm);

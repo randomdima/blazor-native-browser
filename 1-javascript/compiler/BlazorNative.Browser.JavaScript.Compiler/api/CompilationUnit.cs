@@ -28,7 +28,6 @@ sealed class CompilationUnit
     public readonly CompileOptions Options;
     public readonly CompilerStatistics Statistics;
     GlobalDeclarations globals;
-    readonly Parser parser;
     readonly List<FunctionInfo> unfinished = [];
     readonly Lock gate = new();
     int depth;
@@ -113,7 +112,6 @@ sealed class CompilationUnit
             MakeRootShapes();
         Source = source;
         Options = options;
-        parser = new Parser(ParserOptions);
         Statistics.SourceChars = source.Length;
         Referrer = new ModuleCode { BaseUrl = options.BaseUrl };
     }
@@ -273,7 +271,8 @@ sealed class CompilationUnit
         Script script;
         try
         {
-            script = parser.ParseScript(skeleton.Text, Options.SourceName, Options.StrictEval);
+            // Not a parser kept with the unit: it would keep the skeleton's text.
+            script = new Parser(ParserOptions).ParseScript(skeleton.Text, Options.SourceName, Options.StrictEval);
         }
         catch (ParseErrorException e)
         {
@@ -286,6 +285,7 @@ sealed class CompilationUnit
         currentSkeleton = skeleton;
         var info = analyzer.AnalyzeScript(script);
         LayOutTree(info);
+        skeleton.Parsed();
         Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t2);
         return info;
     }
@@ -316,7 +316,7 @@ sealed class CompilationUnit
         Acornima.Ast.Module module;
         try
         {
-            module = parser.ParseModule(skeleton.Text, Options.SourceName);
+            module = new Parser(ParserOptions).ParseModule(skeleton.Text, Options.SourceName);
         }
         catch (ParseErrorException e)
         {
@@ -329,6 +329,7 @@ sealed class CompilationUnit
         var info = new Analyzer(this, skeleton).AnalyzeModule(module, analysis);
         info.Module = analysis;
         LayOutTree(info);
+        skeleton.Parsed();
         Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t2);
         return info;
     }
@@ -1282,6 +1283,7 @@ sealed class CompilationUnit
         info.Skeleton = skeleton;
         new Analyzer(this, skeleton).AnalyzeLazy(info, node);
         LayOutTree(info);
+        skeleton.Parsed();
         currentSkeleton = saved;
         Statistics.AnalyzeMs += ScriptCompiler.Elapsed(t1);
     }

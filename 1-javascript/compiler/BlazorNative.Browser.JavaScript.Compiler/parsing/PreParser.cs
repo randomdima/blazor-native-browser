@@ -36,11 +36,11 @@ sealed class LazyFunction
             (seenAt, assignedAt, visits) = (new(StringComparer.Ordinal), new(StringComparer.Ordinal), 0);
         int number = ++visits;
         for (int i = NamesStart; i < NamesEnd; i++)
-            if (Record.Assigned[i])
-                assignedAt[Record.Names[i]] = number;
+            if (Record.IsAssigned(i))
+                assignedAt[Record.Name(i)] = number;
         for (int i = NamesStart; i < NamesEnd; i++)
         {
-            string name = Record.Names[i];
+            string name = Record.Name(i);
             ref int seen = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(seenAt, name, out _);
             if (seen == number)
                 continue;
@@ -66,22 +66,64 @@ sealed class LazyFunction
 /// </summary>
 /// <remarks>Each function's set was a hash set merged into its parent's at its end, every identifier added once per
 /// enclosing function: about half of the scan of YouTube's 9.6 MB app script, whose functions all sit in one wrapper
-/// (Youtube-Plan YT18).</remarks>
+/// (Youtube-Plan YT18). A record lives as long as any function it covers is not parsed, which for a bundle is the page's
+/// life, so the scan's lists are compacted at its end into an index per entry and a bit per mark (Memory-Plan ME2:
+/// YouTube's 20 MiB became about 7).</remarks>
 sealed class LazyNames
 {
-    public readonly List<string> Names = [];
-    public readonly List<bool> Assigned = [];
+    List<string> scanned = [];
+    List<bool> marks = [];
+    /// <summary>After <see cref="Compact"/>: each entry's index in <see cref="distinct"/>, and its mark as a bit.</summary>
+    int[] entries;
+    string[] distinct;
+    ulong[] assigned;
+
+    /// <summary>Entries so far, while the scan adds them.</summary>
+    public int Count => scanned.Count;
 
     public void Add(string name, bool assigned)
     {
-        Names.Add(name);
-        Assigned.Add(assigned);
+        scanned.Add(name);
+        marks.Add(assigned);
+    }
+
+    /// <summary>Marks the entry at <paramref name="i"/> assigned, while the scan adds them.</summary>
+    public void MarkAssigned(int i) => marks[i] = true;
+
+    public string Name(int i) => distinct[entries[i]];
+
+    public bool IsAssigned(int i) => (assigned[i >> 6] & 1UL << i) != 0;
+
+    /// <summary>Ends the scan: the lists become the compact form the analyses read.</summary>
+    /// <remarks>The tokenizer gives one string per distinct identifier text, so they are told apart by reference.</remarks>
+    public void Compact()
+    {
+        entries = new int[scanned.Count];
+        assigned = new ulong[(scanned.Count + 63) >> 6];
+        var ids = new Dictionary<string, int>(ReferenceEqualityComparer.Instance);
+        var names = new List<string>();
+        for (int i = 0; i < scanned.Count; i++)
+        {
+            ref int id = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(ids, scanned[i], out bool exists);
+            if (!exists)
+            {
+                id = names.Count;
+                names.Add(scanned[i]);
+            }
+            entries[i] = id;
+            if (marks[i])
+                assigned[i >> 6] |= 1UL << i;
+        }
+        distinct = [.. names];
+        scanned = null;
+        marks = null;
     }
 }
 
 /// <summary>Source with the bodies of some lazy functions cut out, and the map back to the original positions.</summary>
 sealed class Skeleton
 {
+    /// <summary>What the parse reads; null once parsed (<see cref="Parsed"/>), as positions need only the cuts.</summary>
     public string Text;
     /// <summary>Original position of skeleton position 0.</summary>
     public int Origin;
@@ -115,6 +157,15 @@ sealed class Skeleton
                 hi = mid - 1;
         }
         return position + (last < 0 ? 0 : cutBefore[last]) + Origin;
+    }
+
+    /// <summary>After its parse and analysis: lets go of the text and of the lazy functions by position, which only they
+    /// read (Memory-Plan ME2: YouTube's skeletons were 18 MiB).</summary>
+    public void Parsed()
+    {
+        Text = null;
+        ByBodyOpen.Clear();
+        ByBodyOpen.TrimExcess();
     }
 
     public LazyFunction LazyOf(IFunction f) => f.Body is BlockStatement body && ByBodyOpen.TryGetValue(body.Start, out var lazy) ? lazy : null;
@@ -179,14 +230,14 @@ static class PreParser
             // A private name a skipped body uses is captured from its class like any name (the class scope declares `#m`).
             // (Acornima gives `#m` as an identifier token starting at its `#`.)
             if (prevRecorded >= 0 && (punct is not null && IsAssignment(punct) || t.Kind is TokenKind.Keyword or TokenKind.Identifier && (string)t.Value is "in" or "of"))
-                record.Assigned[prevRecorded] = true;
+                record.MarkAssigned(prevRecorded);
             prevRecorded = -1;
             if (t.Kind == TokenKind.Identifier && owner is not null)
             {
                 if (source[t.Start] == '#')
                     record.Add("#" + (string)t.Value, false);
                 record.Add((string)t.Value, prevIsUpdate);
-                prevRecorded = record.Names.Count - 1;
+                prevRecorded = record.Count - 1;
             }
             if (punct == "." && prev == "import" && open.Count > 0)
                 open.Peek().UsesImportMeta = true;
@@ -241,7 +292,7 @@ static class PreParser
                 ambiguous = prevIsName ? prev is "static" or "get" or "set" or "async" : prev is "{" or "," or "}" or ";";
                 // `async function` starts at `async` (no line break between them), so the re-parse sees an async function.
                 bool isAsync = prev == "async" && prevIsName && source.AsSpan(prevEnd, t.Start - prevEnd).IndexOfAny('\n', '\r') < 0;
-                candidate = new LazyFunction { Start = isAsync ? prevStart : t.Start, Record = record, NamesStart = record.Names.Count };
+                candidate = new LazyFunction { Start = isAsync ? prevStart : t.Start, Record = record, NamesStart = record.Count };
                 state = Header.AfterFunction;
                 goto Next;
             }
@@ -250,7 +301,7 @@ static class PreParser
             else if (punct == "}" && braces.Count > 0 && braces.Pop() is { } closed)
             {
                 closed.BodyClose = t.Start;
-                closed.NamesEnd = record.Names.Count;
+                closed.NamesEnd = record.Count;
                 open.Pop();
                 if (open.Count > 0)
                     open.Peek().UsesImportMeta |= closed.UsesImportMeta;
@@ -261,6 +312,7 @@ static class PreParser
             prevStart = t.Start;
             prevEnd = t.End;
         }
+        record.Compact();
         return open.Count == 0 && braces.Count == 0 ? top : [];
     }
 

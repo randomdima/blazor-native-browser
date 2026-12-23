@@ -243,3 +243,21 @@ A shape's keys and flags live in a `ShapeStorage` (`common/…Runtime/objects/Sh
 | YouTube, tiers and code cache off | 564, 63 | 519, 14 |
 
 Measured as ME3 was (§9, ME3), each against the commit before ME3 in the same session. The shapes' bytes are what the analysis charges to `Shape` and `ShapeStorage`. What survives gen1 shrinks with them: Speedometer 3.1's default run, alternated with the commit before (the collections counted by a startup hook listening to the runtime's GC events), made 480 and 486 gen1 collections against 516 and 519, their summed time 5.6 and 4.8 s against 5.6 and 5.8 s, at scores of 9.23 and 10.6 against 9.68 and 9.91 (load average 3–7, falling through the session): within the score's spread, the gen1 count about 7 % lower, its pause not measurably. YouTube's cold shown time 6,529, 6,172 and 4,799 ms against 5,271, 6,463 and 5,094 before, jsfiddle's 1,684 and 2,061 ms (and one run at 4,717) against 1,785, 1,723 and 3,131: within the spread. `-t:Bench` against Node: nbody 13.3, spectralnorm 6.5, fannkuch 4.7, mandelbrot 2.2, navier-stokes 7.2, crypto 11.5, richards 15.8, splay 7.9, hash-map 13.6, cdjs 6.3, binarytrees 3.8 times Node at a load average of 6–14; hash-map, splay, richards and cdjs alternated engine-only with the commit before, three and four rounds, within their spread (hash-map 61.6, 48.4, 49.3 and 54.6 ms before, 62.3, 49.3, 49.3 and 50.9 after).
+
+### ME2: a page's leftovers released (2026-12-23)
+
+- **The pre-parse's name record compacted** (`LazyNames.Compact`, `parsing/PreParser.cs`): a script's record (every identifier inside a skipped function, in order, with its assignment mark) lives as long as any function it covers is unparsed, which for a bundle is the page's life. Its two lists (a reference and a `bool` per entry, grown by doubling) become, at the scan's end, an index per entry into the record's distinct names and a bit per mark. The tokenizer gives one string per distinct identifier text, so names are told apart by reference. YouTube's record 20 → 9.5 MiB, jsfiddle's 3.5 → 1.9; the scan of YouTube's 9.6 MB app script took the same time (124–155 ms against 129–133 before, three runs each alternated at a load average of about 3).
+- **A skeleton's text and its lazy functions by position released after its parse** (`Skeleton.Parsed`): the text with the skipped bodies cut, which only the parse reads, and the map from a body's position to its lazy function, which only the analysis reads; positions need only the cuts. The unit's parser is no longer a field, as a parser kept with the unit kept the last text it parsed. YouTube's skeletons 18 → 2.4 MiB, jsfiddle's 11 → 0, GitHub's 8 → 0.
+- **A module's source entry dropped once its record exists** (`ModuleScripts.Fetch`; a failed fetch stays, for the module map's error): the 9 MiB the review charged to `ModuleScripts` on jsfiddle and 11 on GitHub are not freed by it, as the module's compiled code holds the same string (`FunctionCode.Source`, which `Function.prototype.toString` and lazy parses read); the analysis now charges them there. What it frees is the entry, and the string once the module's code is gone.
+- **The HTML parser after the parse** needed no change here: Blazor Native's parser releases its buffers at the parse's end since its Memory-Plan ME4 (Tech-Debt W54, closed).
+
+| Page (MiB, cold, at 30 s; GitHub 25 s) | live before | after |
+|---|---|---|
+| jsfiddle | 443 | 430 |
+| YouTube | 705 | 676 |
+| GitHub | 403 | 378 |
+| jsfiddle, tiers and code cache off | 369 | 356 |
+
+Measured against the commit before ME3, in the session of ME3's and ME4's measurements. YouTube with the tiers off is left out: its runs reached different points of the page by 30 s (shown at 17–19 s), which moved its live heap by more than this stage's saving.
+
+Time, alternated with the commit before ME3 in ME3's session: YouTube's cold shown time 5,555, 5,379 and 4,846 ms against 5,271, 6,463 and 5,094; jsfiddle's 1,761, 1,726 and 1,696 ms against 1,785, 1,723 and 3,131. Speedometer is measured with ME7 and ME8 against the commit before ME3 (below).
