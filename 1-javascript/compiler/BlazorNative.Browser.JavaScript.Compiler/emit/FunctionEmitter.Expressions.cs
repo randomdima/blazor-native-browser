@@ -1052,7 +1052,7 @@ sealed partial class FunctionEmitter
             EmitIdentifier(evalName);
             EmitArgumentArray(ce.Arguments);
             il.Emit(strict ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
-            EmitConstant(new EvalSite { Unit = unit, Scope = info.EvalSites.GetValueOrDefault(ce, scope), Function = info, Strict = strict, Position = ce.Start });
+            EmitConstant(new EvalSite { Unit = unit, Scope = info.EvalSites?.GetValueOrDefault(ce, scope) ?? scope, Function = info, Strict = strict, Position = ce.Start });
             EmitParentEnvironment();
             il.Emit(OpCodes.Ldarg_0);
             EmitConstant(unit.Referrer);

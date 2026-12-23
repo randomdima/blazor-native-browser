@@ -211,3 +211,21 @@ The §1.3 session headless (RSS in MiB at each point, the collections on and off
 | example.com | 2,691 | 581 | 31 ms, 899 → 582 |
 
 §2's first criterion is met: example.com after the session at 581 MiB RSS (494 after YouTube), against 2.7 GiB. Each collection logged no realm of a page left alive; the dump at the end found one realm and 109 MiB live (118 MiB with the collections off: the same page, before its garbage was collected). An earlier version with one background collection before the aggressive one and no free-against-live rule gave 513 and 575 MiB at the two example.com points, with the 717 ms pause on YouTube. Speedometer makes no top-level navigation, so it runs none there. On os.net the GC heap is never decommitted (Tech-Debt B11): there the collections compact and free the shared heap for the other apps but give the device nothing back.
+
+### ME3: nodes of functions emitted for good dropped (2026-12-23)
+
+`CompilationUnit.DropNodesIfFinal` runs for each function a batch made once its delegates exist (`Flush`): a function compiled optimised, or at tier 0 with no promoter and no loop entries (a script's or module's top level, a method past the JIT's MinOpts size), lets go of its node, of its scopes' nodes (a block scope's node is its whole block, which its children's definition scopes reached), of the writes and references its bindings recorded for the numeric inference, of its hoisted declarations, and of the node of each class it holds (a class's `ClassInfo.Node`, kept by its constructor, held every method's nodes: 19 MiB of jsfiddle's with the tiers off before that was found). Its scopes and bindings stay, as its children's code and later lazy analyses resolve names through them. Kept are units with a direct eval or `with` (eval code is analysed against its callers' nodes), a promoted function whose tier-0 frames may still ask for loop entries (`FunctionCode.OnHotLoop`), and a small callee the inliner may read whole (one `return`); a chunk's call position, read when its caller is emitted again, is taken from its code's source start, not its node, and `HasLoops` keeps its answer. The empty `EvalSites` dictionary each function had is made at its first direct eval (Tech-Debt J48's part). `CompileOptions.DropNodes` (`BNB_JS_DROP_NODES=0` off) keeps every node, for measuring; `CompilerStatistics.NodesDropped` counts the functions.
+
+Measured headless with the review's dump analysis (§1.1), cold, at 30 s (GitHub 25 s), MiB, `HEAD` before against the change, one session at a load average of 2–14 (other agents' builds and runs beside):
+
+| Page | live before | after | AST before | after |
+|---|---|---|---|---|
+| jsfiddle | 443 | 436 | 119 | 116 |
+| YouTube | 705 | 691 | 138 | 128 |
+| GitHub | 403 | 382 | 85 | 76 |
+| jsfiddle, tiers and code cache off | 369 | 311 | 119 | 68 |
+| YouTube, tiers and code cache off | 564 | 464 | 120 | 27 |
+
+With the tiers on most functions are promotable tier-0 ones, which keep their trees for their promotion (YouTube 100 MiB, ME9's), so the saving is the top levels' and the optimised functions'; with the tiers off, os.net's setting, every function called is compiled optimised and drops its nodes, and what is left is the never-called functions' (jsfiddle 66 of the 68 MiB: ME7's).
+
+Time, alternated with the commit before in one session (load average 4–10): YouTube's cold shown time 5,271, 6,463 and 5,094 ms before, 6,576, 6,086 and 4,809 after (its experiments change the page from run to run); jsfiddle's 1,785, 1,723 and 3,131 ms before, 1,693, 1,896 and 1,693 after; Speedometer 3.1's score 9.68 and 9.91 before, 9.57 and 10.3 after, gen1 collections 516 and 519 against 510 and 513: all within the runs' spread. The engine benchmarks (nbody, crypto, richards, splay, hash-map, cdjs) within theirs over five alternated rounds.

@@ -172,8 +172,9 @@ sealed class FunctionInfo
     public Dictionary<FunctionDeclaration, Scope> ClauseFunctionScopes;
     /// <summary>For sloppy direct eval code: what it declares in its caller's var scope.</summary>
     public EvalDeclarations EvalDeclarations;
-    /// <summary>For a function with a direct eval: the call sites' scopes, kept for the eval code's compilation.</summary>
-    public readonly Dictionary<CallExpression, Scope> EvalSites = [];
+    /// <summary>For a function with a direct eval: the call sites' scopes, kept for the eval code's compilation; null when
+    /// it has none.</summary>
+    public Dictionary<CallExpression, Scope> EvalSites;
     /// <summary>For a module's top level: its imports and exports.</summary>
     public ModuleAnalysis Module;
     /// <summary>For a class constructor or initializer: the class.</summary>

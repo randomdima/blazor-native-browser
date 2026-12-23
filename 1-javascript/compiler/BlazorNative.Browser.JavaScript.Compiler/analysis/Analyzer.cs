@@ -556,7 +556,7 @@ sealed partial class Analyzer
                 if (evalCallee.UserData is null)
                 {
                     DirectEvalSite();
-                    function.EvalSites[evalCall] = scope;
+                    (function.EvalSites ??= [])[evalCall] = scope;
                 }
                 return;
         }

@@ -639,7 +639,7 @@ sealed class CompilationUnit
     readonly List<FunctionInfo> promoted = [];
 
     /// <summary>Whether <paramref name="info"/>'s own code has a loop (false while it is not parsed).</summary>
-    internal static bool HasLoops(FunctionInfo info) => info.Node is not null && (info.HasLoops ??= HasLoop(info.Node));
+    internal static bool HasLoops(FunctionInfo info) => info.HasLoops ?? (info.Node is not null && (info.HasLoops = HasLoop(info.Node)).Value);
 
     static bool HasLoop(Node node)
     {
@@ -1176,6 +1176,8 @@ sealed class CompilationUnit
             }
             install.Install();
         }
+        foreach (var f in promoted)
+            DropNodesIfFinal(f);
         promoted.Clear();
         foreach (var f in unfinished)
         {
@@ -1208,9 +1210,50 @@ sealed class CompilationUnit
             ErrorStacks.Register(f.Method, f.Code);
             f.Code.Pending = null;
         }
+        foreach (var f in unfinished)
+            DropNodesIfFinal(f);
         unfinished.Clear();
         Statistics.FlushMs += ScriptCompiler.Elapsed(t);
     }
+
+    /// <summary>
+    /// Lets go of a function's own nodes once nothing will emit it again (Memory-Plan ME3): compiled optimised, or at tier 0
+    /// with no promotion and no loop entries to make. Its children keep their own subtrees (Acornima nodes have no parent
+    /// links); its scopes and bindings stay, as its children's code and later lazy analyses resolve names through them.
+    /// </summary>
+    /// <remarks>Kept: a unit with a direct eval or <c>with</c> (eval code is analysed against its callers' nodes and
+    /// scopes), a function whose promoted method may still make loop entries, and a callee small enough to inline, which
+    /// a later caller reads whole.</remarks>
+    void DropNodesIfFinal(FunctionInfo f)
+    {
+        if (!Options.DropNodes || f.Node is null || HasDynamicScopes || f.Code.OnHotLoop is not null || IsInlinable(f))
+            return;
+        if (f.Tier0 ? f.Code.Promoter is not null : f.Method is not DynamicMethod)
+            return;
+        HasLoops(f);
+        f.Node = null;
+        f.OsrLoops = null;
+        // A class's node is read by its analysis and by the emission of the function the class is in (through the class
+        // node's own link to its ClassInfo); held by its constructor, it kept every method's nodes.
+        foreach (var child in f.Children)
+            if (child.IsClassConstructor && child.Class is { } c)
+                c.Node = null;
+        foreach (var s in f.AllScopes)
+        {
+            s.Node = null;
+            s.HoistedFunctions.Clear();
+            foreach (var b in s.Bindings)
+            {
+                b.Writes = null;
+                b.References = null;
+            }
+        }
+        Statistics.NodesDropped++;
+    }
+
+    /// <summary>The shape <c>FunctionEmitter.InlineBody</c> starts from: a plain function whose body is one <c>return</c>.</summary>
+    static bool IsInlinable(FunctionInfo f) =>
+        f.Kind == FunctionKind.Normal && f.Node is IFunction { Body: FunctionBody { Body: [ReturnStatement { Argument: not null }] } };
 
     /// <summary>Parses a function the pre-parse skipped, with its own lazy children skipped, and analyses it.</summary>
     void ParseLazy(FunctionInfo info)

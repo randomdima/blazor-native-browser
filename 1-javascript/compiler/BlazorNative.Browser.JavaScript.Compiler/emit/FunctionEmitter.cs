@@ -124,8 +124,13 @@ sealed partial class FunctionEmitter
     {
         if (inlined is not null)
             return;
+        MarkCallAt(Pos(node));
+    }
+
+    void MarkCallAt(int position)
+    {
         il.Emit(OpCodes.Ldloc, codeLocal);
-        il.Emit(OpCodes.Ldc_I4, Pos(node));
+        il.Emit(OpCodes.Ldc_I4, position);
         il.Emit(OpCodes.Stfld, R.CodePosition);
     }
 
@@ -1014,7 +1019,9 @@ sealed partial class FunctionEmitter
         {
             EmitClosure(chunk, JsValue.EmptyString);
             Undefined();
-            MarkCall(chunk.Node);
+            // The chunk's start, as its node may be dropped once it is emitted for good.
+            if (inlined is null)
+                MarkCallAt(chunk.Code.SourceStart);
             Call(nameof(Op.Call0));
             il.Emit(OpCodes.Stloc, result);
             var next = il.DefineLabel();

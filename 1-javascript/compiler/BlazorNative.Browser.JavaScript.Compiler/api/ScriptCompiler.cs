@@ -54,6 +54,9 @@ public sealed class CompileOptions
     /// <summary>A code cache image's tier-0 methods compiled by the JIT ahead of their first calls, in the order they were
     /// emitted when the image was recorded, at its first load (<c>BNB_JS_IMAGE_PREFETCH=0</c> turns it off).</summary>
     public bool PrefetchImages { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_IMAGE_PREFETCH") != "0";
+    /// <summary>Let go of a function's nodes once nothing will emit it again (Memory-Plan ME3; <c>BNB_JS_DROP_NODES=0</c>
+    /// keeps them, for measuring).</summary>
+    public bool DropNodes { get; init; } = Environment.GetEnvironmentVariable("BNB_JS_DROP_NODES") != "0";
     /// <summary>Emit async functions' bodies as runtime-async methods instead of state machines. Off: measured slower
     /// to make and to compile at a first call, no faster per <c>await</c> (Browser-Plan JS3's results, "Runtime async").</summary>
     /// <remarks>The environment variable <c>BNB_JS_RUNTIME_ASYNC=1</c> turns it on by default, for measuring the two.</remarks>
@@ -93,6 +96,8 @@ public sealed class CompilerStatistics
     public int Batches, Promotions;
     /// <summary>Loop entries made for tier-0 frames to leave hot loops by (J23).</summary>
     public int OsrEntries;
+    /// <summary>Functions whose nodes were let go once nothing would emit them again (Memory-Plan ME3).</summary>
+    public int NodesDropped;
 
     public double CompilerMs => PreParseMs + ParseMs + AnalyzeMs + EmitMs;
     public double MsPerFunction => FunctionsCompiled == 0 ? 0 : CompilerMs / FunctionsCompiled;
@@ -114,6 +119,7 @@ public sealed class CompilerStatistics
         Batches += other.Batches;
         Promotions += other.Promotions;
         OsrEntries += other.OsrEntries;
+        NodesDropped += other.NodesDropped;
     }
 }
 
