@@ -22,7 +22,7 @@ static class StringBuiltins
         r.Method(ctor, "fromCharCode", 1, (_, a) =>
         {
             if (a.Length == 1)
-                return ((char)(ushort)Conversions.ToInt32(a[0])).ToString();
+                return Conversions.CharToString((char)(ushort)Conversions.ToInt32(a[0]));
             var chars = new char[a.Length];
             for (int i = 0; i < a.Length; i++)
                 chars[i] = (char)(ushort)Conversions.ToInt32(a[i]);
@@ -64,7 +64,7 @@ static class StringBuiltins
         {
             string s = This(t, "charAt");
             double i = Conversions.ToIntegerOrInfinity(Arg(a, 0));
-            return i < 0 || i >= s.Length ? "" : s[(int)i].ToString();
+            return i < 0 || i >= s.Length ? "" : Conversions.CharToString(s[(int)i]);
         });
         r.Method(proto, "charCodeAt", 1, (t, a) =>
         {
@@ -87,7 +87,7 @@ static class StringBuiltins
             double i = Conversions.ToIntegerOrInfinity(Arg(a, 0));
             if (i < 0)
                 i += s.Length;
-            return i < 0 || i >= s.Length ? JsValue.Undefined : s[(int)i].ToString();
+            return i < 0 || i >= s.Length ? JsValue.Undefined : Conversions.CharToString(s[(int)i]);
         });
         r.Method(proto, "indexOf", 1, (t, a) =>
         {
@@ -135,7 +135,7 @@ static class StringBuiltins
             string s = This(t, "slice");
             double from = RelativeIndex(Arg(a, 0), s.Length, 0);
             double to = RelativeIndex(Arg(a, 1), s.Length, s.Length);
-            return from >= to ? "" : s.Substring((int)from, (int)(to - from));
+            return from >= to ? "" : Conversions.Substring(s, (int)from, (int)(to - from));
         });
         r.Method(proto, "substring", 2, (t, a) =>
         {
@@ -143,7 +143,7 @@ static class StringBuiltins
             double start = Math.Min(Math.Max(Conversions.ToIntegerOrInfinity(Arg(a, 0)), 0), s.Length);
             double end = Arg(a, 1).IsUndefined ? s.Length : Math.Min(Math.Max(Conversions.ToIntegerOrInfinity(a[1]), 0), s.Length);
             double from = Math.Min(start, end), to = Math.Max(start, end);
-            return s.Substring((int)from, (int)(to - from));
+            return Conversions.Substring(s, (int)from, (int)(to - from));
         });
         r.Method(proto, "substr", 2, (t, a) =>
         {
@@ -151,7 +151,7 @@ static class StringBuiltins
             double start = RelativeIndex(Arg(a, 0), s.Length, 0);
             double length = Arg(a, 1).IsUndefined ? s.Length : Conversions.ToIntegerOrInfinity(a[1]);
             double end = Math.Min(start + Math.Max(length, 0), s.Length);
-            return start >= end ? "" : s.Substring((int)start, (int)(end - start));
+            return start >= end ? "" : Conversions.Substring(s, (int)start, (int)(end - start));
         });
         r.Method(proto, "toUpperCase", 0, (t, _) => StringCase.ToUpper(This(t, "toUpperCase")));
         r.Method(proto, "toLowerCase", 0, (t, _) => StringCase.ToLower(This(t, "toLowerCase")));
@@ -234,7 +234,7 @@ static class StringBuiltins
             if (sep.Length == 0)
             {
                 for (int i = 0; i < s.Length && result.Length < limit; i++)
-                    result.Push(s[i].ToString());
+                    result.Push(Conversions.CharToString(s[i]));
                 return result;
             }
             int p = 0;

@@ -241,7 +241,7 @@ public static class Operators
             if (k == "length")
                 return new JsValue((double)s.Length);
             if (Conversions.TryGetArrayIndex(k, out uint i) && i < (uint)s.Length)
-                return new JsValue(s[(int)i].ToString());
+                return new JsValue(Conversions.CharToString(s[(int)i]));
         }
         if (v.IsNullish)
             throw JsException.TypeError($"Cannot read properties of {Conversions.ToDisplayString(v)} (reading '{JsFunction.NameFor(key)}')");

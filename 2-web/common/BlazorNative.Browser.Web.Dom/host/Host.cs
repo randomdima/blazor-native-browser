@@ -64,14 +64,19 @@ public static class Host
         proto?.AddProperty(name, new JsValue(value), PropertyFlags.Enumerable);
     }
 
+    /// <summary>Each attribute's accessor names, made once for every realm that installs it (a page's frames install
+    /// thousands each).</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Get, string Set)> AccessorNames = new(StringComparer.Ordinal);
+
     public static void Attribute(DomRealm dom, JsObject target, string name, NativeCall get, NativeCall set, PropertyFlags flags)
     {
         // A window with no document (a worker-like shell global, as the web-platform-tests' script tests run in) has no
         // `document` either, which is how testharness.js tells its environment.
         if (target == dom.Global && name == "document" && dom.Host?.Document == null)
             return;
-        var g = new NativeFunction(dom.Realm, "get " + name, 0, get);
-        var s = set == null ? null : new NativeFunction(dom.Realm, "set " + name, 1, set);
+        var (getName, setName) = AccessorNames.GetOrAdd(name, static n => ("get " + n, "set " + n));
+        var g = new NativeFunction(dom.Realm, getName, 0, get);
+        var s = set == null ? null : new NativeFunction(dom.Realm, setName, 1, set);
         Define(target, name, new JsValue(new Accessor(g, s)), flags | PropertyFlags.Accessor);
     }
 

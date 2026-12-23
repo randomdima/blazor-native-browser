@@ -9,6 +9,17 @@ public static class Conversions
 {
     static readonly string[] SmallIntegers = Enumerable.Range(0, 1024).Select(i => i.ToString(CultureInfo.InvariantCulture)).ToArray();
 
+    /// <summary>The strings of one Latin-1 character: indexing, <c>charAt</c>, <c>split("")</c> and one-character slices
+    /// give the same string each time instead of a new one.</summary>
+    static readonly string[] OneCharStrings = Enumerable.Range(0, 256).Select(c => ((char)c).ToString()).ToArray();
+
+    /// <summary>The string of the one character <paramref name="c"/>, shared for Latin-1.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string CharToString(char c) => c < OneCharStrings.Length ? OneCharStrings[c] : c.ToString();
+
+    /// <summary><paramref name="s"/>'s characters from <paramref name="start"/>: one character shared, as <see cref="CharToString"/>.</summary>
+    public static string Substring(string s, int start, int length) => length == 1 ? CharToString(s[start]) : s.Substring(start, length);
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool ToBoolean(JsValue v)
     {
@@ -275,10 +286,18 @@ public static class Conversions
             return "0";
         if (double.IsInfinity(d))
             return d > 0 ? "Infinity" : "-Infinity";
+        if (d != Math.Floor(d))
+        {
+            // .NET's "R" is the shortest round-trip form too, the same text where it is plain (it writes exponents below
+            // 0.0001 and from 1e15, which the general path formats as JavaScript does).
+            string shortest = d.ToString("R", CultureInfo.InvariantCulture);
+            if (shortest.AsSpan().IndexOf('E') < 0)
+                return shortest;
+        }
+        else if (Math.Abs(d) < 9007199254740992.0)
+            return ((long)d).ToString(CultureInfo.InvariantCulture);
         if (d < 0)
             return "-" + NumberToString(-d);
-        if (d < 1e21 && d == Math.Floor(d) && d < 9007199254740992.0)
-            return ((long)d).ToString(CultureInfo.InvariantCulture);
         var (digits, n) = ShortestDigits(d);
         return FormatDecimal(digits, n);
     }
@@ -343,6 +362,15 @@ public static class Conversions
     /// <summary>StringToNumber (§7.1.4.1.1): the StringNumericLiteral grammar, NaN otherwise.</summary>
     public static double StringToNumber(string input)
     {
+        if (input.Length is > 0 and <= 9)
+        {
+            // Decimal digits alone (an index, a count, an attribute's number): read directly.
+            int value = 0, k = 0;
+            for (; k < input.Length && char.IsAsciiDigit(input[k]); k++)
+                value = value * 10 + (input[k] - '0');
+            if (k == input.Length)
+                return value;
+        }
         string s = TrimJs(input);
         if (s.Length == 0)
             return 0;

@@ -34,7 +34,7 @@ public sealed class PrimitiveObject : JsObject
             }
             if (Conversions.TryGetArrayIndex(s, out uint i) && i < (uint)text.Length)
             {
-                value = new JsValue(text[(int)i].ToString());
+                value = new JsValue(Conversions.CharToString(text[(int)i]));
                 flags = PropertyFlags.Enumerable;
                 return true;
             }

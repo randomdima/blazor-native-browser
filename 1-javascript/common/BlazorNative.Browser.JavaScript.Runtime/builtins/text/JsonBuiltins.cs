@@ -102,15 +102,18 @@ static class JsonBuiltins
                 gap = s.Length <= 10 ? s : s[..10];
         }
 
+        /// <summary>The text written so far: every value is written into it once, where its parent's text goes.</summary>
+        readonly StringBuilder text = new(256);
+
         public JsValue Run(JsValue value)
         {
             var wrapper = realm.NewObject();
             wrapper.CreateDataProperty("", value);
-            string result = Property(wrapper, "", value);
-            return result is null ? JsValue.Undefined : new JsValue(result);
+            return Property(wrapper, "", value) ? new JsValue(text.ToString()) : JsValue.Undefined;
         }
 
-        string Property(JsObject holder, object key, JsValue value)
+        /// <summary>SerializeJSONProperty, written to <see cref="text"/>: false, and nothing written, for undefined.</summary>
+        bool Property(JsObject holder, object key, JsValue value)
         {
             if (value.O is JsObject && Operators.GetV(value, "toJSON") is { O: JsFunction toJson })
                 value = toJson.Call1(value, key is string ks ? ks : new JsValue(key));
@@ -127,68 +130,124 @@ static class JsonBuiltins
                 };
             }
             if (value.IsNull)
-                return "null";
-            if (ReferenceEquals(value.O, Tag.True))
-                return "true";
-            if (ReferenceEquals(value.O, Tag.False))
-                return "false";
-            if (value.O is string str)
-                return Quote(str);
-            if (value.O is null)
-                return double.IsFinite(value.D) ? Conversions.NumberToString(value.D) : "null";
-            if (value.O is JsObject o && !o.IsCallable)
-                return o.IsArray ? Array(o) : Object(o);
-            return null;
+                text.Append("null");
+            else if (ReferenceEquals(value.O, Tag.True))
+                text.Append("true");
+            else if (ReferenceEquals(value.O, Tag.False))
+                text.Append("false");
+            else if (value.O is string str)
+                QuoteTo(text, str);
+            else if (value.O is null)
+                AppendNumber(value.D);
+            else if (value.O is JsObject o && !o.IsCallable)
+            {
+                if (o.IsArray)
+                    Array(o);
+                else
+                    Object(o);
+            }
+            else
+                return false;
+            return true;
         }
 
-        string Object(JsObject o)
+        void AppendNumber(double d)
+        {
+            if (!double.IsFinite(d))
+                text.Append("null");
+            else if (d == Math.Floor(d) && Math.Abs(d) < 1e15 && !(d == 0 && double.IsNegative(d)))
+                text.Append((long)d);
+            else
+                text.Append(Conversions.NumberToString(d));
+        }
+
+        void Enter(JsObject o)
         {
             if (stack.Contains(o))
                 throw JsException.TypeError("Converting circular structure to JSON");
             stack.Add(o);
+        }
+
+        void Object(JsObject o)
+        {
+            Enter(o);
             string stepback = indent;
             indent += gap;
-            var parts = new List<string>();
-            foreach (var key in propertyList ?? ObjectBuiltins.EnumerableOwn(o).ToList())
+            text.Append('{');
+            bool any = false;
+            // EnumerableOwnProperties: the keys as they are now (a shape's cached list is that snapshot).
+            IEnumerable<object> keys = propertyList ?? (IEnumerable<object>)o.CachedEnumerableOwnKeys() ?? ObjectBuiltins.EnumerableOwn(o).ToList();
+            foreach (var key in keys)
             {
-                string s = Property(o, key, o.Get(key));
-                if (s is not null)
-                    parts.Add(Quote((string)key) + (gap.Length == 0 ? ":" : ": ") + s);
+                int mark = text.Length;
+                if (any)
+                    text.Append(',');
+                if (gap.Length > 0)
+                    text.Append('\n').Append(indent);
+                QuoteTo(text, (string)key);
+                text.Append(gap.Length == 0 ? ":" : ": ");
+                if (Property(o, key, o.Get(key)))
+                    any = true;
+                else
+                    text.Length = mark;
             }
-            string result = parts.Count == 0 ? "{}"
-                : gap.Length == 0 ? "{" + string.Join(",", parts) + "}"
-                : "{\n" + indent + string.Join(",\n" + indent, parts) + "\n" + stepback + "}";
+            if (any && gap.Length > 0)
+                text.Append('\n').Append(stepback);
+            text.Append('}');
             stack.RemoveAt(stack.Count - 1);
             indent = stepback;
-            return result;
         }
 
-        string Array(JsObject o)
+        void Array(JsObject o)
         {
-            if (stack.Contains(o))
-                throw JsException.TypeError("Converting circular structure to JSON");
-            stack.Add(o);
+            Enter(o);
             string stepback = indent;
             indent += gap;
-            var parts = new List<string>();
+            text.Append('[');
             double n = Operators.LengthOf(o);
             for (double i = 0; i < n; i++)
-                parts.Add(Property(o, Key(i), o.Get(Key(i))) ?? "null");
-            string result = parts.Count == 0 ? "[]"
-                : gap.Length == 0 ? "[" + string.Join(",", parts) + "]"
-                : "[\n" + indent + string.Join(",\n" + indent, parts) + "\n" + stepback + "]";
+            {
+                if (i > 0)
+                    text.Append(',');
+                if (gap.Length > 0)
+                    text.Append('\n').Append(indent);
+                if (!Property(o, Key(i), o.Get(Key(i))))
+                    text.Append("null");
+            }
+            if (n > 0 && gap.Length > 0)
+                text.Append('\n').Append(stepback);
+            text.Append(']');
             stack.RemoveAt(stack.Count - 1);
             indent = stepback;
-            return result;
         }
     }
+
+    /// <summary>What QuoteJSONString escapes: the quote, the backslash, controls and surrogates (lone ones only, checked
+    /// in the slow path).</summary>
+    static readonly SearchValues<char> QuoteStops = SearchValues.Create(
+        "\"\\\0\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f"
+        + string.Concat(Enumerable.Range(0xD800, 0x800).Select(c => (char)c)));
 
     /// <summary>QuoteJSONString.</summary>
     public static string Quote(string s)
     {
         var sb = new StringBuilder(s.Length + 2);
+        QuoteTo(sb, s);
+        return sb.ToString();
+    }
+
+    /// <summary>QuoteJSONString, appended to <paramref name="sb"/>: a string with nothing to escape in one copy.</summary>
+    static void QuoteTo(StringBuilder sb, string s)
+    {
         sb.Append('"');
-        for (int i = 0; i < s.Length; i++)
+        int run = s.AsSpan().IndexOfAny(QuoteStops);
+        if (run < 0)
+        {
+            sb.Append(s).Append('"');
+            return;
+        }
+        sb.Append(s, 0, run);
+        for (int i = run; i < s.Length; i++)
         {
             char c = s[i];
             switch (c)
@@ -211,7 +270,6 @@ static class JsonBuiltins
             }
         }
         sb.Append('"');
-        return sb.ToString();
     }
 
     sealed class Parser

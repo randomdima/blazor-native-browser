@@ -361,7 +361,7 @@ public static partial class Op
         {
             double d = key.D;
             if (d >= 0 && d < s.Length && (int)d == d)
-                return new JsValue(s[(int)d].ToString());
+                return new JsValue(Conversions.CharToString(s[(int)d]));
         }
         if (target.IsNullish)
             throw JsException.TypeError($"Cannot read properties of {Conversions.ToDisplayString(target)} (reading '{Conversions.ToDisplayString(key)}')");

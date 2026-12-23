@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text;
 using static BlazorNative.Browser.JavaScript.Builtins;
 
@@ -571,10 +572,31 @@ static partial class ArrayBuiltins
         return acc;
     }
 
+    const int JoinPartsLimit = 1 << 20;
+
     public static JsValue Join(JsObject o, JsValue separator)
     {
         double n = Operators.LengthOf(o);
         string sep = separator.IsUndefined ? "," : Conversions.ToString(separator);
+        if (n <= JoinPartsLimit)
+        {
+            // Each element converted in order, then one string of the summed length.
+            int count = (int)n;
+            string[] parts = ArrayPool<string>.Shared.Rent(count);
+            try
+            {
+                for (int k = 0; k < count; k++)
+                {
+                    var e = o is JsArray arr && arr.TryGetDense((uint)k, out var dense) ? dense : o.Get(Key(k));
+                    parts[k] = e.IsNullish ? "" : Conversions.ToString(e);
+                }
+                return string.Join(sep, parts, 0, count);
+            }
+            finally
+            {
+                ArrayPool<string>.Shared.Return(parts, clearArray: true);
+            }
+        }
         var sb = new StringBuilder();
         for (double k = 0; k < n; k++)
         {

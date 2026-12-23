@@ -77,7 +77,7 @@ public static class IteratorBuiltins
             int start = it.Next;
             int len = char.IsHighSurrogate(it.Text[start]) && start + 1 < it.Text.Length && char.IsLowSurrogate(it.Text[start + 1]) ? 2 : 1;
             it.Next += len;
-            return Result(r, it.Text.Substring(start, len), false);
+            return Result(r, Conversions.Substring(it.Text, start, len), false);
         });
         stringIter.AddProperty(JsSymbol.ToStringTag, "String Iterator", PropertyFlags.Configurable);
     }

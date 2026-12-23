@@ -13,19 +13,27 @@ namespace BlazorNative.Browser.Web.Dom;
 /// </summary>
 public static class EventHandlers
 {
-    /// <summary>The event types that have an event handler attribute (GlobalEventHandlers and the rest), registered as the bindings install.</summary>
-    private static readonly HashSet<string> Known = new HashSet<string>(StringComparer.Ordinal);
+    /// <summary>The event types that have an event handler attribute (GlobalEventHandlers and the rest), registered as the
+    /// bindings install, each with its attribute's name, made once rather than at every dispatch.</summary>
+    private static readonly Dictionary<string, string> Known = new Dictionary<string, string>(StringComparer.Ordinal);
 
     public static void Register(string type)
     {
         lock (Known)
-            Known.Add(type);
+            Known.TryAdd(type, "on" + type);
     }
 
     private static bool IsKnown(string type)
     {
         lock (Known)
-            return Known.Contains(type);
+            return Known.ContainsKey(type);
+    }
+
+    /// <summary>The content attribute of <paramref name="type"/>'s handler: <c>on</c> and the type.</summary>
+    private static string AttributeName(string type)
+    {
+        lock (Known)
+            return Known.TryGetValue(type, out string name) ? name : "on" + type;
     }
 
     /// <summary>
@@ -82,8 +90,8 @@ public static class EventHandlers
         handler.Value = value.O as JsObject;
         handler.Source = null;
         handler.Compiled = true;
-        handler.Seen = target is PlatformObject { Native: Element element } ? element.GetAttribute("on" + type)
-            : target == dom.Global && ForwardedToWindow(type) ? BodyWithAttributes(dom)?.GetAttribute("on" + type) : null;
+        handler.Seen = target is PlatformObject { Native: Element element } ? element.GetAttribute(AttributeName(type))
+            : target == dom.Global && ForwardedToWindow(type) ? BodyWithAttributes(dom)?.GetAttribute(AttributeName(type)) : null;
         // Setting a port's onmessage starts it (HTML §9.4.4).
         if (type == "message" && handler.Value != null && target is PlatformObject { Native: MessagePortNative port })
             MessagePortImpl.start(dom, port);
@@ -109,7 +117,7 @@ public static class EventHandlers
     {
         if (!IsKnown(type) || target != dom.Global && ForwardedToWindow(type) && IsTheBody(dom, element))
             return;
-        string text = element.GetAttribute("on" + type);
+        string text = element.GetAttribute(AttributeName(type));
         EventTargetData data = EventTargetData.Of(dom, target, make: text != null);
         if (data == null)
             return;
