@@ -51,20 +51,18 @@ public sealed class Shape
     /// chain they were taken from (<see cref="Op.ForInIterator"/>).</summary>
     internal Op.ForInKeys ForInKeys;
 
-    readonly object[] keys;
-    readonly PropertyFlags[] flags;
-    Dictionary<object, int> index;
+    /// <summary>The keys and flags of this shape's first <see cref="Count"/> slots, shared along its transition chain.</summary>
+    readonly ShapeStorage storage;
     object lastKey;
     PropertyFlags lastFlags;
     Shape lastNext;
     Dictionary<(object, PropertyFlags), Shape> transitions;
 
-    Shape(JsObject proto, int inlineCapacity, object[] keys, PropertyFlags[] flags, int count, ShapeKind kind)
+    Shape(JsObject proto, int inlineCapacity, ShapeStorage storage, int count, ShapeKind kind)
     {
         Proto = proto;
         InlineCapacity = inlineCapacity;
-        this.keys = keys;
-        this.flags = flags;
+        this.storage = storage;
         Count = count;
         Kind = kind;
         if (kind == ShapeKind.Dictionary)
@@ -87,42 +85,49 @@ public sealed class Shape
         if (roots[i] is { } root)
             return root;
         proto.BecomePrototype();
-        return roots[i] = new Shape(proto, inlineCapacity, [], [], 0, ShapeKind.Shared);
+        return roots[i] = new Shape(proto, inlineCapacity, new ShapeStorage(), 0, ShapeKind.Shared);
     }
 
-    static readonly Shape[] NullRoots = PresetObjects.Capacities.Select(c => new Shape(null, c, [], [], 0, ShapeKind.Shared)).ToArray();
+    static readonly Shape[] NullRoots = PresetObjects.Capacities.Select(c => new Shape(null, c, new ShapeStorage(), 0, ShapeKind.Shared)).ToArray();
 
     public static Shape NewDictionary(JsObject proto, int inlineCapacity)
     {
         proto?.BecomePrototype();
-        return new Shape(proto, inlineCapacity, null, null, 0, ShapeKind.Dictionary);
+        return new Shape(proto, inlineCapacity, null, 0, ShapeKind.Dictionary);
     }
 
-    public object KeyAt(int i) => keys[i];
-    public PropertyFlags FlagsAt(int i) => flags[i];
+    public object KeyAt(int i) => storage.Keys[i];
+    public PropertyFlags FlagsAt(int i) => storage.Flags[i];
 
     /// <summary>The slot of <paramref name="key"/>, or -1; not for a dictionary shape.</summary>
     public int IndexOf(object key)
     {
-        if (index is not null)
-            return index.TryGetValue(key, out int i) ? i : -1;
+        int from = 0;
+        if (Count > ShapeStorage.ScanLimit)
+        {
+            var index = storage.IndexFor(Count);
+            if (index.TryGetValue(key, out int i))
+                return i < Count ? i : -1;
+            from = index.Count;
+        }
+        var keys = storage.Keys;
         if (key is string s)
         {
-            for (int i = 0; i < Count; i++)
+            for (int i = from; i < Count; i++)
                 if (ReferenceEquals(keys[i], s) || keys[i] is string k && k.Length == s.Length && string.Equals(k, s))
                     return i;
         }
         else
         {
-            for (int i = 0; i < Count; i++)
+            for (int i = from; i < Count; i++)
                 if (ReferenceEquals(keys[i], key))
                     return i;
         }
         return -1;
     }
 
-    /// <summary>The shape after adding <paramref name="key"/> with <paramref name="f"/>; a prototype shape is copied,
-    /// a shared one followed or extended in its tree.</summary>
+    /// <summary>The shape after adding <paramref name="key"/> with <paramref name="f"/>: for a prototype shape a new one,
+    /// for a shared one the next in its tree, followed or made.</summary>
     public Shape With(object key, PropertyFlags f)
     {
         if (Kind == ShapeKind.Shared)
@@ -132,14 +137,7 @@ public sealed class Shape
             if (transitions is not null && transitions.TryGetValue((key, f), out var next))
                 return next;
         }
-        var newKeys = new object[Count + 1];
-        var newFlags = new PropertyFlags[Count + 1];
-        Array.Copy(keys, newKeys, Count);
-        Array.Copy(flags, newFlags, Count);
-        newKeys[Count] = key;
-        newFlags[Count] = f;
-        var shape = new Shape(Proto, InlineCapacity, newKeys, newFlags, Count + 1, Kind);
-        shape.BuildIndex();
+        var shape = new Shape(Proto, InlineCapacity, storage.Append(Count, key, f), Count + 1, Kind);
         if (Kind == ShapeKind.Shared)
         {
             if (lastNext is null)
@@ -155,16 +153,10 @@ public sealed class Shape
     public Shape WithFlags(int slot, PropertyFlags f)
     {
         if (Kind == ShapeKind.Prototype)
-        {
-            var copy = (PropertyFlags[])flags.Clone();
-            copy[slot] = f;
-            var shape = new Shape(Proto, InlineCapacity, keys, copy, Count, Kind);
-            shape.index = index;
-            return shape;
-        }
+            return new Shape(Proto, InlineCapacity, storage.CopyWith(Count, slot, f), Count, Kind);
         Shape s = Root(Proto, InlineCapacity);
         for (int i = 0; i < Count; i++)
-            s = s.With(keys[i], i == slot ? f : flags[i]);
+            s = s.With(storage.Keys[i], i == slot ? f : storage.Flags[i]);
         return s;
     }
 
@@ -172,14 +164,10 @@ public sealed class Shape
     public Shape WithoutLast()
     {
         if (Kind == ShapeKind.Prototype)
-        {
-            var shape = new Shape(Proto, InlineCapacity, keys[..(Count - 1)], flags[..(Count - 1)], Count - 1, Kind);
-            shape.BuildIndex();
-            return shape;
-        }
+            return new Shape(Proto, InlineCapacity, storage, Count - 1, Kind);
         Shape s = Root(Proto, InlineCapacity);
         for (int i = 0; i < Count - 1; i++)
-            s = s.With(keys[i], flags[i]);
+            s = s.With(storage.Keys[i], storage.Flags[i]);
         return s;
     }
 
@@ -189,12 +177,11 @@ public sealed class Shape
         if (Kind == ShapeKind.Prototype)
         {
             proto?.BecomePrototype();
-            var shape = new Shape(proto, InlineCapacity, keys, flags, Count, Kind) { index = index };
-            return shape;
+            return new Shape(proto, InlineCapacity, storage, Count, Kind);
         }
         Shape s = Root(proto, InlineCapacity);
         for (int i = 0; i < Count; i++)
-            s = s.With(keys[i], flags[i]);
+            s = s.With(storage.Keys[i], storage.Flags[i]);
         return s;
     }
 
@@ -215,16 +202,7 @@ public sealed class Shape
         }
         if (Kind == ShapeKind.Prototype)
             return this;
-        return new Shape(Proto, InlineCapacity, keys, flags, Count, ShapeKind.Prototype) { index = index };
-    }
-
-    void BuildIndex()
-    {
-        if (Count <= 8)
-            return;
-        index = new Dictionary<object, int>(Count, KeyComparer.Instance);
-        for (int i = 0; i < Count; i++)
-            index[keys[i]] = i;
+        return new Shape(Proto, InlineCapacity, storage, Count, ShapeKind.Prototype);
     }
 
     sealed class TransitionComparer : IEqualityComparer<(object, PropertyFlags)>
@@ -232,6 +210,92 @@ public sealed class Shape
         public static readonly TransitionComparer Instance = new();
         public bool Equals((object, PropertyFlags) x, (object, PropertyFlags) y) => x.Item2 == y.Item2 && KeyComparer.Instance.Equals(x.Item1, y.Item1);
         public int GetHashCode((object, PropertyFlags) obj) => KeyComparer.Instance.GetHashCode(obj.Item1) * 31 + (int)obj.Item2;
+    }
+}
+
+/// <summary>
+/// The keys and flags of a transition chain, shared by its shapes (Memory-Plan ME4, as V8 shares descriptor arrays): a
+/// shape is the prefix of its <see cref="Shape.Count"/> slots, so a shape that adds a property at the chain's tip appends
+/// here, and one that adds at a fork copies its prefix into storage of its own. A slot below the count used is never
+/// written again.
+/// </summary>
+/// <remarks>Shapes are made on their realm's thread, but read from others (background emission) and the null-prototype
+/// roots are every realm's: appends are locked, publish a slot's key and flags before the count of slots used, and the index
+/// is replaced, never changed, so a reader sees a consistent prefix.</remarks>
+sealed class ShapeStorage
+{
+    /// <summary>A shape with up to this many properties is searched linearly; past it through <see cref="IndexFor"/>.</summary>
+    public const int ScanLimit = 8;
+
+    public object[] Keys = [];
+    public PropertyFlags[] Flags = [];
+    /// <summary>Slots written: the count of the chain's longest shape.</summary>
+    int used;
+    /// <summary>Slot by key for the first <c>index.Count</c> slots, made at a lookup.</summary>
+    Dictionary<object, int> index;
+
+    /// <summary>Storage holding the first <paramref name="count"/> slots and then <paramref name="key"/>: this one when
+    /// <paramref name="count"/> is its tip, else a copy of that prefix.</summary>
+    public ShapeStorage Append(int count, object key, PropertyFlags flags)
+    {
+        lock (this)
+        {
+            if (used == count)
+            {
+                Put(count, key, flags);
+                return this;
+            }
+        }
+        var fork = new ShapeStorage { Keys = new object[count + 1], Flags = new PropertyFlags[count + 1] };
+        Array.Copy(Keys, fork.Keys, count);
+        Array.Copy(Flags, fork.Flags, count);
+        fork.Put(count, key, flags);
+        return fork;
+    }
+
+    void Put(int slot, object key, PropertyFlags flags)
+    {
+        if (slot == Keys.Length)
+        {
+            int capacity = Math.Max(4, slot + slot / 2);
+            var keys = new object[capacity];
+            var flagArray = new PropertyFlags[capacity];
+            Array.Copy(Keys, keys, slot);
+            Array.Copy(Flags, flagArray, slot);
+            keys[slot] = key;
+            flagArray[slot] = flags;
+            Keys = keys;
+            Flags = flagArray;
+        }
+        else
+        {
+            Keys[slot] = key;
+            Flags[slot] = flags;
+        }
+        Volatile.Write(ref used, slot + 1);
+    }
+
+    /// <summary>A copy of the first <paramref name="count"/> slots with one slot's flags changed (a prototype's layout).</summary>
+    public ShapeStorage CopyWith(int count, int slot, PropertyFlags flags)
+    {
+        var copy = new ShapeStorage { Keys = Keys[..count], Flags = Flags[..count], used = count };
+        copy.Flags[slot] = flags;
+        return copy;
+    }
+
+    /// <summary>An index of at least the first <paramref name="count"/> slots but a few, which a lookup scans after it.</summary>
+    public Dictionary<object, int> IndexFor(int count)
+    {
+        var current = index;
+        if (current is not null && count - current.Count <= ScanLimit)
+            return current;
+        int n = Volatile.Read(ref used);
+        var keys = Keys;
+        var made = new Dictionary<object, int>(n, KeyComparer.Instance);
+        for (int i = 0; i < n; i++)
+            made[keys[i]] = i;
+        index = made;
+        return made;
     }
 }
 
