@@ -1,0 +1,174 @@
+# Memory plan: what the browser keeps, and how to keep less
+
+A plan beside [Browser-Plan.md](../Browser-Plan.md), from a review of the browser's own memory on 2026-12-23 at `e33d9bf` (headless at 1280×800, Release, the desktop). It lives in `1-javascript/` because most of what it changes is the engine's (the root holds its 15 files); its stages ME1 to ME9 also touch `2-web/` and `3-browser/`. Blazor Native's style, layout, text and images are that project's to review; this plan names only what the browser keeps alive there. Strings stay .NET `string` (the user's decision; ropes rejected).
+
+## 1. Where it stands
+
+### 1.1 How it was measured
+
+- **The browser:** `browser.dll` built from `HEAD` in a worktree under `.tmp/`, run headless with a fresh `--Browser:Profile` per page (cold: code cache empty), and again on the same profile (warm). A throwaway file-based program (`.tmp/memrev/mem.cs`, not committed; Engineering-Notes, "What keeps a page left", for the technique) took `smaps_rollup` every 2 s and a heap dump (`DiagnosticsClient.WriteDump`, `WithHeap`) at set times, then read each dump with ClrMD: objects by type and generation, reachable and not; every reachable object charged to its first non-`System` ancestor on its shortest path from a root ("owner"); the AST by the state of the function holding it; shapes by kind and size; the CLR's native heaps by kind with their resident share from `/proc/PID/smaps`; and the bytes freed when references into a set of types, or along an edge between two type families, are not followed. `dotnet-gcdump`, `-counters` and `-trace` are not installed; these give the same and more.
+- **GC experiments:** a startup hook (`DOTNET_STARTUP_HOOKS`, `.tmp/memrev/hook`) that runs `GC.Collect` at set times and logs `GC.GetGCMemoryInfo` and the working set.
+- **Chromium 159:** `--headless=new` over the DevTools protocol (`.tmp/memrev/chr.mjs`): `Performance.getMetrics` (JS heap used) and the PSS of every Chromium process after the same wait.
+- **Numbers are MiB.** "Live" is the GC heap reachable from roots; "PSS" and "RSS" the whole process. The machine was shared (load average 2–4 during the runs).
+
+### 1.2 Per page
+
+| Page (time) | Browser PSS / RSS | GC committed / live | Chromium PSS (JS heap) |
+|---|---|---|---|
+| example.com (12 s) | 109 / 153 | small | 437 (0.8) |
+| jsfiddle.net cold (30 s) | 757 / 864 | 550 / 449 | 558 (23) |
+| jsfiddle.net warm | 525 / 614 | 308 / 258 | |
+| jsfiddle.net, tiers and code cache off (os.net's setting) | 710 / 759 | 448 / 376 | |
+| youtube.com cold (30 s) | 1,290 / 1,381 | 982 / 768 | 624 (44) |
+| youtube.com warm | 1,233 / 1,324 | 916 / 699 | |
+| youtube.com, tiers and code cache off | 902 / 949 | 624 / 497 | |
+| youtube.com watch page (35 s) | 1,270 / 1,361 | 916 / 753 | 747 (58) |
+| github.com cold (25 s) | 910 / 1,000 | 706 / 413 | 649 (20) |
+| Speedometer 3.1 running (45 s) | 2,248 / 2,337 | 1,726 / 1,290 | 1,064 (58) |
+| Speedometer 3.1 running (110 s) | 5,292 / 5,395 | 4,847 / 3,467 | 644 (done) |
+
+The browser starts far lighter than Chromium (109 MiB PSS on example.com against 437) and loses that lead on the first script-heavy page: jsfiddle adds about 650 MiB where Chromium adds about 120, YouTube 1,180 against about 190. Chromium's JS heaps are 20–60 MiB; the browser's JavaScript side alone (engine objects, the compiler's state, the AST) is 300–550 MiB of the live heaps above.
+
+### 1.3 One session, several pages
+
+jsfiddle → github → youtube → example.com → jsfiddle → example.com, 22 s apart, one process:
+
+| After | RSS | GC committed | live | realms |
+|---|---|---|---|---|
+| jsfiddle | 849 | | | |
+| github | 1,742 | 1,355 | 430 | 1 |
+| youtube | 2,712 | 2,201 | 828 | 8 |
+| example.com | 2,711 | 2,201 | 123 | 1 |
+| jsfiddle, then example.com | 2,753 | 2,113 | 122 | 1 |
+
+**Nothing leaks across these navigations:** the pages left are collectable (one realm, 122 MiB live on example.com). **But the memory is never given back:** an idle page allocates too little to start a gen2 collection, so the 2 GiB of garbage stays committed. In a second run of the same session the startup hook forced a collection on example.com: a blocking compacting one (`GCCollectionMode.Forced`) left the working set at 1,591 MiB, an aggressive one (`GCCollectionMode.Aggressive`, 134 ms) took it from 1,578 to 618 MiB, the heap 118 MiB committed. What then remains is about 300 MiB of the runtime's native code and type heaps (§1.4, the code cache's kept images) and the rest of the process.
+
+Speedometer does leak: 101 realms are reachable at 110 s, through Blazor Native's host image store (Browser-Plan §4.2, "A nested frame's images forgotten by the host's store"), each path ending in an engine `Element` whose host slot holds its wrapper, or a `Document` whose `DocumentState` holds JS objects (§1.4, item 9).
+
+### 1.4 What the bytes are
+
+Owner-charged MiB of the live heap (approximate: an object shared by two owners counts for the one on its shortest root path):
+
+| Category | jsfiddle cold | jsfiddle warm | jsfiddle off | YouTube cold | YouTube off | GitHub | Speedometer 110 s |
+|---|---|---|---|---|---|---|---|
+| Acornima AST | 119 | 56 | 119 | 138 | 99 | 85 | 140 |
+| Compiler analysis (`FunctionInfo`, `Scope`, `Binding`, …) | 41 | 23 | 40 | 48 | 33 | 26 | 68 |
+| Pre-parse records (`LazyFunction`, `LazyNames`) | 8 | 3 | 8 | 55 | 39 | 13 | ~0 |
+| Skeleton texts | 11 | 5 | 11 | 18 | 14 | 8 | 42 |
+| Code cache recording (`TeeILGenerator`) | 50 | 3 | 0 | 70 | 0 | 41 | 56 |
+| Code cache images in memory (`MemoryCodeCache`) | 12 | 12 | 0 | 22 | 0 | 10 | 20 |
+| Emit residue (Reflection.Emit builders) | 32 | 3 | 13 | 39 | 17 | 20 | 36 |
+| Shapes | 35 | 35 | 35 | 66 | 50 | 16 | 270 |
+| Inline caches (`PropertySite`) | 14 | 16 | 11 | 29 | 18 | 12 | 139 |
+| Module sources kept by `ModuleScripts` | 9 | 9 | 9 | 0 | 0 | 11 | 75 |
+| HTTP cache | 6 | 6 | 7 | 13 | 9 | 10 | 15 |
+
+1. **The AST lives as long as its script** (`compiler/…/analysis/Scopes.cs`, `FunctionInfo.Node`; `api/CompilationUnit.cs`). Every `FunctionCode` not yet compiled keeps its `FunctionInfo` in `Pending`, and `FunctionInfo` links parent and children both ways, so one uncompiled function keeps the whole unit's analysis and every node of its parse. By the state of the function holding the nodes: jsfiddle warm 35 MiB in functions never called, 13 in functions compiled optimised, 5 in top levels, 2 in promotable tier-0 functions; with the tiers off, 68 never called, 39 compiled optimised (which nothing will emit again), 12 top level; YouTube cold 100 in promotable tier-0 functions, 16 compiled optimised, 23 never called; GitHub 42 never called, 28 tier-0, 12 optimised. Functions "never called" have a full AST because the pre-parse skips only plain `function`s (`parsing/PreParser.cs`): arrows, methods and class members inside a parsed region are parsed with it.
+2. **What the pre-parse and the parse leave behind:** a `LazyFunction`'s `Names` and `Assigned` hash sets are made at its parent's analysis and kept (YouTube 30 MiB of `HashSet<string>`); `LazyNames` keeps each script's identifiers as a `List<string>` and a `List<bool>` (YouTube 17 MiB); `Skeleton.Text`, the source with lazy bodies cut, is read only by the parse (`CompilationUnit` parse calls, `ParseLazy`) but kept with the skeleton (jsfiddle 10, YouTube 18 MiB), beside the script's `Source`, which `Function.prototype.toString` and lazy parses need.
+3. **Shapes grow with the square of an object's size** (`common/…Runtime/objects/Shape.cs`, `With`, `BuildIndex`): every shape of a transition chain copies its predecessor's key and flag arrays, and every shape past 8 properties builds its own `Dictionary<object, int>` index. YouTube: 97,000 shapes, 47,000 with an index; the indexes 42 MiB, the key arrays 13 MiB, of 66 MiB. jsfiddle: 24,600 indexed shapes, about 27 of 35 MiB.
+4. **Inline caches:** each `PropertySite` (`operations/Sites.cs`) carries the read entry, the write entry, the add transition and the string-primitive entry, about 156 B, whatever the site does: 186,000 sites, 29 MiB on YouTube.
+5. **The code cache's recording** (`cache/CodeRecorder.cs`, `TeeILGenerator.cs`, `CodeCaching.PersistIdle`): a script's `PersistedAssemblyBuilder` keeps every method's IL, locals and labels until the image is saved, which waits for the whole process to be quiet for `CodeCacheDelay` (3 s) or the unit for ten times that. A page that keeps compiling (ads, timers, Speedometer) keeps its recordings: 40–70 MiB at 25–35 s into each cold load, 56 MiB in Speedometer at 110 s.
+6. **The code cache's memory beside the disk:** `MemoryCodeCache` keeps up to 64 MiB of image bytes the disk cache also holds (`api/CodeCache.cs`), and `CodeImage.Keep` (W46's second step) keeps the 64 images opened last loaded with their JIT-compiled code. After the four-page session the runtime's code and type heaps were 124 (`LoaderCodeHeap`) + 59 (high frequency) + 50 (low frequency) + 34 (`HostCodeHeap`) + 22 MiB resident with one small page alive, against 10 + 60 + 30 + 18 for a single YouTube load with the tiers and the cache off.
+7. **Emit residue:** a tier-0 function's `FunctionInfo.Method` stays its `MethodBuilder` after its batch's type is made, keeping the builder's IL stream, fixups and labels, and the module builder's type table (YouTube about 10,800 method builders and generators); with the code cache recording, its `ILGeneratorImpl`s, `LocalBuilderImpl`s and blob builders add the item 5 bytes.
+8. **The web layer keeps what a page has used up:** `ModuleScripts._fetches` (`2-web/scripting/…/scripts/ModuleScripts.cs`) keeps every module's source as a finished `Task<string>` for the page's life (jsfiddle 9, GitHub 11 MiB, Speedometer's leaked realms 75); `PageScripting` keeps its `HtmlDocumentParser` and the tokenizer's buffers after the parse (YouTube watch 9 MiB, Speedometer 45 s 50 MiB).
+9. **A page left is cut off only through its connected tree:** `DomRealm.Detach` (`2-web/common/…Web.Dom/host/DomRealm.cs`) clears the host slots of the document's connected nodes, not of shadow trees, template contents or removed subtrees, and a `Document`'s `DocumentState` (a `ConditionalWeakTable` value) holds JS objects. Anything in the engine that keeps such a node (the image store's SVG scenes in Speedometer) keeps the realm. Not following the edges from Blazor Native's DOM types into the bindings' frees 1.18 GiB of Speedometer's 3.4 GiB at 110 s; 41 of the 101 realms stay reachable by other paths, not traced yet.
+10. **Smaller, bounded or by design:** the HTTP cache (64 MiB cap, N3); the RegExp program cache (8,192 programs, about 3 MiB after the session); about 1 MiB per realm for the built-ins and interfaces (4,000 native functions; Tech-Debt W9's lazy interfaces would cut it, which matters for framed pages); per closure environments (`ScriptFunction.Env`, YouTube watch 13 MiB) and other JS objects, whose sizing the Speedometer allocation work owns (§4); numbers are never boxed (`JsValue` is 16 bytes) and dictionary-mode objects are rare (300–440 per page). Tier 0 and its promotions duplicate code: YouTube's native code heaps hold about 154 MiB with the tiers, 118 without; a batch's promoted methods (about a quarter) cannot be freed alone from their collectible assembly.
+11. **Blazor Native, noted for its reviewer:** its style engine keeps every CSS diagnostic it reported (YouTube 6–8 MiB of strings, mostly repeated `-webkit-` warnings), and the host image store keeps frames' SVG scenes (item 9).
+
+### 1.5 os.net
+
+os.net runs with the tiers off (`RuntimeTiersDynamicMethods`, Tech-Debt J38) and no code cache (J26). There every emitted type costs 16–17 KB of the kernel's heap against CoreCLR's 7.5 (os.net Tech-Debt E56, Browser-Platform-Plan §9: jsfiddle 612 and 565 MB live without the tiers, 680 and 660 with). The desktop's tiers-off rows above are its closest model: the AST is the largest single item there (jsfiddle 119 MiB, of which 51 belong to functions that will never be emitted again), and items 3, 4, 8 and 9 are the same. The GC after navigation (ME1) matters most there, where memory is the device's.
+
+## 2. Goal and success criteria
+
+1. **What a navigation leaves is given back:** after leaving a heavy page, the process returns within seconds to the base plus the caches' budgets (§4), not to its peak; measured by the session of §1.3 (target: under 700 MiB RSS on example.com after it, from 2.7 GiB).
+2. **A page left is unreachable even when something in the engine keeps one of its nodes:** a realm's heap is not held through a host slot or a document's state after `PageScripting.Dispose`.
+3. **The JavaScript side of a loaded page shrinks by half:** jsfiddle's, YouTube's and GitHub's live heaps at 30 s cold drop by at least 40 % (jsfiddle 449 → under 270, YouTube 768 → under 460), and with the tiers and the cache off (os.net's setting) by at least 35 %.
+4. **No loss elsewhere:** conformance at its baselines (test262 eager, lazy, promote-at-1, code cache before and after; the WPT subsets); load times and Speedometer's score within noise of before, measured alternated in one session.
+
+## 3. Options considered
+
+### 3.1 The AST and the compiler's state
+
+- **A. Keep everything (today).** Simplest; promotion, OSR, eval and the cache's fallback find the tree they need. Costs 56–140 MiB a page.
+- **B. Drop a function's own nodes once nothing will emit it again (recommended first).** After a function is emitted optimised, or at tier 0 with no promoter and no OSR, its `FunctionInfo` lets go of its node, and the unit of a top level that ran lets go of the top level's. Children keep their own subtrees (Acornima nodes have no parent links). Cheap and safe; frees 13–40 MiB on the desktop and 51–81 on os.net's setting.
+- **C. Parse less: the pre-parse also skips arrows, methods, accessors and class members (recommended).** V8's pre-parser skips every function kind. Never-called functions then cost a `LazyFunction`, not a tree, and the load parses less too. Frees what B cannot: 35–68 MiB on jsfiddle, 42 on GitHub. Harder: an arrow is known only at `=>` (its parameters already passed, which is fine: only the body is skipped), a method's head has to be told from other `name(` forms, and class bodies have private names and `super`, which the lazy parse already handles for functions.
+- **D. Re-parse at promotion.** A promotable tier-0 function drops its nodes after emission too, and its promotion parses its range again and re-analyses it as `ParseLazy` does for skipped functions, mapping the new parse's nested functions to the existing children by position. Frees YouTube's 71–100 MiB with the tiers on; costs a parse per promotion, on the promotion thread already. Only after B and C, measured against J47's fallback promotions.
+- **E. Demote analysed, uncalled children to lazy functions after their parent's emission** (drop the node and the child's own scopes; a first call re-parses). An alternative to C that needs no pre-parse change but pays the parse at load; kept as the fallback if C's arrow and method detection proves too costly.
+
+### 3.2 Shapes and inline caches
+
+- **Shared descriptor arrays (recommended):** a transition chain shares one append-only key and flag array (a shape is its prefix of length `Count`) and one index, as V8 shares descriptor arrays; a branch copies once at the fork. The index is built lazily on the first lookup past the linear-scan threshold. Frees most of the 27–55 MiB of item 3, and changes nothing for the inline caches, which compare shapes by reference.
+- **Index only, lazily:** smaller change, frees the index (about two thirds) but not the key arrays.
+- **Sites by kind:** a read site, a write site and a rarer side object for adds and string reads, or the read site's polymorphic and string parts moved out of line; about 40 % of the sites' bytes. Has to keep the inlined fast path's fields where the emitted code reads them (Engineering-Notes, "What costs in emitted code").
+
+### 3.3 The code cache
+
+- **Persist a recording when its unit is quiet, not the process (recommended):** the unit's own `LastActivity` against `CodeCacheDelay`, so one busy script does not hold every recording. A recording's bytes are otherwise intrinsic to `PersistedAssemblyBuilder`, which serializes only at `Save` and cannot save twice (J25); cutting them further means recording later from the emitted IL, which is Tech-Debt J40.
+- **No in-memory copy beside a disk cache (recommended):** with `DiskCodeCache` behind it, the operating system's page cache already keeps recent files; `MemoryCodeCache` keeps bytes only when there is no disk (a folder that cannot be made, tests).
+- **Kept images by their native cost:** `CodeImage.Keep`'s budget counted in what a loaded image costs the runtime (its JIT-compiled code and types, several times its file), and released after a time without use or when the process is idle with a small page. This trades with W46's second step, which kept images for Speedometer's next iterations; the budget is that agent's to set with it (§4).
+
+### 3.4 Giving memory back
+
+- **An aggressive collection once a page left is gone (recommended):** when a navigation's old realms are no longer alive (or a few seconds after it, the new page shown), one `GCCollectionMode.Aggressive` collection, which compacts and decommits. Measured 1,578 → 618 MiB in 134 ms on an idle page. A policy, not a leak fix; it must not run during a load or an animation.
+- **GC settings** (`GCConserveMemory`, a hard limit): process-wide, untested here; a candidate for os.net, where the device's memory is fixed. Open decision.
+- **Nothing:** the runtime collects when allocation demands it, so the memory is reusable inside the process but not by anything else.
+
+### 3.5 A page's leftovers in the web layer
+
+Release at the point of last use: the module source map's entries once the module record exists (keeping failures for the module map's error semantics), the HTML parser at the parse's end, the skeleton's text after its parse, the pre-parse's name sets once the parent's analysis has read them. Each is a local change. For item 9, `Detach` clears every host slot the realm ever filled, which needs the bindings to know their wrapped nodes (a list the realm keeps as `Host.Make` wraps, cleared at dispose), and drops the document's state; a wrapper left alive then keeps no realm.
+
+## 4. Key design decisions and constraints
+
+- **Measured, not guessed:** every stage records its before and after on the pages of §1.2 with the same tool, in one session, alternated (the machine is shared).
+- **No interpreter, no new tier:** an AST dropped and parsed again is still compiled to IL (CLAUDE.md, Direction). Re-parsing must reproduce the original analysis exactly (binding slots, captures), since emitted code and closures already depend on it.
+- **Strings stay .NET strings;** sources stay whole (`Function.prototype.toString`, lazy parses, error stacks).
+- **The trusted path pays nothing:** no extra checks on property access or calls; shape sharing keeps reference identity of shapes for the caches.
+- **Coordination with the Speedometer allocation work** (uncommitted in `emit/`, `cache/`, `functions/`, `operations/`, `realm/` at the time of this review: closures at learnt shapes, four-to-six-argument calls, arguments objects, JSON strings, image methods compiled ahead, the fallback's analysis begun ahead): that work owns allocation churn and the JS objects' sizes (environments, closures, argument arrays), and `CodeImage.Keep` and `CachedScript.AnalyzeAhead`. This plan owns what stays: the AST and analysis, shapes, sites, recordings, the web layer's leftovers and the GC policy. Where they meet (ME5 against the fallback's analysis, ME8 against `CodeImage.Keep`) the later change is measured against the earlier one, and the fallback's whole-script analysis (J47) is expected to hold an AST of its own on warm loads (jsfiddle warm: 13 MiB of nodes in functions taken from the image).
+- **os.net:** every stage runs there before its item closes (CLAUDE.md, "Verified on target"); the tiers-off rows are the desktop's stand-in until then.
+
+## 5. Risks and failure modes
+
+- **A dropped node still needed:** OSR loops (`FunctionInfo.OsrLoops`), direct eval sites (`EvalSites` keys are nodes), class field initializers, error-stack positions, the code cache's fallback. B must skip functions with a dynamic scope or OSR and be proven by test262's promote-at-1 and code-cache passes, which exercise every re-emission path.
+- **Re-parse divergence (C, D, E):** a skipped body whose early errors change (J1's semantics stay), a method whose `super` or private names resolve differently alone, Annex B block functions. The lazy test262 pass is the guard.
+- **Shape sharing bugs** show as wrong properties, not crashes: the append-only array must never be written below a shape's `Count`, and prototype shapes (copied, not shared) keep their own.
+- **Aggressive GC at the wrong time** stalls a frame: it runs only when no load or animation is in progress, and its time is logged.
+- **Clearing host slots** of nodes a live page still uses: only at the realm's dispose, never during the page's life.
+- **Savings overlap:** the stages' numbers are not additive (B and D both free tier-0 trees; C shrinks what B and E would free); each stage is measured on the tree as it is.
+
+## 6. Test intentions
+
+- **A memory check per stage:** the page set of §1.2 and the session of §1.3 headless, the live heap and RSS recorded before and after (a host tool replacing `.tmp/memrev`, ME0); a unit test where a mechanism allows one (a shape chain's bytes, a dropped node, a released recording).
+- **Retention tests:** a realm whose page held a shadow tree, a removed subtree and a template is collected after dispose although a test keeps one of those nodes (`NoRealmOutlivesItsPageAcrossNavigations` extended); a module's source is not reachable once its record exists.
+- **Conformance:** `-t:Test262` eager, lazy, promote-at-1, code cache before and after (each lazy too), `-t:Wpt`, `-t:Sites`; `-t:Bench` against Node for ME4 to ME7.
+- **Performance unchanged:** jsfiddle, YouTube and GitHub load times and Speedometer's score, alternated in one session.
+- **os.net:** jsfiddle and YouTube on the device with the image's settings, live heap after a full collection against Browser-Platform-Plan §9's figures.
+
+## 7. Stages
+
+| Stage | What | Where | Estimated saving (measured basis) | Gate |
+|---|---|---|---|---|
+| ME0 | The measurement as a tool: the dump analyser and the RSS sampler as a host program, the page set and session as one command, Chromium's reference beside it | `common/tests/` (host code) | — | It reproduces §1.2's live heaps within 5 % |
+| ME1 | Memory given back after a navigation: one aggressive collection when the old page's realms are gone and the new page is idle (Tech-Debt B10) | `3-browser/app/` | Session RSS on example.com 2.7 GiB → ~0.6 GiB (measured with a startup hook) | §2 criterion 1; no frame stall in a load |
+| ME2 | A page's leftovers released: module sources after their record, the HTML parser after the parse, skeleton texts after their parse, the pre-parse's name sets after their parent's analysis, `LazyNames` compacted (Tech-Debt W54, J48 part) | `2-web/scripting/`, `1-javascript/compiler/parsing`, `api/` | jsfiddle ~25, YouTube ~60, GitHub ~30 MiB | Retention test; test262 lazy |
+| ME3 | Nodes of functions nothing will emit again dropped (§3.1 B), the empty per-function dictionaries made on demand (Tech-Debt J48) | `1-javascript/compiler/api/`, `analysis/` | Desktop 13–40, tiers off 51–81 MiB | test262 all passes; Sites |
+| ME4 | Shapes share key, flag and index storage along transition chains (§3.2; Tech-Debt J49) | `1-javascript/common/…Runtime/objects/` | jsfiddle ~25, YouTube ~50 MiB | test262; Bench within noise |
+| ME5 | The code cache's memory: recordings persisted per unit, no in-memory copy beside the disk, kept images by native cost (§3.3; Tech-Debt J50, J51), with the Speedometer work's owner | `1-javascript/compiler/cache/`, `api/CodeCache.cs` | Recordings 40–70 MiB sooner; 10–45 MiB of image bytes; up to ~250 MiB native after a session | Code cache gates; Speedometer's later iterations within noise |
+| ME6 | A page left is cut off: every host slot the realm filled and the document's state cleared at dispose (Tech-Debt W53) | `2-web/common/…Web.Dom/host/` | Speedometer at 110 s ≥1.2 GiB while Blazor Native's store leaks | Retention test; Speedometer's realms alive at 110 s |
+| ME7 | Never-called functions get no tree: the pre-parse skips arrows, methods, accessors and class members (§3.1 C; E as fallback; Tech-Debt J48) | `1-javascript/compiler/parsing/`, `api/` | jsfiddle 35–68, GitHub ~42, Speedometer 21–45 MiB | test262 lazy; load times |
+| ME8 | Per-site and per-function overhead: sites by kind, one compiler delegate per unit, emit builders released once a batch's type is made | `1-javascript/common/…Runtime/operations/`, `compiler/emit/`, `api/` | YouTube ~20–30 MiB | Bench within noise |
+| ME9 | Tier-0 trees parsed again at promotion (§3.1 D), only if ME3 and ME7 leave the tier-0 share large | `1-javascript/compiler/api/` | YouTube up to 70–100 MiB with the tiers on | test262 promote-at-1; Speedometer |
+
+ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
+
+## 8. Open decisions
+
+- **Where the GC policy lives** (ME1): the browser's app after a navigation, or Blazor Native's host for every app that unloads a page; and whether os.net also sets a GC configuration (`GCConserveMemory`, a hard limit) for the device.
+- **The caches' budgets** (ME5): the HTTP cache's 64 MiB, the kept images' count and native budget, the in-memory image copy; one memory budget for all of them, or each its own.
+- **C or E** (ME7): whether the pre-parse can tell arrows and methods apart cheaply enough, measured on YouTube's 9.6 MB app script's pre-parse time.
+- **Whether this plan moves** to a folder of cross-layer plans if more such plans come (the root is full).
+- **The 41 realms** Speedometer keeps by paths other than host slots (§1.4, item 9): traced in ME6.
+
+## 9. Results
+
+The review's measurements are §1. Each stage's before and after go here.
