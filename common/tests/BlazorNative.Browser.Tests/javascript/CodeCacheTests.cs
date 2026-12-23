@@ -111,6 +111,50 @@ public class CodeCacheTests
         Assert.Equal(20.0, cached.Run().D);
     }
 
+    /// <summary>A cache that keeps the keys stored in it.</summary>
+    sealed class KeyedCache : ICodeCache
+    {
+        readonly MemoryCodeCache inner = new();
+        public readonly System.Collections.Concurrent.ConcurrentQueue<string> Stored = new();
+        public byte[] Load(string key) => inner.Load(key);
+        public void Store(string key, byte[] image)
+        {
+            Stored.Enqueue(key);
+            inner.Store(key, image);
+        }
+    }
+
+    /// <summary>A large script's image whose load needed a fallback unit is marked so in the cache, once, for later
+    /// processes to begin that analysis ahead (Tech-Debt J25); a small script's is not.</summary>
+    [Theory]
+    [InlineData(70_000, true)]
+    [InlineData(0, false)]
+    public void AFallbackIsMarkedForLaterLoads(int padding, bool marked)
+    {
+        var cache = new KeyedCache();
+        var options = new CompileOptions { CodeCache = cache, Lazy = true, BackgroundPromotion = true };
+        string source = Padded("/*" + new string('-', padding) + """
+            */
+            function q(a, b) { return a + b; }
+            function caller() { return q(1, 2) + q(3, 4); }
+            typeof second !== 'undefined' ? globalThis.caller() : q(5, 6);
+            """);
+        var one = NewRealm(cache);
+        Assert.Equal(11.0, ScriptCompiler.Compile(one, source, options).Run().D);
+        ScriptCompiler.PersistCodeCache(one);
+        for (int visit = 0; visit < 2; visit++)
+        {
+            var next = NewRealm(cache);
+            next.GlobalObject.FastSet("second", JsValue.True);
+            var cached = ScriptCompiler.Compile(next, source, options);
+            Assert.True(cached.FromCache);
+            Assert.Equal(10.0, cached.Run().D);
+        }
+        for (int i = 0; i < 200 && marked && !cache.Stored.Any(k => k.StartsWith("fallback-", StringComparison.Ordinal)); i++)
+            Thread.Sleep(10);
+        Assert.Equal(marked ? 1 : 0, cache.Stored.Count(k => k.StartsWith("fallback-", StringComparison.Ordinal)));
+    }
+
     /// <summary>A cached tier-0 function promoted on the second run, its promotion not recorded: the fallback had not
     /// parsed it (Tech-Debt J27, the NullReferenceException that followed the first fix on TodoMVC Vue).</summary>
     [Fact]

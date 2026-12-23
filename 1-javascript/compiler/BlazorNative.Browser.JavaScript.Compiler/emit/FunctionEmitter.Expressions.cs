@@ -70,10 +70,35 @@ sealed partial class FunctionEmitter
         EmitValue(e);
     }
 
+    /// <remarks>In an emitted type's method (a tier-0 batch's) the string is one of the method's constants, not an
+    /// <c>ldstr</c>: its token would be a new user string of the batch's module, which the runtime's module builder
+    /// adds through its metadata emitter, a quarter of the emission of YouTube's app script's chunks ahead (Youtube-Plan
+    /// YT18). A <see cref="DynamicMethod"/>'s strings cost nothing to add.</remarks>
     void EmitString(string s)
     {
-        il.Emit(OpCodes.Ldstr, s);
+        if (StringsAsConstants)
+            EmitStringConstant(s);
+        else
+            il.Emit(OpCodes.Ldstr, s);
         il.Emit(OpCodes.Newobj, R.ObjectValue);
+    }
+
+    bool StringsAsConstants => osrLoop is null && (bodyMode ? info.BodyMethod : info.Method) is MethodBuilder;
+
+    /// <summary>Each string once among the method's constants, however often the function names it.</summary>
+    Dictionary<string, int> stringConstants;
+
+    void EmitStringConstant(string s)
+    {
+        stringConstants ??= new(StringComparer.Ordinal);
+        if (!stringConstants.TryGetValue(s, out int index))
+        {
+            stringConstants[s] = index = constants.Count;
+            constants.Add(s);
+        }
+        il.Emit(OpCodes.Ldloc, constantsLocal);
+        il.Emit(OpCodes.Ldc_I4, index);
+        il.Emit(OpCodes.Ldelem_Ref);
     }
 
     Kind Emit(Expression e)

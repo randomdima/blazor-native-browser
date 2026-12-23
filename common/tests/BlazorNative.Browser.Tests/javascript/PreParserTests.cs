@@ -11,8 +11,8 @@ public class PreParserTests
         var top = PreParser.Scan(source);
         Assert.Equal(2, top.Count);
         Assert.Single(top[0].Children);
-        Assert.Contains("z", top[0].Names);
-        Assert.Contains("w", top[0].Names);
+        Assert.Contains("z", LoadCostTests.Names(top[0]));
+        Assert.Contains("w", LoadCostTests.Names(top[0]));
         Assert.Equal(source.IndexOf("function c", StringComparison.Ordinal), top[1].Start);
     }
 

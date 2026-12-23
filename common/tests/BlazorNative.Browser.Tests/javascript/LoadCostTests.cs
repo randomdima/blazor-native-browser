@@ -105,14 +105,27 @@ public class LoadCostTests
         Assert.Equal(2, top.Count);
         var b = top[0].Children.Single();
         var c = b.Children.Single();
-        Assert.Equal(["c", "s", "t", "u", "v"], c.Names.Order());
-        Assert.Equal(["s", "u"], c.Assigned.Order());
-        Assert.Superset(c.Names, b.Names);
-        Assert.Contains("r", b.Assigned);
-        Assert.Superset(b.Names, top[0].Names);
-        Assert.Equal(["q", "r", "s", "u"], top[0].Assigned.Order());
-        Assert.Equal(["d", "w"], top[1].Names.Order());
+        Assert.Equal(["c", "s", "t", "u", "v"], Names(c).Order());
+        Assert.Equal(["s", "u"], Assigned(c).Order());
+        Assert.Superset(Names(c), Names(b));
+        Assert.Contains("r", Assigned(b));
+        Assert.Superset(Names(b), Names(top[0]));
+        Assert.Equal(["q", "r", "s", "u"], Assigned(top[0]).Order());
+        Assert.Equal(["d", "w"], Names(top[1]).Order());
+        // Once each, in source order.
+        Assert.Equal(["a", "p", "q", "b", "r", "c", "s", "t", "u", "v"], List(top[0]).Select(n => n.Name));
     }
+
+    static List<(string Name, bool Assigned)> List(LazyFunction f)
+    {
+        var names = new List<(string, bool)>();
+        f.VisitNames((n, assigned) => names.Add((n, assigned)));
+        return names;
+    }
+
+    internal static HashSet<string> Names(LazyFunction f) => [.. List(f).Select(n => n.Name)];
+
+    static HashSet<string> Assigned(LazyFunction f) => [.. List(f).Where(n => n.Assigned).Select(n => n.Name)];
 
     /// <summary>A unit with a direct eval promotes its hot functions in the background like any other, its eval code
     /// analysed under the unit's lock: the results stay those of the eval code while promotions are emitted beside it.</summary>

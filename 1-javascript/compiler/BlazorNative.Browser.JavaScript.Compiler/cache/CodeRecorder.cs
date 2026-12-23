@@ -19,6 +19,8 @@ sealed class CodeRecorder
 
     public readonly string Key;
     public readonly ICodeCache Cache;
+    /// <summary>The runtime's members' tokens in the image's module.</summary>
+    public readonly SavedTokens Tokens;
     public readonly Dictionary<FunctionCode, Entry> Entries = new(ReferenceEqualityComparer.Instance);
     /// <summary>The script's top-level code, or the module's record code: what a load returns.</summary>
     public object Root;
@@ -44,7 +46,9 @@ sealed class CodeRecorder
         assembly = new PersistedAssemblyBuilder(name, typeof(object).Assembly);
         foreach (var friend in CompilationUnit.IgnoredAccess)
             assembly.SetCustomAttribute(friend);
-        type = assembly.DefineDynamicModule(name.Name).DefineType("Code", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
+        var module = assembly.DefineDynamicModule(name.Name);
+        Tokens = new SavedTokens(module);
+        type = module.DefineType("Code", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
     }
 
     Entry EntryOf(FunctionCode code)

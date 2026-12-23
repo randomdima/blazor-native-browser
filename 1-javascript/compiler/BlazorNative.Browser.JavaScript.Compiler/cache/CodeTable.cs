@@ -12,7 +12,7 @@ static class CodeTable
     enum Tag : byte
     {
         Code, PropertySite, GlobalSite, RegExpSite, BigInt, AllocationSite, TemplateSite, Strings, Ints, Codes, Globals,
-        ScriptReferrer, Module, ImportCell, LiteralTemplate,
+        ScriptReferrer, Module, ImportCell, LiteralTemplate, String,
     }
 
     /// <summary>A template's value kinds (a nested literal is written in place).</summary>
@@ -27,7 +27,7 @@ static class CodeTable
         if (constants is null)
             return true;
         foreach (var c in constants)
-            if (c is not (FunctionCode or GlobalSite or RegExpSite or JsBigInt or AllocationSite or TemplateSite or string[] or int[]
+            if (c is not (FunctionCode or GlobalSite or RegExpSite or JsBigInt or AllocationSite or TemplateSite or string or string[] or int[]
                 or FunctionCode[] or GlobalDeclarations or ImportCell or PropertySite { Key: string } or LiteralTemplate)
                 && !(c is ModuleCode && c == unit.Referrer))
                 return false;
@@ -137,6 +137,11 @@ static class CodeTable
                         Str(t.Cooked[i]);
                         w.Write(t.Raw[i]);
                     }
+                    break;
+                case string literal:
+                    // A tier-0 method's string literal (FunctionEmitter.EmitString), which may hold a lone surrogate.
+                    w.Write((byte)Tag.String);
+                    Utf16(literal);
                     break;
                 case string[] strings:
                     w.Write((byte)Tag.Strings);
@@ -401,6 +406,8 @@ static class CodeTable
                     return new ImportCell(r.ReadString());
                 case Tag.LiteralTemplate:
                     return Template();
+                case Tag.String:
+                    return Utf16();
                 case Tag.ScriptReferrer:
                     return scriptReferrer;
                 case Tag.Module:

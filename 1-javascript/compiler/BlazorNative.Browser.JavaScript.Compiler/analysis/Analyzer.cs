@@ -636,8 +636,7 @@ sealed partial class Analyzer
         {
             // Its closures exist before its parse: their length is read from the skeleton's parameter list.
             info.Code.Length = FormalLength(f);
-            foreach (string n in info.Lazy.Names)
-                CaptureFromLazy(n, info.CreationPosition, info.Lazy.Assigned.Contains(n));
+            info.Lazy.VisitNames((n, assigned) => CaptureFromLazy(n, info.CreationPosition, assigned));
             return info;
         }
         var (savedF, savedS) = (function, scope);

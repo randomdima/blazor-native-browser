@@ -17,38 +17,41 @@ sealed class LazyFunction
     /// <summary>The scan's identifiers, and the range of them its text holds (its children's included).</summary>
     internal LazyNames Record;
     internal int NamesStart, NamesEnd;
-    HashSet<string> names, assigned;
 
-    /// <summary>Every identifier its text holds; made from the scan's record when first asked (by its parent's analysis).</summary>
-    public HashSet<string> Names
+    /// <summary>The thread's marks of the names a <see cref="VisitNames"/> met, by the visit's number: nothing to clear
+    /// between visits, which tens of thousands of skipped functions in a bundle's chunks make.</summary>
+    [ThreadStatic] static Dictionary<string, int> seenAt, assignedAt;
+    [ThreadStatic] static int visits;
+
+    /// <summary>
+    /// Every identifier its text holds, once each in source order (from the scan's record, when its parent is analysed),
+    /// with whether one of its tokens may be assigned (before an assignment operator, beside <c>++</c>/<c>--</c>, before
+    /// <c>in</c>/<c>of</c>): a function declaration named so is not called directly.
+    /// </summary>
+    /// <remarks>A hash set built per function and kept with it, grown from empty, was a third of the page's thread's array
+    /// copies in YouTube's load, and one set cleared per function the next largest cost there (Youtube-Plan YT18).</remarks>
+    public void VisitNames(Action<string, bool> visit)
     {
-        get
+        if (seenAt is null || seenAt.Count > MaxMarkedNames || visits == int.MaxValue)
+            (seenAt, assignedAt, visits) = (new(StringComparer.Ordinal), new(StringComparer.Ordinal), 0);
+        int number = ++visits;
+        for (int i = NamesStart; i < NamesEnd; i++)
+            if (Record.Assigned[i])
+                assignedAt[Record.Names[i]] = number;
+        for (int i = NamesStart; i < NamesEnd; i++)
         {
-            if (names is null)
-            {
-                names = new(StringComparer.Ordinal);
-                assigned = new(StringComparer.Ordinal);
-                for (int i = NamesStart; i < NamesEnd; i++)
-                {
-                    names.Add(Record.Names[i]);
-                    if (Record.Assigned[i])
-                        assigned.Add(Record.Names[i]);
-                }
-            }
-            return names;
+            string name = Record.Names[i];
+            ref int seen = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(seenAt, name, out _);
+            if (seen == number)
+                continue;
+            seen = number;
+            visit(name, assignedAt.TryGetValue(name, out int assigned) && assigned == number);
         }
     }
 
-    /// <summary>Names its tokens may assign (before an assignment operator, beside <c>++</c>/<c>--</c>, before
-    /// <c>in</c>/<c>of</c>): a function declaration named here is not called directly.</summary>
-    public HashSet<string> Assigned
-    {
-        get
-        {
-            _ = Names;
-            return assigned;
-        }
-    }
+    /// <summary>Distinct names the marks keep before they start again (a thread analyses page after page).</summary>
+    const int MaxMarkedNames = 1 << 18;
+
     /// <summary>Its body holds <c>import.meta</c>, or a lazy child's does: parsed alone (an expression, a script's
     /// goal) it would not parse, so in a module it is not skipped.</summary>
     public bool UsesImportMeta;

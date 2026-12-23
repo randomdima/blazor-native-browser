@@ -20,6 +20,9 @@ sealed partial class FunctionEmitter
     readonly bool strict;
     Statement completionReset;
     LocalBuilder constantsLocal, realmLocal, codeLocal, returnLocal, storeTemp, storeTempNumber;
+    /// <summary>The closure's environment (<see cref="ScriptFunction.Env"/>), read into a local at entry: its accesses were
+    /// a tenth of YouTube's tier-0 IL as <c>ldarg.0; ldfld</c> each (Youtube-Plan YT18). Null: read where used.</summary>
+    LocalBuilder closureEnvLocal;
     Label returnLabel;
     Scope scope;
 
@@ -158,6 +161,13 @@ sealed partial class FunctionEmitter
         il.Emit(OpCodes.Stloc, codeLocal);
         il.Emit(OpCodes.Ldfld, bodyMode ? R.BodyConstants : R.Constants);
         il.Emit(OpCodes.Stloc, constantsLocal);
+        if (osrLoop is null && !bodyMode && OuterEnvironments(info))
+        {
+            closureEnvLocal = DeclareLocal(typeof(JsValue[]));
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(OpCodes.Ldfld, R.FunctionEnv);
+            il.Emit(OpCodes.Stloc, closureEnvLocal);
+        }
         if (info.Tier0)
             EmitHeat(!bodyMode && CompilationUnit.HasLoops(info) ? nameof(Op.Tier0LoopCall) : nameof(Op.Tier0Call));
         // A script's chunk gives the hole while no statement of it set the completion value.
@@ -277,7 +287,7 @@ sealed partial class FunctionEmitter
         // A named function expression's own name, when captured, sits in an environment of its own above the parameters.
         if (fs.Parent is { } self && self.Function == info && self.HasEnvironment)
         {
-            NewEnvironment(self, () => { il.Emit(OpCodes.Ldarg_0); il.Emit(OpCodes.Ldfld, R.FunctionEnv); });
+            NewEnvironment(self, LoadClosureEnvironment);
             var b = self.Bindings[0];
             il.Emit(OpCodes.Ldarg_0);
             il.Emit(OpCodes.Newobj, R.ObjectValue);
@@ -288,8 +298,7 @@ sealed partial class FunctionEmitter
         {
             // The module environment, made and initialized by the module's record (InitializeEnvironment).
             fs.EnvironmentLocal = DeclareLocal(typeof(JsValue[]));
-            il.Emit(OpCodes.Ldarg_0);
-            il.Emit(OpCodes.Ldfld, R.FunctionEnv);
+            LoadClosureEnvironment();
             il.Emit(OpCodes.Stloc, fs.EnvironmentLocal);
             if (info.This is { Captured: true } moduleThis)
             {
@@ -475,8 +484,28 @@ sealed partial class FunctionEmitter
                 return;
             }
         }
+        LoadClosureEnvironment();
+    }
+
+    /// <summary>The closure's environment, read once at entry where an outer scope has one (<see cref="closureEnvLocal"/>).</summary>
+    void LoadClosureEnvironment()
+    {
+        if (closureEnvLocal is not null)
+        {
+            il.Emit(OpCodes.Ldloc, closureEnvLocal);
+            return;
+        }
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldfld, R.FunctionEnv);
+    }
+
+    /// <summary>Whether a scope of an enclosing function has an environment, which this one may read through its closure's.</summary>
+    static bool OuterEnvironments(FunctionInfo info)
+    {
+        for (var s = info.DefinitionScope; s is not null; s = s.Parent)
+            if (s.HasEnvironment)
+                return true;
+        return false;
     }
 
     /// <summary>Enters a block-level scope: its environment, its uninitialized lexical bindings, its hoisted functions.</summary>
@@ -611,8 +640,7 @@ sealed partial class FunctionEmitter
             il.Emit(OpCodes.Ldloc, target.EnvironmentLocal ?? throw new InvalidOperationException($"scope of {b.Name} has no environment yet"));
             return;
         }
-        il.Emit(OpCodes.Ldarg_0);
-        il.Emit(OpCodes.Ldfld, R.FunctionEnv);
+        LoadClosureEnvironment();
         for (var s = info.DefinitionScope; s != target; s = s.Parent)
         {
             if (s is null)

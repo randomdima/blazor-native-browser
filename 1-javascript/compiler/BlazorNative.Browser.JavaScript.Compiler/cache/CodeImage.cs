@@ -69,6 +69,9 @@ sealed class CodeImage
         return data;
     }
 
+    /// <summary>The container's identity, new at each store.</summary>
+    public static Guid IdOf(byte[] data) => new(data.AsSpan(12, 16));
+
     /// <summary>The table of a container, and its image loaded (or the one already loaded under the key).</summary>
     public static (byte[] Table, CodeImage Image) Open(byte[] data)
     {

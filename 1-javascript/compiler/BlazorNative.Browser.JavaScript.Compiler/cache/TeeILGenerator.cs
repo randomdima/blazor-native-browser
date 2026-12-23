@@ -49,10 +49,12 @@ sealed class TeeILGenerator(ILGenerator live, ILGenerator saved, CodeRecorder re
         saved.Emit(opcode, arg);
     }
 
+    /// <remarks>A constant in its short form in the image too, as <see cref="BatchILGenerator"/> writes the live one's:
+    /// long forms were a tenth of YouTube's app script's image.</remarks>
     public override void Emit(OpCode opcode, int arg)
     {
         live.Emit(opcode, arg);
-        saved.Emit(opcode, arg);
+        BatchILGenerator.EmitInt(saved, opcode, arg);
     }
 
     public override void Emit(OpCode opcode, long arg)
@@ -82,25 +84,30 @@ sealed class TeeILGenerator(ILGenerator live, ILGenerator saved, CodeRecorder re
     public override void Emit(OpCode opcode, MethodInfo meth)
     {
         live.Emit(opcode, meth);
-        saved.Emit(opcode, recorder.Callee(meth, owner));
+        var callee = recorder.Callee(meth, owner);
+        if (!recorder.Tokens.TryEmit(saved, opcode, callee))
+            saved.Emit(opcode, callee);
     }
 
     public override void Emit(OpCode opcode, ConstructorInfo con)
     {
         live.Emit(opcode, con);
-        saved.Emit(opcode, con);
+        if (!recorder.Tokens.TryEmit(saved, opcode, con))
+            saved.Emit(opcode, con);
     }
 
     public override void Emit(OpCode opcode, FieldInfo field)
     {
         live.Emit(opcode, field);
-        saved.Emit(opcode, field);
+        if (!recorder.Tokens.TryEmit(saved, opcode, field))
+            saved.Emit(opcode, field);
     }
 
     public override void Emit(OpCode opcode, Type cls)
     {
         live.Emit(opcode, cls);
-        saved.Emit(opcode, cls);
+        if (!recorder.Tokens.TryEmit(saved, opcode, cls))
+            saved.Emit(opcode, cls);
     }
 
     public override void Emit(OpCode opcode, Label label)
@@ -128,7 +135,9 @@ sealed class TeeILGenerator(ILGenerator live, ILGenerator saved, CodeRecorder re
     public override void EmitCall(OpCode opcode, MethodInfo methodInfo, Type[] optionalParameterTypes)
     {
         live.EmitCall(opcode, methodInfo, optionalParameterTypes);
-        saved.EmitCall(opcode, recorder.Callee(methodInfo, owner), optionalParameterTypes);
+        var callee = recorder.Callee(methodInfo, owner);
+        if (optionalParameterTypes is { Length: > 0 } || !recorder.Tokens.TryEmit(saved, opcode, callee))
+            saved.EmitCall(opcode, callee, optionalParameterTypes);
     }
 
     public override void EmitCalli(OpCode opcode, CallingConventions callingConvention, Type returnType, Type[] parameterTypes, Type[] optionalParameterTypes)

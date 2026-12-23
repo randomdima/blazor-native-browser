@@ -116,16 +116,20 @@ sealed class BatchILGenerator(ILGenerator inner, BatchILGenerator.Tokens tokens)
 
     /// <remarks>A constant in its short form, as the runtime's generator writes locals' and arguments' but not constants:
     /// most of a method's constants' indexes are under 128.</remarks>
-    public override void Emit(OpCode opcode, int arg)
+    public override void Emit(OpCode opcode, int arg) => EmitInt(inner, opcode, arg);
+
+    /// <summary><paramref name="opcode"/> with <paramref name="arg"/> into <paramref name="il"/>, an <c>ldc.i4</c> in its
+    /// shortest form.</summary>
+    internal static void EmitInt(ILGenerator il, OpCode opcode, int arg)
     {
         if (opcode != OpCodes.Ldc_I4)
-            inner.Emit(opcode, arg);
+            il.Emit(opcode, arg);
         else if (arg is >= -1 and <= 8)
-            inner.Emit(ShortConstants[arg + 1]);
+            il.Emit(ShortConstants[arg + 1]);
         else if (arg is >= sbyte.MinValue and <= sbyte.MaxValue)
-            inner.Emit(OpCodes.Ldc_I4_S, (sbyte)arg);
+            il.Emit(OpCodes.Ldc_I4_S, (sbyte)arg);
         else
-            inner.Emit(opcode, arg);
+            il.Emit(opcode, arg);
     }
 
     static readonly OpCode[] ShortConstants = [OpCodes.Ldc_I4_M1, OpCodes.Ldc_I4_0, OpCodes.Ldc_I4_1, OpCodes.Ldc_I4_2, OpCodes.Ldc_I4_3,

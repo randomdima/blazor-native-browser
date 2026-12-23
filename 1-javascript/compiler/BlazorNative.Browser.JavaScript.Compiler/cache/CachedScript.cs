@@ -17,14 +17,17 @@ sealed class CachedScript
     readonly Dictionary<FunctionCode, CodeTable.Function> functions = new(ReferenceEqualityComparer.Instance);
     readonly Lock gate = new();
     CompilationUnit fallback;
+    /// <summary>The code cache's key of the mark that an earlier load of this image needed a fallback unit.</summary>
+    readonly string fallbackMark;
 
     public readonly CompilerStatistics Statistics = new();
     /// <summary>The script's top-level code, or the module's record code.</summary>
     public readonly object Root;
 
-    CachedScript(Realm realm, string source, CompileOptions options, CodeImage image, byte[] table)
+    CachedScript(Realm realm, string source, CompileOptions options, CodeImage image, byte[] table, string fallbackMark)
     {
         this.realm = realm;
+        this.fallbackMark = fallbackMark;
         this.source = source;
         this.options = options;
         this.image = image;
@@ -37,7 +40,7 @@ sealed class CachedScript
         Statistics.SourceChars = source.Length;
         if (options.PrefetchChunks && reader.Functions.Where(f => f.Code.ChunkOf is not null && f.Tier0 >= 0).ToList() is { Count: > 0 } chunks)
             ChunkPrefetch.CompileAhead(chunks.OrderBy(f => f.Code.SourceStart).Select(f => image.Method(f.Tier0)).ToList());
-        if (options.BackgroundPromotion && image.NeededFallback && source.Length >= AheadChars)
+        if (options.BackgroundPromotion && source.Length >= AheadChars && (image.NeededFallback || NeededFallbackBefore()))
             AnalyzeAhead();
         if (options.PrefetchImages && image.TakeFirstLoad()
             && reader.Functions.Where(f => f.Code.ChunkOf is null).SelectMany(f => (int[])[f.Tier0 >= 0 ? f.Tier0 : f.Optimized, f.Body]).Where(serial => serial >= 0).ToList() is { Count: >= AheadMethods } ahead)
@@ -53,7 +56,41 @@ sealed class CachedScript
     public static CachedScript Load(Realm realm, string source, CompileOptions options, byte[] data)
     {
         var (table, image) = CodeImage.Open(data);
-        return new CachedScript(realm, source, options, image, table);
+        return new CachedScript(realm, source, options, image, table, "fallback-" + CodeImage.IdOf(data).ToString("N"));
+    }
+
+    /// <summary>Whether a load of this image in an earlier process needed a fallback unit: the mark
+    /// <see cref="MarkFallback"/> stored beside the image (Tech-Debt J25).</summary>
+    bool NeededFallbackBefore()
+    {
+        try
+        {
+            return options.CodeCache?.Load(fallbackMark) is not null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Marks the image as one whose loads need a fallback unit, for later processes: the image is saved once
+    /// and holds what was compiled before then, so a visit that met a function compiled later meets it again, and its
+    /// analysis is begun ahead from then on (YouTube's repeat visits analysed the app script on the page's thread, 0.7 s
+    /// of pre-parse, parse and analysis, Youtube-Plan YT18).</summary>
+    void MarkFallback()
+    {
+        if (options.CodeCache is not { } cache)
+            return;
+        ThreadPool.UnsafeQueueUserWorkItem(static state =>
+        {
+            try
+            {
+                state.Cache.Store(state.Key, [1]);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+            }
+        }, (Cache: cache, Key: fallbackMark), preferLocal: false);
     }
 
     void Bind(CodeTable.Function f)
@@ -129,6 +166,8 @@ sealed class CachedScript
             if (fallback is null)
             {
                 fallback = Analyzed(onRealmThread: true);
+                if (!image.NeededFallback && source.Length >= AheadChars)
+                    MarkFallback();
                 image.NeededFallback = true;
             }
             else
