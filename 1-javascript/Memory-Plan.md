@@ -189,6 +189,8 @@ Measured headless, before and after in one session, on Blazor Native's packages 
 
 The session leaked no realm before either (its 8 and 9 are YouTube's and jsfiddle's frames while shown). In Speedometer what was still live beyond the page shown was the image store's own (1.1 GiB of the 1.4: the frames' documents and SVG scenes it kept), no longer the realms. Blazor Native fixed the store meanwhile (its `8ceab5f`, Browser-Plan §4.2); with its packages, again at 110 s: before 3 realms (2 through the store), live 281 MiB, RSS 1,138; after 1 realm, live 252 MiB, RSS 1,015. The review's "41 realms held by other paths" (§1.4, item 9) were the bindings' tables keyed by engine nodes: its analysis left out the edges from the engine's DOM into the bindings but followed the tables' dependent handles.
 
+On os.net (2026-12-23, the device, os.net's Browser-Platform-Plan §9, "The browser at its ME1 on the device"): a 300 s session through six sites with `--Browser:MeasureTabs=true` had 2 realms alive after every light page and 7–8 while jsfiddle's frames were shown, the same before ME6 (os.net's J38 measurement): os.net's stale stack words keep one page more (its Tech-Debt C31), not the engine.
+
 Cost: one weak handle per wrapper. A loop that makes, appends and removes 200,000 elements with a text child (400,000 wrappers, a throwaway program over `PageScripting`) took 82–92 ms a round after against 59–93 before, about 45 ns a wrapper; that page's dispose 10 ms against 1.2. Speedometer's score, alternated: 9.37 and 8.39 before, 9.55 and 7.67 after (the last at a load average of 13, the others 4–5): within the machine's noise.
 
 ### ME1: memory given back after a navigation (2026-12-23)
