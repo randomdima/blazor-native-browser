@@ -14,8 +14,11 @@ static class CodeCaching
     /// <summary>When any unit last emitted: a script idle while the page's other scripts still load and run is not
     /// done (its functions called once they have), so idleness is the process's.</summary>
     public static long LastEmit;
-    /// <summary>A script idle this many delays is saved even while others keep compiling.</summary>
-    const int MaxDelays = 10;
+    /// <summary>A script idle this many delays is saved even while others keep compiling, as its recording is held until
+    /// then.</summary>
+    /// <remarks>At one delay GitHub's images missed twice the functions its next visit called; at three, as few as at
+    /// ten.</remarks>
+    const int MaxDelays = 3;
 
     /// <summary>The runtime cannot save or load an image (no <c>PersistedAssemblyBuilder</c> or
     /// <c>AssemblyLoadContext.LoadFromStream</c>): the cache is off for the process, chosen by capability.</summary>

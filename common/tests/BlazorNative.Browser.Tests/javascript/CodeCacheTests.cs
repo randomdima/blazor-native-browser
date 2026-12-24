@@ -111,6 +111,37 @@ public class CodeCacheTests
         Assert.Equal(20.0, cached.Run().D);
     }
 
+    /// <summary>Once a recording is saved nothing keeps its builders, though the script lives on: a function's IL locals
+    /// did, each reaching its whole recording (Memory-Plan ME10).</summary>
+    [Fact]
+    public void ASavedRecordingIsReleasedWhileItsScriptLives()
+    {
+        var realm = NewRealm(null);
+        var unit = new CompilationUnit(realm, Padded(Program), new CompileOptions { CodeCache = new MemoryCodeCache() });
+        var assembly = RunAndSave(realm, unit);
+        for (int i = 0; i < 10 && assembly.IsAlive; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+        Assert.False(assembly.IsAlive);
+        Assert.Equal("377", ScriptCompiler.Evaluate(realm, "fib(14)", new CompileOptions { CodeCache = null }).ToString());
+        GC.KeepAlive(unit);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static WeakReference RunAndSave(Realm realm, CompilationUnit unit)
+    {
+        CodeCaching.StartRecorder(unit, "recording");
+        var root = unit.CompileScript();
+        unit.Recorder.Root = root;
+        new CompiledScript(realm, root, unit.Statistics).Run();
+        var assembly = new WeakReference(typeof(CodeRecorder).GetField("assembly", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(unit.Recorder));
+        unit.Persist();
+        Assert.NotNull(unit.Options.CodeCache.Load("recording"));
+        return assembly;
+    }
+
     /// <summary>A cache that keeps the keys stored in it.</summary>
     sealed class KeyedCache : ICodeCache
     {

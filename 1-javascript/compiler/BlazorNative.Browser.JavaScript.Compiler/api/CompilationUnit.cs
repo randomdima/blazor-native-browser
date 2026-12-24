@@ -940,6 +940,7 @@ sealed class CompilationUnit
             depth--;
             promoting--;
             Flush();
+            ReleaseBuilders(info);
             deferredInstalls = null;
             Statistics.OsrEntries++;
             Statistics.EmitMs += ScriptCompiler.Elapsed(t);
@@ -964,8 +965,16 @@ sealed class CompilationUnit
         return entryDelegate;
     }
 
-    /// <summary>Drops the IL locals an emission gave the function's bindings, before another emission of it.</summary>
+    /// <summary>Drops what an emission gave the function's bindings, before another emission of it.</summary>
     static void ForgetLocals(FunctionInfo info)
+    {
+        ReleaseLocals(info);
+        foreach (var s in info.AllScopes)
+            foreach (var b in s.Bindings)
+                b.Argument = -1;
+    }
+
+    static void ReleaseLocals(FunctionInfo info)
     {
         foreach (var s in info.AllScopes)
         {
@@ -974,9 +983,20 @@ sealed class CompilationUnit
             {
                 b.Local = null;
                 b.AccumulatorLocal = null;
-                b.Argument = -1;
             }
         }
+    }
+
+    /// <summary>Lets go of the Reflection.Emit builders of a function whose delegates are made (Memory-Plan ME10).</summary>
+    /// <remarks>One IL local reaches its method's builder, and through it the module's: every method of the batch's
+    /// assembly, and of the code cache's recording, saved or not. Both kinds of reference must go, as each alone keeps the
+    /// graph.</remarks>
+    static void ReleaseBuilders(FunctionInfo f)
+    {
+        ReleaseLocals(f);
+        if (f.Tier0)
+            f.Method = f.RuntimeMethod;
+        f.BodyMethod = null;
     }
 
     void PromoteNow(FunctionCode code, FunctionInfo info)
@@ -1272,7 +1292,10 @@ sealed class CompilationUnit
             install.Install();
         }
         foreach (var f in promoted)
+        {
             DropNodesIfFinal(f);
+            ReleaseBuilders(f);
+        }
         promoted.Clear();
         foreach (var f in unfinished)
         {
@@ -1306,7 +1329,10 @@ sealed class CompilationUnit
             f.Code.Pending = null;
         }
         foreach (var f in unfinished)
+        {
             DropNodesIfFinal(f);
+            ReleaseBuilders(f);
+        }
         unfinished.Clear();
         Statistics.FlushMs += ScriptCompiler.Elapsed(t);
     }

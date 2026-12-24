@@ -1,6 +1,6 @@
 # Memory plan: what the browser keeps, and how to keep less
 
-A plan beside [Browser-Plan.md](../Browser-Plan.md), from a review of the browser's own memory on 2026-12-23 at `e33d9bf` (headless at 1280×800, Release, the desktop). It lives in `1-javascript/` because most of what it changes is the engine's (the root holds its 15 files); its stages ME1 to ME9 also touch `2-web/` and `3-browser/`. Blazor Native's style, layout, text and images are that project's to review; this plan names only what the browser keeps alive there. Strings stay .NET `string` (the user's decision; ropes rejected).
+A plan beside [Browser-Plan.md](../Browser-Plan.md), from a review of the browser's own memory on 2026-12-23 at `e33d9bf` (headless at 1280×800, Release, the desktop). It lives in `1-javascript/` because most of what it changes is the engine's (the root holds its 15 files); its stages also touch `2-web/` and `3-browser/`. Blazor Native's style, layout, text and images are that project's to review; this plan names only what the browser keeps alive there. Strings stay .NET `string` (the user's decision; ropes rejected).
 
 ## 1. Where it stands
 
@@ -158,6 +158,7 @@ Release at the point of last use: the module source map's entries once the modul
 | ME7 | Never-called functions get no tree: the pre-parse skips arrows, methods, accessors and class members (§3.1 C; E as fallback; Tech-Debt J48) | `1-javascript/compiler/parsing/`, `api/` | jsfiddle 35–68, GitHub ~42, Speedometer 21–45 MiB | test262 lazy; load times |
 | ME8 | Per-site and per-function overhead: sites by kind, one compiler delegate per unit, emit builders released once a batch's type is made | `1-javascript/common/…Runtime/operations/`, `compiler/emit/`, `api/` | YouTube ~20–30 MiB | Bench within noise |
 | ME9 | Tier-0 trees parsed again at promotion (§3.1 D), only if ME3 and ME7 leave the tier-0 share large | `1-javascript/compiler/api/` | YouTube up to 70–100 MiB with the tiers on | test262 promote-at-1; Speedometer |
+| ME10 | The emit graph let go once a function's delegates are made, and a recording saved when its own script is quiet (§9; Tech-Debt J50) | `1-javascript/compiler/api/`, `cache/` | jsfiddle 75, YouTube 113, GitHub 57 MiB (by cut) | test262 all passes, code cache too |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
 
@@ -306,3 +307,22 @@ The commit before ME3 against ME8's, both on Blazor Native's packages of 18:34, 
 | Speedometer 3.1 running (45 s) | 601 | 543 | 1,119 | 1,054 |
 
 §2's third criterion (40 % less on jsfiddle and YouTube with the tiers on) is met on neither: jsfiddle 27 %, GitHub 26 %, YouTube 15 %, whose app script has no arrow or method for ME7 to skip and whose largest item left is the trees of its promotable tier-0 functions (100 MiB, ME9's). With the tiers off (os.net's setting; its 35 % target) jsfiddle is 48 % lower and YouTube 34 %. Speedometer's default run, alternated: 9.15 and 9.40 against 8.69 and 8.82, gen1 collections 485 and 477 against 513 and 503, their summed time 5.0 and 5.0 s against 6.1 and 5.9 s, all pauses 8.1 and 8.0 s against 9.3 and 9.1 s. YouTube's and jsfiddle's cold shown times stayed within their spread through each stage (above).
+
+### ME10: the emit graph let go after a function is made (2026-12-24)
+
+A second review of the engine's memory (by cut: the bytes a dump loses when named fields are not followed) found that a code cache recording did not go once it was saved. Emission leaves an `ILGenerator`'s local in `Binding.Local`, `Binding.AccumulatorLocal` and `Scope.EnvironmentLocal`; with a recording each is a `TeeLocal`, whose saved half leads to its method builder, its module and so the whole `PersistedAssemblyBuilder`, and the live half likewise to the realm's batch assembly. No `CodeRecorder` was reachable at 30 s, yet 23 of jsfiddle's saved module builders were. ME8 had dropped `FunctionInfo.Method` alone and seen nothing freed, which is right: either kind of reference holds the graph.
+
+`CompilationUnit.ReleaseBuilders` now runs for every function a `Flush` made, and after a loop entry's emission: its locals go, a tier-0 function's `Method` becomes the created `RuntimeMethod`, and `BodyMethod` goes. An optimised function keeps its `DynamicMethod`, which later direct calls name. No emission reads another function's locals (an outer environment is reached through the closure's). `CodeCacheTests.ASavedRecordingIsReleasedWhileItsScriptLives` fails without it.
+
+A recording is now saved once its own script has been quiet for three delays (9 s), not ten (Tech-Debt J50). The delay was chosen by what the next visit's image lacks, a cold visit and two warm ones each: GitHub's fallbacks 19 and 19 at ten delays, 19 and 20 at three, 45 and 46 at one; all 63 images were stored each time. So a script waits for its page's quiet moment as before, and one kept waiting by the others holds its recording a third as long.
+
+| Page (MiB, cold, at 30 s; GitHub 25, Speedometer 45) | live before | after | emit graph before (by cut) | after |
+|---|---|---|---|---|
+| jsfiddle | 319 | 246 | 75 | 0 |
+| YouTube | 598 | 484 | 114 | 0 |
+| GitHub | 266 | 208 | 56 | 0 |
+| Speedometer 3.1 running | 124 | 107 | 1 | 0 |
+
+Measured against ME8's commit in one session at a load average of 9–31, on Blazor Native's packages of 18:34 the day before, without the change of delay. Speedometer's figures say little, as its run was slowed by the load (ME11). RSS did not follow (jsfiddle 706 and 712, YouTube 1,173 and 1,151): the memory is given back at the next full collection, which an open page does not start (Tech-Debt B11's rule and Memory-Plan §8 are open).
+
+**os.net's own part.** There `DynamicMethods` keeps each method's generator (`State.Generator`: 36 MB on jsfiddle, about 78 on YouTube) for the `DynamicMethod`'s life. It is not this graph: the generator hangs off the method itself, which the browser must keep, and os.net's IL locals do not lead to it. Only os.net can let it go, once `Define` has run.

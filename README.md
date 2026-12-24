@@ -25,7 +25,7 @@ The first build also fetches webref's Web IDL and the Unicode data, so it needs 
 - [Tech-Debt.md](Tech-Debt.md): open defects, gaps and cleanups.
 - [Engineering-Notes.md](Engineering-Notes.md): gotchas, tools and environment facts.
 - [sites/](sites/): the target-site plans, each taking one site from "shows" to "works": [Jsfiddle-Plan.md](sites/Jsfiddle-Plan.md) (jsfiddle.net), [Speedometer-Plan.md](sites/Speedometer-Plan.md) (Speedometer 3.1), [Youtube-Plan.md](sites/Youtube-Plan.md) (YouTube up to playback).
-- [1-javascript/Memory-Plan.md](1-javascript/Memory-Plan.md): the browser's own memory, measured per page against Chromium, and the stages that reduce it (ME0–ME9).
+- [1-javascript/Memory-Plan.md](1-javascript/Memory-Plan.md): the browser's own memory, measured per page against Chromium, and the stages that reduce it (ME0–ME14).
 - [Status.md](Status.md): where it stands: the last milestone (M1), its gate results and the target sites on both machines.
 
 ## Layout
