@@ -24,7 +24,8 @@ namespace BlazorNative.Browser.App.Native;
 /// is mostly plain buffers.
 /// </para>
 /// <para>
-/// The only pause is the aggressive collection's, about 1 ms a MiB of what lives (<see cref="Pays"/>).
+/// The only pause is the aggressive collection's, about 1 ms a MiB of what lives with the workstation GC and a third of
+/// that with the server GC the desktop runs (<see cref="Pays"/>).
 /// </para>
 /// <para>
 /// Where the GC has no concurrent collection (os.net), every full collection is a pause: one runs after a page left,
@@ -42,7 +43,8 @@ public sealed class LeftPageCollector : IDisposable
     /// <summary>How long a shown page that is still loading or animating holds the collection back.</summary>
     public static readonly TimeSpan BusyWait = TimeSpan.FromSeconds(30);
 
-    /// <summary>The most that may live for an aggressive collection to run for less than half the heap: a pause of about 0.3 s.</summary>
+    /// <summary>The most that may live for an aggressive collection to run for less than half the heap: a pause of about 0.3 s
+    /// with the workstation GC.</summary>
     internal const long LiveCap = 300L << 20;
 
     /// <summary>The least free memory an aggressive collection is worth.</summary>

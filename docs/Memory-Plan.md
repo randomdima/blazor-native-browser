@@ -166,6 +166,7 @@ Release at the point of last use: the module source map's entries once the modul
 | ME15 | The collector runs more often on the desktop, under a cap on what lives, and only once where no collection is concurrent (§8, §9; Tech-Debt B11) | `3-browser/app/` | 65 MiB after a heavy page's load, 60–70 at a light page after a session | The pauses |
 | ME16 | The caches' budgets (ME5's rest, §8, §9; Tech-Debt J51) | `1-javascript/compiler/api/`, `2-web/network/`, `3-browser/app/` | 10–22 MiB a page, 35–39 after a session | Code cache gates; YouTube cold and warm |
 | ME17 | A script's source kept a byte a character (§4, §9) | `1-javascript/common/…Runtime/functions/`, `compiler/` | YouTube 14.5, jsfiddle and GitHub 5–6 MiB | test262 all passes, code cache too; Speedometer |
+| ME18 | Server GC on the desktop, for speed (§8, §9) | `3-browser/app/` | None: it costs 3–23 % at a page's end | Speedometer against RSS |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
 
@@ -179,6 +180,7 @@ ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any or
   - **A page's own copies of its images hold 16 MiB** (`PageImages`), least recently asked for out first; they had no limit. The reference pages' are far below it, so it bounds a page scrolled for long. An image asked for again after that comes from the HTTP cache or the network.
 - Taken: **C, not E** (ME7, by measurement, §9): the pre-parse tells arrows and methods apart for a scan 10–20 % longer on YouTube's app script, which has none, and builds no tree for an arrow or method never called; to keep their early errors at load the skeleton of before is parsed too, beside it. **The second parse stays** (the user, 2026-12-24): ES2025 wants early errors at load. Dropping it would have halved Monaco's load parse, at the price of early errors in arrows and methods reported at their first call, as plain functions' are (Tech-Debt J1), and 1,544 scenarios of test262's lazy pass.
 - **How often the browser collects** (the user, 2026-12-24): on the desktop also for less than half the heap, and after a tab's first load, both only while at most 300 MiB live, as the aggressive collection pauses about 1 ms for each (603 ms on YouTube without a cap). Above the cap ME1's rule stays: after a page left, when as much is free as lives. Where the GC has no concurrent collection, each page left is worth one full collection and nothing more. Which GC it is, is asked of .NET (os.net's OS-Plan D100), not of the system's name.
+- **Server GC on the desktop** (the user left it to the measurement, 2026-12-24): on, as Speedometer gains about 15 % for a moderate cost in memory (ME18). Blazor Native's Sdk goes on turning it off for other apps, and os.net keeps its own configuration.
 - **This plan moved to `docs/`** (the user, 2026-12-24), the folder for plans that span layers, as the root holds its 15 files; a doc about one layer still sits beside it.
 
 ## 9. Results
@@ -466,3 +468,30 @@ YouTube headless, in ME16's session and by its measure:
 Cold, 14–16 MiB less, as the review estimated. The warm loads differ in how many functions they compiled past their images, so say little. The shown times fall in the groups YouTube's experiments give it (ME14's fifteen loads: 2–2.6, 5.7–6.2 and 7.4–7.8 s).
 
 Speedometer 3.1's default run, ME15 against ME16 and ME17 together, four rounds alternated at load averages of 5–15: scores 7.54, 7.81, 7.72 and 7.42 before, 7.42, 8.02, 7.22 and 7.37 after, each run's own spread ±1.1–1.2; peak RSS 798–806 MiB before and 757–806 after, mean 548–563 and 531–541.
+
+### ME18: server GC on the desktop (2026-12-25)
+
+`ServerGarbageCollection` is set in the app's project. The runtime adapts the number of heaps to the program (its default since .NET 9), so a page does not pay for one per core. Measured on the ReadyToRun build with `DOTNET_gcServer` 0 and 1, headless, alternated, at load averages of 5–17.
+
+Speedometer 3.1's default run:
+
+| | round 1 | 2 | 3 | 4 | mean |
+|---|---|---|---|---|---|
+| Score, workstation | 7.62 | 7.88 | 7.58 | 7.49 | 7.64 |
+| server | 8.34 | 9.11 | 8.91 | 8.95 | 8.83 |
+| Peak RSS (MiB), workstation | 791 | 803 | 784 | 778 | 789 |
+| server | 1,013 | 1,047 | 1,010 | 1,003 | 1,018 |
+| Mean RSS, workstation | 557 | 556 | 543 | 563 | 555 |
+| server | 642 | 650 | 670 | 643 | 651 |
+
+One page in a fresh process, cold, three runs each (RSS in MiB):
+
+| Page | at the end, workstation | server | peak, workstation | server | the aggressive collection, workstation | server |
+|---|---|---|---|---|---|---|
+| YouTube (40 s) | 1,038, 1,062, 1,059 | 1,149, 1,147, 1,229 | the same | 1,149, 1,156, 1,229 | none | none |
+| GitHub (35 s) | 544, 554, 550 | 570, 577, 556 | 593, 577, 584 | 685, 677, 672 | 171–186 ms | 53–83 ms |
+| jsfiddle (35 s) | 632, 634, 624 | 831, 852, 638 | 672, 657, 638 | 877, 886, 714 | 239–262 ms | 46–79 ms |
+
+The session of ME15 ended at 513 MiB against 474, its peak 1,436 against 1,407, and its longest collection took 82 ms against 248. Shown times and startup do not differ. The process has about 20 threads more (55 against 34).
+
+**Kept on.** The gain shows in every pair, 9 to 19 %. The cost at a page's end is 12 % on YouTube, 3 % on GitHub and 23 % on jsfiddle, and the collector still brings a light page back to about where it was. It takes back part of what ME10 to ME17 saved: a machine short of memory can run with `DOTNET_gcServer=0`.

@@ -8,6 +8,9 @@
     <OutputType>Exe</OutputType>
     <!-- Its files are read from disk, not served: no .gz or .br beside them (as BlazorNative.Sdk sets). -->
     <CompressionEnabled>false</CompressionEnabled>
+    <!-- For the desktop: gen1's pauses, most of what a script-heavy page waits for the GC, are marked on several threads
+         (Memory-Plan ME18). os.net's GC is the system's and takes no app's configuration (its OS-Plan D100). -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
   </PropertyGroup>
   <!-- The desktop's Release build is precompiled (ReadyToRun) for the machine it is built on: its code, the engine's and
        Blazor Native's, and the framework's generics over their types, which crossgen2 leaves out without the extra
