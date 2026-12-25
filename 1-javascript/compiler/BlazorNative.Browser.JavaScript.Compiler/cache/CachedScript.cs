@@ -132,13 +132,19 @@ sealed class CachedScript
         }
         // The image's optimised method compiled by the JIT off the page's thread, its tier-0 method running meanwhile
         // (GitHub's repeat visit spent 4.5 s in those compiles on its thread, J22).
-        BackgroundPromotions.Enqueue(() =>
-        {
-            var promoted = method.CreateDelegate(R.DelegateType(code.Signature));
-            BackgroundPromotions.Compile(method);
-            code.Delegate = promoted;
-        });
+        BackgroundPromotions.Enqueue(Swap(method, new WeakReference<FunctionCode>(code)));
     }
+
+    /// <summary>Compiles an image's method, then makes it the entry of <paramref name="weak"/>'s function if that still
+    /// lives: a queued swap must not keep the realm of a frame already left (Memory-Plan ME11).</summary>
+    /// <remarks>Compiled even for a realm that has gone, as every later realm loading the image runs the same method:
+    /// skipping it cost Speedometer's later iterations their optimised code.</remarks>
+    static Action Swap(System.Reflection.MethodInfo method, WeakReference<FunctionCode> weak) => () =>
+    {
+        BackgroundPromotions.Compile(method);
+        if (weak.TryGetTarget(out var code))
+            code.Delegate = method.CreateDelegate(R.DelegateType(code.Signature));
+    };
 
     /// <remarks>The script is analysed on the page's thread (a unit is made there, as its realm's shapes are), the
     /// promotion emitted and compiled off it with <see cref="CompileOptions.BackgroundPromotion"/>.</remarks>

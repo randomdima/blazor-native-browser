@@ -30,6 +30,9 @@ static class BackgroundPromotions
     /// method at its first call, as without this thread).</summary>
     static readonly MethodInfo Descriptor = typeof(DynamicMethod).GetMethod("GetMethodDescriptor", BindingFlags.NonPublic | BindingFlags.Instance);
 
+    /// <summary>The promotions queued and not begun.</summary>
+    internal static int Waiting => Queue.Count;
+
     /// <summary>Queues a promotion's work: one that emits and compiles, or a cached script's swap to its image's
     /// optimised method, compiled here first.</summary>
     public static void Enqueue(Action promotion)

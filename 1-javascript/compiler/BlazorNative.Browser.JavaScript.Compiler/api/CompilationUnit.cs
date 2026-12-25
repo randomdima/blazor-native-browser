@@ -779,12 +779,25 @@ sealed class CompilationUnit
 
     /// <summary>A hot tier-0 function's promoter with <see cref="CompileOptions.BackgroundPromotion"/>: the promotion is
     /// queued for <see cref="BackgroundPromotions"/>' thread, and the function runs its tier-0 method meanwhile.</summary>
+    /// <remarks>What is queued holds its unit and function weakly, here and for loop entries: the queue can be thousands of
+    /// promotions behind, and each would keep its realm, a frame already left included (Memory-Plan ME11).</remarks>
     internal void QueuePromotion(FunctionCode code)
     {
         if (code.Promoter is null)
             return;
         code.Promoter = null;
-        BackgroundPromotions.Enqueue(() => PromoteQueued(code));
+        BackgroundPromotions.Enqueue(Weakly(this, code, static (unit, code) => unit.PromoteQueued(code)));
+    }
+
+    /// <summary>Work that does nothing once either of what it works on has been collected.</summary>
+    static Action Weakly<T>(CompilationUnit unit, T target, Action<CompilationUnit, T> work) where T : class
+    {
+        var (weakUnit, weakTarget) = (new WeakReference<CompilationUnit>(unit), new WeakReference<T>(target));
+        return () =>
+        {
+            if (weakUnit.TryGetTarget(out var u) && weakTarget.TryGetTarget(out var t))
+                work(u, t);
+        };
     }
 
     /// <summary>
@@ -884,11 +897,11 @@ sealed class CompilationUnit
         if (!Options.BackgroundPromotion)
             return MakeOsrEntry(info, loop, background: false);
         info.OsrPending = true;
-        BackgroundPromotions.Enqueue(() =>
+        BackgroundPromotions.Enqueue(Weakly(this, info, (unit, info) =>
         {
-            if (MakeOsrEntry(info, loop, background: true) is null)
+            if (unit.MakeOsrEntry(info, loop, background: true) is null)
                 info.OsrPending = false;
-        });
+        }));
         return null;
     }
 

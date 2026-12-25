@@ -159,6 +159,7 @@ Release at the point of last use: the module source map's entries once the modul
 | ME8 | Per-site and per-function overhead: sites by kind, one compiler delegate per unit, emit builders released once a batch's type is made | `1-javascript/common/…Runtime/operations/`, `compiler/emit/`, `api/` | YouTube ~20–30 MiB | Bench within noise |
 | ME9 | Tier-0 trees parsed again at promotion (§3.1 D), only if ME3 and ME7 leave the tier-0 share large | `1-javascript/compiler/api/` | YouTube up to 70–100 MiB with the tiers on | test262 promote-at-1; Speedometer |
 | ME10 | The emit graph let go once a function's delegates are made, and a recording saved when its own script is quiet (§9; Tech-Debt J50) | `1-javascript/compiler/api/`, `cache/` | jsfiddle 75, YouTube 113, GitHub 57 MiB (by cut) | test262 all passes, code cache too |
+| ME11 | Queued promotions hold no realm (§9) | `1-javascript/compiler/api/`, `cache/` | Speedometer 365–415 MiB at 45 s (by cut) | Retention test; test262; Speedometer |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
 
@@ -326,3 +327,23 @@ A recording is now saved once its own script has been quiet for three delays (9 
 Measured against ME8's commit in one session at a load average of 9–31, on Blazor Native's packages of 18:34 the day before, without the change of delay. Speedometer's figures say little, as its run was slowed by the load (ME11). RSS did not follow (jsfiddle 706 and 712, YouTube 1,173 and 1,151): the memory is given back at the next full collection, which an open page does not start (Tech-Debt B11's rule and Memory-Plan §8 are open).
 
 **os.net's own part.** There `DynamicMethods` keeps each method's generator (`State.Generator`: 36 MB on jsfiddle, about 78 on YouTube) for the `DynamicMethod`'s life. It is not this graph: the generator hangs off the method itself, which the browser must keep, and os.net's IL locals do not lead to it. Only os.net can let it go, once `Define` has run.
+
+### ME11: queued promotions let go of a page left (2026-12-24)
+
+`BackgroundPromotions` runs its queue on one thread, and what is queued held its unit or its script's code, so its realm: in Speedometer the queue ran thousands of promotions behind (2,400 to 6,500 waiting at 45 s, nearly all of them cached functions waiting for the JIT to compile their image's optimised method), and the frames of suites already over stayed with it, 30 realms in the review's dump. ME6 had counted one realm because it looked once the run was over and the queue empty.
+
+A queued promotion, loop entry or cached swap now holds its unit, function and code weakly. A cached function's image method is still compiled when its realm has gone, as every later load of the image runs the same method: the review's first version skipped it and Speedometer lost score. `BackgroundPromotionTests.ARealmLeftWithQueuedPromotionsIsCollected` holds the queue up and finds the realm collected, for emitted and for cached functions; each half fails without its part.
+
+Speedometer 3.1's default run, ME8's commit against this one with ME10, ME12 and ME13, in four rounds alternated in one session:
+
+| | round 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Load average | 5–8 | 6–8 | 6–8 | 12–15 |
+| Score before | 7.84 | 7.82 | 7.90 | 6.76 |
+| after | 7.80 | 7.90 | 7.16 | 6.66 |
+| Peak RSS before (MiB) | 2,622 | 2,662 | 2,101 | 2,659 |
+| after | 816 | 832 | 811 | 806 |
+| Mean RSS before | 1,065 | 1,066 | 892 | 1,071 |
+| after | 570 | 571 | 574 | 567 |
+
+The scores are equal within each run's own spread (±1.0 to 1.4); a change of a few per cent would not show. Collections: gen1 518–548 before, 574–593 after; gen2 49–63 before, 115–120 after; the pauses' sum the same (8.7–8.8 s in the quiet runs of both). At 45 s the live heap was 325 MiB before and 103 after. Other pages gain nothing in one load, as their queue is empty by 30 s.
