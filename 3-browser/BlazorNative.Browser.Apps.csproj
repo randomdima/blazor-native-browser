@@ -16,11 +16,11 @@
     <BrowserApp Include="app/BlazorNative.Browser.App/BlazorNative.Browser.App.csproj" Folder="browser" />
   </ItemGroup>
   <!-- Built under this project's global properties, then published without building (as BlazorNative.Samples does, for
-       the reason its comment gives: a Publish with properties of its own builds every reference again). -->
+       the reason its comment gives: a Publish with properties of its own builds every reference again). It stays IL, which os.net compiles itself. -->
   <Target Name="AddBrowserApp">
     <RemoveDir Directories="$(AppsPublishDir)" />
     <MSBuild Projects="@(BrowserApp)" Targets="Build" Properties="Configuration=$(Configuration)" />
-    <MSBuild Projects="@(BrowserApp)" Targets="Publish" Properties="Configuration=$(Configuration);NoBuild=true;PublishDir=$([System.IO.Path]::GetFullPath('$(AppsPublishDir)'))%(BrowserApp.Folder)/" />
+    <MSBuild Projects="@(BrowserApp)" Targets="Publish" Properties="Configuration=$(Configuration);NoBuild=true;PublishReadyToRun=false;PublishDir=$([System.IO.Path]::GetFullPath('$(AppsPublishDir)'))%(BrowserApp.Folder)/" />
     <ItemGroup>
       <_AppFile Include="$(AppsPublishDir)**/*" Exclude="$(AppsPublishDir)**/*.pdb" />
       <TfmSpecificPackageFile Include="@(_AppFile)" PackagePath="apps/" />

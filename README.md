@@ -60,6 +60,8 @@ The build's root is `BlazorNative.Browser.proj`; its targets are in `common/buil
 
 ## Running the browser
 
+A Release build is precompiled (ReadyToRun) for the machine it is built on; `dotnet publish 3-browser/app/BlazorNative.Browser.App -c Release -o DIR` gives the same in a folder of its own.
+
 ```sh
 dotnet run --project 3-browser/app/BlazorNative.Browser.App -c Release                              # a window (Wayland)
 dotnet run --project 3-browser/app/BlazorNative.Browser.App -c Release -- --Browser:Url=example.com  # opening an address

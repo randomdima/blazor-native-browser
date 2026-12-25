@@ -9,6 +9,19 @@
     <!-- Its files are read from disk, not served: no .gz or .br beside them (as BlazorNative.Sdk sets). -->
     <CompressionEnabled>false</CompressionEnabled>
   </PropertyGroup>
+  <!-- The desktop's Release build is precompiled (ReadyToRun) for the machine it is built on: its code, the engine's and
+       Blazor Native's, and the framework's generics over their types, which crossgen2 leaves out without the extra
+       arguments. Each image holds its IL too, which the JIT takes for what is hot. A publish of the project does the same.
+       The package (BlazorNative.Browser.Apps.csproj) stays IL: os.net compiles IL by design (its OS-Plan §3.13).
+       DesktopRid is the portable RID: the SDK's own may name the distribution (fedora.45-x64), which has no crossgen2. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DesktopRid>$(NETCoreSdkPortableRuntimeIdentifier)</DesktopRid>
+    <RuntimeIdentifiers>$(DesktopRid)</RuntimeIdentifiers>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <SelfContained>false</SelfContained>
+    <PublishReadyToRun Condition="'$(PublishReadyToRun)' == ''">true</PublishReadyToRun>
+    <PublishReadyToRunCrossgen2ExtraArgs>--opt-cross-module:*;--non-local-generics-module:*</PublishReadyToRunCrossgen2ExtraArgs>
+  </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="BlazorNative.Components" />
@@ -20,4 +33,15 @@
     <EmbeddedResource Include="BuiltIn/*.html" LogicalName="BuiltIn/%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="BlazorNative.Browser.Tests" />
   </ItemGroup>
+  <!-- The images over the build output's IL: only a publish makes them. -->
+  <Target Name="PrecompileDesktop" AfterTargets="Build" Condition="'$(PublishReadyToRun)' == 'true' and '$(RuntimeIdentifier)' == ''">
+    <PropertyGroup>
+      <_PrecompiledDir>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)'))precompiled/</_PrecompiledDir>
+    </PropertyGroup>
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish" Properties="Configuration=$(Configuration);NoBuild=true;RuntimeIdentifier=$(DesktopRid);PublishDir=$(_PrecompiledDir)" />
+    <ItemGroup>
+      <_Precompiled Include="$(_PrecompiledDir)*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_Precompiled)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>
