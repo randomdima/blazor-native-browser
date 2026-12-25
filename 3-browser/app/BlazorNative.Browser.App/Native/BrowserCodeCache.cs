@@ -3,16 +3,15 @@ using BlazorNative.Browser.JavaScript.Compiler;
 namespace BlazorNative.Browser.App.Native;
 
 /// <summary>
-/// The browser's JavaScript code cache (Browser-Plan B9, the engine's JS9): images in memory in front of files in the
-/// profile's <c>code-cache</c> folder, or in memory only without a profile. <see cref="Clear"/> forgets both, for the
-/// settings page's "clear browsing data".
+/// The browser's JavaScript code cache (Browser-Plan B9, the engine's JS9): images as files in the profile's
+/// <c>code-cache</c> folder, or in memory without a profile. <see cref="Clear"/> forgets them, for the settings page's "clear browsing data".
 /// </summary>
 public sealed class BrowserCodeCache : ICodeCache
 {
     private readonly string _folder;
-    private volatile MemoryCodeCache _cache;
+    private volatile ICodeCache _cache;
 
-    /// <param name="folder">Where the images are kept on disk; null for memory only.</param>
+    /// <param name="folder">Where the images are kept on disk; null to keep them in memory.</param>
     public BrowserCodeCache(string folder)
     {
         _folder = folder;
@@ -23,7 +22,7 @@ public sealed class BrowserCodeCache : ICodeCache
 
     public void Store(string key, byte[] image) => _cache.Store(key, image);
 
-    /// <summary>Drops the images in memory and deletes the folder's; a store already on its way may still land in the new folder.</summary>
+    /// <summary>Forgets every image; a store already on its way may still land in the new folder.</summary>
     public void Clear()
     {
         if (_folder != null)
@@ -43,13 +42,13 @@ public sealed class BrowserCodeCache : ICodeCache
         _cache = Fresh();
     }
 
-    private MemoryCodeCache Fresh()
+    private ICodeCache Fresh()
     {
         if (_folder == null)
             return new MemoryCodeCache();
         try
         {
-            return new MemoryCodeCache(new DiskCodeCache(_folder));
+            return new DiskCodeCache(_folder);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

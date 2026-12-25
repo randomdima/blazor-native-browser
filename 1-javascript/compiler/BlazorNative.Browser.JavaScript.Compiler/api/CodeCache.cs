@@ -15,9 +15,10 @@ public interface ICodeCache
     void Store(string key, byte[] image);
 }
 
-/// <summary>Images in memory, the least recently used dropped past <see cref="MaxBytes"/>, in front of an optional
-/// slower cache (a <see cref="DiskCodeCache"/>) that a miss falls back to and every store also goes to.</summary>
-public sealed class MemoryCodeCache(ICodeCache backing = null, long maxBytes = 64L << 20) : ICodeCache
+/// <summary>Images in memory, the least recently used dropped past <see cref="MaxBytes"/>: for a host with no disk to
+/// keep them on. Never in front of a <see cref="DiskCodeCache"/>, whose files the system's page cache already keeps
+/// (Memory-Plan ME16).</summary>
+public sealed class MemoryCodeCache(long maxBytes = 64L << 20) : ICodeCache
 {
     readonly LinkedList<(string Key, byte[] Image)> order = [];
     readonly Dictionary<string, LinkedListNode<(string Key, byte[] Image)>> entries = new(StringComparer.Ordinal);
@@ -44,19 +45,10 @@ public sealed class MemoryCodeCache(ICodeCache backing = null, long maxBytes = 6
                 order.AddFirst(node);
                 return node.Value.Image;
             }
-        var image = backing?.Load(key);
-        if (image is not null)
-            Keep(key, image);
-        return image;
+        return null;
     }
 
     public void Store(string key, byte[] image)
-    {
-        Keep(key, image);
-        backing?.Store(key, image);
-    }
-
-    void Keep(string key, byte[] image)
     {
         lock (gate)
         {
@@ -103,6 +95,9 @@ public sealed class DiskCodeCache : ICodeCache
     public byte[] Load(string key)
     {
         string path = PathOf(key);
+        // Asked first, as a miss is common and an exception costs far more than the question.
+        if (!File.Exists(path))
+            return null;
         try
         {
             var image = File.ReadAllBytes(path);

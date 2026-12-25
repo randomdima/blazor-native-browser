@@ -59,6 +59,29 @@ public sealed class ContentAreaTests : IDisposable
         Assert.Equal(1, images.Requests);
     }
 
+    /// <summary>A page's images past the capacity go, the one asked for longest ago first, and are asked for again.</summary>
+    [Fact]
+    public async Task APagesImagesStayWithinTheirCapacity()
+    {
+        foreach (string name in (string[])["a", "b", "c"])
+            _server.Add(name + ".png", "image/png", new string('x', 1000));
+        var images = new PageImages(_network, _server["page.html"], capacityBytes: 2500);
+        await images.FetchAsync(_server["a.png"]);
+        await images.FetchAsync(_server["b.png"]);
+        await images.FetchAsync(_server["a.png"]);
+        await images.FetchAsync(_server["c.png"]);
+        Assert.Equal(3, images.Requests);
+        Assert.Equal(1000, (await images.FetchAsync(_server["a.png"])).Body.Length);
+        Assert.Equal(3, images.Requests);
+        Assert.Equal(1000, (await images.FetchAsync(_server["b.png"])).Body.Length);
+        Assert.Equal(4, images.Requests);
+
+        var small = new PageImages(_network, _server["page.html"], capacityBytes: 500);     // the last one stays, however large
+        await small.FetchAsync(_server["a.png"]);
+        await small.FetchAsync(_server["a.png"]);
+        Assert.Equal(1, small.Requests);
+    }
+
     [Fact]
     public async Task MalformedMarkupIsRecoveredAsBrowsersDo()
     {

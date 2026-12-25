@@ -293,6 +293,17 @@ public class CodeCacheTests
     }
 
     [Fact]
+    public void MemoryCacheKeepsItsBound()
+    {
+        var memory = new MemoryCodeCache(maxBytes: 1500);
+        memory.Store("a", new byte[1000]);
+        memory.Store("b", new byte[1000]);
+        Assert.Equal(1000, memory.Bytes);
+        Assert.Null(memory.Load("a"));
+        Assert.NotNull(memory.Load("b"));
+    }
+
+    [Fact]
     public void DiskCacheKeepsItsBound()
     {
         string directory = Path.Combine(Path.GetTempPath(), "bnb-code-cache-" + Guid.NewGuid().ToString("N"));
@@ -304,11 +315,6 @@ public class CodeCacheTests
             Assert.True(Directory.GetFiles(directory).Sum(f => new FileInfo(f).Length) <= 3000);
             Assert.NotNull(disk.Load("k4"));
             Assert.Null(disk.Load("k0"));
-            var memory = new MemoryCodeCache(disk, maxBytes: 1500);
-            memory.Store("a", new byte[1000]);
-            memory.Store("b", new byte[1000]);
-            Assert.True(memory.Bytes <= 1500);
-            Assert.NotNull(memory.Load("a"));
         }
         finally
         {

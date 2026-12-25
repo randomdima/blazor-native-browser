@@ -15,6 +15,7 @@ public class CodeCacheWiringTests
             var cache = new BrowserCodeCache(folder);
             cache.Store("key", [1, 2, 3]);
             Assert.Equal([1, 2, 3], new BrowserCodeCache(folder).Load("key"));     // another run reads it from disk
+            Assert.NotSame(cache.Load("key"), cache.Load("key"));                  // and none is kept in memory beside it
 
             var data = new BrowsingData(new BrowserSettings());
             data.Cleared += cache.Clear;

@@ -164,13 +164,18 @@ Release at the point of last use: the module source map's entries once the modul
 | ME13 | glibc's freed memory given back once pages are idle (§9) | `3-browser/app/` | 25–60 MiB a page, 121–138 after a session | The trim's time |
 | ME14 | No tree for code that runs once, ME9's first step (§9) | `1-javascript/compiler/analysis/`, `api/` | YouTube 68, jsfiddle 21 MiB | test262 all passes; Speedometer |
 | ME15 | The collector runs more often on the desktop, under a cap on what lives, and only once where no collection is concurrent (§8, §9; Tech-Debt B11) | `3-browser/app/` | 65 MiB after a heavy page's load, 60–70 at a light page after a session | The pauses |
+| ME16 | The caches' budgets (ME5's rest, §8, §9; Tech-Debt J51) | `1-javascript/compiler/api/`, `2-web/network/`, `3-browser/app/` | 10–22 MiB a page, 35–39 after a session | Code cache gates; YouTube cold and warm |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
 
 ## 8. Decisions
 
 - **The GC policy is the browser app's** (the user, 2026-12-24): when the browser collects, trims and what its process's GC is configured to be are decided in `3-browser/app` (`LeftPageCollector`, `NativeHeap`, the project file) and nowhere else: not in the engine or the web layer, nor in Blazor Native's host or its Sdk (its Memory-Plan ME2 is closed so). os.net has one GC configuration of its own, the system's, which no app's settings reach (its OS-Plan D100); the app reads what the GC does through .NET's API and adapts.
-- **The caches' budgets** (ME5): the HTTP cache's 64 MiB, the kept images' count and native budget, the in-memory image copy; one memory budget for all of them, or each its own.
+- **The caches' budgets** (ME5; the user, 2026-12-24), each its own:
+  - **No code image in memory that the disk holds.** Without a profile folder images stay in memory, 64 MiB at most, as before.
+  - **64 kept images** (`CodeImage.Keep`) stay: Speedometer's later iterations need them, and the review found little to gain with 8.
+  - **The HTTP cache holds 32 MiB,** half of before, a body at most 8: one YouTube load stores 13, the review's session of five sites 27–30, so a session still fits.
+  - **A page's own copies of its images hold 16 MiB** (`PageImages`), least recently asked for out first; they had no limit. The reference pages' are far below it, so it bounds a page scrolled for long. An image asked for again after that comes from the HTTP cache or the network.
 - Taken: **C, not E** (ME7, by measurement, §9): the pre-parse tells arrows and methods apart for a scan 10–20 % longer on YouTube's app script, which has none, and builds no tree for an arrow or method never called; to keep their early errors at load the skeleton of before is parsed too, beside it. **The second parse stays** (the user, 2026-12-24): ES2025 wants early errors at load. Dropping it would have halved Monaco's load parse, at the price of early errors in arrows and methods reported at their first call, as plain functions' are (Tech-Debt J1), and 1,544 scenarios of test262's lazy pass.
 - **How often the browser collects** (the user, 2026-12-24): on the desktop also for less than half the heap, and after a tab's first load, both only while at most 300 MiB live, as the aggressive collection pauses about 1 ms for each (603 ms on YouTube without a cap). Above the cap ME1's rule stays: after a page left, when as much is free as lives. Where the GC has no concurrent collection, each page left is worth one full collection and nothing more. Which GC it is, is asked of .NET (os.net's OS-Plan D100), not of the system's name.
 - **This plan moved to `docs/`** (the user, 2026-12-24), the folder for plans that span layers, as the root holds its 15 files; a doc about one layer still sits beside it.
@@ -430,3 +435,16 @@ The review's session (five sites twice, 19 s each, in one process, one run each)
 | now | 635 | 589 | 1,323 | 462 | 376 | 774 | 873 | 1,071 | 563 | 492 |
 
 The gain is where a light page follows a heavy one: 59 and 68 MiB at the home page, for pauses of 28 and 21 ms. The longest pause of the session was 249 ms (GitHub, which ME1's rule already took: 234 ms before); YouTube was collected in neither.
+
+### ME16: the caches' budgets (2026-12-25)
+
+The budgets are §8's. `BrowserCodeCache` is the disk cache itself when there is a profile folder, `MemoryCodeCache` only without one, and it no longer takes a cache behind it. A miss on disk asks whether the file exists first: an exception for each script never seen, and for each image with no fallback mark, was the price of the simpler code.
+
+YouTube headless, three cold loads and three warm ones of each, alternated, at load averages of 7–9; live is the managed heap after two forced full collections at 32 s (warm 27 s):
+
+| | live before (MiB) | after | shown before (s) | after | images loaded, before | after |
+|---|---|---|---|---|---|---|
+| cold | 413, 411, 411 | 390, 390, 389 | 6.5, 6.1, 6.1 | 6.3, 6.4, 6.3 | | |
+| warm | 380, 368, 367 | 384, 356, 345 | 5.9, 5.7, 5.8 | 5.8, 6.0, 5.6 | 69, 99, 87 ms | 28, 74, 86 ms |
+
+Cold, 22 MiB less live, the size of the images the load stored. Warm, the first run after the change is not comparable: it met two scripts more than its cold visit had and compiled them (9 misses against 7). Neither load is slower. RSS does not show it (1,036–1,041 MiB before the collections, 1,042–1,057 before the change), as an open YouTube is above ME15's cap. Speedometer, whose later iterations load every image again, was measured with ME17 (below).

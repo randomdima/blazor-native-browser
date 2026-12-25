@@ -22,7 +22,11 @@ public sealed class HttpCache
     private readonly Func<DateTimeOffset> _now;
     private long _bytes, _hits, _revalidated, _misses, _stored, _served, _clock;
 
-    public HttpCache(long capacityBytes = 64L << 20, long maxEntryBytes = 8L << 20, Func<DateTimeOffset> now = null)
+    /// <summary>What a session needs: its last few heavy pages' scripts, sheets and images (one YouTube load stores
+    /// 13 MiB, a session of five sites 30; Memory-Plan ME16).</summary>
+    public const long DefaultCapacityBytes = 32L << 20;
+
+    public HttpCache(long capacityBytes = DefaultCapacityBytes, long maxEntryBytes = 8L << 20, Func<DateTimeOffset> now = null)
         => (CapacityBytes, MaxEntryBytes, _now) = (capacityBytes, maxEntryBytes, now ?? (() => DateTimeOffset.UtcNow));
 
     public long CapacityBytes { get; }

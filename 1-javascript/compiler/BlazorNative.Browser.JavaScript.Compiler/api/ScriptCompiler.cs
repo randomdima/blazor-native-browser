@@ -259,12 +259,12 @@ public static class ScriptCompiler
     }
 
     /// <summary>The cache <see cref="CompileOptions.CodeCache"/> starts with: from the environment variable
-    /// <c>BNB_JS_CODE_CACHE</c>, <c>memory</c> for memory only or a directory for files behind memory; none when unset.</summary>
+    /// <c>BNB_JS_CODE_CACHE</c>, <c>memory</c> or a directory for files; none when unset.</summary>
     public static ICodeCache DefaultCodeCache { get; set; } = Environment.GetEnvironmentVariable("BNB_JS_CODE_CACHE") switch
     {
         null or "" => null,
         "memory" => new MemoryCodeCache(),
-        string directory => new MemoryCodeCache(new DiskCodeCache(directory)),
+        string directory => new DiskCodeCache(directory),
     };
 
     /// <summary>How long a script compiles nothing before its code cache image is saved: its page's load and first calls
