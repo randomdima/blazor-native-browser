@@ -9,7 +9,7 @@ namespace BlazorNative.Browser.JavaScript.Compiler;
 sealed class CachedScript
 {
     readonly Realm realm;
-    readonly string source;
+    readonly ScriptSource source;
     readonly CompileOptions options;
     readonly CodeImage image;
     readonly ModuleCode referrer;
@@ -24,7 +24,7 @@ sealed class CachedScript
     /// <summary>The script's top-level code, or the module's record code.</summary>
     public readonly object Root;
 
-    CachedScript(Realm realm, string source, CompileOptions options, CodeImage image, byte[] table, string fallbackMark)
+    CachedScript(Realm realm, ScriptSource source, CompileOptions options, CodeImage image, byte[] table, string fallbackMark)
     {
         this.realm = realm;
         this.fallbackMark = fallbackMark;
@@ -56,7 +56,7 @@ sealed class CachedScript
     public static CachedScript Load(Realm realm, string source, CompileOptions options, byte[] data)
     {
         var (table, image) = CodeImage.Open(data);
-        return new CachedScript(realm, source, options, image, table, "fallback-" + CodeImage.IdOf(data).ToString("N"));
+        return new CachedScript(realm, new ScriptSource(source, options.SourceShared), options, image, table, "fallback-" + CodeImage.IdOf(data).ToString("N"));
     }
 
     /// <summary>Whether a load of this image in an earlier process needed a fallback unit: the mark

@@ -64,6 +64,9 @@ public sealed class CompileOptions
     public string SourceName { get; init; } = "script";
     /// <summary>The URL <c>import()</c> in a script resolves against (the host's module loader decides what null means).</summary>
     public string BaseUrl { get; init; }
+    /// <summary>The host keeps the source's string for as long as the script lives (an inline script's text node), so the
+    /// engine shares it instead of keeping its own narrower copy (<see cref="ScriptSource"/>).</summary>
+    public bool SourceShared { get; init; }
     /// <summary>Indirect eval code (or a direct one's fallback): its lexical declarations are its own, its vars and
     /// functions deletable globals (EvalDeclarationInstantiation).</summary>
     public bool IsEval { get; init; }
@@ -334,7 +337,7 @@ public static class ScriptCompiler
         var lazy = PreParser.Scan(source);
         double scan = Elapsed(t0);
         long t1 = Stopwatch.GetTimestamp();
-        var skeleton = PreParser.Build(source, 0, source.Length, lazy);
+        var skeleton = PreParser.Build(source, 0, lazy);
         new Acornima.Parser(new Acornima.ParserOptions { EcmaVersion = Acornima.EcmaVersion.Latest }).ParseScript(skeleton.Text);
         return (scan, Elapsed(t1), lazy.Count);
     }

@@ -259,32 +259,8 @@ public static class ErrorStacks
             return;
         if (position < 0 || position > source.Length)
             position = code.SourceStart;
-        var (line, column) = LineAndColumn(source, position);
+        var (line, column) = source.LineAndColumn(position);
         sb.Append(':').Append(line).Append(':').Append(column);
-    }
-
-    static readonly ConditionalWeakTable<string, int[]> LineStarts = [];
-
-    /// <summary>1-based, columns in UTF-16 units, lines ended by ECMAScript's line terminators.</summary>
-    public static (int Line, int Column) LineAndColumn(string source, int position)
-    {
-        var starts = LineStarts.GetValue(source, static s =>
-        {
-            var list = new List<int> { 0 };
-            for (int i = 0; i < s.Length; i++)
-            {
-                char c = s[i];
-                if (c == '\r' && i + 1 < s.Length && s[i + 1] == '\n')
-                    continue;
-                if (c is '\n' or '\r' or '\u2028' or '\u2029')
-                    list.Add(i + 1);
-            }
-            return list.ToArray();
-        });
-        int index = Array.BinarySearch(starts, position);
-        if (index < 0)
-            index = ~index - 1;
-        return (index + 1, position - starts[index] + 1);
     }
 
     // ---- the built-ins

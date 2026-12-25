@@ -361,7 +361,7 @@ public sealed class PageScripting : IDomHost, IDisposable
             pending = new PendingScript(script, url ?? Url, url != null ? _modules.Prefetch(url) : Task.FromResult(text), Module: true, Inline: url == null ? text : null, Parsed: parser);
         else if (url == null)
         {
-            Execute(script, "inline", text, parsed: parser);
+            Execute(script, "inline", text, parsed: parser, new CompileOptions { SourceName = "inline", SourceShared = true });
             return true;
         }
         else
@@ -563,7 +563,7 @@ public sealed class PageScripting : IDomHost, IDisposable
                 try
                 {
                     compiled = prepared is null
-                        ? ScriptCompiler.Compile(Realm, source, new CompileOptions { SourceName = name })
+                        ? ScriptCompiler.Compile(Realm, source, options ?? new CompileOptions { SourceName = name })
                         : ScriptCompiler.Compile(Realm, source, options, prepared.GetAwaiter().GetResult());
                     compiledScript = compiled;
                 }

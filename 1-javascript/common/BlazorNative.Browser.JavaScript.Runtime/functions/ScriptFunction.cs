@@ -82,7 +82,7 @@ public sealed class FunctionCode
     public Delegate Body;
     public object[] BodyConstants;
     /// <summary>The source text, for <c>Function.prototype.toString</c>.</summary>
-    public string Source;
+    public ScriptSource Source;
     public int SourceStart, SourceEnd;
     /// <summary>The script's URL, as error stacks name it.</summary>
     public string SourceName;

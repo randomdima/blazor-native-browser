@@ -297,7 +297,7 @@ static class CodeTable
         public bool Kept => Tier0 >= 0 || Optimized >= 0;
     }
 
-    public sealed class Reader(byte[] data, Realm realm, string source, string sourceName, ModuleCode scriptReferrer)
+    public sealed class Reader(byte[] data, Realm realm, ScriptSource source, string sourceName, ModuleCode scriptReferrer)
     {
         readonly BinaryReader r = new(new MemoryStream(data));
         readonly List<object> objects = [];

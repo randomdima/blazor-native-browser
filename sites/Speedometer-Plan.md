@@ -57,6 +57,7 @@ Every blocker is fixed as a general web-platform, engine or layout mechanism wit
 - **Speed:** only obvious blockers (a step that takes seconds where Chromium takes milliseconds because of one cause found by a profile). The engine's general speed is outside this plan.
 - **Situational extras go to Tech-Debt** by the QOL rule (the results page's gauge drawing, `revokeObjectURL` at unload).
 - **String accumulators stay** (the user's decision, 2026-12-23): the closure builder of the strings' first step (§9), a captured string variable's `StringAccumulator` kept in a hidden environment slot beside the binding, is accepted as compiler-internal storage, not a second string representation, which the user's constraint forbids (Memory-Plan §4): a value read is always a .NET `string`.
+- **Script sources may be kept as Latin-1 bytes** (the user's decision, 2026-12-24): like the closure builder above, `ScriptSource` (Memory-Plan ME17) is compiler-internal storage. A string script sees, such as `Function.prototype.toString`'s, is always a .NET `string`.
 
 ## 5. Stages
 

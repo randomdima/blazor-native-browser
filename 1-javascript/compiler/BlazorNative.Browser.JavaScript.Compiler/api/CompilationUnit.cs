@@ -24,7 +24,9 @@ sealed class GlobalDeclarations
 sealed class CompilationUnit
 {
     public readonly Realm Realm;
-    public readonly string Source;
+    public readonly ScriptSource Source;
+    /// <summary>The source as it came, which the scan and the parse read; null once the unit is analysed.</summary>
+    string text;
     public readonly CompileOptions Options;
     public readonly CompilerStatistics Statistics;
     GlobalDeclarations globals;
@@ -118,11 +120,23 @@ sealed class CompilationUnit
     /// <param name="onRealmThread">False for a unit made off the realm's thread (<see cref="ScriptCompiler.Prepare"/>),
     /// which only parses and analyses until <see cref="CompileAnalyzedScript"/> on that thread.</param>
     public CompilationUnit(Realm realm, string source, CompileOptions options, CompilerStatistics statistics = null, bool onRealmThread = true)
+        : this(realm, new ScriptSource(source, options.SourceShared), source, options, statistics, onRealmThread)
+    {
+    }
+
+    /// <summary>A unit over a source already kept: a cached script's fallback.</summary>
+    public CompilationUnit(Realm realm, ScriptSource source, CompileOptions options, CompilerStatistics statistics, bool onRealmThread)
+        : this(realm, source, source.ToString(), options, statistics, onRealmThread)
+    {
+    }
+
+    CompilationUnit(Realm realm, ScriptSource source, string text, CompileOptions options, CompilerStatistics statistics, bool onRealmThread)
     {
         Statistics = statistics ?? new();
         Realm = realm;
         if (onRealmThread)
             MakeRootShapes();
+        this.text = text;
         Source = source;
         Options = options;
         Statistics.SourceChars = source.Length;
@@ -283,14 +297,15 @@ sealed class CompilationUnit
         List<LazyFunction> lazy = [];
         if (Options.Lazy)
         {
-            lazy = PreParser.Scan(Source);
+            lazy = PreParser.Scan(text);
             Statistics.PreParseMs += ScriptCompiler.Elapsed(t0);
-            skeleton = PreParser.Build(Source, 0, Source.Length, lazy);
+            skeleton = PreParser.Build(text, 0, lazy);
         }
         else
-            skeleton = PreParser.Build(Source, 0, Source.Length, []);
+            skeleton = PreParser.Build(text, 0, []);
         long t1 = Stopwatch.GetTimestamp();
         var validation = StartValidation(lazy, module: false);
+        text = null;
         Script script;
         FunctionInfo info;
         try
@@ -335,16 +350,16 @@ sealed class CompilationUnit
     {
         if (!PreParser.HidesEarlyErrors(lazy))
             return null;
-        string text = PreParser.Build(Source, 0, Source.Length, PreParser.PlainFunctions(lazy)).Text;
+        string plain = PreParser.Build(text, 0, PreParser.PlainFunctions(lazy)).Text;
         var (name, strict) = (Options.SourceName, Options.StrictEval);
         string Validate()
         {
             try
             {
                 if (module)
-                    new Parser(ParserOptions).ParseModule(text, name);
+                    new Parser(ParserOptions).ParseModule(plain, name);
                 else
-                    new Parser(ParserOptions).ParseScript(text, name, strict);
+                    new Parser(ParserOptions).ParseScript(plain, name, strict);
                 return null;
             }
             catch (ParseErrorException e)
@@ -352,7 +367,7 @@ sealed class CompilationUnit
                 return e.Message;
             }
         }
-        return text.Length < ParallelValidationChars ? Task.FromResult(Validate())
+        return plain.Length < ParallelValidationChars ? Task.FromResult(Validate())
             : Task.Factory.StartNew(Validate, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
@@ -386,11 +401,12 @@ sealed class CompilationUnit
     FunctionInfo AnalyzeModule(out ModuleAnalysis analysis)
     {
         long t0 = Stopwatch.GetTimestamp();
-        var lazy = Options.Lazy ? PreParser.ForModule(PreParser.Scan(Source)) : [];
-        var skeleton = PreParser.Build(Source, 0, Source.Length, lazy);
+        var lazy = Options.Lazy ? PreParser.ForModule(PreParser.Scan(text)) : [];
+        var skeleton = PreParser.Build(text, 0, lazy);
         Statistics.PreParseMs += ScriptCompiler.Elapsed(t0);
         long t1 = Stopwatch.GetTimestamp();
         var validation = StartValidation(lazy, module: true);
+        text = null;
         FunctionInfo info;
         try
         {
@@ -506,14 +522,15 @@ sealed class CompilationUnit
         Script script;
         try
         {
-            script = evalParser.ParseScript(Source, Options.SourceName, site.Strict);
+            script = evalParser.ParseScript(text, Options.SourceName, site.Strict);
         }
         catch (ParseErrorException e)
         {
             throw JsException.SyntaxError(e.Message);
         }
         var declarations = new EvalDeclarations();
-        var skeleton = PreParser.Build(Source, 0, Source.Length, []);
+        var skeleton = PreParser.Build(text, 0, []);
+        text = null;
         currentSkeleton = skeleton;
         var info = new Analyzer(this, skeleton).AnalyzeEval(script, site, declarations);
         info.EvalDeclarations = declarations;
@@ -1418,7 +1435,7 @@ sealed class CompilationUnit
         long t0 = Stopwatch.GetTimestamp();
         // A method is no expression alone: it is parsed as the one member of an object literal or class.
         var (prefix, suffix) = lazy.Kind != LazyKind.Method ? ("", "") : lazy.InClass ? ("(class{", "})") : ("({", "})");
-        var skeleton = PreParser.Build(Source, lazy.Start, lazy.End, lazy.Children, prefix, suffix);
+        var skeleton = PreParser.Build(Source.Substring(lazy.Start, lazy.End - lazy.Start), lazy.Start, lazy.Children, prefix, suffix);
         IFunction node;
         try
         {

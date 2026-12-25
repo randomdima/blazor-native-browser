@@ -54,7 +54,7 @@ public class PreParserTests
     {
         const string source = "f(); function f() { return 1; } g;";
         var top = PreParser.Scan(source);
-        var skeleton = PreParser.Build(source, 0, source.Length, top);
+        var skeleton = PreParser.Build(source, 0, top);
         Assert.Equal("f(); function f() {} g;", skeleton.Text);
         Assert.Equal(source.IndexOf('g'), skeleton.ToOriginal(skeleton.Text.IndexOf('g')));
     }
@@ -120,5 +120,80 @@ public class PreParserTests
     {
         var top = PreParser.Scan("var r = /}/; var t = `${ {a: 1} }`; function f() { return '}'; }");
         Assert.Single(top);
+    }
+}
+
+/// <summary>A script's source kept a byte a character (Memory-Plan ME17): every read gives what the string gave.</summary>
+public class ScriptSourceTests
+{
+    /// <summary>40,000 characters of code, with the given ones at given places: at both ends of a segment, across one, and in the last.</summary>
+    static string Text(params (int At, string What)[] marks)
+    {
+        var text = new System.Text.StringBuilder();
+        while (text.Length < 40_000)
+            text.Append("var é").Append(text.Length).Append(" = 1;\r\n");
+        text.Length = 40_000;
+        foreach (var (at, what) in marks)
+            text.Remove(at, what.Length).Insert(at, what);
+        return text.ToString();
+    }
+
+    public static TheoryData<string> Texts => new()
+    {
+        "",
+        "short → wide",
+        Text(),
+        Text((0, "→")),
+        Text((4095, "😀"), (39_999, "\u2028")),
+        Text(Enumerable.Range(0, 10).Select(i => (i * 4096, "→")).ToArray()),      // every segment wide: kept as it is
+    };
+
+    [Theory, MemberData(nameof(Texts))]
+    public void ReadsAsTheStringDoes(string text)
+    {
+        var source = new ScriptSource(text);
+        Assert.Equal(text.Length, source.Length);
+        Assert.Equal(text, source.ToString());
+        for (int i = 0; i < text.Length; i += i % 4096 is > 2 and < 4090 ? 7 : 1)
+            Assert.Equal(text[i], source[i]);
+        foreach (int start in (int[])[0, 1, 4090, 4095, 4096, 8191, 12_288])
+            foreach (int length in (int[])[0, 1, 2, 4096, 9000])
+                if (start + length <= text.Length)
+                    Assert.Equal(text.Substring(start, length), source.Substring(start, length));
+    }
+
+    [Fact]
+    public void LatinTextTakesAByteACharacter()
+    {
+        string text = Text((20_000, "→"));
+        new ScriptSource(text);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        var source = new ScriptSource(text);
+        long kept = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.InRange(kept, 40_000, 40_000 + 3 * 4096);
+        GC.KeepAlive(source);
+    }
+
+    /// <summary>toString, a lazy parse, a cached script's fallback and an error's position all read the kept source.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ScriptsReadTheirSourceBack(bool wide)
+    {
+        string padding = "/* " + new string('é', 10_000) + (wide ? "→" : "") + " */\n";
+        string function = "function late(a) { /* ü */ 'use strict'; return typeof this + a + (wide => 'ÿ" + (wide ? "→" : "") + "')(); }";
+        string script = padding + function + "\nvar text = late.toString();\nfunction fail() { return new Error('x').stack; }";
+        var cache = new MemoryCodeCache();
+        for (int visit = 0; visit < 2; visit++)
+        {
+            var realm = new Realm();
+            ScriptCompiler.Install(realm);
+            var options = new CompileOptions { Lazy = true, CodeCache = cache, SourceName = "s.js" };
+            ScriptCompiler.Compile(realm, script, options).Run();
+            ScriptCompiler.PersistCodeCache(realm);
+            Assert.Equal(function, ScriptCompiler.Evaluate(realm, "text").O);
+            Assert.Equal("undefined1ÿ" + (wide ? "→" : ""), ScriptCompiler.Evaluate(realm, "late(1)").O);
+            Assert.Contains("s.js:4:26", (string)ScriptCompiler.Evaluate(realm, "fail()").O);
+        }
     }
 }

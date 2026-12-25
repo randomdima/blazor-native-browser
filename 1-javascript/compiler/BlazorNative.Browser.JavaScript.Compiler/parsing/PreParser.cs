@@ -483,7 +483,7 @@ static class PreParser
 
     /// <summary>Whether the body opening at <paramref name="bodyOpen"/> starts with a directive prologue holding
     /// <c>"use strict"</c> (a string literal statement, before any other statement; escapes make it no directive).</summary>
-    public static bool HasUseStrict(string source, int bodyOpen)
+    public static bool HasUseStrict(ScriptSource source, int bodyOpen)
     {
         int i = SkipTrivia(source, bodyOpen + 1);
         while (i < source.Length && source[i] is '"' or '\'')
@@ -494,9 +494,9 @@ static class PreParser
                 end++;
             if (end >= source.Length || source[end] != quote)
                 return false;
-            bool strict = source.AsSpan(i + 1, end - i - 1) is "use strict";
+            bool strict = end - i - 1 == "use strict".Length && source.Substring(i + 1, end - i - 1) == "use strict";
             int next = SkipTrivia(source, end + 1);
-            bool lineBreak = source.AsSpan(end + 1, next - end - 1).IndexOfAny('\n', '\r') >= 0;
+            bool lineBreak = source.Substring(end + 1, next - end - 1).AsSpan().ContainsAny('\n', '\r');
             if (next < source.Length && source[next] == ';')
                 next = SkipTrivia(source, next + 1);
             else if (!lineBreak && (next >= source.Length || source[next] != '}'))
@@ -508,7 +508,7 @@ static class PreParser
         return false;
     }
 
-    static int SkipTrivia(string source, int i)
+    static int SkipTrivia(ScriptSource source, int i)
     {
         while (i < source.Length)
         {
@@ -519,8 +519,10 @@ static class PreParser
                     i++;
             else if (source[i] == '/' && i + 1 < source.Length && source[i + 1] == '*')
             {
-                int close = source.IndexOf("*/", i + 2, StringComparison.Ordinal);
-                i = close < 0 ? source.Length : close + 2;
+                for (i += 2; i < source.Length && !(source[i] == '*' && i + 1 < source.Length && source[i + 1] == '/'); i++)
+                {
+                }
+                i = Math.Min(i + 2, source.Length);
             }
             else
                 break;
@@ -531,27 +533,27 @@ static class PreParser
     static bool IsAssignment(string punct) => punct is "=" or "+=" or "-=" or "*=" or "/=" or "%=" or "**=" or "<<=" or ">>=" or ">>>="
         or "&=" or "|=" or "^=" or "&&=" or "||=" or "??=" or "++" or "--";
 
-    /// <summary>The text of [<paramref name="start"/>, <paramref name="end"/>) with the bodies of <paramref name="lazy"/>
+    /// <summary><paramref name="text"/>, the source's from <paramref name="start"/> on, with the bodies of <paramref name="lazy"/>
     /// cut to <c>{}</c>, between <paramref name="prefix"/> and <paramref name="suffix"/> (a method's object or class).</summary>
-    public static Skeleton Build(string source, int start, int end, List<LazyFunction> lazy, string prefix = "", string suffix = "")
+    public static Skeleton Build(string text, int start, List<LazyFunction> lazy, string prefix = "", string suffix = "")
     {
         var skeleton = new Skeleton { Origin = start - prefix.Length };
         if (lazy.Count == 0)
         {
-            skeleton.Text = prefix.Length == 0 && suffix.Length == 0 && start == 0 && end == source.Length ? source : string.Concat(prefix, source.AsSpan(start, end - start), suffix);
+            skeleton.Text = string.Concat(prefix, text, suffix);
             return skeleton;
         }
-        var sb = new System.Text.StringBuilder(end - start + prefix.Length + suffix.Length);
+        var sb = new System.Text.StringBuilder(text.Length + prefix.Length + suffix.Length);
         sb.Append(prefix);
-        int at = start;
+        int at = 0;
         foreach (var f in lazy)
         {
-            sb.Append(source, at, f.BodyOpen + 1 - at);
+            sb.Append(text, at, f.BodyOpen - start + 1 - at);
             skeleton.ByBodyOpen[sb.Length - 1] = f;
             skeleton.Cuts.Add((sb.Length, f.BodyClose - f.BodyOpen - 1));
-            at = f.BodyClose;
+            at = f.BodyClose - start;
         }
-        sb.Append(source, at, end - at);
+        sb.Append(text, at, text.Length - at);
         sb.Append(suffix);
         skeleton.Text = sb.ToString();
         return skeleton;

@@ -122,7 +122,7 @@ Release at the point of last use: the module source map's entries once the modul
 
 - **Measured, not guessed:** every stage records its before and after on the pages of §1.2 with the same tool, in one session, alternated (the machine is shared).
 - **No interpreter, no new tier:** an AST dropped and parsed again is still compiled to IL (CLAUDE.md, Direction). Re-parsing must reproduce the original analysis exactly (binding slots, captures), since emitted code and closures already depend on it.
-- **Strings stay .NET strings;** sources stay whole (`Function.prototype.toString`, lazy parses, error stacks).
+- **Strings stay .NET strings;** sources stay complete (`Function.prototype.toString`, lazy parses, error stacks), but the engine's own copy may be narrower than a string (ME17, Speedometer-Plan §4).
 - **The trusted path pays nothing:** no extra checks on property access or calls; shape sharing keeps reference identity of shapes for the caches.
 - **Coordination with the Speedometer allocation work** (uncommitted in `emit/`, `cache/`, `functions/`, `operations/`, `realm/` at the time of this review: closures at learnt shapes, four-to-six-argument calls, arguments objects, JSON strings, image methods compiled ahead, the fallback's analysis begun ahead): that work owns allocation churn and the JS objects' sizes (environments, closures, argument arrays), and `CodeImage.Keep` and `CachedScript.AnalyzeAhead`. This plan owns what stays: the AST and analysis, shapes, sites, recordings, the web layer's leftovers and the GC policy. Where they meet (ME5 against the fallback's analysis, ME8 against `CodeImage.Keep`) the later change is measured against the earlier one, and the fallback's whole-script analysis (J47) is expected to hold an AST of its own on warm loads (jsfiddle warm: 13 MiB of nodes in functions taken from the image).
 - **os.net:** every stage runs there before its item closes (CLAUDE.md, "Verified on target"); the tiers-off rows are the desktop's stand-in until then.
@@ -165,6 +165,7 @@ Release at the point of last use: the module source map's entries once the modul
 | ME14 | No tree for code that runs once, ME9's first step (§9) | `1-javascript/compiler/analysis/`, `api/` | YouTube 68, jsfiddle 21 MiB | test262 all passes; Speedometer |
 | ME15 | The collector runs more often on the desktop, under a cap on what lives, and only once where no collection is concurrent (§8, §9; Tech-Debt B11) | `3-browser/app/` | 65 MiB after a heavy page's load, 60–70 at a light page after a session | The pauses |
 | ME16 | The caches' budgets (ME5's rest, §8, §9; Tech-Debt J51) | `1-javascript/compiler/api/`, `2-web/network/`, `3-browser/app/` | 10–22 MiB a page, 35–39 after a session | Code cache gates; YouTube cold and warm |
+| ME17 | A script's source kept a byte a character (§4, §9) | `1-javascript/common/…Runtime/functions/`, `compiler/` | YouTube 14.5, jsfiddle and GitHub 5–6 MiB | test262 all passes, code cache too; Speedometer |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
 
@@ -448,3 +449,20 @@ YouTube headless, three cold loads and three warm ones of each, alternated, at l
 | warm | 380, 368, 367 | 384, 356, 345 | 5.9, 5.7, 5.8 | 5.8, 6.0, 5.6 | 69, 99, 87 ms | 28, 74, 86 ms |
 
 Cold, 22 MiB less live, the size of the images the load stored. Warm, the first run after the change is not comparable: it met two scripts more than its cold visit had and compiled them (9 misses against 7). Neither load is slower. RSS does not show it (1,036–1,041 MiB before the collections, 1,042–1,057 before the change), as an open YouTube is above ME15's cap. Speedometer, whose later iterations load every image again, was measured with ME17 (below).
+
+### ME17: a script's source kept a byte a character (2026-12-25)
+
+A script's text lived as a .NET `string` for as long as any of its functions: 29 MiB on YouTube. `ScriptSource` (`common/…Runtime/functions/`) keeps it as Latin-1 bytes once the parse is done. A few characters past Latin-1 are common in a large bundle, so the text is taken in segments of 4,096 characters and only those holding one stay UTF-16; a text with half its segments wide, or under 4,096 characters, stays the string it was. An inline script's text stays shared with its text node (`CompileOptions.SourceShared`), as a second copy would only add to it.
+
+`Function.prototype.toString`, a lazy parse and the code cache's fallback decode the range they need into an ordinary string. Positions are the text's, in UTF-16 units, so error stacks and the code cache's keys are as before. There are no source maps in the browser to keep right. `ScriptSourceTests` compares every read with the string's, with wide characters at a segment's ends and a surrogate pair across two, and runs a script that reads its source back from a first visit and from its image.
+
+YouTube headless, in ME16's session and by its measure:
+
+| | live before (ME16, MiB) | after | shown before (s) | after |
+|---|---|---|---|---|
+| cold | 390, 390, 389 | 376, 375, 373 | 6.3, 6.4, 6.3 | 6.0, 7.5, 7.2 |
+| warm | 384, 356, 345 | 362, 357, 332 | 5.8, 6.0, 5.6 | 2.1, 3.8, 6.1 |
+
+Cold, 14–16 MiB less, as the review estimated. The warm loads differ in how many functions they compiled past their images, so say little. The shown times fall in the groups YouTube's experiments give it (ME14's fifteen loads: 2–2.6, 5.7–6.2 and 7.4–7.8 s).
+
+Speedometer 3.1's default run, ME15 against ME16 and ME17 together, four rounds alternated at load averages of 5–15: scores 7.54, 7.81, 7.72 and 7.42 before, 7.42, 8.02, 7.22 and 7.37 after, each run's own spread ±1.1–1.2; peak RSS 798–806 MiB before and 757–806 after, mean 548–563 and 531–541.
