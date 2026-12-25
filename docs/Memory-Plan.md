@@ -163,6 +163,7 @@ Release at the point of last use: the module source map's entries once the modul
 | ME12 | The browser's threads and timers end with it (§9) | `1-javascript/compiler/api/`, `2-web/common/`, `3-browser/app/` | An exited browser on os.net, about 440 MiB | No thread of the engine's at exit |
 | ME13 | glibc's freed memory given back once pages are idle (§9) | `3-browser/app/` | 25–60 MiB a page, 121–138 after a session | The trim's time |
 | ME14 | No tree for code that runs once, ME9's first step (§9) | `1-javascript/compiler/analysis/`, `api/` | YouTube 68, jsfiddle 21 MiB | test262 all passes; Speedometer |
+| ME15 | The collector runs more often on the desktop, under a cap on what lives, and only once where no collection is concurrent (§8, §9; Tech-Debt B11) | `3-browser/app/` | 65 MiB after a heavy page's load, 60–70 at a light page after a session | The pauses |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
 
@@ -171,6 +172,7 @@ ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any or
 - **The GC policy is the browser app's** (the user, 2026-12-24): when the browser collects, trims and what its process's GC is configured to be are decided in `3-browser/app` (`LeftPageCollector`, `NativeHeap`, the project file) and nowhere else: not in the engine or the web layer, nor in Blazor Native's host or its Sdk (its Memory-Plan ME2 is closed so). os.net has one GC configuration of its own, the system's, which no app's settings reach (its OS-Plan D100); the app reads what the GC does through .NET's API and adapts.
 - **The caches' budgets** (ME5): the HTTP cache's 64 MiB, the kept images' count and native budget, the in-memory image copy; one memory budget for all of them, or each its own.
 - Taken: **C, not E** (ME7, by measurement, §9): the pre-parse tells arrows and methods apart for a scan 10–20 % longer on YouTube's app script, which has none, and builds no tree for an arrow or method never called; to keep their early errors at load the skeleton of before is parsed too, beside it. **The second parse stays** (the user, 2026-12-24): ES2025 wants early errors at load. Dropping it would have halved Monaco's load parse, at the price of early errors in arrows and methods reported at their first call, as plain functions' are (Tech-Debt J1), and 1,544 scenarios of test262's lazy pass.
+- **How often the browser collects** (the user, 2026-12-24): on the desktop also for less than half the heap, and after a tab's first load, both only while at most 300 MiB live, as the aggressive collection pauses about 1 ms for each (603 ms on YouTube without a cap). Above the cap ME1's rule stays: after a page left, when as much is free as lives. Where the GC has no concurrent collection, each page left is worth one full collection and nothing more. Which GC it is, is asked of .NET (os.net's OS-Plan D100), not of the system's name.
 - **This plan moved to `docs/`** (the user, 2026-12-24), the folder for plans that span layers, as the root holds its 15 files; a doc about one layer still sits beside it.
 
 ## 9. Results
@@ -401,3 +403,30 @@ Those chunks need no second parse. They are pieces of a bundle's wrapper: a scri
 Tier-0 trees left: YouTube 35 MiB of 103, jsfiddle 22 of 35, GitHub 33 of 34. GitHub's scripts are small modules whose functions are called more than once.
 
 Speedometer 3.1's default run, ME13 against ME14, four rounds alternated at load averages of 6–10: scores 7.98, 7.10, 7.17 and 8.05 before, 7.39, 7.13, 7.34 and 8.09 after; peak RSS 797–840 and 785–865 MiB. YouTube's cold shown time, fifteen loads of each, alternated: median 5.8 s before and 5.9 after, both falling in the same three groups (2–2.6, 5.7–6.2 and 7.4–7.8 s: its experiments), the process's CPU time 34.4 and 34.6 s.
+
+### ME15: collected more often, under a cap (2026-12-25)
+
+`LeftPageCollector`'s decisions are now these (§8), over `IGarbageCollector`, which the tests stand in for:
+
+- **The aggressive collection** runs when at least 48 MiB of the committed heap is free and at most 300 MiB live; after a page left also above that, when as much is free as lives (ME1's rule).
+- **After a tab's first load** one background collection, then the aggressive one by the first half of that rule. One is enough, as what a load leaves is mostly plain buffers.
+- **Without concurrent collection** (`GCSettings.LatencyMode` is `Batch`, or `GC.GetConfigurationVariables()` says `ConcurrentGC` is false) one full collection after a page left, none after a load, no aggressive one. On the desktop `DOTNET_gcConcurrent=0` gives that, and a run so logged `no concurrent collection` after its one collection. Not run on os.net (Tech-Debt B11).
+
+Measured headless, ME14 against ME15, alternated, two loads of each, cold, at load averages of 5–9 (working set in MiB after the collector's round and its trim; RSS at the run's end, 10–20 s later):
+
+| Page | after the round, before | now | at the end, before | now | the pause |
+|---|---|---|---|---|---|
+| GitHub | 552, 544 | 487, 478 | 561, 564 | 548, 539 | 170, 180 ms |
+| jsfiddle | 591, 599 | 534, 530 | 632, 649 | 612, 614 | 249, 260 ms |
+| YouTube | 983, 942 | 946, 979 | 1,104, 1,083 | 1,031, 1,053 | none: 487–491 live |
+
+A page that keeps allocating takes most of it back within seconds. Shown times are outside the change, as it runs once a page is idle.
+
+The review's session (five sites twice, 19 s each, in one process, one run each), RSS in MiB as each page was left:
+
+| | jsfiddle | GitHub | YouTube | Wikipedia | home | jsfiddle | GitHub | YouTube | Wikipedia | home |
+|---|---|---|---|---|---|---|---|---|---|---|
+| before | 637 | 599 | 1,305 | 451 | 435 | 783 | 872 | 1,097 | 566 | 560 |
+| now | 635 | 589 | 1,323 | 462 | 376 | 774 | 873 | 1,071 | 563 | 492 |
+
+The gain is where a light page follows a heavy one: 59 and 68 MiB at the home page, for pauses of 28 and 21 ms. The longest pause of the session was 249 ms (GitHub, which ME1's rule already took: 234 ms before); YouTube was collected in neither.

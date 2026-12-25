@@ -21,7 +21,7 @@ The project-wide docs sit at the root (Browser-Plan §4.5); a doc about one laye
 
 ## How work is done
 
-- **By stages.** The plan's stages: spikes SP0–SP4, then B0, JS1–JS9, WP1–WP5, NET1, NET0 (done in os.net) and NET2, BR0–BR3 (Browser-Plan §7); the target-site plans' stages in `sites/`, and the memory plan's, ME0–ME14 ([Memory-Plan.md](docs/Memory-Plan.md)). Commit on `master` after each completed stage, once its gate is green, without waiting to be asked. The commit body says in full prose what was done and what was found. `.claude/` and `.tmp/` are never committed.
+- **By stages.** The plan's stages: spikes SP0–SP4, then B0, JS1–JS9, WP1–WP5, NET1, NET0 (done in os.net) and NET2, BR0–BR3 (Browser-Plan §7); the target-site plans' stages in `sites/`, and the memory plan's, ME0–ME15 ([Memory-Plan.md](docs/Memory-Plan.md)). Commit on `master` after each completed stage, once its gate is green, without waiting to be asked. The commit body says in full prose what was done and what was found. `.claude/` and `.tmp/` are never committed.
 - **Spikes are throwaway.** A spike's code lives in `.tmp/`; what it found goes into the plan, with the decision it was run for.
 - **Temporary files** go in `.tmp/` (ignored). Anything worth keeping becomes a build target or a tool in its slice.
 - **The build** is `BlazorNative.Browser.proj` (targets in `common/build/`; README.md, Building): `dotnet build BlazorNative.Browser.proj -t:TARGET`. Name the file: `BlazorNative.Browser.slnx` beside it makes a bare `dotnet build` fail with MSB1011. Package versions only in `Directory.Packages.props`, each checked against the licence rule first.

@@ -81,7 +81,7 @@ public static class BrowserStartup
             builder.Services.AddSingleton<IPageScripts, PageScripts>();
         else
             builder.Services.AddSingleton<IPageScripts, NoPageScripts>();
-        // A page left's memory given back once the pages are idle (Memory-Plan ME1), unless --Browser:CollectLeftPages=false.
+        // What pages left and loads leave given back once the pages are idle (Memory-Plan ME1, ME15), unless --Browser:CollectLeftPages=false.
         builder.Services.AddSingleton(services => new LeftPageCollector(services.GetRequiredService<IPageScripts>(), configuration.GetValue("Browser:CollectLeftPages", true)));
         builder.Services.AddSingleton<IContentAreas, NativeContentAreas>();
         bool measureTabs = configuration.GetValue("Browser:MeasureTabs", false);

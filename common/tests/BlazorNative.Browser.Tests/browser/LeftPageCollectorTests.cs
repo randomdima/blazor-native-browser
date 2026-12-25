@@ -31,18 +31,53 @@ public class LeftPageCollectorTests
         Assert.Equal(1, collector.Trims);
     }
 
-    /// <summary>A page shown with none left before it: the native heap is trimmed once, nothing collected.</summary>
-    [Fact]
-    public async Task APageShownOnlyTrimsTheNativeHeap()
+    /// <summary>A tab's first page: one background collection, then the aggressive one when it pays, and the native heap trimmed once.</summary>
+    [Theory]
+    [InlineData(200, 260, "full aggressive")]
+    [InlineData(200, 240, "full")]                 // too little free
+    [InlineData(310, 700, "full")]                 // too much living: the pause would be long
+    public async Task AFirstLoadIsCollectedUnderTheLiveCap(int live, int committed, string expected)
     {
-        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true);
+        var gc = new RecordedCollector { Live = (long)live << 20, Committed = (long)committed << 20 };
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc);
         OnTheUiThread(collector.Showing);
-        var deadline = DateTime.UtcNow + LeftPageCollector.Quiet + TimeSpan.FromSeconds(5);
-        while (collector.Trims == 0 && DateTime.UtcNow < deadline)
-            await Task.Delay(50);
-        Assert.Equal(1, collector.Trims);
-        Assert.Equal(0, collector.Rounds);
+        await Trimmed(collector);
+        Assert.Equal(expected, string.Join(' ', gc.Collections));
     }
+
+    /// <summary>A page left: two background collections, then the aggressive one when it pays; above the live cap only when at least half the heap is free.</summary>
+    [Theory]
+    [InlineData(200, 260, "full full aggressive")]
+    [InlineData(200, 240, "full full")]
+    [InlineData(310, 600, "full full")]
+    [InlineData(310, 700, "full full aggressive")]
+    public async Task APageLeftIsCollected(int live, int committed, string expected)
+    {
+        var gc = new RecordedCollector { Live = (long)live << 20, Committed = (long)committed << 20 };
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc);
+        LeftOnTheUiThread(collector);
+        await Trimmed(collector);
+        Assert.Equal(expected, string.Join(' ', gc.Collections));
+    }
+
+    /// <summary>With no concurrent collection (os.net; Tech-Debt B11) a page left costs one full collection and a first load none.</summary>
+    [Fact]
+    public async Task WithoutConcurrentCollectionOnlyThePageLeftIsCollectedOnce()
+    {
+        var gc = new RecordedCollector { Concurrent = false, Live = 100L << 20, Committed = 900L << 20 };
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc);
+        OnTheUiThread(collector.Showing);
+        await Trimmed(collector);
+        Assert.Empty(gc.Collections);
+        LeftOnTheUiThread(collector);
+        await Trimmed(collector, 2);
+        Assert.Equal(["full"], gc.Collections);
+    }
+
+    /// <summary>The probe reads the GC the process has: the tests' own runs concurrent collections unless told otherwise.</summary>
+    [Fact]
+    public void TheProbeReadsTheProcessesConfiguration()
+        => Assert.Equal(GC.GetConfigurationVariables()["ConcurrentGC"], new ProcessGarbageCollector().Concurrent);
 
     [Fact]
     public async Task NoneWhenTurnedOff()
@@ -62,6 +97,24 @@ public class LeftPageCollectorTests
         LeftOnTheUiThread(collector);
         await Task.Delay(LeftPageCollector.Quiet + 2 * LeftPageCollector.Settle + TimeSpan.FromSeconds(2));
         Assert.Equal(0, collector.Rounds);
+    }
+
+    private sealed class RecordedCollector : IGarbageCollector
+    {
+        public bool Concurrent { get; init; } = true;
+        public long Live { get; init; }
+        public long Committed { get; init; }
+        public List<string> Collections { get; } = [];
+        public void CollectFull() => Collections.Add("full");
+        public void CollectAggressively() => Collections.Add("aggressive");
+    }
+
+    private static async Task Trimmed(LeftPageCollector collector, int times = 1)
+    {
+        var deadline = DateTime.UtcNow + LeftPageCollector.Quiet + 2 * LeftPageCollector.Settle + TimeSpan.FromSeconds(5);
+        while (collector.Trims < times && DateTime.UtcNow < deadline)
+            await Task.Delay(50);
+        Assert.Equal(times, collector.Trims);
     }
 
     private static void LeftOnTheUiThread(LeftPageCollector collector) => OnTheUiThread(() =>
