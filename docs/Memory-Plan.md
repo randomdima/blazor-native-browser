@@ -1,6 +1,6 @@
 # Memory plan: what the browser keeps, and how to keep less
 
-A plan beside [Browser-Plan.md](../Browser-Plan.md), from a review of the browser's own memory on 2026-12-23 at `e33d9bf` (headless at 1280×800, Release, the desktop). It lives in `1-javascript/` because most of what it changes is the engine's (the root holds its 15 files); its stages also touch `2-web/` and `3-browser/`. Blazor Native's style, layout, text and images are that project's to review; this plan names only what the browser keeps alive there. Strings stay .NET `string` (the user's decision; ropes rejected).
+A plan beside [Browser-Plan.md](../Browser-Plan.md), from a review of the browser's own memory on 2026-12-23 at `e33d9bf` (headless at 1280×800, Release, the desktop). It lives in `docs/`, for the plans that span layers: most of what it changes is the engine's, but its stages also touch `2-web/` and `3-browser/`. Blazor Native's style, layout, text and images are that project's to review; this plan names only what the browser keeps alive there. Strings stay .NET `string` (the user's decision; ropes rejected).
 
 ## 1. Where it stands
 
@@ -166,12 +166,12 @@ Release at the point of last use: the module source map's entries once the modul
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
 
-## 8. Open decisions
+## 8. Decisions
 
-- **Where the GC policy lives** (ME1): the browser's app after a navigation, or Blazor Native's host for every app that unloads a page; and whether os.net also sets a GC configuration (`GCConserveMemory`, a hard limit) for the device. ME1 put the collections in the browser's app, in code, where §7 placed them, and touches no GC configuration (§9); moving them to Blazor Native's host, and os.net's configuration, stay open.
+- **The GC policy is the browser app's** (the user, 2026-12-24): when the browser collects, trims and what its process's GC is configured to be are decided in `3-browser/app` (`LeftPageCollector`, `NativeHeap`, the project file) and nowhere else: not in the engine or the web layer, nor in Blazor Native's host or its Sdk (its Memory-Plan ME2 is closed so). os.net has one GC configuration of its own, the system's, which no app's settings reach (its OS-Plan D100); the app reads what the GC does through .NET's API and adapts.
 - **The caches' budgets** (ME5): the HTTP cache's 64 MiB, the kept images' count and native budget, the in-memory image copy; one memory budget for all of them, or each its own.
-- Taken: **C, not E** (ME7, by measurement, §9): the pre-parse tells arrows and methods apart for a scan 10–20 % longer on YouTube's app script, which has none, and builds no tree for an arrow or method never called; to keep their early errors at load the skeleton of before is parsed too, beside it. Whether to drop that second parse (early errors in arrows and methods at their first call, as plain functions' are, Tech-Debt J1: Monaco's load parse halved, test262's lazy pass 1,544 scenarios lower) is the user's.
-- **Whether this plan moves** to a folder of cross-layer plans if more such plans come (the root is full).
+- Taken: **C, not E** (ME7, by measurement, §9): the pre-parse tells arrows and methods apart for a scan 10–20 % longer on YouTube's app script, which has none, and builds no tree for an arrow or method never called; to keep their early errors at load the skeleton of before is parsed too, beside it. **The second parse stays** (the user, 2026-12-24): ES2025 wants early errors at load. Dropping it would have halved Monaco's load parse, at the price of early errors in arrows and methods reported at their first call, as plain functions' are (Tech-Debt J1), and 1,544 scenarios of test262's lazy pass.
+- **This plan moved to `docs/`** (the user, 2026-12-24), the folder for plans that span layers, as the root holds its 15 files; a doc about one layer still sits beside it.
 
 ## 9. Results
 

@@ -25,7 +25,7 @@ The first build also fetches webref's Web IDL and the Unicode data, so it needs 
 - [Tech-Debt.md](Tech-Debt.md): open defects, gaps and cleanups.
 - [Engineering-Notes.md](Engineering-Notes.md): gotchas, tools and environment facts.
 - [sites/](sites/): the target-site plans, each taking one site from "shows" to "works": [Jsfiddle-Plan.md](sites/Jsfiddle-Plan.md) (jsfiddle.net), [Speedometer-Plan.md](sites/Speedometer-Plan.md) (Speedometer 3.1), [Youtube-Plan.md](sites/Youtube-Plan.md) (YouTube up to playback).
-- [1-javascript/Memory-Plan.md](1-javascript/Memory-Plan.md): the browser's own memory, measured per page against Chromium, and the stages that reduce it (ME0–ME14).
+- [docs/](docs/): the plans that span layers: [Memory-Plan.md](docs/Memory-Plan.md), the browser's own memory, measured per page against Chromium, and the stages that reduce it (ME0–ME14).
 - [Status.md](Status.md): where it stands: the last milestone (M1), its gate results and the target sites on both machines.
 
 ## Layout
@@ -39,7 +39,7 @@ Layers that depend only on those below them, split into feature slices (Browser-
 | [3-browser/](3-browser/) | The browser app (from BR0) |
 | [common/](common/) | `build/` (the build's targets), `tools/` (the tree check), `tests/` (the unit tests, the test262 runner with its subsets and baselines, the web-platform-tests runner `Wpt` with its subsets and baselines, the benchmarks and their runner `JsBench`) |
 
-The docs stay at the root. Host code (tools, tests, runners) sits under a `tools/` or `tests/` folder and builds into `build/host/`; the rest into `build/bin/`.
+The project-wide docs stay at the root, the plans that span layers go in `docs/`. Host code (tools, tests, runners) sits under a `tools/` or `tests/` folder and builds into `build/host/`; the rest into `build/bin/`.
 
 ## Building
 
