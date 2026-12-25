@@ -160,6 +160,7 @@ Release at the point of last use: the module source map's entries once the modul
 | ME9 | Tier-0 trees parsed again at promotion (§3.1 D), only if ME3 and ME7 leave the tier-0 share large | `1-javascript/compiler/api/` | YouTube up to 70–100 MiB with the tiers on | test262 promote-at-1; Speedometer |
 | ME10 | The emit graph let go once a function's delegates are made, and a recording saved when its own script is quiet (§9; Tech-Debt J50) | `1-javascript/compiler/api/`, `cache/` | jsfiddle 75, YouTube 113, GitHub 57 MiB (by cut) | test262 all passes, code cache too |
 | ME11 | Queued promotions hold no realm (§9) | `1-javascript/compiler/api/`, `cache/` | Speedometer 365–415 MiB at 45 s (by cut) | Retention test; test262; Speedometer |
+| ME12 | The browser's threads and timers end with it (§9) | `1-javascript/compiler/api/`, `2-web/common/`, `3-browser/app/` | An exited browser on os.net, about 440 MiB | No thread of the engine's at exit |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
 
@@ -347,3 +348,16 @@ Speedometer 3.1's default run, ME8's commit against this one with ME10, ME12 and
 | after | 570 | 571 | 574 | 567 |
 
 The scores are equal within each run's own spread (±1.0 to 1.4); a change of a few per cent would not show. Collections: gen1 518–548 before, 574–593 after; gen2 49–63 before, 115–120 after; the pauses' sum the same (8.7–8.8 s in the quiet runs of both). At 45 s the live heap was 325 MiB before and 103 after. Other pages gain nothing in one load, as their queue is empty by 30 s.
+
+### ME12: nothing of the browser runs after it (2026-12-24)
+
+Where apps share a process, as on os.net, a thread or timer an app leaves behind keeps the app loaded: an exited browser kept about 440 MiB of os.net's heap (os.net's review of its memory), its `ChunkPrefetch` threads waiting for ever. On the desktop the process's end hides it. `ScriptCompiler.StopBackgroundWork`, called once the host has shut down (`Program.cs`), ends the engine's eight threads and the code cache's timer for good: what is queued is dropped, what is running waited for, a second at most for each group. The threads are one class now, `BackgroundThreads<T>`.
+
+What else could outlive a page or the app was looked for (every `Thread`, `Timer`, blocking wait and static queue), and four more ended:
+
+- a worker blocked in `Atomics.wait` never saw `terminate()`, so its thread stayed: `Realm.RequestInterrupt` now wakes it;
+- `AbortSignal.timeout`'s timer kept its realm until it fell due, up to 24 days: a page or worker left ends its timers (`DomRealm.EndTimers`);
+- `Atomics.waitAsync`'s promises stayed in a static list with their realm, for ever without a timeout: dropped with it;
+- the pages unloaded at shutdown started `LeftPageCollector`'s timer again: it is disposed with the host.
+
+`StorageAndMessagingTests.APageLeftEndsItsBlockedWorkersAndTimers` fails without either of the first two. Measured on the desktop with a startup hook listing the process's threads at `ProcessExit`, after 15 s of jsfiddle: three `JavaScript chunks` and five `JavaScript promotions` threads before, none after. Not run on os.net (Tech-Debt J52).

@@ -281,6 +281,18 @@ public static class ScriptCompiler
     /// <see cref="CodeCacheDelay"/> (every realm's when null): for a page being left, or a test.</summary>
     public static void PersistCodeCache(Realm realm = null) => CodeCaching.PersistAll(realm);
 
+    /// <summary>Ends the compiler's threads and the code cache's timer for good, at the end of the app whose scripts they
+    /// compiled: scripts still run, with nothing promoted or compiled ahead any more. Waits a few seconds at most for
+    /// the compilations in progress.</summary>
+    public static void StopBackgroundWork()
+    {
+        CodeCaching.Stop();
+        ChunkPrefetch.Stop(StopWait);
+        BackgroundPromotions.Stop(StopWait);
+    }
+
+    static readonly TimeSpan StopWait = TimeSpan.FromSeconds(1);
+
     public static JsValue Evaluate(Realm realm, string source, CompileOptions options = null) => Compile(realm, source, options).Run();
 
     /// <summary>ParseModule: compiles a module's source into its record, at <paramref name="url"/> in the realm's module

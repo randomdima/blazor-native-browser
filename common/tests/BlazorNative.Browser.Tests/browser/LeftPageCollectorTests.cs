@@ -39,6 +39,17 @@ public class LeftPageCollectorTests
         Assert.Equal(0, collector.Rounds);
     }
 
+    [Fact]
+    public async Task NoneOnceTheBrowserHasEnded()
+    {
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true);
+        LeftOnTheUiThread(collector);
+        collector.Dispose();
+        LeftOnTheUiThread(collector);
+        await Task.Delay(LeftPageCollector.Quiet + 2 * LeftPageCollector.Settle + TimeSpan.FromSeconds(2));
+        Assert.Equal(0, collector.Rounds);
+    }
+
     private static void LeftOnTheUiThread(LeftPageCollector collector)
     {
         SynchronizationContext previous = SynchronizationContext.Current;

@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
@@ -17,13 +16,9 @@ namespace BlazorNative.Browser.JavaScript.Compiler;
 /// its function's promotion (<see cref="CompilationUnit"/>'s on-stack replacement relies on it).</remarks>
 static class BackgroundPromotions
 {
-    static readonly BlockingCollection<Action> Queue = [];
-    static readonly BlockingCollection<Action> Compiles = [];
-    static readonly Lock StartGate = new();
-    static Thread thread;
-
-    /// <summary>The threads that compile emitted promotions: a quarter of the processors, one to four.</summary>
-    static readonly int CompileThreads = Math.Clamp(Environment.ProcessorCount / 4, 1, 4);
+    static readonly BackgroundThreads<Action> Queue = new("JavaScript promotions", 1, Run, 16 << 20);
+    /// <summary>What compiles emitted promotions: a quarter of the processors, one to four.</summary>
+    static readonly BackgroundThreads<Action> Compiles = new("JavaScript promotions' JIT", Math.Clamp(Environment.ProcessorCount / 4, 1, 4), Run, 16 << 20);
 
     /// <summary>DynamicMethod's runtime handle, which RuntimeHelpers.PrepareMethod compiles; DynamicMethod.MethodHandle
     /// refuses, so it is reached by its non-public accessor (null where the runtime has none: then the JIT compiles the
@@ -31,40 +26,23 @@ static class BackgroundPromotions
     static readonly MethodInfo Descriptor = typeof(DynamicMethod).GetMethod("GetMethodDescriptor", BindingFlags.NonPublic | BindingFlags.Instance);
 
     /// <summary>The promotions queued and not begun.</summary>
-    internal static int Waiting => Queue.Count;
+    internal static int Waiting => Queue.Waiting;
 
     /// <summary>Queues a promotion's work: one that emits and compiles, or a cached script's swap to its image's
     /// optimised method, compiled here first.</summary>
-    public static void Enqueue(Action promotion)
-    {
-        if (thread is null)
-            lock (StartGate)
-                thread ??= Start();
-        Queue.Add(promotion);
-    }
+    public static void Enqueue(Action promotion) => Queue.Add(promotion);
 
     /// <summary>From the emitting thread: compiles and installs what it emitted, on one of the compiling threads.</summary>
     public static void CompileAndInstall(Action work) => Compiles.Add(work);
 
-    static Thread Start()
+    /// <summary>Ends the threads for good; functions not promoted yet stay at tier 0.</summary>
+    public static void Stop(TimeSpan wait)
     {
-        for (int i = 0; i < CompileThreads; i++)
-            new Thread(() => Run(Compiles), 16 << 20) { IsBackground = true, Name = "JavaScript promotions' JIT" }.Start();
-        var t = new Thread(() => Run(Queue), 16 << 20) { IsBackground = true, Name = "JavaScript promotions" };
-        t.Start();
-        return t;
+        Queue.Stop(wait);
+        Compiles.Stop(wait);
     }
 
-    /// <remarks>No reference to the last promotion may outlive it while the thread waits (a consuming enumerator's
-    /// <c>Current</c> did): it holds its unit, and so a closed tab's realm.</remarks>
-    static void Run(BlockingCollection<Action> queue)
-    {
-        while (true)
-            RunOne(queue.Take());
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    static void RunOne(Action promotion)
+    static void Run(Action promotion)
     {
         try
         {

@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
@@ -18,13 +17,11 @@ static class ChunkPrefetch
     /// <summary>The chunks waiting, earliest first: by the order their units began, then by source position.</summary>
     static readonly PriorityQueue<(CompilationUnit Unit, FunctionInfo Chunk), (long Unit, int Position)> Waiting = new();
     static readonly Lock QueueGate = new();
-    static readonly SemaphoreSlim Available = new(0);
-    static readonly BlockingCollection<MethodInfo> Compiles = [];
+    /// <summary>One item for each chunk in <see cref="Waiting"/>.</summary>
+    static readonly BackgroundThreads<bool> Emits = new("JavaScript chunks", 1, static _ => EmitNext(), 16 << 20);
+    static readonly BackgroundThreads<MethodInfo> Compiles = new("JavaScript chunks' JIT", 2, Compile);
     static readonly ConditionalWeakTable<CompilationUnit, object> Serials = [];
     static long units;
-    static Thread thread;
-
-    const int CompileThreads = 2;
 
     /// <summary>Methods of a code cache image compiled by the JIT ahead of their calls, in the order given: a cached script's
     /// chunks, in source order, as emitted ones are; and at an image's first load its other methods, in the order they
@@ -34,10 +31,8 @@ static class ChunkPrefetch
     {
         // Many realms loading images at once (test262 through the cache, 16 threads) outrun the two JIT threads: what
         // would wait behind thousands of methods is compiled at its call as before, and keeps no image alive meanwhile.
-        if (optional && Compiles.Count > OptionalBacklog)
+        if (optional && Compiles.Waiting > OptionalBacklog)
             return;
-        lock (QueueGate)
-            thread ??= Start();
         foreach (var method in chunks)
             Compiles.Add(method);
     }
@@ -49,46 +44,30 @@ static class ChunkPrefetch
     {
         lock (QueueGate)
         {
-            thread ??= Start();
             long serial = (long)Serials.GetValue(unit, static _ => Interlocked.Increment(ref units));
             foreach (var chunk in chunks)
             {
                 Waiting.Enqueue((unit, chunk), (serial, chunk.Code.SourceStart));
-                Available.Release();
+                Emits.Add(true);
             }
         }
     }
 
-    static Thread Start()
+    /// <summary>Ends the threads for good; chunks not emitted yet are compiled at their calls.</summary>
+    public static void Stop(TimeSpan wait)
     {
-        for (int i = 0; i < CompileThreads; i++)
-            new Thread(() =>
-            {
-                while (true)
-                    Compile(Compiles.Take());
-            }) { IsBackground = true, Name = "JavaScript chunks' JIT" }.Start();
-        var t = new Thread(Run, 16 << 20) { IsBackground = true, Name = "JavaScript chunks" };
-        t.Start();
-        return t;
+        lock (QueueGate)
+            Waiting.Clear();
+        Emits.Stop(wait);
+        Compiles.Stop(wait);
     }
 
-    static void Run()
-    {
-        while (true)
-        {
-            Available.Wait();
-            RunOne();
-        }
-    }
-
-    /// <remarks>Apart from the wait, so no reference to the last chunk outlives it there: it holds its unit, and so a
-    /// closed tab's realm (as BackgroundPromotions' threads).</remarks>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    static void RunOne()
+    static void EmitNext()
     {
         (CompilationUnit Unit, FunctionInfo Chunk) next;
         lock (QueueGate)
-            next = Waiting.Dequeue();
+            if (!Waiting.TryDequeue(out next, out _))
+                return;
         if (next.Unit.EmitAhead(next.Chunk) is { } method)
             Compiles.Add(method);
     }

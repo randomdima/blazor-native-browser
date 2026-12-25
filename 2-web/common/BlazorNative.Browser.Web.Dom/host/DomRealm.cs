@@ -334,6 +334,7 @@ public sealed class DomRealm
     public void Detach()
     {
         Discarded = true;
+        EndTimers();
         var live = new HashSet<Document>();
         foreach (KeyValuePair<Realm, DomRealm> known in ByRealm)
         {
@@ -350,6 +351,45 @@ public sealed class DomRealm
             DetachTree(root, live, walked);
         foreach (KeyValuePair<Document, DocumentState> known in _documents)
             known.Value.HistoryState = JsValue.Null;
+    }
+
+    private readonly HashSet<Timer> _timers = new HashSet<Timer>();
+    private bool _timersEnded;
+
+    /// <summary>Queues <paramref name="task"/> after <paramref name="milliseconds"/>, unless the realm's page or worker has gone by then.</summary>
+    internal void QueueTaskAfter(long milliseconds, Action task)
+    {
+        lock (_timers)
+        {
+            if (_timersEnded)
+                return;
+            Timer timer = null;
+            timer = new Timer(_ =>
+            {
+                lock (_timers)
+                {
+                    if (!_timers.Remove(timer))
+                        return;
+                }
+                timer.Dispose();
+                Host?.QueueTask(task);
+            }, null, Timeout.Infinite, Timeout.Infinite);
+            _timers.Add(timer);
+            timer.Change(milliseconds, Timeout.Infinite);
+        }
+    }
+
+    /// <summary>The page or worker has gone: its timers end, each of which would keep the realm until it fell due.</summary>
+    public void EndTimers()
+    {
+        lock (_timers)
+        {
+            _timersEnded = true;
+            foreach (Timer timer in _timers)
+                timer.Dispose();
+            _timers.Clear();
+        }
+        Realm.ForgetWaits();
     }
 
     /// <summary>The root of <paramref name="node"/>'s tree, through shadow hosts (a template's contents are a root of their own).</summary>

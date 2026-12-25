@@ -34,6 +34,25 @@ static class AtomicsBuiltins
 
     static readonly List<Waiter> Waiters = [];
 
+    /// <summary>Wakes the blocked agents, for one whose realm was asked to stop to see it.</summary>
+    public static void WakeInterrupted()
+    {
+        lock (Gate)
+            Monitor.PulseAll(Gate);
+    }
+
+    /// <summary>Drops the async waiters of a realm whose page or worker has gone, and their timers: they would keep it.</summary>
+    public static void Forget(Realm realm)
+    {
+        lock (Gate)
+        {
+            foreach (var w in Waiters)
+                if (w.Realm == realm)
+                    w.Timer?.Dispose();
+            Waiters.RemoveAll(w => w.Realm == realm);
+        }
+    }
+
     public static void Install(Realm r)
     {
         var atomics = r.NewObject();
@@ -150,8 +169,14 @@ static class AtomicsBuiltins
             var waiter = new Waiter { Block = ta.Buffer.Data, ByteIndex = at };
             Waiters.Add(waiter);
             long deadline = double.IsPositiveInfinity(t) ? long.MaxValue : Environment.TickCount64 + (long)Math.Ceiling(t);
+            var realm = Realm.Current;
             while (!waiter.Notified)
             {
+                if (Volatile.Read(ref realm.InterruptRequested) != 0)
+                {
+                    Waiters.Remove(waiter);
+                    throw new ScriptTerminatedException();
+                }
                 long left = deadline - Environment.TickCount64;
                 if (left <= 0)
                     break;

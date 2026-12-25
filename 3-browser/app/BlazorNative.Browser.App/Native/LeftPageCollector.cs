@@ -27,7 +27,7 @@ namespace BlazorNative.Browser.App.Native;
 /// the pause would cost more than it gives back, and the page shown reuses that memory as it allocates.
 /// </para>
 /// </remarks>
-public sealed class LeftPageCollector
+public sealed class LeftPageCollector : IDisposable
 {
     /// <summary>How long every page must have been idle before the first collection.</summary>
     public static readonly TimeSpan Quiet = TimeSpan.FromSeconds(2);
@@ -47,6 +47,7 @@ public sealed class LeftPageCollector
     private long _quietSince, _leftAt;
     private int _backgrounds;
     private long _workingSet;
+    private bool _disposed;
 
     /// <param name="scripts">The pages' scripts, for their loading and input; any other (scripts off) has neither.</param>
     /// <param name="enabled">False (<c>--Browser:CollectLeftPages=false</c>) for measuring without it.</param>
@@ -68,12 +69,20 @@ public sealed class LeftPageCollector
     /// <summary>A tab's page was left and unloaded, on the UI thread: the collections wait for every page to be idle.</summary>
     public void PageLeft()
     {
-        if (!_enabled || _ui == null)
+        if (!_enabled || _disposed || _ui == null)
             return;
         _quietSince = _leftAt = Stopwatch.GetTimestamp();
         _backgrounds = 0;
         _timer ??= new Timer(_ => _ui?.Post(_ => Check(), null));
         _timer.Change(Poll, Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>The browser has ended: no collection follows the pages it leaves.</summary>
+    public void Dispose()
+    {
+        _disposed = true;
+        _timer?.Dispose();
+        _timer = null;
     }
 
     private void Check()

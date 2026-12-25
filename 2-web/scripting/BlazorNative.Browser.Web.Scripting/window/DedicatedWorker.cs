@@ -145,6 +145,7 @@ internal sealed class DedicatedWorker : IWorkerAgent, IDomHost
         _workers.TerminateAll();
         _loop?.Dispose();
         _thread.Stop();
+        _global?.Dom.EndTimers();
         _realm?.ClearInterrupt();
         (_realm, _global) = (null, null);
     }

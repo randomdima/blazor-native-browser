@@ -186,4 +186,41 @@ public sealed class StorageAndMessagingTests
         await Task.Delay(300);
         Assert.Equal(stopped, page.Text("Atomics.load(counter, 0)"));
     }
+
+    /// <summary>A worker blocked in <c>Atomics.wait</c> ends with its page, as does an <c>AbortSignal.timeout</c> or a
+    /// <c>waitAsync</c> still to come: each kept the realm, and its thread or timer the app (Memory-Plan ME12).</summary>
+    [Fact]
+    public async Task APageLeftEndsItsBlockedWorkersAndTimers()
+    {
+        var files = new Dictionary<string, (string, int)>
+        {
+            ["block.js"] = ("onmessage = e => { postMessage('blocking'); Atomics.wait(new Int32Array(e.data), 0, 0); };", 0),
+        };
+        WeakReference realm = await LeavePageWaiting(files);
+        for (int i = 0; i < 50 && realm.IsAlive; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            await Task.Delay(20);
+        }
+        Assert.False(realm.IsAlive);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static async Task<WeakReference> LeavePageWaiting(Dictionary<string, (string, int)> files)
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body></body>", files);
+        await page.WaitForAsync("document.readyState === 'complete'");
+        page.Evaluate("""
+            window.shared = new SharedArrayBuffer(8);
+            window.state = 'started';
+            window.blocked = new Worker('block.js');
+            blocked.onmessage = () => { state = 'blocking'; };
+            blocked.postMessage(shared);
+            window.signal = AbortSignal.timeout(3600000);
+            window.waits = [Atomics.waitAsync(new Int32Array(shared), 1, 0), Atomics.waitAsync(new Int32Array(shared), 1, 0, 3600000)];
+            """);
+        await page.WaitForAsync("state === 'blocking'");
+        return new WeakReference(page.Scripting.Realm);
+    }
 }

@@ -98,15 +98,20 @@ public sealed partial class Realm
 
     /// <summary>Stops this realm's running script from any thread (<c>Worker.terminate()</c>, a hung page script): it
     /// throws <see cref="ScriptTerminatedException"/> at its next loop back edge, which no JavaScript
-    /// <c>catch</c> stops, until <see cref="ClearInterrupt"/>. Native built-ins in a long loop of their own finish it
-    /// first.</summary>
+    /// <c>catch</c> stops, until <see cref="ClearInterrupt"/>; so does an <c>Atomics.wait</c> it is blocked in. Other
+    /// native built-ins in a long loop of their own finish it first.</summary>
     /// <remarks>Until it is cleared every realm's checks take their slow call, so a host clears a terminated agent's
     /// request once its script has stopped.</remarks>
     public void RequestInterrupt()
     {
-        if (Interlocked.Exchange(ref InterruptRequested, 1) == 0)
-            Interlocked.Increment(ref Op.InterruptsPending);
+        if (Interlocked.Exchange(ref InterruptRequested, 1) != 0)
+            return;
+        Interlocked.Increment(ref Op.InterruptsPending);
+        AtomicsBuiltins.WakeInterrupted();
     }
+
+    /// <summary>Drops the <c>Atomics.waitAsync</c> promises still waiting, whose page or worker has gone.</summary>
+    public void ForgetWaits() => AtomicsBuiltins.Forget(this);
 
     public void ClearInterrupt()
     {

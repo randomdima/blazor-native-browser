@@ -15,7 +15,16 @@ foreach (var variable in builder.Configuration.GetSection("Environment").GetChil
     Environment.SetEnvironmentVariable(variable.Key, variable.Value);
 BrowserStartup.Configure(builder);
 int seconds = builder.Configuration.GetValue("Seconds", 0);
-int exit = builder.Build().Run(seconds);
+int exit;
+try
+{
+    exit = builder.Build().Run(seconds);
+}
+finally
+{
+    // Where apps share a process (os.net) a thread or timer left would keep the browser loaded (Memory-Plan ME12).
+    BlazorNative.Browser.JavaScript.Compiler.ScriptCompiler.StopBackgroundWork();
+}
 if (seconds > 0)
     Console.WriteLine("browser: " + BlazorNative.Browser.JavaScript.Compiler.ScriptCompiler.CodeCacheStatistics);
 return exit;

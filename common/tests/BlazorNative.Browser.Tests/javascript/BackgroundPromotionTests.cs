@@ -68,3 +68,50 @@ public class BackgroundPromotionTests
     static CompileOptions Options(ICodeCache cache, bool background) =>
         new() { CodeCache = cache, Tier0 = true, Tier0Loops = true, Osr = true, BackgroundPromotion = background };
 }
+
+public class BackgroundThreadsTests
+{
+    /// <summary>Stopping lets the item running end, drops the ones queued and given later, and ends every thread.</summary>
+    [Fact]
+    public void StopEndsTheThreadsAndDropsWhatWaits()
+    {
+        using var begun = new CountdownEvent(2);
+        using var release = new ManualResetEventSlim();
+        var ran = new System.Collections.Concurrent.ConcurrentDictionary<int, Thread>();
+        var threads = new BackgroundThreads<int>("test", 2, item =>
+        {
+            ran[item] = Thread.CurrentThread;
+            begun.Signal();
+            release.Wait();
+        });
+        threads.Add(0);
+        threads.Add(1);
+        Assert.True(begun.Wait(TimeSpan.FromSeconds(10)));
+        threads.Add(2);
+        threads.Stop(TimeSpan.Zero);
+        Assert.Equal(0, threads.Waiting);
+        release.Set();
+        Assert.All(ran.Values, thread => Assert.True(thread.Join(TimeSpan.FromSeconds(10))));
+        threads.Add(3);
+        Assert.Equal(0, threads.Waiting);
+        Assert.Equal([0, 1], ran.Keys.Order());
+    }
+
+    /// <summary>An item that ends while <see cref="BackgroundThreads{T}.Stop"/> waits is waited for.</summary>
+    [Fact]
+    public void StopWaitsForTheItemRunning()
+    {
+        using var begun = new ManualResetEventSlim();
+        bool ended = false;
+        var threads = new BackgroundThreads<int>("test", 1, _ =>
+        {
+            begun.Set();
+            Thread.Sleep(200);
+            Volatile.Write(ref ended, true);
+        });
+        threads.Add(0);
+        begun.Wait();
+        threads.Stop(TimeSpan.FromSeconds(10));
+        Assert.True(Volatile.Read(ref ended));
+    }
+}

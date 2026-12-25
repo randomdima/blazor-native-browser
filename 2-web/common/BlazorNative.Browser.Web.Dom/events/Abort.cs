@@ -51,12 +51,8 @@ public static class AbortSignalImpl
     public static AbortSignalNative static_timeout(DomRealm dom, ulong milliseconds)
     {
         AbortSignalNative signal = Host.Make(dom, new AbortSignalNative(), InterfaceIds.AbortSignal);
-        Timer timer = null;
-        timer = new Timer(_ =>
-        {
-            timer?.Dispose();
-            dom.Host?.QueueTask(() => signal.Abort(dom, DomError.Make(dom, "TimeoutError", "signal timed out").GetValue(dom.Realm)));
-        }, null, (long)Math.Min(milliseconds, int.MaxValue), Timeout.Infinite);
+        dom.QueueTaskAfter((long)Math.Min(milliseconds, int.MaxValue),
+            () => signal.Abort(dom, DomError.Make(dom, "TimeoutError", "signal timed out").GetValue(dom.Realm)));
         return signal;
     }
 

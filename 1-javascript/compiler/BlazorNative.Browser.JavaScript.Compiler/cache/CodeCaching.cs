@@ -11,6 +11,7 @@ static class CodeCaching
 {
     static readonly List<WeakReference<CompilationUnit>> Recording = [];
     static Timer timer;
+    static bool stopped;
     /// <summary>When any unit last emitted: a script idle while the page's other scripts still load and run is not
     /// done (its functions called once they have), so idleness is the process's.</summary>
     public static long LastEmit;
@@ -132,8 +133,21 @@ static class CodeCaching
             return;
         lock (Recording)
         {
+            if (stopped)
+                return;
             Recording.Add(new WeakReference<CompilationUnit>(unit));
             timer ??= new Timer(_ => PersistIdle(), null, 250, 250);
+        }
+    }
+
+    /// <summary>Ends the timer for good; a recording made from now on is never saved.</summary>
+    public static void Stop()
+    {
+        lock (Recording)
+        {
+            stopped = true;
+            timer?.Dispose();
+            timer = null;
         }
     }
 
