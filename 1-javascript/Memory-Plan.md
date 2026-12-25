@@ -161,6 +161,7 @@ Release at the point of last use: the module source map's entries once the modul
 | ME10 | The emit graph let go once a function's delegates are made, and a recording saved when its own script is quiet (§9; Tech-Debt J50) | `1-javascript/compiler/api/`, `cache/` | jsfiddle 75, YouTube 113, GitHub 57 MiB (by cut) | test262 all passes, code cache too |
 | ME11 | Queued promotions hold no realm (§9) | `1-javascript/compiler/api/`, `cache/` | Speedometer 365–415 MiB at 45 s (by cut) | Retention test; test262; Speedometer |
 | ME12 | The browser's threads and timers end with it (§9) | `1-javascript/compiler/api/`, `2-web/common/`, `3-browser/app/` | An exited browser on os.net, about 440 MiB | No thread of the engine's at exit |
+| ME13 | glibc's freed memory given back once pages are idle (§9) | `3-browser/app/` | 25–60 MiB a page, 121–138 after a session | The trim's time |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
 
@@ -361,3 +362,25 @@ What else could outlive a page or the app was looked for (every `Thread`, `Timer
 - the pages unloaded at shutdown started `LeftPageCollector`'s timer again: it is disposed with the host.
 
 `StorageAndMessagingTests.APageLeftEndsItsBlockedWorkersAndTimers` fails without either of the first two. Measured on the desktop with a startup hook listing the process's threads at `ProcessExit`, after 15 s of jsfiddle: three `JavaScript chunks` and five `JavaScript promotions` threads before, none after. Not run on os.net (Tech-Debt J52).
+
+### ME13: the C library's freed memory given back (2026-12-24)
+
+glibc keeps what a process frees in arenas, one for every few threads, and the JIT and Reflection.Emit free a lot of it while a page's scripts compile. `NativeHeap.Trim` calls `malloc_trim(0)`, found at run time (Linux, `libc.so.6` with `gnu_get_libc_version` and `malloc_trim`); with another C library, or on os.net, it does nothing. `LeftPageCollector` calls it on the thread pool at the end of each of its rounds, whether the aggressive collection ran or not, and once a page shown in a tab that left none is loaded and idle. That second case trims only: it collects nothing, so the collector's rule is as it was (§8, Tech-Debt B11).
+
+| Page loaded cold | working set before the trim | after | the trim |
+|---|---|---|---|
+| jsfiddle (5 runs) | 655–672 | 599–606 | 2.9–3.6 ms |
+| YouTube (4) | 1,014–1,099 | 970–1,045 | 2.0–3.1 ms |
+| GitHub (3) | 584–591 | 534–547 | 2.3–3.3 ms |
+| Speedometer's page while its suites load (2) | 244–251 | 240–241 | 0.4–0.7 ms |
+
+It runs off the UI thread; an arena is locked while it is walked, so an allocation there can wait those few milliseconds at most.
+
+The review's session of ten pages, 19 s each, twice through the same five in one process, RSS in MiB, ME8's commit against ME10 to ME13 (one run each):
+
+| | jsfiddle | GitHub | YouTube | Wikipedia | home | jsfiddle | GitHub | YouTube | Wikipedia | home | peak |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| before | 714 | 668 | 1,455 | 564 | 579 | 830 | 1,010 | 1,138 | 679 | 676 | 1,500 |
+| after | 666 | 599 | 1,346 | 478 | 546 | 779 | 903 | 1,119 | 574 | 566 | 1,454 |
+
+What the home page keeps at the end is the caches' (ME5) and the memory the collector's rule leaves (§8).

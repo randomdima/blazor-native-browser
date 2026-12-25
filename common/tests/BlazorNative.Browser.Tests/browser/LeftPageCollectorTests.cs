@@ -28,6 +28,20 @@ public class LeftPageCollectorTests
         Assert.Equal(1, collector.Rounds);
         await Task.Delay(TimeSpan.FromSeconds(1));
         Assert.Equal(1, collector.Rounds);
+        Assert.Equal(1, collector.Trims);
+    }
+
+    /// <summary>A page shown with none left before it: the native heap is trimmed once, nothing collected.</summary>
+    [Fact]
+    public async Task APageShownOnlyTrimsTheNativeHeap()
+    {
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true);
+        OnTheUiThread(collector.Showing);
+        var deadline = DateTime.UtcNow + LeftPageCollector.Quiet + TimeSpan.FromSeconds(5);
+        while (collector.Trims == 0 && DateTime.UtcNow < deadline)
+            await Task.Delay(50);
+        Assert.Equal(1, collector.Trims);
+        Assert.Equal(0, collector.Rounds);
     }
 
     [Fact]
@@ -50,14 +64,19 @@ public class LeftPageCollectorTests
         Assert.Equal(0, collector.Rounds);
     }
 
-    private static void LeftOnTheUiThread(LeftPageCollector collector)
+    private static void LeftOnTheUiThread(LeftPageCollector collector) => OnTheUiThread(() =>
+    {
+        collector.Showing();
+        collector.PageLeft();
+    });
+
+    private static void OnTheUiThread(Action action)
     {
         SynchronizationContext previous = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(new InlineContext());
         try
         {
-            collector.Showing();
-            collector.PageLeft();
+            action();
         }
         finally
         {

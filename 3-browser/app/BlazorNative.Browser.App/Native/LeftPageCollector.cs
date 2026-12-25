@@ -7,7 +7,8 @@ namespace BlazorNative.Browser.App.Native;
 /// Memory given back after a navigation (Memory-Plan ME1): an idle page allocates too little to start a full collection,
 /// so what a page left held stays committed until the next heavy page. Once a tab's page left was unloaded and every
 /// page is idle, two background full collections <see cref="Settle"/> apart, then an aggressive one (blocking,
-/// compacting, decommitting), give it back to the system.
+/// compacting, decommitting), give it back to the system. After them, and once a page shown has loaded and gone idle, so
+/// does <see cref="NativeHeap.Trim"/> with the native memory its scripts' compilation freed.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -25,6 +26,10 @@ namespace BlazorNative.Browser.App.Native;
 /// pause is the aggressive one's, which compacts what is left: about 1 ms a MiB of it (57 ms for 40 MiB, 717 ms for
 /// YouTube's 738). So it runs only when the second left at least as much of the committed heap free as live; otherwise
 /// the pause would cost more than it gives back, and the page shown reuses that memory as it allocates.
+/// </para>
+/// <para>
+/// A page shown in a tab that left none (the first of a tab) starts no collection, only the trim, which pauses nothing: it
+/// runs off the UI thread in a few milliseconds.
 /// </para>
 /// </remarks>
 public sealed class LeftPageCollector : IDisposable
@@ -44,7 +49,8 @@ public sealed class LeftPageCollector : IDisposable
     private readonly bool _enabled;
     private SynchronizationContext _ui;
     private Timer _timer;
-    private long _quietSince, _leftAt;
+    private long _quietSince, _since;
+    private bool _left;
     private int _backgrounds;
     private long _workingSet;
     private bool _disposed;
@@ -60,19 +66,36 @@ public sealed class LeftPageCollector : IDisposable
     /// <summary>Rounds ended once the pages were idle, each with the aggressive collection or the memory kept: for the tests.</summary>
     public int Rounds { get; private set; }
 
+    /// <summary>The native heap given back, after a round or a page's load: for the tests.</summary>
+    internal int Trims => Volatile.Read(ref _trims);
+
+    private int _trims;
+
     /// <summary>
     /// A page is about to be shown, under the UI thread's dispatcher: where the checks are posted, as a page left is
-    /// unloaded while the engine resolves its frame, which runs with no synchronization context.
+    /// unloaded while the engine resolves its frame, which runs with no synchronization context. The native heap is
+    /// trimmed once the pages are idle.
     /// </summary>
-    public void Showing() => _ui ??= SynchronizationContext.Current;
+    public void Showing()
+    {
+        _ui ??= SynchronizationContext.Current;
+        if (_timer == null)
+            Wait();
+    }
 
     /// <summary>A tab's page was left and unloaded, on the UI thread: the collections wait for every page to be idle.</summary>
     public void PageLeft()
     {
+        _left = true;
+        _backgrounds = 0;
+        Wait();
+    }
+
+    private void Wait()
+    {
         if (!_enabled || _disposed || _ui == null)
             return;
-        _quietSince = _leftAt = Stopwatch.GetTimestamp();
-        _backgrounds = 0;
+        _quietSince = _since = Stopwatch.GetTimestamp();
         _timer ??= new Timer(_ => _ui?.Post(_ => Check(), null));
         _timer.Change(Poll, Timeout.InfiniteTimeSpan);
     }
@@ -90,7 +113,7 @@ public sealed class LeftPageCollector : IDisposable
         if (_timer == null)
             return;
         long now = Stopwatch.GetTimestamp();
-        if (Navigating?.Invoke() == true || _scripts?.AnyBusy == true && Stopwatch.GetElapsedTime(_leftAt, now) < BusyWait)
+        if (Navigating?.Invoke() == true || _scripts?.AnyBusy == true && Stopwatch.GetElapsedTime(_since, now) < BusyWait)
             _quietSince = now;
         if (_scripts?.LastActivation is long activation && activation > _quietSince)
             _quietSince = activation;
@@ -99,7 +122,7 @@ public sealed class LeftPageCollector : IDisposable
             _timer.Change(Poll, Timeout.InfiniteTimeSpan);
             return;
         }
-        if (_backgrounds < 2)
+        if (_left && _backgrounds < 2)
         {
             if (_backgrounds == 0)
                 _workingSet = Environment.WorkingSet;
@@ -110,6 +133,27 @@ public sealed class LeftPageCollector : IDisposable
         }
         _timer.Dispose();
         _timer = null;
+        if (_left)
+            Collect();
+        _left = false;
+        ThreadPool.QueueUserWorkItem(static collector => collector.Trim(), this, preferLocal: false);
+    }
+
+    private void Trim()
+    {
+        if (NativeHeap.CanTrim)
+        {
+            long workingSet = Environment.WorkingSet, start = Stopwatch.GetTimestamp();
+            NativeHeap.Trim();
+            double ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"browser: native heap trimmed in {ms:F1} ms: working set {workingSet >> 20} -> {Environment.WorkingSet >> 20} MiB"));
+        }
+        Interlocked.Increment(ref _trims);
+    }
+
+    private void Collect()
+    {
         Rounds++;
         // A background collection's own heap size counts what it then swept; what is allocated now is what lives.
         long live = GC.GetTotalMemory(forceFullCollection: false), committed = GC.GetGCMemoryInfo().TotalCommittedBytes;
