@@ -572,7 +572,7 @@ sealed class CompilationUnit
                 body.SetImplementationFlags(MethodImplAttributes.NoOptimization);
                 info.BodyMethod = body;
             }
-            info.Code.Promoter = RunsOnce(info) ? null : Options.BackgroundPromotion ? queuePromotion ??= QueuePromotion : promote ??= Promote;
+            info.Code.Promoter = NeverHot(info) ? null : Options.BackgroundPromotion ? queuePromotion ??= QueuePromotion : promote ??= Promote;
         }
         else
         {
@@ -712,6 +712,25 @@ sealed class CompilationUnit
     /// <summary>A script's or module's top level: called once, so never worth an optimised compile.</summary>
     static bool RunsOnce(FunctionInfo info) => info.Kind is FunctionKind.Script or FunctionKind.Module;
 
+    /// <summary>
+    /// Whether a tier-0 function will never be promoted: it is called once and its method has no loop, so it needs no
+    /// promoter, and its nodes go at once (<see cref="DropNodesIfFinal"/>, Memory-Plan ME14). A script's top level, the
+    /// functions called in place there and in each other (a bundle's wrapper), and their chunks.
+    /// </summary>
+    /// <remarks>One called again after all (through <c>arguments.callee</c>) stays at tier 0, only slower.</remarks>
+    static bool NeverHot(FunctionInfo info)
+    {
+        if (RunsOnce(info))
+            return true;
+        if (info.IsSuspending)
+            return false;
+        var root = info.ChunkRoot;
+        while (root.CalledInPlace)
+            root = root.Parent.ChunkRoot;
+        // The statements of a split list run in its chunks' methods, not in this one.
+        return RunsOnce(root) && (info.Scope.Chunks is not null || !HasLoop(info.Node, own: true));
+    }
+
     /// <summary><see cref="EmittedAssembliesSupported"/>, asked only for what may use them, so a runtime with the engine's
     /// tiers off makes no assembly for functions it compiles as <see cref="DynamicMethod"/>s anyway.</summary>
     bool EmittedAssembliesSupportedFor(FunctionInfo info) => (Options.Tier0 || RunsOnce(info)) && EmittedAssembliesSupported;
@@ -736,13 +755,16 @@ sealed class CompilationUnit
     /// <summary>Whether <paramref name="info"/>'s own code has a loop (false while it is not parsed).</summary>
     internal static bool HasLoops(FunctionInfo info) => info.HasLoops ?? (info.Node is not null && (info.HasLoops = HasLoop(info.Node)).Value);
 
-    static bool HasLoop(Node node)
+    /// <param name="own">Leaves out blocks split into chunks, whose loops are in the chunks' methods.</param>
+    static bool HasLoop(Node node, bool own = false)
     {
         foreach (var c in node.ChildNodes)
         {
             if (c is IFunction or ClassDeclaration or ClassExpression)
                 continue;
-            if (c is ForStatement or ForInStatement or ForOfStatement or WhileStatement or DoWhileStatement || HasLoop(c))
+            if (own && c.UserData is Scope { Chunks: not null })
+                continue;
+            if (c is ForStatement or ForInStatement or ForOfStatement or WhileStatement or DoWhileStatement || HasLoop(c, own))
                 return true;
         }
         return false;

@@ -181,6 +181,9 @@ sealed class FunctionInfo
     public ClassInfo Class;
     /// <summary>For an initializer: the elements it runs, in order.</summary>
     public List<ClassElement> Elements;
+    /// <summary>An unnamed function expression called where it is written, outside any loop: once for each run of the code
+    /// it is in.</summary>
+    public bool CalledInPlace;
     /// <summary>Where the closure is made: a function declaration's hoisting scope start, else the expression's start.</summary>
     public int CreationPosition;
     public FunctionCode Code;

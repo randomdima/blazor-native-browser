@@ -239,4 +239,43 @@ public class ChunkTests
         Assert.InRange(large.Largest, 1, 2 * small.Largest);
         Assert.InRange(large.JitMs, 0, 16 * Math.Max(small.JitMs, 5));
     }
+
+    /// <summary>A bundle's wrapper, called in place, and its chunks run once: they get no promoter and keep no nodes, while
+    /// the functions in it do, and one called in place inside a loop or with a loop of its own (Memory-Plan ME14).</summary>
+    [Theory]
+    [InlineData("(function (w) { STATEMENTS })(globalThis);")]
+    [InlineData("(function (w) { STATEMENTS }).call(this, globalThis);")]
+    [InlineData("(w => { (function () { STATEMENTS })(); })(globalThis);")]
+    [InlineData("{ let w = globalThis; STATEMENTS }")]
+    public void CodeThatRunsOnceKeepsNoNodes(string wrapper)
+    {
+        var statements = string.Join('\n', Enumerable.Range(0, 40).Select(i => $"w.v{i} = [{i}, {i}, {i}].length + (w.v{i - 1} || 0);"));
+        const string kept = """
+            w.hot = function (x) { var y = x + 1; return y * 2; };
+            for (var i = 0; i < 2; i++) (function (n) { w['f' + n] = n; })(i);
+            (function () { var t = 0; for (var k = 0; k < 9; k++) t += k; w.t = t; })();
+            w.hot(1);
+            """;
+        var options = new CompileOptions { Lazy = true, Tier0 = true, Tier0Loops = true, ChunkChars = 200, PrefetchChunks = false, BackgroundPromotion = false, CodeCache = null };
+        var realm = new Realm();
+        ScriptCompiler.Install(realm, options);
+        var unit = new CompilationUnit(realm, wrapper.Replace("STATEMENTS", statements + kept), options);
+        new CompiledScript(realm, unit.CompileScript(), unit.Statistics).Run();
+        Assert.Equal("120,36,0,1", Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, "[v39, t, f0, f1].join()", options)));
+
+        var functions = new List<FunctionInfo>();
+        void Collect(FunctionInfo f)
+        {
+            functions.Add(f);
+            f.Children.ForEach(Collect);
+        }
+        Collect(unit.Script);
+        Assert.True(functions.Count(f => f.ChunkOf is not null) > 5);
+        var chunksWithLoops = functions.Where(f => f.ChunkOf is not null && f.Node is not null).ToList();
+        Assert.True(chunksWithLoops.Count <= 1);
+        var called = functions.Where(f => f.Kind == FunctionKind.Normal && f.ChunkOf is null && f.Children.Count == 0 && f.Tier0).ToList();
+        Assert.Equal(3, called.Count);
+        Assert.All(called, f => Assert.NotNull(f.Code.Promoter));
+        Assert.All(called, f => Assert.NotNull(f.Node));
+    }
 }

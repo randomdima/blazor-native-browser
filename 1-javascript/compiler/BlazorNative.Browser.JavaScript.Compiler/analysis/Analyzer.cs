@@ -330,6 +330,17 @@ sealed partial class Analyzer
         return e;
     }
 
+    /// <summary>How many loops of the current function's own code are being visited.</summary>
+    int loops;
+
+    /// <summary>After a call's visit: marks the function <c>(function () { … })()</c> or <c>.call(…)</c> calls in place.</summary>
+    void MarkCalledInPlace(CallExpression call)
+    {
+        var callee = call.Callee is MemberExpression { Computed: false, Property: Identifier { Name: "call" or "apply" } } m ? m.Object : call.Callee;
+        if (loops == 0 && callee is FunctionExpression { Id: null } or ArrowFunctionExpression && callee.UserData is FunctionInfo f)
+            f.CalledInPlace = true;
+    }
+
     Scope Push(ScopeKind kind, Node node)
     {
         var s = new Scope { Kind = kind, Parent = scope, Function = function, Node = node };
@@ -499,18 +510,30 @@ sealed partial class Analyzer
                     var s = Push(ScopeKind.Loop, fs);
                     DeclareLexical(vd2, s);
                 }
+                loops++;
                 Visit(fs.Init);
                 Visit(fs.Test);
                 Visit(fs.Update);
                 Visit(fs.Body);
+                loops--;
                 scope = saved;
                 return;
             }
             case ForInStatement fi:
+                loops++;
                 ForInOf(fi, fi.Left, fi.Right, fi.Body);
+                loops--;
                 return;
             case ForOfStatement fo:
+                loops++;
                 ForInOf(fo, fo.Left, fo.Right, fo.Body);
+                loops--;
+                return;
+            case WhileStatement or DoWhileStatement:
+                loops++;
+                foreach (var c in n.ChildNodes)
+                    Visit(c);
+                loops--;
                 return;
             case SwitchStatement sw:
             {
@@ -588,6 +611,8 @@ sealed partial class Analyzer
         }
         foreach (var c in n.ChildNodes)
             Visit(c);
+        if (n is CallExpression call)
+            MarkCalledInPlace(call);
     }
 
     void ForInOf(Statement loop, Node left, Expression right, Statement body)
@@ -683,9 +708,10 @@ sealed partial class Analyzer
             info.Lazy.VisitNames((n, assigned) => CaptureFromLazy(n, info.CreationPosition, assigned, info.IsArrow));
             return info;
         }
-        var (savedF, savedS) = (function, scope);
+        var (savedF, savedS, savedLoops) = (function, scope, loops);
+        loops = 0;
         AnalyzeFunctionBody(info, f);
-        (function, scope) = (savedF, savedS);
+        (function, scope, loops) = (savedF, savedS, savedLoops);
         return info;
     }
 

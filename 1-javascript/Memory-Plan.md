@@ -157,11 +157,12 @@ Release at the point of last use: the module source map's entries once the modul
 | ME6 | A page left is cut off: every host slot the realm filled and the document's state cleared at dispose (Tech-Debt W53) | `2-web/common/…Web.Dom/host/` | Speedometer at 110 s ≥1.2 GiB while Blazor Native's store leaks | Retention test; Speedometer's realms alive at 110 s |
 | ME7 | Never-called functions get no tree: the pre-parse skips arrows, methods, accessors and class members (§3.1 C; E as fallback; Tech-Debt J48) | `1-javascript/compiler/parsing/`, `api/` | jsfiddle 35–68, GitHub ~42, Speedometer 21–45 MiB | test262 lazy; load times |
 | ME8 | Per-site and per-function overhead: sites by kind, one compiler delegate per unit, emit builders released once a batch's type is made | `1-javascript/common/…Runtime/operations/`, `compiler/emit/`, `api/` | YouTube ~20–30 MiB | Bench within noise |
-| ME9 | Tier-0 trees parsed again at promotion (§3.1 D), only if ME3 and ME7 leave the tier-0 share large | `1-javascript/compiler/api/` | YouTube up to 70–100 MiB with the tiers on | test262 promote-at-1; Speedometer |
+| ME9 | Tier-0 trees parsed again at promotion (§3.1 D), only if ME3 and ME7 leave the tier-0 share large; tried in part and not kept (§9, ME14) | `1-javascript/compiler/api/` | YouTube up to 70–100 MiB with the tiers on | test262 promote-at-1; Speedometer |
 | ME10 | The emit graph let go once a function's delegates are made, and a recording saved when its own script is quiet (§9; Tech-Debt J50) | `1-javascript/compiler/api/`, `cache/` | jsfiddle 75, YouTube 113, GitHub 57 MiB (by cut) | test262 all passes, code cache too |
 | ME11 | Queued promotions hold no realm (§9) | `1-javascript/compiler/api/`, `cache/` | Speedometer 365–415 MiB at 45 s (by cut) | Retention test; test262; Speedometer |
 | ME12 | The browser's threads and timers end with it (§9) | `1-javascript/compiler/api/`, `2-web/common/`, `3-browser/app/` | An exited browser on os.net, about 440 MiB | No thread of the engine's at exit |
 | ME13 | glibc's freed memory given back once pages are idle (§9) | `3-browser/app/` | 25–60 MiB a page, 121–138 after a session | The trim's time |
+| ME14 | No tree for code that runs once, ME9's first step (§9) | `1-javascript/compiler/analysis/`, `api/` | YouTube 68, jsfiddle 21 MiB | test262 all passes; Speedometer |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
 
@@ -384,3 +385,19 @@ The review's session of ten pages, 19 s each, twice through the same five in one
 | after | 666 | 599 | 1,346 | 478 | 546 | 779 | 903 | 1,119 | 574 | 566 | 1,454 |
 
 What the home page keeps at the end is the caches' (ME5) and the memory the collector's rule leaves (§8).
+
+### ME14: code that runs once keeps no tree (2026-12-24)
+
+ME9 planned to parse a tier-0 function again at its promotion and so keep no tree for it. A first form was built and measured: once a script is quiet, the trees of its functions called at most once go, and one promoted later is parsed and analysed again, emitted only if every environment is laid out as before. It saved 9 MiB on YouTube, 5 on jsfiddle and 3 on GitHub, not the 68, 21 and 22 the review expected, because 85 % of those trees (by their source's length, on YouTube; two thirds on jsfiddle) are chunks', which are not parsed alone. It was not kept.
+
+Those chunks need no second parse. They are pieces of a bundle's wrapper: a script's or module's top level, or a function called where it is written (`(function () { … })()`, `.call(this)`), which run once. A function so called outside any loop is marked by the analysis (`FunctionInfo.CalledInPlace`), and if the code it stands in runs once and its own method has no loop, it and its chunks get no promoter (`CompilationUnit.NeverHot`), so ME3's rule lets their trees go as soon as they are compiled. Such code never reached the promotion heat, so nothing is compiled differently; one with a loop keeps its promoter for on-stack replacement.
+
+| Page (live MiB, cold, at 30 s; GitHub 25) | ME8 | with ME10 to ME13 | with ME14 |
+|---|---|---|---|
+| jsfiddle | 322 | 246 | 222 |
+| YouTube | 597 | 483 | 412 |
+| GitHub | 265 | 208 | 207 |
+
+Tier-0 trees left: YouTube 35 MiB of 103, jsfiddle 22 of 35, GitHub 33 of 34. GitHub's scripts are small modules whose functions are called more than once.
+
+Speedometer 3.1's default run, ME13 against ME14, four rounds alternated at load averages of 6–10: scores 7.98, 7.10, 7.17 and 8.05 before, 7.39, 7.13, 7.34 and 8.09 after; peak RSS 797–840 and 785–865 MiB. YouTube's cold shown time, fifteen loads of each, alternated: median 5.8 s before and 5.9 after, both falling in the same three groups (2–2.6, 5.7–6.2 and 7.4–7.8 s: its experiments), the process's CPU time 34.4 and 34.6 s.
