@@ -372,7 +372,7 @@ What else could outlive a page or the app was looked for (every `Thread`, `Timer
 - `Atomics.waitAsync`'s promises stayed in a static list with their realm, for ever without a timeout: dropped with it;
 - the pages unloaded at shutdown started `LeftPageCollector`'s timer again: it is disposed with the host.
 
-`StorageAndMessagingTests.APageLeftEndsItsBlockedWorkersAndTimers` fails without either of the first two. Measured on the desktop with a startup hook listing the process's threads at `ProcessExit`, after 15 s of jsfiddle: three `JavaScript chunks` and five `JavaScript promotions` threads before, none after. Not run on os.net (Tech-Debt J52).
+`StorageAndMessagingTests.APageLeftEndsItsBlockedWorkersAndTimers` fails without either of the first two. Measured on the desktop with a startup hook listing the process's threads at `ProcessExit`, after 15 s of jsfiddle: three `JavaScript chunks` and five `JavaScript promotions` threads before, none after. On os.net's device every browser unloads after its exit and none of its threads is left ("On os.net's device", below).
 
 ### ME13: the C library's freed memory given back (2026-12-24)
 
@@ -418,7 +418,7 @@ Speedometer 3.1's default run, ME13 against ME14, four rounds alternated at load
 
 - **The aggressive collection** runs when at least 48 MiB of the committed heap is free and at most 300 MiB live; after a page left also above that, when as much is free as lives (ME1's rule).
 - **After a tab's first load** one background collection, then the aggressive one by the first half of that rule. One is enough, as what a load leaves is mostly plain buffers.
-- **Without concurrent collection** (`GCSettings.LatencyMode` is `Batch`, or `GC.GetConfigurationVariables()` says `ConcurrentGC` is false) one full collection after a page left, none after a load, no aggressive one. On the desktop `DOTNET_gcConcurrent=0` gives that, and a run so logged `no concurrent collection` after its one collection. Not run on os.net (Tech-Debt B11).
+- **Without concurrent collection** (`GCSettings.LatencyMode` is `Batch`, or `GC.GetConfigurationVariables()` says `ConcurrentGC` is false) one full collection after a page left, none after a load, no aggressive one. On the desktop `DOTNET_gcConcurrent=0` gives that, and a run so logged `no concurrent collection` after its one collection. On os.net's device it does the same ("On os.net's device", below).
 
 Measured headless, ME14 against ME15, alternated, two loads of each, cold, at load averages of 5–9 (working set in MiB after the collector's round and its trim; RSS at the run's end, 10–20 s later):
 
@@ -495,3 +495,20 @@ One page in a fresh process, cold, three runs each (RSS in MiB):
 The session of ME15 ended at 513 MiB against 474, its peak 1,436 against 1,407, and its longest collection took 82 ms against 248. Shown times and startup do not differ. The process has about 20 threads more (55 against 34).
 
 **Kept on.** The gain shows in every pair, 9 to 19 %. The cost at a page's end is 12 % on YouTube, 3 % on GitHub and 23 % on jsfiddle, and the collector still brings a light page back to about where it was. It takes back part of what ME10 to ME17 saved: a machine short of memory can run with `DOTNET_gcServer=0`.
+
+### On os.net's device (2026-12-26)
+
+The first run of ME10 to ME18 on os.net, and of ME2 to ME8, which had not been measured there either (Tech-Debt J52 and B11, closed): the browser packed at `556418e`, Blazor Native at `71857d3`, os.net at `be5f536`, on the Ryzen mini PC. The full record, with the cold boot, is os.net's Browser-Platform-Plan §9, "The memory stages on the device".
+
+| GC heap live after a full collection (MiB) | before (`0.1.0-r23`, ME1) | now |
+|---|---|---|
+| jsfiddle.net shown | 571 | 385 |
+| youtube.com shown | 822 | 567 |
+| youtube.com, browser exited | 177 | 171 |
+
+- **The pages draw** (YouTube, GitHub, jsfiddle), shown as fast as before, and jsfiddle's input is unchanged within the rounds' spread. Of the syntax trees little is left: `Identifier` and `MemberExpression` nodes were 54 MiB on YouTube, now 9.
+- **ME12:** every browser unloaded after its exit, and `ps` showed no thread of it.
+- **ME13:** no trim ran, as meant.
+- **ME15:** the collector saw that no collection is concurrent and ran one full collection for each page left, none after a load and no aggressive one: 19 for 19 navigations in a 300 s session of six sites. Each paused 70 to 320 ms (median 150) and freed 101 to 127 MiB when jsfiddle or GitHub was left, and mostly under 25 after the lighter pages. The pauses sum to 11.1 s, against 8.9 s with `--Browser:CollectLeftPages=false`; with ME1's collections it was 17.8–23.1 s against 12.1–12.8. For the 2 s more the system's live heap, as its last collection left it, is 307 MiB on average instead of 405, and at most 491 instead of 599.
+- **ME18's setting is ignored there,** as meant: os.net's GC says `ServerGC = False`. The package carries IL only.
+- **Not exercised:** ME11's promotions held weakly, as os.net runs with the engine's tiers off, and ME16's code cache budget, as the cache stores nothing there (os.net's Tech-Debt E59).
