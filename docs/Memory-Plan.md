@@ -167,8 +167,17 @@ Release at the point of last use: the module source map's entries once the modul
 | ME16 | The caches' budgets (ME5's rest, §8, §9; Tech-Debt J51) | `1-javascript/compiler/api/`, `2-web/network/`, `3-browser/app/` | 10–22 MiB a page, 35–39 after a session | Code cache gates; YouTube cold and warm |
 | ME17 | A script's source kept a byte a character (§4, §9) | `1-javascript/common/…Runtime/functions/`, `compiler/` | YouTube 14.5, jsfiddle and GitHub 5–6 MiB | test262 all passes, code cache too; Speedometer |
 | ME18 | Server GC on the desktop, for speed (§8, §9) | `3-browser/app/` | None: it costs 3–23 % at a page's end | Speedometer against RSS |
+| ME19 | Blazor Native's retired textures of SVG and canvas images released (§10; its own plan's stage) | Blazor Native's `UiRenderer` | Speedometer's end 141 MiB managed, about 185 MiB of video memory | Its Test and UiReferenceCheck; Speedometer's end RSS |
+| ME20 | `LeftPageCollector` after the code cache has saved its recordings, its cap and trigger set for server GC's committed-to-live ratio (§10) | `3-browser/app/` | YouTube up to 400, jsfiddle 170, GitHub 140 MiB settled; about 700 on a light page after YouTube | Pauses within ME15's; Speedometer within noise |
+| ME21 | A quiet page allocates little: no LINQ on the event loop's per-turn path and in `getOwnPropertyNames`, Blazor Native's grid layout without per-pass lists (§10) | `2-web/scripting/`, `1-javascript/…Runtime/builtins/`; Blazor Native's `GridLayout` | 200–280 MiB of regrowth on YouTube and jsfiddle | Allocation rate of an idle page; Test, test262 |
+| ME22 | A never-called function's records slimmed: stub nodes, empty lists and `keyCounts` made on demand (§10) | `1-javascript/compiler/analysis/`, `api/` | YouTube about 20, jsfiddle 10, GitHub 4 MiB | test262 all passes; Sites |
+| ME23 | A `DynamicMethod`'s emit state let go once its delegate is made (§10; ME8's rest) | `1-javascript/compiler/emit/`, `api/` | YouTube 8–10, jsfiddle 5–6, GitHub 4 MiB | test262; Bench within noise |
+| ME24 | Closures carry less: `prototype` made on first use, constructor-only fields moved out of every function object (§10) | `1-javascript/common/…Runtime/functions/` | YouTube 10–14 MiB | test262 all passes; Bench, Speedometer within noise |
+| ME25 | The reflection caches and `ErrorStacks` tables bounded and released with a page (§10) | `1-javascript/`, `2-web/` | YouTube 6–7, jsfiddle 5, GitHub 3 MiB | Retention test |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
+
+ME19 to ME25 come from the second profile (§10): ME19 and ME20 first, as they hold the most and are small; then ME21; then ME22 to ME25 in any order.
 
 ## 8. Decisions
 
@@ -181,6 +190,7 @@ ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any or
 - Taken: **C, not E** (ME7, by measurement, §9): the pre-parse tells arrows and methods apart for a scan 10–20 % longer on YouTube's app script, which has none, and builds no tree for an arrow or method never called; to keep their early errors at load the skeleton of before is parsed too, beside it. **The second parse stays** (the user, 2026-12-24): ES2025 wants early errors at load. Dropping it would have halved Monaco's load parse, at the price of early errors in arrows and methods reported at their first call, as plain functions' are (Tech-Debt J1), and 1,544 scenarios of test262's lazy pass.
 - **How often the browser collects** (the user, 2026-12-24): on the desktop also for less than half the heap, and after a tab's first load, both only while at most 300 MiB live, as the aggressive collection pauses about 1 ms for each (603 ms on YouTube without a cap). Above the cap ME1's rule stays: after a page left, when as much is free as lives. Where the GC has no concurrent collection, each page left is worth one full collection and nothing more. Which GC it is, is asked of .NET (os.net's OS-Plan D100), not of the system's name.
 - **Server GC on the desktop** (the user left it to the measurement, 2026-12-24): on, as Speedometer gains about 15 % for a moderate cost in memory (ME18). Blazor Native's Sdk goes on turning it off for other apps, and os.net keeps its own configuration.
+- **Open: kept code images released after a quiet while** (§10): about 80 MiB after a session, against the 64 kept images decided above; it waits for the user.
 - **This plan moved to `docs/`** (the user, 2026-12-24), the folder for plans that span layers, as the root holds its 15 files; a doc about one layer still sits beside it.
 
 ## 9. Results
@@ -512,3 +522,22 @@ The first run of ME10 to ME18 on os.net, and of ME2 to ME8, which had not been m
 - **ME15:** the collector saw that no collection is concurrent and ran one full collection for each page left, none after a load and no aggressive one: 19 for 19 navigations in a 300 s session of six sites. Each paused 70 to 320 ms (median 150) and freed 101 to 127 MiB when jsfiddle or GitHub was left, and mostly under 25 after the lighter pages. The pauses sum to 11.1 s, against 8.9 s with `--Browser:CollectLeftPages=false`; with ME1's collections it was 17.8–23.1 s against 12.1–12.8. For the 2 s more the system's live heap, as its last collection left it, is 307 MiB on average instead of 405, and at most 491 instead of 599.
 - **ME18's setting is ignored there,** as meant: os.net's GC says `ServerGC = False`. The package carries IL only.
 - **Not exercised:** ME11's promotions held weakly, as os.net runs with the engine's tiers off, and ME16's code cache budget, as the cache stores nothing there (os.net's Tech-Debt E59).
+
+## 10. The second profile (2026-12-26)
+
+A whole-process profile at `ce1ad69` with Blazor Native at `3059804`, after ME1 to ME18 and the speed work since: headless, Release, server GC, a fresh profile per page, `/proc` sampled each second, a heap dump per settled point read with ClrMD, the load average 1–3. The savings below come from forcing the operation in a running process or from counts in a dump; nothing was prototyped.
+
+| Page | Peak RSS | Settled RSS | GC live / committed |
+|---|---|---|---|
+| about:blank | 137 | 137 | 7 / 10 |
+| Wikipedia (`/wiki/HTML`) | 334–345 | 265–268 | 61 / 87 |
+| GitHub (`/dotnet/runtime`) | 619–672 | 538–559 | 184 / 313 |
+| jsfiddle | 777–883 | 640–852 | 206 / 338 |
+| YouTube | 1,189–1,241 | 1,185–1,241 | 370 / 881 |
+| Speedometer 3.1, at its end | 1,006–1,059 | 1,004–1,058 | 212 / 430 |
+
+- **Against §9:** the live heaps are at or below the last results, and RSS matches ME18's. A ten-page session peaked at 1,683 MiB against 1,436 (one run, not explained) and ended at 477 against 513.
+- **A page left:** YouTube to about:blank 1,189 → 335 MiB with no realm left; `--Browser:TabCycles` back to one realm after every cycle.
+- **The GC's settings:** workstation GC saves about 25 % of Speedometer's peak for about 19 % of its score (11.0–11.3 against 13.4–13.9), so server GC stays; a fixed `GCHeapCount` turns off the GC's own adaptation and costs 45–75 % more RSS; conserve-memory, a gen0 cap, an affinity mask and the target TCP moved little.
+- **The leads,** as ME19 to ME25 (§7): Blazor Native's `UiRenderer.RetireLive` waits for `Registered == false`, which SVG and canvas images never set, so 5,633 released images were held at Speedometer's end (ME19); `LeftPageCollector` runs before the code cache saves its recordings, and its 300 MiB cap was set for the workstation GC: one forced collection and trim gave back YouTube 400, jsfiddle 170, GitHub 140 MiB, and a light page after YouTube kept about 1,200 (ME20); a quiet YouTube allocates about 5 MiB/s and jsfiddle up to 10, regrowing 200–280 MiB, from LINQ on `EventLoop.OnSameHost` and `getOwnPropertyNames` and from `GridLayout`'s per-pass lists (ME21); never-called functions' records, `DynamicMethod` emit state, closures' fields and the reflection and `ErrorStacks` tables (ME22 to ME25).
+- **Not taken now:** the HTTP cache compressed (about 19 MiB after a session), ME9's tier-0 trees (up to 34 MiB on YouTube), and kept code images released after a quiet while (about 80 MiB after a session; §8, open).
