@@ -4,7 +4,8 @@ namespace BlazorNative.Browser.JavaScript;
 /// The inline cache of one named property access site (Browser-Plan §4.1). A read caches the receiver's shape with
 /// either the slot of an own data property, or what the prototype chain gave (a value, a getter, or absence) while
 /// <see cref="Shape.Epoch"/> is unchanged; up to four earlier entries stay in <see cref="Poly"/> for polymorphic sites.
-/// A write caches an own writable slot or an add transition.
+/// A write caches an own writable slot or an add transition. A site that outgrows its entries reads and writes through
+/// the receiver's shape's <see cref="ShapeLookups"/>.
 /// </summary>
 /// <remarks>Objects of another realm are not cached (<see cref="Caches"/>).</remarks>
 public sealed class PropertySite
@@ -33,12 +34,18 @@ public sealed class PropertySite
     public Entry[] Poly;
     int polyNext;
     public int PolyHits;
+    /// <summary>The site has replaced this many polymorphic entries: more shapes pass it than it can hold.</summary>
+    const int MaxReplaced = 8;
+    /// <summary>Reads the inline entries miss go to the receiver's shape's <see cref="ShapeLookups"/>.</summary>
+    internal bool Megamorphic;
 
     // Writes.
     public Shape SetShape;
     public int SetSlot;
     public Shape AddFrom, AddTo;
     public int AddEpoch = -1;
+    /// <summary>Writes the inline entries missed.</summary>
+    internal uint SetMisses;
 
     /// <summary>Reads on string primitives: found on String.prototype while the epoch holds; made at a site's first such
     /// read, as most sites never see one (Memory-Plan ME8).</summary>
@@ -94,14 +101,34 @@ public sealed class PropertySite
         }
         if (Shape is not null && Shape != shape)
         {
-            Poly ??= new Entry[4];
-            Poly[polyNext++ & 3] = new Entry { Shape = Shape, Slot = Slot, Epoch = Epoch, Value = Value, Kind = Kind };
+            KeepPoly(shape);
         }
         Shape = shape;
         Slot = slot;
         Epoch = epoch;
         Value = value;
         Kind = kind;
+    }
+
+    /// <summary>Moves the inline entry to <see cref="Poly"/>: over the stale entry of <paramref name="replacing"/>, the
+    /// shape about to take its place, if there is one, else over the oldest.</summary>
+    void KeepPoly(Shape replacing)
+    {
+        if (Megamorphic)
+            return;
+        Poly ??= new Entry[4];
+        int at = Array.FindIndex(Poly, e => e.Shape == replacing);
+        if (at < 0)
+        {
+            if (polyNext == Poly.Length + MaxReplaced)
+            {
+                Megamorphic = true;
+                Poly = null;
+                return;
+            }
+            at = polyNext++ & 3;
+        }
+        Poly[at] = new Entry { Shape = Shape, Slot = Slot, Epoch = Epoch, Value = Value, Kind = Kind };
     }
 
     /// <summary>Swaps polymorphic entry <paramref name="i"/> with the inline one.</summary>

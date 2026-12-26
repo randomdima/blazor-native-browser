@@ -310,4 +310,30 @@ public sealed class DomBindingTests
              a === document.all && a.length === document.getElementsByTagName('*').length, Object.prototype.toString.call(a)].join('|')
             """)));
     }
+
+    /// <summary>A legacy platform object's names come and go without its shape changing, so no cached lookup may answer
+    /// for it; an element's setters are found through its shape's lookups.</summary>
+    [Fact]
+    public async Task KeyedAccessSeesALegacyObjectsNamesComeAndGo()
+    {
+        using TestPage page = await TestPage.LoadAsync("<!DOCTYPE html><body><p></p><p></p><form></form></body>");
+        Assert.Equal("undefined,undefined|v|undefined|data-a=2|undefined,p1|undefined|undefined,s,s|null|c3,c3|4|undefined,undefined|INPUT,INPUT", page.Text("""
+            var get = (o, k) => o[k], set = (o, k, v) => { o[k] = v; }, r = [], ps = document.getElementsByTagName('p');
+            function many(f) { var v; for (var i = 0; i < 5; i++) v = f(); return v; }
+            var late = o => o.late;
+            r.push([many(() => get(ps[0].dataset, 'a')), many(() => get(ps[1].dataset, 'a'))].map(String).join());
+            ps[0].dataset.a = 'v'; r.push(get(ps[0].dataset, 'a')); r.push(String(get(ps[1].dataset, 'a')));
+            for (var i = 0; i < 5; i++) set(ps[1].dataset, 'a', '2'); r.push('data-a=' + ps[1].getAttribute('data-a'));
+            var before = many(() => get(ps, 'n1')); ps[1].id = 'n1'; r.push(String(before) + ',' + (get(ps, 'n1') === ps[1] ? 'p1' : 'stale'));
+            ps[1].id = ''; r.push(String(get(ps, 'n1')));
+            var st = many(() => get(localStorage, 'kk')); for (var i = 0; i < 5; i++) set(localStorage, 'kk', 's'); r.push([String(st), get(localStorage, 'kk'), localStorage.getItem('kk')].join());
+            localStorage.removeItem('kk'); r.push(String(localStorage.getItem('kk')));
+            for (var i = 0; i < 4; i++) { set(ps[0], 'className', 'c' + i); set(ps[1], 'className', 'c' + i); } r.push(ps[0].className + ',' + ps[1].getAttribute('class'));
+            for (var i = 0; i < 5; i++) set(ps[0], 'expando', i); r.push(get(ps[0], 'expando'));
+            var form = document.querySelector('form'); r.push([many(() => get(form, 'late')), many(() => late(form))].map(String).join());
+            var input = document.createElement('input'); input.name = 'late'; form.appendChild(input);
+            r.push([get(form, 'late')?.tagName, late(form)?.tagName].join());
+            r.join('|')
+            """));
+    }
 }

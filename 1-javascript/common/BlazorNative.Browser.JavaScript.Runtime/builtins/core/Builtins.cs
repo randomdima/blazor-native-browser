@@ -137,7 +137,7 @@ static class Builtins
     /// <summary>A property assignment that throws when it fails, as built-ins do (Set with Throw = true).</summary>
     public static void SetOrThrow(JsObject o, object key, JsValue value)
     {
-        if (!o.Set(key, value, new JsValue(o)))
+        if (!Op.SetByKey(o, key, value))
             throw JsException.TypeError($"Cannot assign to read only property '{JsFunction.NameFor(key)}'");
     }
 

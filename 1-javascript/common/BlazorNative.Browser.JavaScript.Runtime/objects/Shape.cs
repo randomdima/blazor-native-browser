@@ -50,6 +50,10 @@ public sealed class Shape
     /// <summary>Not for a dictionary shape: the keys a <c>for-in</c> over its ordinary objects visits, with the prototype
     /// chain they were taken from (<see cref="Op.ForInIterator"/>).</summary>
     internal Op.ForInKeys ForInKeys;
+    /// <summary>Not for a dictionary shape: what keyed and megamorphic accesses through it found; null until the second.</summary>
+    internal ShapeLookups Lookups;
+    /// <summary>A keyed or megamorphic access has looked a key up in it.</summary>
+    internal bool LookedUp;
 
     /// <summary>The keys and flags of this shape's first <see cref="Count"/> slots, shared along its transition chain.</summary>
     readonly ShapeStorage storage;
@@ -198,6 +202,7 @@ public sealed class Shape
         if (Kind == ShapeKind.Dictionary)
         {
             isPrototypeDictionary = true;
+            Map.OfPrototype = true;
             return this;
         }
         if (Kind == ShapeKind.Prototype)
@@ -326,6 +331,8 @@ public sealed class PropertyMap
 
     public int Count => index.Count;
     public int Capacity => used;
+    /// <summary>Its object is a prototype: a value stored straight into an entry bumps <see cref="Shape.Epoch"/> too.</summary>
+    public bool OfPrototype { get; internal set; }
     /// <summary>Changes when an entry moves or goes: a cached entry index is valid while it is unchanged.</summary>
     public int Version { get; private set; }
     public ref Entry At(int i) => ref entries[i];

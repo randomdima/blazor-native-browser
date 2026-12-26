@@ -104,12 +104,12 @@ static class ObjectBuiltins
                     Shape shape = from.Shape;
                     foreach (string key in cached)
                         if (from.Shape == shape || from.GetOwnProperty(key, out var d) && d.Enumerable)
-                            SetOrThrow(target, key, from.Get(key));
+                            SetOrThrow(target, key, Op.GetByKey(from, key));
                     continue;
                 }
                 foreach (var key in from.OwnPropertyKeys())
                     if (from.GetOwnProperty(key, out var d) && d.Enumerable)
-                        SetOrThrow(target, key, from.Get(key));
+                        SetOrThrow(target, key, Op.GetByKey(from, key));
             }
             return target;
         });

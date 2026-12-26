@@ -74,6 +74,8 @@ public static partial class Op
             if ((e.Flags & (PropertyFlags.Accessor | PropertyFlags.Writable)) == PropertyFlags.Writable)
             {
                 e.Value = value;
+                if (map.OfPrototype)
+                    Shape.Epoch++;
                 return;
             }
         }
