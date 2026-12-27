@@ -4,6 +4,8 @@ A plan beside [Browser-Plan.md](../Browser-Plan.md), from a review of the browse
 
 ## 1. Where it stands
 
+This section is the review of 2026-12-23, before any stage. Where the browser stands after ME1 to ME25 is §9, "The second round together".
+
 ### 1.1 How it was measured
 
 - **The browser:** `browser.dll` built from `HEAD` in a worktree under `.tmp/`, run headless with a fresh `--Browser:Profile` per page (cold: code cache empty), and again on the same profile (warm). A throwaway file-based program (`.tmp/memrev/mem.cs`, not committed; Engineering-Notes, "What keeps a page left", for the technique) took `smaps_rollup` every 2 s and a heap dump (`DiagnosticsClient.WriteDump`, `WithHeap`) at set times, then read each dump with ClrMD: objects by type and generation, reachable and not; every reachable object charged to its first non-`System` ancestor on its shortest path from a root ("owner"); the AST by the state of the function holding it; shapes by kind and size; the CLR's native heaps by kind with their resident share from `/proc/PID/smaps`; and the bytes freed when references into a set of types, or along an edge between two type families, are not followed. `dotnet-gcdump`, `-counters` and `-trace` are not installed; these give the same and more.
@@ -524,6 +526,12 @@ The first run of ME10 to ME18 on os.net, and of ME2 to ME8, which had not been m
 - **ME18's setting is ignored there,** as meant: os.net's GC says `ServerGC = False`. The package carries IL only.
 - **Not exercised:** ME11's promotions held weakly, as os.net runs with the engine's tiers off, and ME16's code cache budget, as the cache stores nothing there (os.net's Tech-Debt E59).
 
+### ME19: the textures of svgs and canvases go with them (2026-12-27)
+
+Blazor Native's `8d1fdfa`, its own plan's ME18. The renderer retired a live image's texture only once its source was no longer `Registered`, which only the registry of `bn-live:` images ever says; an inline svg's scene and a canvas have none, so their textures and pixels stayed until the document was replaced. Now they release their ids as other images do, and the renderer retires what it has under a released id once no frame in flight reads it.
+
+Speedometer 3.1's default run, headless, the two engines alternated twice, by that stage: RSS at the end 1,024 and 1,004 MiB before, 751 and 787 after; video memory 201 MiB before, 21 after; live managed memory 211 and 68 MiB (one dump each); the score 10.2 and 9.66 against 10.2 and 10.4, on a loaded machine. Never run on os.net's device (Blazor Native's Tech-Debt S194).
+
 ### ME20: a second round once the code cache has saved, and a cap for server GC (2026-12-27)
 
 `LeftPageCollector`'s decisions, changed in three places (§8):
@@ -573,6 +581,8 @@ The browser's part; `GridLayout`'s lists are Blazor Native's. Allocation of a pa
 What is left on YouTube is its own script's, 97 % of it under one animation frame callback: iterator results, closures, strings and arrays. A quiet jsfiddle allocates 0.25–0.31 MiB/s instead of 0.38; its busy state is unchanged at 9.4–9.6, mostly layout's (§10). GitHub and Wikipedia allocate next to nothing.
 
 Speedometer 3.1's default run, `ce1ad69` against ME20 and ME21 together, two rounds alternated at load averages of about 2: scores 13.6 and 14.0 before, 13.6 and 13.8 after (each run's own spread ±2.5–2.6); RSS at the end 1,012 and 1,052 MiB before, 998 and 1,043 after.
+
+**Blazor Native's part** (`ae63dc4`, its own plan's ME19): grid layout works on scratch kept across passes instead of new lists for each grid and measurement; an update that finds nothing to do no longer joins the texts of `style` elements or makes an empty list; a long `style` attribute's tokens start at a chunk of 16 instead of taking one of 2,048. By that stage's measurement the engine's own allocation on an idle YouTube fell from 0.28–0.29 MiB/s to 0.00, and on a quiet jsfiddle from 0.28–0.29 to 0.07–0.10. jsfiddle's busy state did not occur in its runs; a page of 60 grids in a grid, laid out each frame, went from 37.1 to 0.35 MiB/s.
 
 ### ME22: a never-called function's records slimmed (2026-12-26)
 
@@ -678,6 +688,43 @@ MiB in the same dumps as ME24's, with ME24 in both:
 **Neither outlives its page.** The caches hang on the emitted types and the tables hold them weakly, so both go when the realm's collectible assemblies do; `ErrorStackTests.TheMethodsOfARealmLeftAreCollected` holds that for a tier-0 type, a promoted function's `DynamicMethod` and a generator, after an error's stack was read. The code images kept for later loads (§8) keep theirs, one table each. The web layer has no reflection cache that grows with a page: its bindings are generated.
 
 Speed and gates are ME24's, run on both stages together.
+
+### The second round together (2026-12-27)
+
+ME19 to ME25 in one build for the first time: the browser at `065ccfd` on Blazor Native at `ae63dc4`, against §10's build (`ce1ad69` on `3059804`). §10's method: headless, 1280×800, server GC, a fresh profile per run, `/proc` sampled twice a second, a dump at each page's end read with ClrMD; two rounds, the order turned in the second, the machine to itself (load average 1–2.5). MiB, settled at 45 s, YouTube at 60:
+
+| Page | Settled RSS before | after | Peak RSS before | after | GC live before | after | GC committed before | after |
+|---|---|---|---|---|---|---|---|---|
+| Wikipedia | 266, 273 | 238, 250 | 336, 340 | 320, 329 | 61, 66 | 58, 58 | 88, 87 | 61, 76 |
+| GitHub | 548, 554 | 409, 416 | 648, 617 | 604, 673 | 185, 184 | 169, 169 | 314, 313 | 177, 178 |
+| jsfiddle | 618, 840 | 456, 475 | 765, 881 | 715, 674 | 203, 205 | 176, 177 | 339, 425 | 184, 184 |
+| YouTube | 1,117, 1,190 | 787, 803 | 1,128, 1,190 | 1,059, 1,052 | 370, 370 | 310, 311 | 714, 802 | 445, 462 |
+| YouTube, then Wikipedia at 25 s (at 75 s) | 366, 386 | 348, 354 | 1,203, 1,197 | 1,152, 1,127 | | | | |
+| Speedometer 3.1, at its end | 915, 1,001 | 722, 680 | 999, 1,002 | 780, 708 | | | | |
+
+| | before | after |
+|---|---|---|
+| Speedometer 3.1's score (each run's own spread ±2.4–2.8) | 13.6, 13.8 | 14.4, 14.0 |
+| Video memory at its end (MiB) | 201, 201 | 20, 20 |
+| Allocated by an idle YouTube, 35 to 55 s (MiB/s) | 5.2, 5.2 | 3.5, 3.5 |
+
+RSS as each page of a session was left, 19 s each:
+
+| | jsfiddle | GitHub | YouTube | Wikipedia | home | peak |
+|---|---|---|---|---|---|---|
+| before | 641, 669 | 651, 658 | 1,088, 1,118 | 427, 433 | 418, 425 | 1,524, 1,584 |
+| after | 494, 517 | 485, 500 | 919, 1,042 | 405, 434 | 405, 434 | 1,502, 1,388 |
+
+- **The stages add up.** The before column repeats §10. A settled page is about 30 % lower on YouTube, 25 % on GitHub, 25 to 45 % on jsfiddle and 10 % on Wikipedia, and Speedometer ends about 27 % lower (ME19's doing), with no loss of score.
+- **The live heap** is 60 MiB lower on YouTube, 27 on jsfiddle and 15 on GitHub, mostly by ME22 to ME25.
+- **What did not move:** the peaks of GitHub, of Wikipedia and of the session are within their spread, as a load's peak comes before any collection. The session's end at a light page is the same as before.
+- **jsfiddle's busy state** (§10) came once in the two rounds before (9.6 MiB/s, the 840) and not after; a pass thrown out below had it once after (3.9 MiB/s, 589 settled). It is not shown gone.
+- **A light page that keeps a heavy one's memory** (§10; not reproduced by ME20) came once in three runs of YouTube to Wikipedia before: 427 MiB counted live, the collection refused, 1,129 at 75 s. In four runs after it did not come.
+- **The longest pause** of an aggressive collection after is 119 ms (YouTube's first round, 454 MiB live).
+
+A first pass of two rounds was thrown out for its before half's navigations: that build's toolbar had lost its style sheet (Engineering-Notes, "Measuring memory"), so the clicks missed the address field and no page was left. Its single pages and Speedometer agree with the tables (Speedometer's end 1,029 and 1,055 before, 713 and 713 after; scores 13.9 and 13.9, 14.3 and 14.2).
+
+**Gates,** in a clean worktree of `065ccfd` with the packages of `ae63dc4`: `-t:Test` 541 of 541; `-t:Test262` at 8 threads eager, lazy, promote-at-1, and through the code cache before and after, each eager and lazy: no pass rate dropped in any of the seven; `-t:Sites` GitHub with 0 engine errors; `-t:Wpt` dropped one subtest of its 26 subsets, Tech-Debt W55's, which passes alone in 23 of 25 runs here and in 23 of 25 at `ce1ad69`. `-t:Bench`: every average within 3 % of ME24's where that stage gives one (richards 37.2 ms, splay 126, cdjs 61.0, binarytrees 327). Not every stage had run the code cache passes, though the emitter and `cache/` had changed; they found nothing. Not run on os.net's device (Tech-Debt J55, J56).
 
 ## 10. The second profile (2026-12-26)
 
