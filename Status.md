@@ -79,6 +79,6 @@ These are in [Tech-Debt.md](Tech-Debt.md):
 - **Security is deferred:** no CORS and no same-origin policy (Browser-Plan §5, W18).
 - **npm serves the device a bot check** where it serves the development machine the real page; not looked into.
 - **Known flaky tests:**
-  - B6, B8, W14, W20 and J29;
+  - B6, B8, W14 and W20;
   - J5, a `-t:Bench` stack overflow;
   - J15, test262 timeouts.

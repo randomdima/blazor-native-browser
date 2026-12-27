@@ -140,6 +140,16 @@ static class CodeCaching
         }
     }
 
+    /// <summary>Whether a recording waits to be saved, holding what its script's compilation emitted until then.</summary>
+    public static bool Pending
+    {
+        get
+        {
+            lock (Recording)
+                return timer is not null && Recording.Exists(w => w.TryGetTarget(out var u) && u.Recorder is not null);
+        }
+    }
+
     /// <summary>Ends the timer for good; a recording made from now on is never saved.</summary>
     public static void Stop()
     {

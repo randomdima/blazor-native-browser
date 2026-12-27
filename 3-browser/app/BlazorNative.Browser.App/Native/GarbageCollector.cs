@@ -13,6 +13,9 @@ internal interface IGarbageCollector
 
     long Committed { get; }
 
+    /// <summary>The most that may live for an aggressive collection to pause at most about 0.3 s.</summary>
+    long LiveCap { get; }
+
     /// <summary>A full collection, in the background where <see cref="Concurrent"/>.</summary>
     void CollectFull();
 
@@ -31,6 +34,10 @@ internal sealed class ProcessGarbageCollector : IGarbageCollector
     public long Live => GC.GetTotalMemory(forceFullCollection: false);
 
     public long Committed => GC.GetGCMemoryInfo().TotalCommittedBytes;
+
+    /// <remarks>About 1 ms a MiB with the workstation GC (Memory-Plan ME1); with the server GC, which compacts on several
+    /// threads, 0.44 at the worst measured (ME20).</remarks>
+    public long LiveCap { get; } = (GCSettings.IsServerGC ? 700L : 300L) << 20;
 
     public void CollectFull() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: false, compacting: false);
 

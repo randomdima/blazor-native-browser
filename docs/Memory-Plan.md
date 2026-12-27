@@ -168,7 +168,7 @@ Release at the point of last use: the module source map's entries once the modul
 | ME17 | A script's source kept a byte a character (§4, §9) | `1-javascript/common/…Runtime/functions/`, `compiler/` | YouTube 14.5, jsfiddle and GitHub 5–6 MiB | test262 all passes, code cache too; Speedometer |
 | ME18 | Server GC on the desktop, for speed (§8, §9) | `3-browser/app/` | None: it costs 3–23 % at a page's end | Speedometer against RSS |
 | ME19 | Blazor Native's retired textures of SVG and canvas images released (§10; its own plan's stage) | Blazor Native's `UiRenderer` | Speedometer's end 141 MiB managed, about 185 MiB of video memory | Its Test and UiReferenceCheck; Speedometer's end RSS |
-| ME20 | `LeftPageCollector` after the code cache has saved its recordings, its cap and trigger set for server GC's committed-to-live ratio (§10) | `3-browser/app/` | YouTube up to 400, jsfiddle 170, GitHub 140 MiB settled; about 700 on a light page after YouTube | Pauses within ME15's; Speedometer within noise |
+| ME20 | `LeftPageCollector` again after the code cache has saved its recordings, its cap set for server GC's pauses, more collections after a heavy page left (§8, §9) | `3-browser/app/` | YouTube up to 400, jsfiddle 170, GitHub 140 MiB settled; about 700 on a light page after YouTube | Pauses within ME15's; Speedometer within noise |
 | ME21 | A quiet page allocates little: no LINQ on the event loop's per-turn path and in `getOwnPropertyNames`, Blazor Native's grid layout without per-pass lists (§10) | `2-web/scripting/`, `1-javascript/…Runtime/builtins/`; Blazor Native's `GridLayout` | 200–280 MiB of regrowth on YouTube and jsfiddle | Allocation rate of an idle page; Test, test262 |
 | ME22 | A never-called function's records slimmed: stub nodes, empty lists and `keyCounts` made on demand (§10) | `1-javascript/compiler/analysis/`, `api/` | YouTube about 20, jsfiddle 10, GitHub 4 MiB | test262 all passes; Sites |
 | ME23 | A `DynamicMethod`'s emit state let go once its delegate is made (§10; ME8's rest) | `1-javascript/compiler/emit/`, `api/` | YouTube 8–10, jsfiddle 5–6, GitHub 4 MiB | test262; Bench within noise |
@@ -188,8 +188,9 @@ ME19 to ME25 come from the second profile (§10): ME19 and ME20 first, as they h
   - **The HTTP cache holds 32 MiB,** half of before, a body at most 8: one YouTube load stores 13, the review's session of five sites 27–30, so a session still fits.
   - **A page's own copies of its images hold 16 MiB** (`PageImages`), least recently asked for out first; they had no limit. The reference pages' are far below it, so it bounds a page scrolled for long. An image asked for again after that comes from the HTTP cache or the network.
 - Taken: **C, not E** (ME7, by measurement, §9): the pre-parse tells arrows and methods apart for a scan 10–20 % longer on YouTube's app script, which has none, and builds no tree for an arrow or method never called; to keep their early errors at load the skeleton of before is parsed too, beside it. **The second parse stays** (the user, 2026-12-24): ES2025 wants early errors at load. Dropping it would have halved Monaco's load parse, at the price of early errors in arrows and methods reported at their first call, as plain functions' are (Tech-Debt J1), and 1,544 scenarios of test262's lazy pass.
-- **How often the browser collects** (the user, 2026-12-24): on the desktop also for less than half the heap, and after a tab's first load, both only while at most 300 MiB live, as the aggressive collection pauses about 1 ms for each (603 ms on YouTube without a cap). Above the cap ME1's rule stays: after a page left, when as much is free as lives. Where the GC has no concurrent collection, each page left is worth one full collection and nothing more. Which GC it is, is asked of .NET (os.net's OS-Plan D100), not of the system's name.
+- **How often the browser collects** (the user, 2026-12-24): on the desktop also for less than half the heap, and after a tab's first load, both only while at most 300 MiB live, as the aggressive collection pauses about 1 ms for each (603 ms on YouTube without a cap). Above the cap ME1's rule stays: after a page left, when as much is free as lives. Where the GC has no concurrent collection, each page left is worth one full collection and nothing more. Which GC it is, is asked of .NET (os.net's OS-Plan D100), not of the system's name. Since ME20 the cap is 700 MiB with the server GC, for the same pause of about 0.3 s, and stays 300 with the workstation GC; a second round follows once the code cache has saved a load's images.
 - **Server GC on the desktop** (the user left it to the measurement, 2026-12-24): on, as Speedometer gains about 15 % for a moderate cost in memory (ME18). Blazor Native's Sdk goes on turning it off for other apps, and os.net keeps its own configuration.
+- **Open: a page left open collected again** (ME20): what an idle page allocates stays until something else collects it, up to the server GC's gen0 budget (200–250 MiB on YouTube). A round each time a page has allocated about 150 MiB would hold it, for a pause of 60–140 ms every half minute or so on a page someone may be reading or watching. It waits for the user.
 - **Open: kept code images released after a quiet while** (§10): about 80 MiB after a session, against the 64 kept images decided above; it waits for the user.
 - **This plan moved to `docs/`** (the user, 2026-12-24), the folder for plans that span layers, as the root holds its 15 files; a doc about one layer still sits beside it.
 
@@ -522,6 +523,38 @@ The first run of ME10 to ME18 on os.net, and of ME2 to ME8, which had not been m
 - **ME15:** the collector saw that no collection is concurrent and ran one full collection for each page left, none after a load and no aggressive one: 19 for 19 navigations in a 300 s session of six sites. Each paused 70 to 320 ms (median 150) and freed 101 to 127 MiB when jsfiddle or GitHub was left, and mostly under 25 after the lighter pages. The pauses sum to 11.1 s, against 8.9 s with `--Browser:CollectLeftPages=false`; with ME1's collections it was 17.8–23.1 s against 12.1–12.8. For the 2 s more the system's live heap, as its last collection left it, is 307 MiB on average instead of 405, and at most 491 instead of 599.
 - **ME18's setting is ignored there,** as meant: os.net's GC says `ServerGC = False`. The package carries IL only.
 - **Not exercised:** ME11's promotions held weakly, as os.net runs with the engine's tiers off, and ME16's code cache budget, as the cache stores nothing there (os.net's Tech-Debt E59).
+
+### ME20: a second round once the code cache has saved, and a cap for server GC (2026-12-27)
+
+`LeftPageCollector`'s decisions, changed in three places (§8):
+
+- **Another round after the code cache's saves.** A script's image is saved 3 to 9 s after its last compile, later than the first round, and what it is made from is garbage only then. If images are still to be saved when a round ends (`ScriptCompiler.CodeCachePending`), a second one follows once they are, by the rules of a first load: one background collection, then the aggressive one if it pays. One round, waiting for the saves, was measured first and gives the same settled memory, but the saves then run on top of all the load left (peak 688–720 MiB on GitHub against 604–615 before), and a page left before them would leave everything to the next one.
+- **The cap by the GC.** 700 MiB live with the server GC, 300 with the workstation GC: the most each collects in about 0.3 s, at the worst rate measured.
+- **More background collections after a page left,** at most five, while a realm of a page left lives or the last collection freed 48 MiB. After YouTube two were sometimes too few: 600, 447, 117, then 94 MiB live, one collection after another, as 13,500 finalizers of its compiled methods ran between them.
+
+Headless, 1280×800, a fresh profile, `ce1ad69` against this stage, alternated, Blazor Native at `3059804`, load averages of 1–3 (three runs before, the first at a load of 6–10, and two after; the RSS in MiB at 45 s, YouTube 60):
+
+| Page | settled before | after | peak before | after | the two pauses (ms) |
+|---|---|---|---|---|---|
+| YouTube | 1,184, 1,121, 1,272 | 944, 954 | 1,184, 1,121, 1,272 | 1,135, 1,093 | 93–94, 73–74 |
+| jsfiddle | 608, 653, 646 | 680, 507 | 716, 788, 735 | 738, 790 | 69–99, 44–70 |
+| GitHub | 556, 553, 559 | 425, 426 | 615, 607, 604 | 659, 669 | 63–72, 40–44 |
+| Wikipedia | 269, 267, 271 | 258, 239 | 336, 318, 341 | 334, 331 | 23, none |
+
+- **YouTube** is at 715 MiB after its second round and grows back by about 6 MiB/s, as it goes on allocating into the server GC's gen0 budget: hence 950 at 60 s (ME21, and §8's open decision).
+- **jsfiddle** has two states (§10). Quiet, it stays at 507. In the other something lays out all the time, 9.6 MiB/s, and its 486 after the second round were 680 again 25 s later.
+- **A heavy page left for a light one,** YouTube to Wikipedia at 25 s (one navigation): 384 and 424 before, 370 and 354 after. The profile's case (1,200 kept with Wikipedia open) came of three pages in a row, and it did not come again in two runs of a like session, before or after, so it is not shown fixed. What the session gains is under the heavy pages themselves. RSS as each page was left, 19 s each, two runs before and two after, the latter with ME21:
+
+| | jsfiddle | GitHub | YouTube | Wikipedia | home | peak |
+|---|---|---|---|---|---|---|
+| before | 667, 726 | 1,044, 1,043 | 1,349, 1,490 | 454, 468 | 358, 390 | 1,466, 1,541 |
+| after | 551, 513 | 519, 500 | 1,076, 1,082 | 420, 414 | 345, 351 | 1,582, 1,647 |
+
+  The peak is YouTube's load on what GitHub left, and not lower.
+- **The longest pause** in any run was 145 ms (YouTube's first round, 480 MiB live), 0.3 ms a MiB.
+- **os.net:** nothing changes there. No collection is concurrent, so each page left still costs one full collection, and the code cache stores nothing. Not run on the device.
+
+Speedometer was measured with ME21.
 
 ### ME22: a never-called function's records slimmed (2026-12-26)
 

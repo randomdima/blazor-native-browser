@@ -14,7 +14,7 @@ public class LeftPageCollectorTests
     [Fact]
     public async Task OneRoundOnceIdleAndNoneWhileATabLoads()
     {
-        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true);
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, new ProcessGarbageCollector(), NothingToSave);
         bool loading = true;
         collector.Navigating = () => loading;
         LeftOnTheUiThread(collector);
@@ -31,6 +31,41 @@ public class LeftPageCollectorTests
         Assert.Equal(1, collector.Trims);
     }
 
+    private static readonly Func<bool> NothingToSave = static () => false;
+
+    /// <summary>What a load's code cache images are made from is garbage only once they are saved: a second round follows (Memory-Plan ME20).</summary>
+    [Fact]
+    public async Task AnotherRoundOnceTheCodeCacheHasSaved()
+    {
+        var gc = new RecordedCollector { Live = 200L << 20, Committed = 260L << 20 };
+        bool saving = true;
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc, () => saving);
+        OnTheUiThread(collector.Showing);
+        await Trimmed(collector);
+        await Task.Delay(LeftPageCollector.Quiet + TimeSpan.FromSeconds(1));
+        Assert.Equal(["full", "aggressive"], gc.Collections);
+        saving = false;
+        await Trimmed(collector, 2);
+        await Task.Delay(TimeSpan.FromSeconds(1));
+        Assert.Equal(["full", "aggressive", "full", "aggressive"], gc.Collections);
+        Assert.Equal(2, collector.Rounds);
+    }
+
+    /// <summary>After a page left, collections go on while each still frees much, up to a most (Memory-Plan ME20).</summary>
+    [Theory]
+    [InlineData(new[] { 600, 450, 117, 94, 93 }, 3)]   // YouTube left for Wikipedia
+    [InlineData(new[] { 600, 90, 90 }, 2)]
+    [InlineData(new[] { 900, 800, 700, 600, 500, 400, 300 }, LeftPageCollector.MostCollections)]
+    public async Task CollectionsGoOnWhileTheyFree(int[] live, int expected)
+    {
+        var gc = new RecordedCollector { Committed = 700L << 20 };
+        gc.LiveAfter = collections => (long)live[Math.Min(collections, live.Length - 1)] << 20;
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc, NothingToSave);
+        LeftOnTheUiThread(collector);
+        await Trimmed(collector);
+        Assert.Equal(expected, gc.Collections.Count(c => c == "full"));
+    }
+
     /// <summary>A tab's first page: one background collection, then the aggressive one when it pays, and the native heap trimmed once.</summary>
     [Theory]
     [InlineData(200, 260, "full aggressive")]
@@ -39,7 +74,7 @@ public class LeftPageCollectorTests
     public async Task AFirstLoadIsCollectedUnderTheLiveCap(int live, int committed, string expected)
     {
         var gc = new RecordedCollector { Live = (long)live << 20, Committed = (long)committed << 20 };
-        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc);
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc, NothingToSave);
         OnTheUiThread(collector.Showing);
         await Trimmed(collector);
         Assert.Equal(expected, string.Join(' ', gc.Collections));
@@ -54,7 +89,7 @@ public class LeftPageCollectorTests
     public async Task APageLeftIsCollected(int live, int committed, string expected)
     {
         var gc = new RecordedCollector { Live = (long)live << 20, Committed = (long)committed << 20 };
-        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc);
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc, NothingToSave);
         LeftOnTheUiThread(collector);
         await Trimmed(collector);
         Assert.Equal(expected, string.Join(' ', gc.Collections));
@@ -65,7 +100,7 @@ public class LeftPageCollectorTests
     public async Task WithoutConcurrentCollectionOnlyThePageLeftIsCollectedOnce()
     {
         var gc = new RecordedCollector { Concurrent = false, Live = 100L << 20, Committed = 900L << 20 };
-        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc);
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc, NothingToSave);
         OnTheUiThread(collector.Showing);
         await Trimmed(collector);
         Assert.Empty(gc.Collections);
@@ -91,7 +126,7 @@ public class LeftPageCollectorTests
     [Fact]
     public async Task NoneOnceTheBrowserHasEnded()
     {
-        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true);
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, new ProcessGarbageCollector(), NothingToSave);
         LeftOnTheUiThread(collector);
         collector.Dispose();
         LeftOnTheUiThread(collector);
@@ -102,8 +137,10 @@ public class LeftPageCollectorTests
     private sealed class RecordedCollector : IGarbageCollector
     {
         public bool Concurrent { get; init; } = true;
-        public long Live { get; init; }
+        public long Live { get => LiveAfter(Collections.Count); init => LiveAfter = _ => value; }
+        public Func<int, long> LiveAfter { get; set; }
         public long Committed { get; init; }
+        public long LiveCap => 300L << 20;
         public List<string> Collections { get; } = [];
         public void CollectFull() => Collections.Add("full");
         public void CollectAggressively() => Collections.Add("aggressive");
@@ -111,7 +148,7 @@ public class LeftPageCollectorTests
 
     private static async Task Trimmed(LeftPageCollector collector, int times = 1)
     {
-        var deadline = DateTime.UtcNow + LeftPageCollector.Quiet + 2 * LeftPageCollector.Settle + TimeSpan.FromSeconds(5);
+        var deadline = DateTime.UtcNow + LeftPageCollector.Quiet + LeftPageCollector.MostCollections * LeftPageCollector.Settle + TimeSpan.FromSeconds(5);
         while (collector.Trims < times && DateTime.UtcNow < deadline)
             await Task.Delay(50);
         Assert.Equal(times, collector.Trims);

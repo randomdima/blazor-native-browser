@@ -282,9 +282,10 @@ public class CodeCacheTests
         {
             // Saved with only the top levels compiled.
             var realm = new Realm { ModuleLoader = new MemoryLoader(files) };
-            foreach (var (url, text) in files)
-                ScriptCompiler.CompileModule(realm, url, text, new CompileOptions { CodeCache = cache, SourceName = url });
+            // Recordings are held weakly: a module nothing keeps can be collected before it is saved.
+            var modules = files.Select(f => ScriptCompiler.CompileModule(realm, f.Key, f.Value, new CompileOptions { CodeCache = cache, SourceName = f.Key })).ToList();
             ScriptCompiler.PersistCodeCache(realm);
+            GC.KeepAlive(modules);
             expected = Load(persist: false);
         }
         int hits = ScriptCompiler.CodeCacheStatistics.Hits;
