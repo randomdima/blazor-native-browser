@@ -853,7 +853,7 @@ sealed partial class FunctionEmitter
     void EmitHome()
     {
         il.Emit(OpCodes.Ldarg_0);
-        il.Emit(OpCodes.Ldfld, R.FunctionHome);
+        Call(nameof(Op.HomeOfRunning));
     }
 
     void EmitMemberGet(MemberExpression me)
@@ -1468,7 +1468,7 @@ sealed partial class FunctionEmitter
         var owner = thisBinding.Scope.Function;
         il.Emit(OpCodes.Ldarg_0);
         if (info.IsArrow)
-            il.Emit(OpCodes.Ldfld, R.FunctionOuter);
+            Call(nameof(Op.OuterOfRunning));
         LoadBinding(owner.NewTarget);
         il.Emit(OpCodes.Ldfld, R.O);
         il.Emit(OpCodes.Castclass, typeof(JsObject));

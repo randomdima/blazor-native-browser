@@ -26,8 +26,6 @@ static class R
     public static readonly FieldInfo CodeOsrState = typeof(FunctionCode).GetField(nameof(FunctionCode.OsrState));
     public static readonly FieldInfo NextErrorThrown = typeof(Realm).GetField(nameof(Realm.NextErrorThrown));
     public static readonly FieldInfo FunctionEnv = typeof(ScriptFunction).GetField(nameof(ScriptFunction.Env));
-    public static readonly FieldInfo FunctionHome = typeof(ScriptFunction).GetField(nameof(ScriptFunction.HomeObject));
-    public static readonly FieldInfo FunctionOuter = typeof(ScriptFunction).GetField(nameof(ScriptFunction.Outer));
     public static readonly FieldInfo FunctionRealm = typeof(JsFunction).GetField(nameof(JsFunction.Realm));
     public static readonly FieldInfo InterruptsPending = typeof(BlazorNative.Browser.JavaScript.Op).GetField(nameof(BlazorNative.Browser.JavaScript.Op.InterruptsPending));
     public static readonly FieldInfo Constants = typeof(FunctionCode).GetField(nameof(FunctionCode.Constants));

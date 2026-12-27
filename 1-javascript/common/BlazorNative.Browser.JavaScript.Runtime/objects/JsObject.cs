@@ -15,9 +15,11 @@ public class JsObject
     public JsValue[] Overflow;
     /// <summary>What few objects need (root shapes of a prototype, private elements), kept apart so every object is two
     /// references and its slots.</summary>
-    Extras extras;
+    private protected Extras extras;
 
-    sealed class Extras
+    private protected virtual Extras NewExtras() => new();
+
+    private protected class Extras
     {
         public Shape[] RootShapes;
         public PrivateElement[] Privates;
@@ -28,7 +30,7 @@ public class JsObject
     internal Shape[] RootShapes
     {
         get => extras?.RootShapes;
-        set => (extras ??= new Extras()).RootShapes = value;
+        set => (extras ??= NewExtras()).RootShapes = value;
     }
 
     public JsObject(Shape shape) => Shape = shape;
@@ -57,6 +59,15 @@ public class JsObject
         return ref Overflow[i - capacity];
     }
 
+    /// <summary>Makes a closure's own properties if they are not made yet (<see cref="ShapeKind.Closure"/>): before
+    /// anything that adds, changes, removes or lists the object's properties.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    void SettleClosure()
+    {
+        if (Shape.Kind == ShapeKind.Closure)
+            Unsafe.As<ScriptFunction>(this).Settle();
+    }
+
     // ---- [[GetPrototypeOf]], [[SetPrototypeOf]], [[IsExtensible]], [[PreventExtensions]]
 
     public virtual JsObject GetPrototypeOf() => Shape.Proto;
@@ -76,6 +87,7 @@ public class JsObject
 
     internal void SetPrototypeUnchecked(JsObject proto)
     {
+        SettleClosure();
         if (Shape.IsDictionary)
             Shape.SetDictionaryProto(proto);
         else
@@ -144,6 +156,7 @@ public class JsObject
 
     protected bool OrdinaryDefineOwnProperty(object key, in PropertyDescriptor desc)
     {
+        SettleClosure();
         Shape s = Shape;
         int at;
         JsValue current;
@@ -259,6 +272,7 @@ public class JsObject
     /// <summary>Adds a property the object does not have; the caller has checked extensibility.</summary>
     public void AddProperty(object key, JsValue value, PropertyFlags flags)
     {
+        SettleClosure();
         Shape s = Shape;
         if (s.IsDictionary)
         {
@@ -302,6 +316,7 @@ public class JsObject
     /// <summary>A data property's value, created or replaced without checks: for built-ins setting up their objects.</summary>
     public void FastSet(object key, JsValue value, PropertyFlags flags = PropertyFlags.Hidden)
     {
+        SettleClosure();
         if (!Shape.IsDictionary && Shape.IndexOf(key) is int i and >= 0 && Shape.FlagsAt(i) == flags)
             SlotRef(i) = value;
         else if (HasOwnProperty(key))
@@ -314,6 +329,7 @@ public class JsObject
 
     protected bool OrdinaryDelete(object key)
     {
+        SettleClosure();
         Shape s = Shape;
         if (s.IsDictionary)
         {
@@ -351,6 +367,7 @@ public class JsObject
     /// <c>preventExtensions</c>, and past <see cref="Shape.MaxShared"/> properties.</summary>
     internal void ToDictionary()
     {
+        SettleClosure();
         Shape s = Shape;
         if (s.IsDictionary)
             return;
@@ -376,6 +393,7 @@ public class JsObject
     /// <summary>Marks the object as some shape's prototype: from now on every change to it bumps <see cref="Shape.Epoch"/>.</summary>
     internal void BecomePrototype()
     {
+        SettleClosure();
         if (!Shape.IsPrototype)
             Shape = Shape.AsPrototype();
     }
@@ -383,6 +401,7 @@ public class JsObject
     /// <summary>[[OwnPropertyKeys]]: array indices ascending, then strings, then symbols, each in creation order.</summary>
     public virtual List<object> OwnPropertyKeys()
     {
+        SettleClosure();
         var indices = new List<uint>();
         AddIndexKeys(indices);
         var strings = new List<object>();
@@ -574,7 +593,7 @@ public class JsObject
 
     public void AddPrivate(PrivateName name, JsValue value, PrivateKind kind)
     {
-        var e = extras ??= new Extras();
+        var e = extras ??= NewExtras();
         if (e.Privates is null)
             e.Privates = new PrivateElement[4];
         else if (e.PrivateCount == e.Privates.Length)

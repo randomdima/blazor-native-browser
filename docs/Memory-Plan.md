@@ -568,6 +568,46 @@ The generators left are .NET's own compiled regular expressions'. The live heap,
 
 **os.net** keeps its emit state its own way and lets go of the generator itself since its `5cde66d`; it has none of these private fields, so there the runtime's generator is used as before (Tech-Debt J55, never run).
 
+### ME24: closures carry less (2026-12-27)
+
+A closure's own properties (`length`, `name`, a sloppy function's `arguments` and `caller`, and `prototype` with its object) are made when something first needs them, not with the closure. Until then the function has a shape of a kind of its own (`ShapeKind.Closure`, one per realm and prototype), no slots and no `prototype` object; `ScriptFunction.Settle` makes them all at once, in the order the specification's steps give them, under the ordinary shape they lead to. What only constructors use (the class's elements, the instances' capacity and shape, the cached `prototype` slot) moved to a record made at the first `new`, which takes the place of the object's `Extras`; `HomeObject` and `Outer` share one field. A `ScriptFunction` is 72 bytes, 128 before.
+
+The laziness is not observable: every way to add, change, delete or list a function's properties, to change its prototype or to make it one settles it first. A read of `length` or `name` is answered without settling where no cache is filled, and `f.call`, `f.apply`, `f.bind` and an absent property are cached on the closure shape as on any other. A store, or a read of one of the five keys at an inline cache or in the shape's lookups, settles first, so no cache holds what the closure shape says of them. The trusted path pays nothing: no check was added to a cached access or to a call.
+
+A heap dump in the settled page (MiB; one run each, cold, the engine at `ce1ad69` with and without this change, before ME22 and ME23, alternated in one session at a load average of about 9):
+
+| | YouTube (60 s) before | after | jsfiddle (45 s) before | after | GitHub (45 s) before | after |
+|---|---|---|---|---|---|---|
+| Closures alive | 103,535 | 103,558 | 37,978 | 37,963 | 23,869 | 23,868 |
+| their objects | 12.6 | 7.1 | 4.6 | 2.6 | 2.9 | 1.6 |
+| their property arrays | 9.3 | 1.4 | 3.1 | 0.7 | 1.8 | 0.2 |
+| their `prototype` objects | 6.8 | 0.5 | 0.4 | 0.0 | 0.6 | 0.1 |
+| All of it, with the constructors' records | **28.7** | **9.2** | **8.2** | **3.4** | **5.3** | **2.0** |
+| Live heap | 370 | 350 | 208 | 198 | 186 | 181 |
+
+88 % of YouTube's closures, 85 % of jsfiddle's and 91 % of GitHub's never needed a property of their own. That is more than §10's estimate (10–14 MiB on YouTube), which left the arrays as they were.
+
+Speed, a micro-benchmark in ns per operation, three alternated runs:
+
+| | before | after |
+|---|---|---|
+| a sloppy, strict or arrow function made | 30, 28, 22 | 16, 14, 16 |
+| an object literal with two methods; with a getter | 84; 79 | 59; 50 |
+| a function made and called once | 32 | 14 |
+| a call through a variable; through `.call` | 10.4; 21 | 10.1; 19 |
+| `new` of a function; of a derived class; `instanceof` | 27; 62; 36 | 27; 61; 35 |
+| a function made and constructed once | 165 | 157 |
+| a function made and its `prototype` written | 36 | 37 |
+| a function made and a property added; an arrow function made and its `length` read | 53; 21 | 60; 28 |
+| a missing property read of a new function | 47 | 11 |
+| `.call` at a site where half the functions have made their properties | 36 | 43–50 |
+
+The slower rows are what laziness costs: a closure that does need its properties makes them in a second step, and a site then meets two shapes where it met one.
+
+**Speedometer 3.1's default run,** ME24 and ME25 together against neither, four alternated runs each on a quiet machine: 14.0, 13.9, 13.7 and 13.9 against 13.7, 13.5, 13.8 and 13.5, and a peak RSS of 992, 978, 997 and 1,022 MiB against 1,059, 1,046, 1,024 and 1,025. An earlier pair of pairs at a load average of 9–11 gave 8.85 twice against 9.09 and 9.05, which the quiet runs did not repeat. `-t:Bench`, the machine to itself: every benchmark within 2 % (richards 38.1 → 38.1 ms, splay 129 → 128, cdjs 62.9 → 61.7, binarytrees 318 → 321).
+
+**Gates** (ME24 and ME25 in one worktree, rebased on ME23): test262 at 8 threads, eager, lazy and promote-at-1, at their baselines; `-t:Test` 536 of 536; `-t:Sites` GitHub with 0 engine errors. The web layer is untouched, so no `-t:Wpt`. Never run on os.net (Tech-Debt J56).
+
 ## 10. The second profile (2026-12-26)
 
 A whole-process profile at `ce1ad69` with Blazor Native at `3059804`, after ME1 to ME18 and the speed work since: headless, Release, server GC, a fresh profile per page, `/proc` sampled each second, a heap dump per settled point read with ClrMD, the load average 1–3. The savings below come from forcing the operation in a running process or from counts in a dump; nothing was prototyped.

@@ -65,6 +65,12 @@ public static partial class Op
             Count("get " + site.Key + (target.O is JsObject so ? (so.Shape == site.Shape ? " (same shape, epoch)" : so.Shape.IsDictionary ? " (dictionary)" : " (other shape)") : " (primitive)"));
         if (target.O is not JsObject o)
             return GetPrimitiveNamed(target, site);
+        if (o.Shape.Kind == ShapeKind.Closure && ScriptFunction.IsUnsettledKey(site.Key))
+        {
+            // The caches may hold what its properties give once made.
+            Unsafe.As<ScriptFunction>(o).Settle();
+            return GetNamed(target, site);
+        }
         // One miss in 64 fills the inline entries, for a site that settles on a shape.
         if (site.Megamorphic && (++site.PolyHits & 63) != 0)
             return GetByKey(o, site.Key);
@@ -274,6 +280,12 @@ public static partial class Op
         if (target.O is not JsObject o)
         {
             SetOnPrimitive(target, site.Key, value, site.Strict);
+            return;
+        }
+        if (o.Shape.Kind == ShapeKind.Closure)
+        {
+            Unsafe.As<ScriptFunction>(o).Settle();
+            SetNamed(target, value, site);
             return;
         }
         // Past a few misses the shape's lookups answer; one miss in 16 still fills the inline entries, for a site that

@@ -46,6 +46,12 @@ public static partial class Op
     [MethodImpl(MethodImplOptions.NoInlining)]
     static JsValue LookUpAndGet(JsObject receiver, Shape s, object key)
     {
+        if (s.Kind == ShapeKind.Closure && ScriptFunction.IsUnsettledKey(key))
+        {
+            // Its shape does not hold its own properties until they are made: nothing it says of them may be kept.
+            Unsafe.As<ScriptFunction>(receiver).Settle();
+            s = receiver.Shape;
+        }
         if (s.IsDictionary || !InShape(receiver, key))
             return receiver.Get(key);
         if (Stats)
@@ -115,6 +121,11 @@ public static partial class Op
                     Unsafe.As<JsFunction>(store).Call1(new JsValue(o), value);
                 return true;
             }
+        }
+        if (s.Kind == ShapeKind.Closure)
+        {
+            Unsafe.As<ScriptFunction>(o).Settle();
+            return SetByKey(o, key, value);
         }
         return LookUpAndSet(o, key, value, null);
     }

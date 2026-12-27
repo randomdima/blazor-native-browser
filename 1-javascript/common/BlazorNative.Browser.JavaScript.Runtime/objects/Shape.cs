@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
 namespace BlazorNative.Browser.JavaScript;
@@ -13,6 +14,10 @@ public enum ShapeKind : byte
     Prototype,
     /// <summary>Properties in the shape's own <see cref="PropertyMap"/>, changed in place; inline caches never hold it.</summary>
     Dictionary,
+    /// <summary>A closure whose own properties (<c>length</c>, <c>name</c>, <c>prototype</c>…) are not made yet
+    /// (<see cref="ScriptFunction.Settle"/>): it has no slots, and one such shape serves every closure of a prototype.
+    /// Inline caches may hold it for what they find on the prototype chain, never for a store or one of those keys.</summary>
+    Closure,
 }
 
 /// <summary>
@@ -92,6 +97,14 @@ public sealed class Shape
         return roots[i] = new Shape(proto, inlineCapacity, new ShapeStorage(), 0, ShapeKind.Shared);
     }
 
+    /// <summary>The <see cref="ShapeKind.Closure"/> shape of functions inheriting from <paramref name="proto"/>.</summary>
+    internal static Shape NewClosure(JsObject proto)
+    {
+        Root(proto, 0);
+        // The properties not made yet are none of them enumerable.
+        return new Shape(proto, 0, new ShapeStorage(), 0, ShapeKind.Closure) { EnumerableOwnKeys = [] };
+    }
+
     static readonly Shape[] NullRoots = PresetObjects.Capacities.Select(c => new Shape(null, c, new ShapeStorage(), 0, ShapeKind.Shared)).ToArray();
 
     public static Shape NewDictionary(JsObject proto, int inlineCapacity)
@@ -134,6 +147,7 @@ public sealed class Shape
     /// for a shared one the next in its tree, followed or made.</summary>
     public Shape With(object key, PropertyFlags f)
     {
+        Debug.Assert(Kind != ShapeKind.Closure);
         if (Kind == ShapeKind.Shared)
         {
             if (lastFlags == f && lastNext is not null && KeyComparer.Instance.Equals(lastKey, key))

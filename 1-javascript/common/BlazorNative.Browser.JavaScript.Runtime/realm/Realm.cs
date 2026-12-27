@@ -130,8 +130,7 @@ public sealed partial class Realm
     public Random Random = new();
 
     public readonly Shape EmptyObjectShape;
-    /// <summary>The shape a function's own <c>prototype</c> object starts with (it gets <c>constructor</c>, often more).</summary>
-    public readonly Shape EmptyFunctionPrototypeShape;
+    internal readonly ClosureShapes Closures;
     public readonly Shape ArrayShape;
     /// <summary>The shapes unmapped arguments objects reach, by argument count, once one has (<see cref="Op.CreateArguments"/>).</summary>
     internal readonly Shape[] ArgumentsShapes = new Shape[LearntArgumentsShapes];
@@ -143,7 +142,7 @@ public sealed partial class Realm
         FunctionPrototype = new NativeFunction(this, "", 0, static (_, _) => JsValue.Undefined, proto: ObjectPrototype);
         GlobalObject = new JsObject(Shape.NewDictionary(ObjectPrototype, 0));
         EmptyObjectShape = Shape.Root(ObjectPrototype, 4);
-        EmptyFunctionPrototypeShape = Shape.Root(ObjectPrototype, 2);
+        Closures = new ClosureShapes(this);
         var previous = current;
         current = this;
         try

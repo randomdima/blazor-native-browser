@@ -68,6 +68,109 @@ public class ShapeTests
             Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, source, new CompileOptions())));
     }
 
+    /// <summary>A closure's own properties are made when first needed (Memory-Plan ME24): whatever looks first sees them
+    /// as if they had been there from the start. Each probe runs at one site over fresh closures of every kind and, between
+    /// them, ones whose properties are already made, so an inline cache filled by one must not answer for another.</summary>
+    [Theory]
+    [InlineData("Reflect.ownKeys(f).join()",
+        "length,name,arguments,caller,prototype|length,name,prototype|length,name|length,name|length,name,prototype|length,name,prototype|length,name|length,name")]
+    [InlineData("typeof f.prototype + ('prototype' in f) + f.hasOwnProperty('prototype')",
+        "objecttruetrue|objecttruetrue|undefinedfalsefalse|undefinedfalsefalse|objecttruetrue|objecttruetrue|undefinedfalsefalse|undefinedfalsefalse")]
+    [InlineData("var d = Object.getOwnPropertyDescriptor(f, 'prototype'); d ? [d.writable, d.enumerable, d.configurable, d.value === f.prototype].join() : 'none'",
+        "true,false,false,true|true,false,false,true|none|none|true,false,false,true|true,false,false,true|none|none")]
+    [InlineData("var p = f.prototype; p ? Reflect.ownKeys(p).join() + (p.constructor === f) + (Object.getPrototypeOf(p) === Object.prototype) : 'none'",
+        "constructortruetrue|constructortruetrue|none|none|falsefalse|falsefalse|none|none")]
+    [InlineData("f.name + f.length + f['na' + 'me'] + f['len' + 'gth']", "a2a2|a2a2|a2a2|a2a2|a2a2|a2a2|a2a2|a2a2")]
+    [InlineData("var d = Object.getOwnPropertyDescriptor(f, 'name'); [d.value, d.writable, d.enumerable, d.configurable].join()",
+        "a,false,false,true|a,false,false,true|a,false,false,true|a,false,false,true|a,false,false,true|a,false,false,true|a,false,false,true|a,false,false,true")]
+    [InlineData("f.x = 1; f.y = 2; Object.keys(f).join() + Reflect.ownKeys(f).slice(-2).join() + f.x + f.y",
+        "x,yx,y12|x,yx,y12|x,yx,y12|x,yx,y12|x,yx,y12|x,yx,y12|x,yx,y12|x,yx,y12")]
+    [InlineData("f['k' + 1] = 1; Reflect.ownKeys(f).pop() + f.k1", "k11|k11|k11|k11|k11|k11|k11|k11")]
+    [InlineData("f.name = 'z'; f.length = 9; f.name + f.length", "a2|a2|a2|a2|a2|a2|a2|a2")]
+    [InlineData("Object.defineProperty(f, 'name', { value: 'z' }); f.name + Reflect.ownKeys(f)[1] + make().name",
+        "znamea|znamea|znamea|znamea|znamea|znamea|znamea|znamea")]
+    [InlineData("delete f.name + ',' + delete f.length + f.name + f.length + make().name", "true,true0a|true,true0a|true,true0a|true,true0a|true,true0a|true,true0a|true,true0a|true,true0a")]
+    [InlineData("var b = delete f.prototype; b + '' + f.hasOwnProperty('prototype')",
+        "falsetrue|falsetrue|truefalse|truefalse|falsetrue|falsetrue|truefalse|truefalse")]
+    [InlineData("Object.freeze(f); var o = 'prototype' in f ? f.prototype : 0; f.prototype = 1; f.q = 1; Object.isFrozen(f) + '' + (o === 0 || f.prototype === o) + f.q",
+        "truetrueundefined|truetrueundefined|truetrueundefined|truetrueundefined|truetrueundefined|truetrueundefined|truetrueundefined|truetrueundefined")]
+    [InlineData("Object.preventExtensions(f); typeof f.prototype + Reflect.ownKeys(f).length + Object.isExtensible(f)",
+        "object5false|object3false|undefined2false|undefined2false|object3false|object3false|undefined2false|undefined2false")]
+    [InlineData("Object.setPrototypeOf(f, { hi: 1 }); f.hi + f.name + Reflect.ownKeys(f).length", "1a5|1a3|1a2|1a2|1a3|1a3|1a2|1a2")]
+    [InlineData("var c = Object.create(f); c.own = 1; c.name + typeof c.prototype + c.own + Reflect.ownKeys(f).length",
+        "aobject15|aobject13|aundefined12|aundefined12|aobject13|aobject13|aundefined12|aundefined12")]
+    [InlineData("var n = 0; for (var k in f) n++; n + JSON.stringify(Object.assign({}, f)) + Object.entries(f).length", "0{}0|0{}0|0{}0|0{}0|0{}0|0{}0|0{}0|0{}0")]
+    [InlineData("f.missing + typeof f.call + (f.missing = 1) + make().missing",
+        "undefinedfunction1undefined|undefinedfunction1undefined|undefinedfunction1undefined|undefinedfunction1undefined|undefinedfunction1undefined|undefinedfunction1undefined|undefinedfunction1undefined|undefinedfunction1undefined")]
+    [InlineData("f.bind().name + f.bind(0, 1).length + Reflect.ownKeys(f).length", "bound a15|bound a13|bound a12|bound a12|bound a13|bound a13|bound a12|bound a12")]
+    public void AClosuresOwnPropertiesAreThereWhateverLooksFirst(string probe, string expected)
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        string source = $$"""
+            var makers = [
+              () => function a(x, y) {}, () => (function () { 'use strict'; return function a(x, y) {}; })(),
+              () => { var a = (x, y) => 1; return a; }, () => ({ a(x, y) {} }).a, () => function* a(x, y) {},
+              () => async function* a(x, y) {}, () => async function a(x, y) {}, () => { var a = async (x, y) => 1; return a; }];
+            function probe(f, make) { {{ProbeBody(probe)}} }
+            var rounds = [];
+            for (var i = 0; i < 6; i++) {
+              rounds.push(makers.map(make => {
+                if (i & 1) { var made = make(); Reflect.ownKeys(made); return probe(made, make); }
+                return probe(make(), make);
+              }).join('|'));
+            }
+            rounds.every(r => r === rounds[0]) ? rounds[0] : rounds.join('\n')
+            """;
+        Assert.Equal(expected, Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, source, new CompileOptions())));
+    }
+
+    /// <summary>The probe's last expression returned.</summary>
+    static string ProbeBody(string probe)
+    {
+        int last = probe.LastIndexOf(';') + 1;
+        return probe[..last] + " return " + probe[last..] + ";";
+    }
+
+    [Fact]
+    public void AClosuresPrototypeServesNewAndInstanceofAsIfMadeWithIt()
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        const string source = """
+            var out = [];
+            function make() { return function F(v) { this.v = v; }; }
+            for (var i = 0; i < 4; i++) {
+              var F = make(), G = make();
+              out.push(({}) instanceof F, new F(i) instanceof F, new F(i) instanceof G, new F(i).constructor === F, new F(i).v);
+              var H = make(); H.prototype = { z: i }; out.push(new H().z, new H().constructor === Object);
+              class D extends G { constructor() { super(i); } } out.push(new D().v, new D() instanceof G);
+              function* gen() { yield 1; } out.push(gen() instanceof gen, Object.getPrototypeOf(gen()) === gen.prototype);
+              out.push(Reflect.construct(make(), [1], F) instanceof F);
+            }
+            out.join()
+            """;
+        string round(int i) => $"false,true,false,true,{i},{i},true,{i},true,true,true,true";
+        Assert.Equal(string.Join(",", Enumerable.Range(0, 4).Select(round)),
+            Conversions.ToDisplayString(ScriptCompiler.Evaluate(realm, source, new CompileOptions())));
+    }
+
+    [Fact]
+    public void ACalledClosureMakesNoPropertiesOfItsOwn()
+    {
+        var realm = new Realm();
+        ScriptCompiler.Install(realm);
+        var f = (ScriptFunction)ScriptCompiler.Evaluate(realm,
+            "var f = (function () { return function (a) { return a + 1; }; })(); f(1); f.call(null, 2); f.apply(null, [3]); typeof f; f.length; f.bind(1); f",
+            new CompileOptions()).O;
+        Assert.NotEqual(ShapeKind.Closure, f.Shape.Kind);
+        f = (ScriptFunction)ScriptCompiler.Evaluate(realm,
+            "var g = (function () { return function (a) { return a + 1; }; })(); g(1); g.call(null, 2); g.apply(null, [3]); typeof g; g.bind(1); g.hasOwnProperty('name'); g",
+            new CompileOptions()).O;
+        Assert.Equal(ShapeKind.Closure, f.Shape.Kind);
+        Assert.Null(f.Overflow);
+    }
+
     [Fact]
     public void AChainCostsItsLengthNotItsSquare()
     {

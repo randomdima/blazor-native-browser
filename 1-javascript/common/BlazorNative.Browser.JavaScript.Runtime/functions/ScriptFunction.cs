@@ -47,11 +47,11 @@ public sealed class FunctionCode
     public string Name;
     public FunctionKind Kind;
     public bool Strict;
-    /// <summary>The shape a closure of this code starts from and the shape its own properties (<c>length</c>, <c>name</c>
-    /// and a sloppy function's legacy ones and <c>prototype</c>) give it, learned from the first closure made
-    /// (<see cref="Op.MakeFunction"/>, <see cref="Op.MakeArrow"/>); with <see cref="PrototypeShape"/>, the
-    /// <c>prototype</c> object's with its <c>constructor</c>.</summary>
-    internal Shape ClosureRoot, ClosureShape, PrototypeShape;
+    /// <summary>The <c>name</c> of the first closure made, which a closure keeps only when its own differs.</summary>
+    internal string ClosureName;
+    ClosureForm form;
+    /// <summary>Which own properties its closures have, and what they inherit from.</summary>
+    internal ClosureForm Form => form != ClosureForm.Unknown ? form : form = ClosureShapes.FormOf(this);
     /// <summary>A generator, an async function or both: its calls bind the parameters and start <see cref="Body"/>.</summary>
     public bool IsGenerator, IsAsync;
     /// <summary>The <c>length</c> property: parameters before the first with a default.</summary>
@@ -130,21 +130,118 @@ public sealed class ScriptFunction : JsFunction
     public readonly FunctionCode Code;
     /// <summary>The environment the function was made in: a chain of slot arrays, each's slot 0 its parent.</summary>
     public readonly JsValue[] Env;
-    /// <summary>The object whose prototype <c>super.x</c> searches: a method's object or class prototype.</summary>
-    public JsObject HomeObject;
-    /// <summary>For an arrow function, the non-arrow function it was made in (its <c>super()</c> target and home object).</summary>
-    public ScriptFunction Outer;
-    /// <summary>For a class constructor, what it adds to instances.</summary>
-    public ClassElements Elements;
-    /// <summary>Inline slots given to objects this function constructs as <c>new.target</c>, learned from earlier ones.</summary>
-    public int InstanceCapacity = 4;
-    Shape prototypeShape;
-    int prototypeSlot;
+    /// <summary>An arrow function's <see cref="Outer"/>, any other's <see cref="HomeObject"/>.</summary>
+    readonly JsObject home;
 
-    public ScriptFunction(Shape shape, Realm realm, FunctionCode code, JsValue[] env) : base(shape, realm)
+    /// <summary>What only constructors need, kept apart so a closure is small (Memory-Plan ME24): in the object's extras,
+    /// made at the first <c>new</c> or with a class's elements.</summary>
+    sealed class Construction : Extras
+    {
+        public ClassElements Elements;
+        /// <summary>Inline slots given to objects this function constructs as <c>new.target</c>, learned from earlier ones.</summary>
+        public int InstanceCapacity = 4;
+        public bool CapacityHinted;
+        public int PrototypeSlot;
+        public Shape PrototypeShape;
+        public JsObject InstanceProto;
+        public Shape InstanceShape;
+    }
+
+    private protected override Extras NewExtras() => new Construction();
+
+    Construction Constructing => Unsafe.As<Construction>(extras ??= NewExtras());
+
+    public ScriptFunction(Shape shape, Realm realm, FunctionCode code, JsValue[] env, JsObject home = null) : base(shape, realm)
     {
         Code = code;
         Env = env;
+        this.home = home;
+    }
+
+    /// <summary>The object whose prototype <c>super.x</c> searches: a method's object or class prototype, an arrow
+    /// function's outer function's.</summary>
+    public JsObject HomeObject => Code.Kind == FunctionKind.Arrow ? Outer?.home : home;
+
+    /// <summary>For an arrow function, the non-arrow function it was made in (its <c>super()</c> target and home object).</summary>
+    public ScriptFunction Outer => Code.Kind == FunctionKind.Arrow ? Unsafe.As<ScriptFunction>(home) : null;
+
+    /// <summary>For a class constructor, what it adds to instances.</summary>
+    public ClassElements Elements
+    {
+        get => extras is null ? null : Constructing.Elements;
+        set => Constructing.Elements = value;
+    }
+
+    // ---- own properties, made when first needed
+
+    /// <summary>A closure with none of its own properties made yet: <see cref="Settle"/> makes them.</summary>
+    internal static ScriptFunction NewClosure(FunctionCode code, JsValue[] env, Realm realm, JsValue name, JsObject home)
+    {
+        var f = new ScriptFunction(realm.Closures.Unsettled(code.Form), realm, code, env, home);
+        string text = name.AsString;
+        code.ClosureName ??= text;
+        if (!ReferenceEquals(text, code.ClosureName) && text != code.ClosureName)
+            f.Overflow = [new JsValue((double)code.Length), name];
+        return f;
+    }
+
+    JsValue UnsettledName => Overflow is { } own ? own[1] : new JsValue(Code.ClosureName);
+
+    /// <summary>Whether <paramref name="key"/> may be an own property of a closure that is not in its
+    /// <see cref="ShapeKind.Closure"/> shape: no cache may keep what that shape says of it.</summary>
+    internal static bool IsUnsettledKey(object key) => key is "prototype" or "name" or "length" or "arguments" or "caller";
+
+    /// <summary>Makes the properties every function has from the start (OrdinaryFunctionCreate, SetFunctionName,
+    /// MakeConstructor), in their order, and gives it the ordinary shape they lead to.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal void Settle()
+    {
+        var length = new JsValue((double)Code.Length);
+        var name = UnsettledName;
+        var form = Code.Form;
+        Overflow = form switch
+        {
+            ClosureForm.Sloppy => [length, name, JsValue.Null, JsValue.Null, new JsValue(NewPrototype())],
+            ClosureForm.Strict or ClosureForm.Generator or ClosureForm.AsyncGenerator => [length, name, new JsValue(NewPrototype())],
+            _ => Overflow ?? [length, name],
+        };
+        Shape = Realm.Closures.Settled(form);
+    }
+
+    JsObject NewPrototype()
+    {
+        if (Code.IsGenerator)
+            return new JsObject(Shape.Root(Code.IsAsync ? Realm.AsyncGeneratorPrototype : Realm.GeneratorPrototype, 0));
+        var prototype = new Preset2(Realm.Closures.PrototypeShape);
+        prototype.Inline(0) = new JsValue(this);
+        return prototype;
+    }
+
+    /// <remarks>Only <c>prototype</c> makes the closure's properties; the others are answered as they would be.</remarks>
+    public override bool TryGetOwnSlot(object key, out JsValue value, out PropertyFlags flags) =>
+        Shape.Kind != ShapeKind.Closure ? OrdinaryTryGetOwnSlot(key, out value, out flags) : TryGetUnsettledSlot(key, out value, out flags);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    bool TryGetUnsettledSlot(object key, out JsValue value, out PropertyFlags flags)
+    {
+        flags = PropertyFlags.Configurable;
+        switch (key as string)
+        {
+            case "length":
+                value = new JsValue((double)Code.Length);
+                return true;
+            case "name":
+                value = UnsettledName;
+                return true;
+            case "arguments" or "caller" when Code.Form == ClosureForm.Sloppy:
+                (value, flags) = (JsValue.Null, PropertyFlags.None);
+                return true;
+            case "prototype" when Code.Form >= ClosureForm.Sloppy:
+                Settle();
+                return OrdinaryTryGetOwnSlot(key, out value, out flags);
+        }
+        (value, flags) = (default, 0);
+        return false;
     }
 
     public override bool IsConstructor => Code.IsConstructorKind;
@@ -235,9 +332,14 @@ public sealed class ScriptFunction : JsFunction
             throw JsException.TypeError($"{Code.Name} is not a constructor");
         if (Code.Kind == FunctionKind.DerivedConstructor)
             return (JsObject)Invoke(JsValue.Uninitialized, newTarget, args).O;
-        var instance = NewInstance(newTarget);
-        var result = Invoke(new JsValue(instance), newTarget, args);
-        return Finish(result, instance, newTarget);
+        if (newTarget is not ScriptFunction target)
+        {
+            var other = PresetObjects.Create(Shape.Root(PrototypeFrom(newTarget, Realm), 4));
+            return Invoke(new JsValue(other), newTarget, args).ObjectOrNull ?? other;
+        }
+        var c = target.Constructing;
+        var instance = target.NewInstance(c);
+        return Finish(Invoke(new JsValue(instance), newTarget, args), instance, c);
     }
 
     /// <summary><c>new F(a0)</c> with F this function as <c>new.target</c>: no argument span.</summary>
@@ -245,45 +347,38 @@ public sealed class ScriptFunction : JsFunction
     {
         if (Code.Kind != FunctionKind.Normal && Code.Kind != FunctionKind.BaseConstructor || Code.Signature != 1)
             return Construct([a0], this);
-        var instance = NewInstance(this);
-        var result = Unsafe.As<Code1>(Compiled())(this, new JsValue(instance), this, a0);
-        return Finish(result, instance, this);
+        var c = Constructing;
+        var instance = NewInstance(c);
+        return Finish(Unsafe.As<Code1>(Compiled())(this, new JsValue(instance), this, a0), instance, c);
     }
 
-    /// <summary>OrdinaryCreateFromConstructor: a preset object sized as <paramref name="newTarget"/>'s instances grew.</summary>
-    JsObject NewInstance(JsObject newTarget)
+    /// <summary>OrdinaryCreateFromConstructor with this function as <c>new.target</c>: a preset object sized as its
+    /// instances grew.</summary>
+    JsObject NewInstance(Construction c)
     {
-        if (newTarget is ScriptFunction target)
+        if (!c.CapacityHinted)
+            HintCapacity(c);
+        var proto = InstancePrototype(c);
+        if (proto != c.InstanceProto || c.InstanceShape.InlineCapacity != c.InstanceCapacity)
         {
-            if (!target.capacityHinted)
-                target.HintCapacity();
-            var proto = target.InstancePrototype();
-            if (proto != target.instanceProto || target.instanceShape.InlineCapacity != target.InstanceCapacity)
-            {
-                target.instanceProto = proto;
-                target.instanceShape = Shape.Root(proto, target.InstanceCapacity);
-            }
-            return PresetObjects.Create(target.instanceShape);
+            c.InstanceProto = proto;
+            c.InstanceShape = Shape.Root(proto, c.InstanceCapacity);
         }
-        return PresetObjects.Create(Shape.Root(PrototypeFrom(newTarget, Realm), 4));
+        return PresetObjects.Create(c.InstanceShape);
     }
 
-    static JsObject Finish(JsValue result, JsObject instance, JsObject newTarget)
+    static JsObject Finish(JsValue result, JsObject instance, Construction c)
     {
-        if (newTarget is ScriptFunction target && target.InstanceCapacity < 16 && instance.Shape.Count > target.InstanceCapacity && !instance.Shape.IsDictionary)
-            target.InstanceCapacity = PresetObjects.CapacityFor(instance.Shape.Count);
+        if (c.InstanceCapacity < 16 && instance.Shape.Count > c.InstanceCapacity && !instance.Shape.IsDictionary)
+            c.InstanceCapacity = PresetObjects.CapacityFor(instance.Shape.Count);
         return result.ObjectOrNull ?? instance;
     }
 
-    JsObject instanceProto;
-    Shape instanceShape;
-    bool capacityHinted;
-
     /// <summary>Sizes instances from the constructors' bodies, before the first is made: the class's own and, through
     /// <c>extends</c>, its parents' (each compiled now, as it is about to run).</summary>
-    void HintCapacity()
+    void HintCapacity(Construction c)
     {
-        capacityHinted = true;
+        c.CapacityHinted = true;
         int properties = 0;
         for (var f = this; f is not null; f = f.GetPrototypeOf() as ScriptFunction)
         {
@@ -294,18 +389,20 @@ public sealed class ScriptFunction : JsFunction
                 break;
         }
         if (properties > 0)
-            InstanceCapacity = Math.Max(InstanceCapacity, PresetObjects.CapacityFor(properties));
+            c.InstanceCapacity = Math.Max(c.InstanceCapacity, PresetObjects.CapacityFor(properties));
     }
 
     /// <summary>GetPrototypeFromConstructor for this function as <c>new.target</c>, with the <c>prototype</c> slot cached.</summary>
-    public JsObject InstancePrototype()
+    JsObject InstancePrototype(Construction c)
     {
-        if (Shape == prototypeShape && SlotRef(prototypeSlot).ObjectOrNull is { } cached)
+        if (Shape == c.PrototypeShape && SlotRef(c.PrototypeSlot).ObjectOrNull is { } cached)
             return cached;
+        if (Shape.Kind == ShapeKind.Closure)
+            Settle();
         if (!Shape.IsDictionary && Shape.IndexOf("prototype") is int i and >= 0 && (Shape.FlagsAt(i) & PropertyFlags.Accessor) == 0)
         {
-            prototypeShape = Shape;
-            prototypeSlot = i;
+            c.PrototypeShape = Shape;
+            c.PrototypeSlot = i;
         }
         return Get("prototype").O as JsObject ?? Realm.ObjectPrototype;
     }

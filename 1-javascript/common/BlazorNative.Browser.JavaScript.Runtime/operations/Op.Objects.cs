@@ -102,23 +102,6 @@ public static partial class Op
 
     // ---- functions
 
-    /// <summary>The shape of a new function of <paramref name="code"/>'s kind: its [[Prototype]] is %Function.prototype%
-    /// or the generator or async kind's.</summary>
-    static Shape FunctionShape(Realm realm, FunctionCode code) => Shape.Root(
-        !code.IsGenerator && !code.IsAsync ? realm.FunctionPrototype
-            : code.IsGenerator ? code.IsAsync ? realm.AsyncGeneratorFunctionPrototype : realm.GeneratorFunctionPrototype
-            : realm.AsyncFunctionPrototype, 0);
-
-    /// <summary>A generator's own <c>prototype</c>: the prototype of the generator objects it makes, with no <c>constructor</c>.</summary>
-    static void AddGeneratorPrototype(ScriptFunction f, Realm realm)
-    {
-        if (!f.Code.IsGenerator)
-            return;
-        var proto = new JsObject(Shape.Root(f.Code.IsAsync ? realm.AsyncGeneratorPrototype : realm.GeneratorPrototype, 0));
-        f.AddProperty("prototype", new JsValue(proto), PropertyFlags.Writable);
-    }
-
-    /// <summary>A <c>function</c> closure: <c>length</c>, <c>name</c> and its own <c>prototype</c> object.</summary>
     /// <summary>The heat at which a tier-0 function is compiled optimised: 32 calls, or as many loop iterations.</summary>
     /// <remarks>The environment variable <c>BNB_JS_TIER0_PROMOTE_AT</c> sets it: 1 promotes at the first call or back
     /// edge, which the gate's tier pass over test262 uses (<c>-t:Test262 -p:Test262PromoteAt=1</c>).</remarks>
@@ -182,95 +165,25 @@ public static partial class Op
             target[slots[i]] = MakeFunction(codes[i], parentEnv, realm, new JsValue(names[i]));
     }
 
-    public static JsValue MakeFunction(FunctionCode code, JsValue[] env, Realm realm, JsValue name)
-    {
-        Shape root = FunctionShape(realm, code);
-        if (root == code.ClosureRoot && !code.IsGenerator)
-        {
-            // The properties the slow path below adds, in its order, stored at once under the shapes it reached before.
-            var fast = new ScriptFunction(code.ClosureShape, realm, code, env);
-            JsValue[] slots;
-            if (code.PrototypeShape is { } protoShape)
-            {
-                var prototype = new Preset2(protoShape);
-                prototype.Inline(0) = new JsValue(fast);
-                slots = code.Strict
-                    ? [new JsValue((double)code.Length), name, new JsValue(prototype)]
-                    : [new JsValue((double)code.Length), name, JsValue.Null, JsValue.Null, new JsValue(prototype)];
-            }
-            else
-                slots = [new JsValue((double)code.Length), name];
-            fast.Overflow = slots;
-            return new JsValue(fast);
-        }
-        var f = new ScriptFunction(root, realm, code, env);
-        f.InitLengthAndName(code.Length, name);
-        if (code.IsGenerator)
-            AddGeneratorPrototype(f, realm);
-        else if (code.Kind == FunctionKind.Normal && !code.IsAsync)
-        {
-            if (!code.Strict)
-            {
-                // Sloppy functions' own legacy properties, as web engines define them (null: no caller is exposed),
-                // instead of %Function.prototype%'s throwing accessors (Tech-Debt J9).
-                f.AddProperty("arguments", JsValue.Null, PropertyFlags.None);
-                f.AddProperty("caller", JsValue.Null, PropertyFlags.None);
-            }
-            var proto = new Preset2(realm.EmptyFunctionPrototypeShape);
-            proto.AddProperty("constructor", new JsValue(f), PropertyFlags.Hidden);
-            f.AddProperty("prototype", new JsValue(proto), PropertyFlags.Writable);
-            if (proto.Shape.Kind == ShapeKind.Shared)
-                LearnClosureShape(code, root, f, proto.Shape);
-        }
-        else if (!code.IsGenerator)
-            LearnClosureShape(code, root, f, null);
-        return new JsValue(f);
-    }
-
-    /// <summary>Keeps the shapes a closure reached by the slow path, when they are shared ones its later closures can take.</summary>
-    static void LearnClosureShape(FunctionCode code, Shape root, ScriptFunction f, Shape prototypeShape)
-    {
-        int slots = prototypeShape is null ? 2 : code.Strict ? 3 : 5;
-        if (f.Shape.Kind != ShapeKind.Shared || f.Shape.InlineCapacity != 0 || f.Shape.Count != slots
-            || prototypeShape is not null && (prototypeShape.Count != 1 || prototypeShape.InlineCapacity < 1))
-            return;
-        (code.ClosureShape, code.PrototypeShape, code.ClosureRoot) = (f.Shape, prototypeShape, root);
-    }
+    /// <summary>A <c>function</c> closure; its own properties are made when first needed (<see cref="ScriptFunction.Settle"/>).</summary>
+    public static JsValue MakeFunction(FunctionCode code, JsValue[] env, Realm realm, JsValue name) =>
+        new(ScriptFunction.NewClosure(code, env, realm, name, null));
 
     /// <summary>An arrow function: it takes <c>this</c>, <c>super</c> and <c>new.target</c> from the function it is made in.</summary>
-    public static JsValue MakeArrow(FunctionCode code, JsValue[] env, ScriptFunction current, JsValue name)
-    {
-        var realm = current.Realm;
-        Shape root = FunctionShape(realm, code);
-        bool learnt = root == code.ClosureRoot;
-        var f = new ScriptFunction(learnt ? code.ClosureShape : root, realm, code, env);
-        var outer = current.Code.Kind == FunctionKind.Arrow ? current.Outer : current;
-        f.Outer = outer;
-        f.HomeObject = outer?.HomeObject;
-        if (learnt)
-            f.Overflow = [new JsValue((double)code.Length), name];
-        else
-        {
-            f.InitLengthAndName(code.Length, name);
-            LearnClosureShape(code, root, f, null);
-        }
-        return new JsValue(f);
-    }
+    public static JsValue MakeArrow(FunctionCode code, JsValue[] env, ScriptFunction current, JsValue name) =>
+        new(ScriptFunction.NewClosure(code, env, current.Realm, name, current.Code.Kind == FunctionKind.Arrow ? current.Outer : current));
 
     /// <summary>A method, getter or setter of a literal or class: <paramref name="home"/> is where <c>super</c> starts.</summary>
     public static JsValue MakeMethod(FunctionCode code, JsValue[] env, Realm realm, JsObject home, object key)
     {
-        var f = new ScriptFunction(FunctionShape(realm, code), realm, code, env) { HomeObject = home };
         string prefix = code.Kind switch { FunctionKind.Getter => "get", FunctionKind.Setter => "set", _ => null };
-        f.InitLengthAndName(code.Length, JsFunction.NameFor(key, prefix));
-        AddGeneratorPrototype(f, realm);
-        return new JsValue(f);
+        return new(ScriptFunction.NewClosure(code, env, realm, JsFunction.NameFor(key, prefix), home));
     }
 
     /// <summary>A class's field initializer or static block runner, sharing the class's elements for the field keys.</summary>
     public static JsValue MakeInitializer(FunctionCode code, JsValue[] env, Realm realm, JsObject home, ClassElements elements)
     {
-        var f = new ScriptFunction(FunctionShape(realm, code), realm, code, env) { HomeObject = home, Elements = elements };
+        var f = new ScriptFunction(Shape.Root(realm.FunctionPrototype, 0), realm, code, env, home) { Elements = elements };
         return new JsValue(f);
     }
 
@@ -306,7 +219,7 @@ public static partial class Op
     public static JsValue MakeClass(FunctionCode code, JsValue[] env, Realm realm, JsValue protoParent, JsObject constructorParent, JsValue name, bool hasHeritage)
     {
         var proto = new JsObject(Shape.Root(hasHeritage ? protoParent.AsObject : realm.ObjectPrototype, 0));
-        var f = new ScriptFunction(Shape.Root(constructorParent ?? realm.FunctionPrototype, 0), realm, code, env) { HomeObject = proto };
+        var f = new ScriptFunction(Shape.Root(constructorParent ?? realm.FunctionPrototype, 0), realm, code, env, proto);
         f.InitLengthAndName(code.Length, name);
         f.AddProperty("prototype", new JsValue(proto), PropertyFlags.None);
         proto.AddProperty("constructor", new JsValue(f), PropertyFlags.Hidden);
@@ -314,6 +227,11 @@ public static partial class Op
     }
 
     public static JsObject HomeOf(JsValue f) => ((ScriptFunction)f.O).HomeObject;
+
+    public static JsObject HomeOfRunning(ScriptFunction f) => f.HomeObject;
+
+    /// <summary>The function whose <c>super()</c> an arrow function calls.</summary>
+    public static ScriptFunction OuterOfRunning(ScriptFunction arrow) => arrow.Outer;
 
     public static void SetFieldKeys(JsValue f, object[] keys) => Elements((ScriptFunction)f.O).FieldKeys = keys;
 
@@ -418,7 +336,7 @@ public static partial class Op
 
     /// <summary>An unmapped arguments object (CreateUnmappedArgumentsObject).</summary>
     /// <remarks>The shape its properties reach is learnt per argument count (up to <see cref="Realm.LearntArgumentsShapes"/>),
-    /// and later objects take it with their slots at once, as closures do (<see cref="MakeFunction"/>).</remarks>
+    /// and later objects take it with their slots at once.</remarks>
     public static JsValue CreateArguments(JsValue[] args, Realm realm)
     {
         int n = args.Length;
