@@ -149,4 +149,30 @@ public class LoadCostTests
         for (int i = 0; i < 20; i++)
             Assert.Equal("69500", Conversions.ToDisplayString(run.Call0(JsValue.Undefined)));
     }
+
+    /// <summary>A function never called keeps no node of the skeleton it was found in, and its first call still parses it;
+    /// a unit that records no image keeps no count of its codes (Memory-Plan ME22).</summary>
+    [Fact]
+    public void ANeverCalledFunctionKeepsNoNode()
+    {
+        var realm = NewRealm();
+        var unit = new CompilationUnit(realm, """
+            function plain(a, b) { return a + b; }
+            var o = { method(a) { return a * 2; }, get g() { return 7; } }, arrow = (a) => { return a - 1; };
+            class C { m(a) { return this.#p + a; } #p = 5; }
+            """, new CompileOptions { CodeCache = new MemoryCodeCache() });
+        CodeCaching.StartRecorder(unit, "never called");
+        var root = unit.CompileScript();
+        unit.Recorder.Root = root;
+        var skipped = unit.Script.Children.Where(f => f.Lazy is not null).ToList();
+        Assert.Equal(5, skipped.Count);
+        Assert.All(skipped, f => Assert.Null(f.Node));
+        var counts = typeof(CompilationUnit).GetField("keyCounts", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        Assert.NotNull(counts.GetValue(unit));
+        new CompiledScript(realm, root, unit.Statistics).Run();
+        unit.Persist();
+        Assert.Null(counts.GetValue(unit));
+        Assert.Equal("5,8,7,2,9", ScriptCompiler.Evaluate(realm, "[plain(2, 3), o.method(4), o.g, arrow(3), new C().m(4)].join()").ToString());
+        Assert.All(skipped, f => Assert.Null(f.Lazy));
+    }
 }

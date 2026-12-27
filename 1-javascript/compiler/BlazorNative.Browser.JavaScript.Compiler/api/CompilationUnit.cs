@@ -225,6 +225,7 @@ sealed class CompilationUnit
     internal CodeRecorder Recorder;
     /// <summary>For the unit compiling what a cached script's image lacks: the cached codes its analysis takes over.</summary>
     internal Dictionary<FunctionKey, FunctionCode> CachedCodes;
+    /// <summary>Codes made by range, kind and name, for their ranks; null while nothing records or matches them.</summary>
     Dictionary<(int, int, FunctionKind, string), int> keyCounts;
     Dictionary<FunctionCode, int> duplicates;
 
@@ -257,7 +258,7 @@ sealed class CompilationUnit
         lock (gate)
         {
             recorder = Recorder;
-            Recorder = null;
+            StopRecording();
         }
         if (recorder?.Root is null)
             return;
@@ -266,6 +267,14 @@ sealed class CompilationUnit
             lock (gate)
                 return recorder.Save(this);
         });
+    }
+
+    /// <summary>Codes made from now on are ranked only for a cached script's fallback (<see cref="CachedCodes"/>).</summary>
+    void StopRecording()
+    {
+        Recorder = null;
+        if (CachedCodes is null)
+            keyCounts = null;
     }
 
     /// <summary>Parses the script (its skeleton when lazy), analyses it and emits its top level.</summary>
@@ -915,6 +924,7 @@ sealed class CompilationUnit
         var code = info.Code;
         if (!Options.Osr || info.OsrLoops is not { Count: > 0 } loops || code.Promoter is null)
         {
+            info.OsrLoops = null;
             code.OsrEntries = null;
             code.OnHotLoop = null;
             return;
@@ -1081,7 +1091,7 @@ sealed class CompilationUnit
         catch
         {
             // Its image method is half emitted.
-            Recorder = null;
+            StopRecording();
             throw;
         }
         finally
@@ -1198,7 +1208,7 @@ sealed class CompilationUnit
         started.Clear();
         unfinished.Clear();
         // Its image methods are half emitted.
-        Recorder = null;
+        StopRecording();
         batchType = null;
         batch = 0;
         depth = 0;
@@ -1435,7 +1445,7 @@ sealed class CompilationUnit
         long t0 = Stopwatch.GetTimestamp();
         // A method is no expression alone: it is parsed as the one member of an object literal or class.
         var (prefix, suffix) = lazy.Kind != LazyKind.Method ? ("", "") : lazy.InClass ? ("(class{", "})") : ("({", "})");
-        var skeleton = PreParser.Build(Source.Substring(lazy.Start, lazy.End - lazy.Start), lazy.Start, lazy.Children, prefix, suffix);
+        var skeleton = PreParser.Build(Source.Substring(lazy.Start, lazy.End - lazy.Start), lazy.Start, [.. lazy.Children], prefix, suffix);
         IFunction node;
         try
         {

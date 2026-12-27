@@ -88,10 +88,11 @@ sealed class Scope
     public Scope Parent;
     public FunctionInfo Function;
     public Node Node;
-    public readonly Dictionary<string, Binding> Names = new(StringComparer.Ordinal);
-    public readonly List<Binding> Bindings = [];
+    /// <summary><see cref="Bindings"/> by name; null while there are none.</summary>
+    Dictionary<string, Binding> names;
+    public OnDemandList<Binding> Bindings;
     /// <summary>Function declarations hoisted to this scope's start.</summary>
-    public readonly List<FunctionDeclaration> HoistedFunctions = [];
+    public OnDemandList<FunctionDeclaration> HoistedFunctions;
     /// <summary>Slots of the environment array, slot 0 for the parent: more than one means the scope has an environment.</summary>
     public int EnvironmentSize = 1;
     public LocalBuilder EnvironmentLocal;
@@ -103,16 +104,23 @@ sealed class Scope
 
     public bool HasEnvironment => EnvironmentSize > 1;
 
-    public Binding Find(string name) => Names.GetValueOrDefault(name);
+    public Binding Find(string name) => names?.GetValueOrDefault(name);
 
     public Binding Declare(string name, BindingKind kind, int declarationEnd)
     {
-        if (Names.TryGetValue(name, out var existing))
+        if (Find(name) is { } existing)
             return existing;
         var b = new Binding { Name = name, Kind = kind, Scope = this, DeclarationEnd = declarationEnd };
-        Names[name] = b;
+        (names ??= new(StringComparer.Ordinal))[name] = b;
         Bindings.Add(b);
         return b;
+    }
+
+    /// <summary>Takes a declaration back.</summary>
+    public void Undeclare(string name)
+    {
+        names?.Remove(name);
+        Bindings.RemoveAll(b => b.Name == name);
     }
 
     public override string ToString() => $"{Kind} scope of {Function}: {string.Join(", ", Bindings)}";
@@ -130,7 +138,8 @@ sealed class FunctionInfo
     public Scope DefinitionScope;
     /// <summary>The function's own scope: parameters, <c>var</c>s, top-level lexical declarations.</summary>
     public Scope Scope;
-    /// <summary>The AST: a function node, a class body (default constructor, initializers), a static block or a script.</summary>
+    /// <summary>The AST: a function node, a class body (default constructor, initializers), a static block or a script;
+    /// null for a function the pre-parse skipped until it is parsed (<see cref="Lazy"/>), and once dropped.</summary>
     public Node Node;
     /// <summary>For a function the pre-parse skipped: its source range, parsed at the first call.</summary>
     public LazyFunction Lazy;
@@ -138,7 +147,7 @@ sealed class FunctionInfo
     public Skeleton Skeleton;
     /// <summary>A function declaration (not an expression): its name is a binding of the enclosing scope, not its own.</summary>
     public bool IsDeclaration;
-    public readonly List<Binding> Parameters = [];
+    public OnDemandList<Binding> Parameters;
     public Binding This, NewTarget, Arguments;
     public bool UsesArguments;
     public bool IsGenerator, IsAsync;
@@ -207,14 +216,14 @@ sealed class FunctionInfo
     public bool? HasLoops;
     /// <summary>Analysed: scopes and bindings are final (after the lazy parse, for a skipped function).</summary>
     public bool Analyzed;
-    public readonly List<FunctionInfo> Children = [];
+    public OnDemandList<FunctionInfo> Children;
     /// <summary>For a chunk (<see cref="Scope.Chunks"/>): the function whose statements it runs, a chunk itself when they
     /// are in a block of one. Its node is a <see cref="FunctionBody"/> of the statements.</summary>
     public FunctionInfo ChunkOf;
     /// <summary>The function a chunk's statements belong to, through chunks of chunks; the function itself otherwise.</summary>
     public FunctionInfo ChunkRoot => ChunkOf?.ChunkRoot ?? this;
     /// <summary>Every scope whose bindings belong to this function (a class scope belongs to the function the class is in).</summary>
-    public readonly List<Scope> AllScopes = [];
+    public OnDemandList<Scope> AllScopes;
 
     public bool IsArrow => Kind == FunctionKind.Arrow;
     public bool UsesArgumentArray => UsesArguments || HasRest || Parameters.Count > FunctionCode.MaxRegisterParameters || IsDefaultConstructor && Kind == FunctionKind.DerivedConstructor;
@@ -244,7 +253,7 @@ sealed class ClassInfo
     /// <summary>Runs the instance fields; null when there are none.</summary>
     public FunctionInfo InstanceInitializer;
     /// <summary>Static fields and blocks, each its own initializer, run in order after the class is made.</summary>
-    public readonly List<FunctionInfo> StaticInitializers = [];
+    public OnDemandList<FunctionInfo> StaticInitializers;
     public bool HasHeritage;
     public string Name;
 }

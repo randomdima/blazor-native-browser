@@ -195,7 +195,7 @@ sealed partial class Analyzer
             throw JsException.SyntaxError("'arguments' is not allowed in class field initializer or static initialization block");
         for (var s = scope; s is not null; s = s.Parent)
         {
-            if (s.Names.TryGetValue(name, out var b))
+            if (s.Find(name) is { } b)
             {
                 Use(b, position);
                 return b;
@@ -268,7 +268,7 @@ sealed partial class Analyzer
         }
         for (var s = scope; s is not null; s = s.Parent)
         {
-            if (s.Names.TryGetValue(name, out var b))
+            if (s.Find(name) is { } b)
             {
                 b.Captured = true;
                 if (assigned)
@@ -284,7 +284,7 @@ sealed partial class Analyzer
     Binding FindDeclared(string name)
     {
         for (var s = scope; s is not null; s = s.Parent)
-            if (s.Names.TryGetValue(name, out var b))
+            if (s.Find(name) is { } b)
                 return b;
         return null;
     }
@@ -706,6 +706,8 @@ sealed partial class Analyzer
             // Its closures exist before its parse: their length is read from the skeleton's parameter list.
             info.Code.Length = FormalLength(f);
             info.Lazy.VisitNames((n, assigned) => CaptureFromLazy(n, info.CreationPosition, assigned, info.IsArrow));
+            // The skeleton's stub of it, which its parse replaces (Memory-Plan ME22).
+            info.Node = null;
             return info;
         }
         var (savedF, savedS, savedLoops) = (function, scope, loops);

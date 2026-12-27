@@ -267,7 +267,8 @@ public class ChunkTests
         void Collect(FunctionInfo f)
         {
             functions.Add(f);
-            f.Children.ForEach(Collect);
+            foreach (var child in f.Children)
+                Collect(child);
         }
         Collect(unit.Script);
         Assert.True(functions.Count(f => f.ChunkOf is not null) > 5);

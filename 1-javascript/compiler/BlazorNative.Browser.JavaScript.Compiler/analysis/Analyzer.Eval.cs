@@ -101,8 +101,7 @@ sealed partial class Analyzer
             foreach (var fd in info.Scope.HoistedFunctions.ToList())
             {
                 // A sloppy eval's top-level function is the caller's var, not a local of the eval code.
-                info.Scope.Names.Remove(fd.Id.Name);
-                info.Scope.Bindings.RemoveAll(b => b.Name == fd.Id.Name);
+                info.Scope.Undeclare(fd.Id.Name);
                 info.Scope.HoistedFunctions.Remove(fd);
                 declarations.Functions.Add(fd);
             }

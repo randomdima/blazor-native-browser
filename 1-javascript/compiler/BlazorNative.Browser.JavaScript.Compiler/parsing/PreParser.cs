@@ -29,7 +29,7 @@ sealed class LazyFunction
     public int Start;
     /// <summary>The body's <c>{</c> and <c>}</c>.</summary>
     public int BodyOpen, BodyClose;
-    public readonly List<LazyFunction> Children = [];
+    public OnDemandList<LazyFunction> Children;
     /// <summary>The scan's identifiers, and the range of them its text holds (its children's included).</summary>
     internal LazyNames Record;
     internal int NamesStart, NamesEnd;
@@ -144,9 +144,9 @@ sealed class Skeleton
     /// <summary>Original position of skeleton position 0.</summary>
     public int Origin;
     /// <summary>Skeleton positions at which text was removed, ascending, and how much.</summary>
-    public readonly List<(int At, int Length)> Cuts = [];
-    /// <summary>The lazy function whose body starts (its <c>{</c>) at a skeleton position.</summary>
-    public readonly Dictionary<int, LazyFunction> ByBodyOpen = [];
+    public OnDemandList<(int At, int Length)> Cuts;
+    /// <summary>The lazy function whose body starts (its <c>{</c>) at a skeleton position; null for none, and once parsed.</summary>
+    public Dictionary<int, LazyFunction> ByBodyOpen;
 
     /// <summary>The text cut at or before each of <see cref="Cuts"/>, summed: a bundle's skeleton has thousands of cuts,
     /// and every call site's position is mapped (ErrorStacks).</summary>
@@ -154,6 +154,8 @@ sealed class Skeleton
 
     public int ToOriginal(int position)
     {
+        if (Cuts.Count == 0)
+            return position + Origin;
         if (cutBefore?.Length != Cuts.Count)
         {
             cutBefore = new int[Cuts.Count];
@@ -180,11 +182,10 @@ sealed class Skeleton
     public void Parsed()
     {
         Text = null;
-        ByBodyOpen.Clear();
-        ByBodyOpen.TrimExcess();
+        ByBodyOpen = null;
     }
 
-    public LazyFunction LazyOf(IFunction f) => f.Body is BlockStatement body && ByBodyOpen.TryGetValue(body.Start, out var lazy) ? lazy : null;
+    public LazyFunction LazyOf(IFunction f) => f.Body is BlockStatement body ? ByBodyOpen?.GetValueOrDefault(body.Start) : null;
 }
 
 /// <summary>
@@ -401,7 +402,10 @@ static class PreParser
         void Open(LazyFunction f)
         {
             braces.Push(f);
-            (open.Count > 0 ? open.Peek().Children : top).Add(f);
+            if (open.Count > 0)
+                open.Peek().Children.Add(f);
+            else
+                top.Add(f);
             open.Push(f);
         }
     }
@@ -452,7 +456,7 @@ static class PreParser
         Collect(lazy);
         return plain;
 
-        void Collect(List<LazyFunction> list)
+        void Collect(IEnumerable<LazyFunction> list)
         {
             foreach (var f in list)
             {
@@ -474,7 +478,7 @@ static class PreParser
         foreach (var f in lazy)
         {
             if (f.UsesImportMeta)
-                kept.AddRange(ForModule(f.Children));
+                kept.AddRange(ForModule([.. f.Children]));
             else
                 kept.Add(f);
         }
@@ -545,6 +549,7 @@ static class PreParser
         }
         var sb = new System.Text.StringBuilder(text.Length + prefix.Length + suffix.Length);
         sb.Append(prefix);
+        skeleton.ByBodyOpen = new(lazy.Count);
         int at = 0;
         foreach (var f in lazy)
         {

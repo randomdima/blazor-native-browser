@@ -523,6 +523,24 @@ The first run of ME10 to ME18 on os.net, and of ME2 to ME8, which had not been m
 - **ME18's setting is ignored there,** as meant: os.net's GC says `ServerGC = False`. The package carries IL only.
 - **Not exercised:** ME11's promotions held weakly, as os.net runs with the engine's tiers off, and ME16's code cache budget, as the cache stores nothing there (os.net's Tech-Debt E59).
 
+### ME22: a never-called function's records slimmed (2026-12-26)
+
+YouTube makes 38,000 functions it never calls. Each keeps what its closure and its later parse need (a `FunctionInfo`, a `FunctionCode`, a `LazyFunction`), and kept more:
+
+- **The skeleton's stub of it.** `FunctionInfo.Node` held the node its parent's parse gave (its header, and its body cut to `{}`). The first call parses the function again and replaces it, and what the analysis reads of the stub (its range, `length`, kind) is read when the function is found. `Analyzer.Function` lets it go there. A parent whose own tree is kept holds the stub anyway, so GitHub gains nothing by this one.
+- **Lists that stay empty** (`FunctionInfo`'s parameters, children and scopes, `LazyFunction`'s children, a scope's bindings and hoisted functions, a skeleton's cuts) are now `OnDemandList`s, a struct whose list is made at its first item; a scope's names and a skeleton's functions by position are null while there are none, and so are a function's loops when it has none.
+- **`CompilationUnit.keyCounts`,** the rank of each code among those of its range, kind and name, is dropped once the unit's recording is saved or given up. A unit that compiles what a cached script's image lacks keeps it, as every function it finds is matched by rank.
+
+| By count in the dump (MiB) | YouTube | jsfiddle | GitHub |
+|---|---|---|---|
+| Stub nodes (by cut) | 10.7 → 0 | 4.5 → 0 | 0 |
+| Empty lists and dictionaries of the compiler's | 7.9 → 0 | 4.1 → 0 | 2.7 → 0 |
+| `keyCounts` (by cut) | 2.7 → 0 | 1.7 → 0 | 1.2 → 0 |
+
+The live heap, settled (YouTube 60 s, the others 45 s), cold, one run each, on Blazor Native's packages of 2026-12-26 19:57: YouTube 370 → 349 MiB, jsfiddle 202 → 193, GitHub 181 → 181. GitHub's page had 2.2 MiB more of decoded images in the later run (155 against 124), which hides most of its 3.9. RSS does not follow before a collection gives the memory back (ME20).
+
+test262's two files at their 10 s limit (Tech-Debt J15) timed out in whole runs at a load average of 9 to 24. On a quieter machine (4 to 6) the same subset is at its baselines, eager, promote-at-1 and through the code cache; alone the regular expression one takes 9.5 s a scenario, before and after.
+
 ## 10. The second profile (2026-12-26)
 
 A whole-process profile at `ce1ad69` with Blazor Native at `3059804`, after ME1 to ME18 and the speed work since: headless, Release, server GC, a fresh profile per page, `/proc` sampled each second, a heap dump per settled point read with ClrMD, the load average 1–3. The savings below come from forcing the operation in a running process or from counts in a dump; nothing was prototyped.
