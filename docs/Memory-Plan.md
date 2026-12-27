@@ -541,6 +541,33 @@ The live heap, settled (YouTube 60 s, the others 45 s), cold, one run each, on B
 
 test262's two files at their 10 s limit (Tech-Debt J15) timed out in whole runs at a load average of 9 to 24. On a quieter machine (4 to 6) the same subset is at its baselines, eager, promote-at-1 and through the code cache; alone the regular expression one takes 9.5 s a scenario, before and after.
 
+### ME23: an optimised method's emit state let go (2026-12-27)
+
+ME10 let go of what our own compiler kept of an emission (locals and builders); nothing of ours held more of an optimised method. The rest was CoreCLR's, for the `DynamicMethod`'s life: 16 MiB on YouTube for 2,700 methods, by reading the runtime's source and a dump:
+
+- **The generator** (`DynamicMethod._ilGenerator`: the IL buffer at up to twice its length, labels, fix-ups, the local signature) is read only when the method's descriptor is made, which its first `CreateDelegate` does. `DynamicTokens.MakeDelegate` makes the delegate and then clears the field.
+- **The token list** (`DynamicScope.m_tokens`) got an entry at every call, field access and type operand: 92,000 boxed method handles and 55,000 field entries for those methods. It cannot go, as the JIT reads it at the method's first call and a callee's `DynamicMethod` lives through it. An optimised method is now emitted as a tier-0 one already was, by tokens looked up once (`BatchILGenerator` over `DynamicTokens`): one entry for each member a method names, the entry itself shared by every method of the process, and the list trimmed.
+- **What stays** is the IL, the local signature and the exception clauses that the method's resolver copied for the JIT (2 MiB on YouTube). Nothing says when a method has been compiled, unless it was compiled ahead, so they are left.
+
+| `DynamicMethod`s and all they hold (MiB) | YouTube | jsfiddle | GitHub |
+|---|---|---|---|
+| before | 16.1 | 8.8 | 7.3 |
+| after | 4.6 | 3.1 | 2.4 |
+| of it generators | 5.0 → 0.1 | 2.7 → 0.1 | 2.2 → 0.1 |
+| of it tokens | 7.8 → 1.1 | 3.9 → 0.7 | 3.5 → 0.6 |
+
+The generators left are .NET's own compiled regular expressions'. The live heap, with ME22's part (settled, one run each, MiB):
+
+| | before ME22 | with ME22 | with both |
+|---|---|---|---|
+| YouTube | 370 | 349 | 338 |
+| jsfiddle | 202 | 193 | 188 |
+| GitHub | 181 | 181 | 177 |
+
+**Time.** `-t:Bench`, the build before ME22 against both stages, alternated (two rounds of three processes): sixteen averages between 2.2 % faster and 3.1 % slower (splay, whose own rounds differ by 4 %), the compiler's cost per function unchanged within its rounds (112 to 152 µs warm). unipoker's first iteration takes about 250 or about 350 ms, with and without the change (ten runs each: 250 twice before, once with ME22, never with both), so its medians of three jumped from 254 to 345 there without meaning anything.
+
+**os.net** keeps its emit state its own way and lets go of the generator itself since its `5cde66d`; it has none of these private fields, so there the runtime's generator is used as before (Tech-Debt J55, never run).
+
 ## 10. The second profile (2026-12-26)
 
 A whole-process profile at `ce1ad69` with Blazor Native at `3059804`, after ME1 to ME18 and the speed work since: headless, Release, server GC, a fresh profile per page, `/proc` sampled each second, a heap dump per settled point read with ClrMD, the load average 1–3. The savings below come from forcing the operation in a running process or from counts in a dump; nothing was prototyped.

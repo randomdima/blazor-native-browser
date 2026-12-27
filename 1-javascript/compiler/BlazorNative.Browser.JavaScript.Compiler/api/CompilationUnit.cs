@@ -690,7 +690,7 @@ sealed class CompilationUnit
 
     public static ILGenerator MainIl(FunctionInfo info) => info.Method switch
     {
-        DynamicMethod d => d.GetILGenerator(),
+        DynamicMethod d => DynamicTokens.For(d),
         MethodBuilder b => BatchILGenerator.For(b),
         _ => throw new InvalidOperationException("no method"),
     };
@@ -1008,7 +1008,7 @@ sealed class CompilationUnit
             Statistics.EmitMs += ScriptCompiler.Elapsed(t);
         }
         // Not registered for error stacks: the tier-0 frame that called it stands for the function.
-        var entryDelegate = entry.CreateDelegate(R.DelegateType(code.Signature));
+        var entryDelegate = DynamicTokens.MakeDelegate(entry, R.DelegateType(code.Signature));
         if (!background)
             return code.OsrEntries[loop] = entryDelegate;
         BackgroundPromotions.CompileAndInstall(() =>
@@ -1295,7 +1295,7 @@ sealed class CompilationUnit
     /// <summary>The ILGenerator of a suspending function's body method.</summary>
     public static ILGenerator BodyIl(FunctionInfo info) => info.BodyMethod switch
     {
-        DynamicMethod d => d.GetILGenerator(),
+        DynamicMethod d => DynamicTokens.For(d),
         MethodBuilder b => BatchILGenerator.For(b),
         _ => throw new InvalidOperationException("no body method"),
     };
@@ -1340,8 +1340,9 @@ sealed class CompilationUnit
         started.Clear();
         foreach (var f in promoted)
         {
-            var install = new PromotedInstall(f.Code, (DynamicMethod)f.Method, ((DynamicMethod)f.Method).CreateDelegate(R.DelegateType(f.Code.Signature)),
-                f.BodyMethod as DynamicMethod, (f.BodyMethod as DynamicMethod)?.CreateDelegate(typeof(CodeBody)));
+            var (method, bodyMethod) = ((DynamicMethod)f.Method, f.BodyMethod as DynamicMethod);
+            var install = new PromotedInstall(f.Code, method, DynamicTokens.MakeDelegate(method, R.DelegateType(f.Code.Signature)),
+                bodyMethod, bodyMethod is null ? null : DynamicTokens.MakeDelegate(bodyMethod, typeof(CodeBody)));
             ErrorStacks.Register(f.Method, f.Code);
             if (install.BodyMethod is not null)
                 ErrorStacks.Register(install.BodyMethod, f.Code, body: true);
@@ -1383,10 +1384,10 @@ sealed class CompilationUnit
             }
             else if (f.BodyMethod is not null)
             {
-                f.Code.Body = f.BodyMethod.CreateDelegate(typeof(CodeBody));
+                f.Code.Body = DynamicTokens.MakeDelegate((DynamicMethod)f.BodyMethod, typeof(CodeBody));
                 ErrorStacks.Register(f.BodyMethod, f.Code, body: true);
             }
-            f.Code.Delegate = ((DynamicMethod)f.Method).CreateDelegate(R.DelegateType(f.Code.Signature));
+            f.Code.Delegate = DynamicTokens.MakeDelegate((DynamicMethod)f.Method, R.DelegateType(f.Code.Signature));
             ErrorStacks.Register(f.Method, f.Code);
             f.Code.Pending = null;
         }

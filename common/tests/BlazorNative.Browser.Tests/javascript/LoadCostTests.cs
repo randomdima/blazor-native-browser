@@ -175,4 +175,31 @@ public class LoadCostTests
         Assert.Equal("5,8,7,2,9", ScriptCompiler.Evaluate(realm, "[plain(2, 3), o.method(4), o.g, arrow(3), new C().m(4)].join()").ToString());
         Assert.All(skipped, f => Assert.Null(f.Lazy));
     }
+
+    /// <summary>An optimised method keeps no generator once its delegate is made, and one token for each member it names
+    /// however often (Memory-Plan ME23), a try's and a generator's among them.</summary>
+    [Fact]
+    public void AnOptimisedMethodKeepsNoGenerator()
+    {
+        Assert.True(DynamicTokens.Supported);
+        var realm = NewRealm();
+        var unit = new CompilationUnit(realm, """
+            function f(o) { var s = ''; try { s += o.a + o.b + o.c + o.d; o.x.y; } catch (e) { s += e.name; } finally { s += '!'; } return s; }
+            function* g(o) { yield o.a; yield o.b; yield* [o.c, new Date(o.d).getTime()]; }
+            f({ a: 1, b: 2, c: 3, d: 4 }) + [...g({ a: 1, b: 2, c: 3, d: 4 })].join();
+            """, new CompileOptions { Tier0 = false, CodeCache = null });
+        Assert.Equal("10TypeError!1,2,3,4", new CompiledScript(realm, unit.CompileScript(), unit.Statistics).Run().ToString());
+        const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var type = typeof(System.Reflection.Emit.DynamicMethod);
+        var methods = unit.Script.Children.ToList().ConvertAll(f => (System.Reflection.Emit.DynamicMethod)f.Method);
+        Assert.Equal(2, methods.Count);
+        Assert.All(methods, m =>
+        {
+            Assert.Null(type.GetField("_ilGenerator", Private).GetValue(m));
+            var resolver = type.GetField("_resolver", Private).GetValue(m);
+            var scope = resolver.GetType().GetField("m_scope", Private).GetValue(resolver);
+            var entries = ((List<object>)scope.GetType().GetField("m_tokens", Private).GetValue(scope)).Where(e => e is not (null or string)).ToList();
+            Assert.Equal(entries.Count, entries.Distinct(ReferenceEqualityComparer.Instance).Count());
+        });
+    }
 }

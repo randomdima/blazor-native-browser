@@ -8,7 +8,8 @@ namespace BlazorNative.Browser.JavaScript.Compiler;
 /// The IL generator of a tier-0 method in a batch's emitted assembly: the runtime's own, with each member's, type's and
 /// string's metadata token looked up once per module and emitted as an operand, where the runtime's generator asks its
 /// module for the token again at every instruction (a QCall into its metadata emitter, and for a call a member reference
-/// signature built from the method's parameters). Everything else is the runtime's generator's.
+/// signature built from the method's parameters). Everything else is the runtime's generator's. An optimised method's
+/// is the same over the tokens of its own (<see cref="DynamicTokens"/>).
 /// </summary>
 /// <remarks>Those look-ups were 65 % of emission on the thread emitting YouTube's app script's chunks ahead (Youtube-Plan
 /// YT18); 20,000 statements of a string, a static field and a call emit in 2 ms here against 28 ms. A call emitted by its
@@ -17,14 +18,9 @@ namespace BlazorNative.Browser.JavaScript.Compiler;
 /// (<see cref="Supported"/>, probed once): elsewhere the runtime's generator is used as it is.</remarks>
 sealed class BatchILGenerator(ILGenerator inner, BatchILGenerator.Tokens tokens) : ILGenerator
 {
-    /// <summary>A module's tokens; shared by the units of a realm, which may emit on two threads at once (a page's thread
-    /// and the chunks emitted ahead).</summary>
-    internal sealed class Tokens(ModuleBuilder module)
+    /// <summary>What instructions name members and strings by.</summary>
+    internal abstract class Tokens
     {
-        readonly Dictionary<MemberInfo, (int Token, int Change)> members = new(ReferenceEqualityComparer.Instance);
-        readonly Dictionary<string, int> strings = new(StringComparer.Ordinal);
-        readonly Lock gate = new();
-
         public int Of(FieldInfo field) => Find(field).Token;
         public int Of(Type type) => Find(type).Token;
         public int Of(MethodBase method) => Find(method).Token;
@@ -37,7 +33,24 @@ sealed class BatchILGenerator(ILGenerator inner, BatchILGenerator.Tokens tokens)
             return (token, newobj ? change + 2 : change);
         }
 
-        public int String(string text)
+        public abstract int String(string text);
+
+        /// <summary>A member's token and, for a method, a call's stack effect.</summary>
+        protected abstract (int Token, int Change) Find(MemberInfo member);
+
+        protected static int StackEffect(MethodBase method) =>
+            (method is MethodInfo m && m.ReturnType != typeof(void) ? 1 : 0) - method.GetParameters().Length - (method.IsStatic ? 0 : 1);
+    }
+
+    /// <summary>A module's tokens; shared by the units of a realm, which may emit on two threads at once (a page's thread
+    /// and the chunks emitted ahead).</summary>
+    sealed class ModuleTokens(ModuleBuilder module) : Tokens
+    {
+        readonly Dictionary<MemberInfo, (int Token, int Change)> members = new(ReferenceEqualityComparer.Instance);
+        readonly Dictionary<string, int> strings = new(StringComparer.Ordinal);
+        readonly Lock gate = new();
+
+        public override int String(string text)
         {
             lock (gate)
             {
@@ -50,7 +63,7 @@ sealed class BatchILGenerator(ILGenerator inner, BatchILGenerator.Tokens tokens)
         /// <remarks>By reference: reflection gives one instance per member of a runtime type (and <see cref="R.UnsafeAs"/>
         /// one per instantiation), while a <see cref="MethodBuilder"/> equals any other of the same name and signature,
         /// so the batches' <c>js:anonymous#0</c> would all have had the first one's token.</remarks>
-        (int Token, int Change) Find(MemberInfo member)
+        protected override (int Token, int Change) Find(MemberInfo member)
         {
             lock (gate)
             {
@@ -59,8 +72,8 @@ sealed class BatchILGenerator(ILGenerator inner, BatchILGenerator.Tokens tokens)
                     {
                         // A method not yet made gives no parameters; the calls of one go through the runtime's generator.
                         MethodBuilder b => (module.GetMethodMetadataToken(b), 0),
-                        MethodInfo m => (module.GetMethodMetadataToken(m), (m.ReturnType == typeof(void) ? 0 : 1) - m.GetParameters().Length - (m.IsStatic ? 0 : 1)),
-                        ConstructorInfo c => (module.GetMethodMetadataToken(c), -1 - c.GetParameters().Length),
+                        MethodInfo m => (module.GetMethodMetadataToken(m), StackEffect(m)),
+                        ConstructorInfo c => (module.GetMethodMetadataToken(c), StackEffect(c)),
                         FieldInfo f => (module.GetFieldMetadataToken(f), 0),
                         Type t => (module.GetTypeMetadataToken(t), 0),
                         _ => throw new ArgumentException("no token for " + member, nameof(member)),
@@ -70,7 +83,7 @@ sealed class BatchILGenerator(ILGenerator inner, BatchILGenerator.Tokens tokens)
         }
     }
 
-    static readonly ConditionalWeakTable<Module, Tokens> Modules = [];
+    static readonly ConditionalWeakTable<Module, ModuleTokens> Modules = [];
 
     /// <summary>The generator for <paramref name="method"/>'s body: this one where supported, else the runtime's; and the
     /// runtime's for a runtime-async body (<see cref="CompileOptions.RuntimeAsync"/>, off by default), whose IL the JIT
@@ -79,7 +92,7 @@ sealed class BatchILGenerator(ILGenerator inner, BatchILGenerator.Tokens tokens)
     {
         var il = method.GetILGenerator();
         return Supported.Value && method.Module is ModuleBuilder module && (method.GetMethodImplementationFlags() & MethodImplAttributes.Async) == 0
-            ? new BatchILGenerator(il, Modules.GetValue(module, static m => new Tokens((ModuleBuilder)m)))
+            ? new BatchILGenerator(il, Modules.GetValue(module, static m => new ModuleTokens((ModuleBuilder)m)))
             : il;
     }
 
@@ -91,7 +104,7 @@ sealed class BatchILGenerator(ILGenerator inner, BatchILGenerator.Tokens tokens)
     /// <remarks>os.net has no <c>RuntimeILGenerator</c> (its emitted assemblies are <see cref="PersistedAssemblyBuilder"/>s):
     /// the accessor throws <see cref="TypeLoadException"/> there, which the lazy value would otherwise rethrow at every
     /// batch, and no page showed.</remarks>
-    static readonly Lazy<bool> Supported = new(() =>
+    internal static readonly Lazy<bool> Supported = new(() =>
     {
         try
         {
