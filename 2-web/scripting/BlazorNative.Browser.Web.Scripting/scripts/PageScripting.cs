@@ -131,6 +131,9 @@ public sealed class PageScripting : IDomHost, IDisposable
     /// <summary>When the person last pressed or typed in the page, in <see cref="Stopwatch"/> ticks; <see cref="long.MinValue"/> for never.</summary>
     public long LastActivation => _window?.Dom.ActivatedAt ?? long.MinValue;
 
+    /// <summary>When the person last gave the page any input, a pointer's move and the wheel too, as <see cref="LastActivation"/>.</summary>
+    public long LastInput => _window?.Dom.InputAt ?? long.MinValue;
+
     // ---- the parser's flow
 
     /// <summary>

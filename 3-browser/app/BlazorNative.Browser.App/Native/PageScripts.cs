@@ -157,6 +157,18 @@ public sealed class PageScripts : IPageScripts, IFrameHost
         }
     }
 
+    /// <summary>When the person last gave any page any input, a pointer's move and the wheel too, as <see cref="LastActivation"/>.</summary>
+    internal long LastInput
+    {
+        get
+        {
+            long last = long.MinValue;
+            foreach (KeyValuePair<Document, PageScripting> page in _pages)
+                last = Math.Max(last, page.Value.LastInput);
+            return last;
+        }
+    }
+
     public IPageScripts ForTab() => new TabScripts(this);
 
     /// <summary>One tab's view of the scripts: its navigable, the rest the shared <see cref="PageScripts"/>'.</summary>

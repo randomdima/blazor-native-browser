@@ -5,7 +5,7 @@ using BlazorNative.Browser.JavaScript.Compiler;
 namespace BlazorNative.Browser.App.Native;
 
 /// <summary>
-/// The browser's garbage collection policy (Memory-Plan ME1, ME15, ME20, §8): an idle page allocates too little to start a full
+/// The browser's garbage collection policy (Memory-Plan ME1, ME15, ME20, ME26, §8): an idle page allocates too little to start a full
 /// collection, so what a page left held, and what a load left behind, stay committed until the next heavy page. Once every
 /// page is idle, background full collections and then an aggressive one (blocking, compacting, decommitting) give it
 /// back to the system, and <see cref="NativeHeap.Trim"/> the native memory its scripts' compilation freed.
@@ -32,12 +32,21 @@ namespace BlazorNative.Browser.App.Native;
 /// after a load.
 /// </para>
 /// <para>
+/// A page left open and idle allocates too, into a gen0 budget it takes minutes to fill, which stays committed: after a
+/// round the heap is watched, and once <see cref="OpenPageAllocation"/> has been allocated another follows, like that after
+/// a load, <see cref="OpenPageInterval"/> after the last at the soonest. As the person may be at that page, idle is
+/// stricter for it: a busy page holds it back however long, and so do any input, a pointer's move and the wheel too, more
+/// than <see cref="MostFrames"/> frames drawn and more than <see cref="WorkingAllocation"/> allocated within
+/// <see cref="Quiet"/> (scrolling, a CSS animation, a script at work between its frames). Nothing plays media yet; what
+/// plays it must hold this back as well, whether or not the window draws its frames (Tech-Debt W28).
+/// </para>
+/// <para>
 /// The only pause is the aggressive collection's, about 1 ms a MiB of what lives with the workstation GC and a third of
 /// that with the server GC the desktop runs (<see cref="Pays"/>).
 /// </para>
 /// <para>
 /// Where the GC has no concurrent collection (os.net), every full collection is a pause: one runs after a page left,
-/// which there frees it, and nothing more, neither after a first load nor an aggressive one (Tech-Debt B11).
+/// which there frees it, and nothing more, neither after a first load or on a page left open nor an aggressive one (Tech-Debt B11).
 /// </para>
 /// </remarks>
 public sealed class LeftPageCollector : IDisposable
@@ -57,6 +66,18 @@ public sealed class LeftPageCollector : IDisposable
     /// <summary>The most background collections after a page left.</summary>
     internal const int MostCollections = 5;
 
+    /// <summary>What an open page allocates since the last round before it is collected again.</summary>
+    internal const long OpenPageAllocation = 150L << 20;
+
+    /// <summary>The least time from a round to one for a page left open: at most one pause of some tens of ms in it.</summary>
+    public static readonly TimeSpan OpenPageInterval = TimeSpan.FromSeconds(30);
+
+    /// <summary>The most frames drawn in <see cref="Quiet"/> for a page left open to be idle: a clock or a caret, not an animation.</summary>
+    internal const int MostFrames = 30;
+
+    /// <summary>The most allocated in <see cref="Quiet"/> for a page left open to be idle: above a timer's work (17 MiB at once on YouTube), below a script's that runs on.</summary>
+    internal const long WorkingAllocation = 40L << 20;
+
     private static readonly TimeSpan Poll = TimeSpan.FromMilliseconds(500);
 
     private readonly PageScripts _scripts;
@@ -64,9 +85,11 @@ public sealed class LeftPageCollector : IDisposable
     private readonly IGarbageCollector _gc;
     private readonly Func<bool> _savingCode;
     private SynchronizationContext _ui;
-    private Timer _timer;
+    private Timer _timer, _watch;
     private long _quietSince, _since;
-    private bool _left, _afterSaving;
+    private bool _left, _afterSaving, _open;
+    private long _roundEnded, _allocated, _quietAllocated;
+    private int _frames, _quietFrames;
     private int _collections;
     private long _workingSet, _liveBefore;
     private bool _disposed;
@@ -85,6 +108,9 @@ public sealed class LeftPageCollector : IDisposable
     /// <summary>Whether a tab is loading a page; set by the browser's page, which knows the tabs.</summary>
     public Func<bool> Navigating { get; set; }
 
+    /// <summary><see cref="OpenPageInterval"/>, shorter for the tests.</summary>
+    internal TimeSpan OpenPageWait { get; init; } = OpenPageInterval;
+
     /// <summary>Rounds of collections ended once the pages were idle, each with the aggressive collection or the memory kept: for the tests.</summary>
     public int Rounds { get; private set; }
 
@@ -101,14 +127,19 @@ public sealed class LeftPageCollector : IDisposable
     public void Showing()
     {
         _ui ??= SynchronizationContext.Current;
-        if (_timer == null)
-            Wait();
+        if (_timer != null && !_open)
+            return;
+        (_open, _collections) = (false, 0);
+        Wait();
     }
+
+    /// <summary>The window drew a frame, on the UI thread.</summary>
+    public void FrameDrawn() => _frames++;
 
     /// <summary>A tab's page was left and unloaded, on the UI thread: the collections wait for every page to be idle.</summary>
     public void PageLeft()
     {
-        (_left, _afterSaving) = (true, false);
+        (_left, _afterSaving, _open) = (true, false, false);
         _collections = 0;
         Wait();
     }
@@ -117,10 +148,44 @@ public sealed class LeftPageCollector : IDisposable
     {
         if (!_enabled || _disposed || _ui == null)
             return;
-        _quietSince = _since = Stopwatch.GetTimestamp();
+        _watch?.Dispose();
+        _watch = null;
+        _since = Stopwatch.GetTimestamp();
+        QuietFrom(_since);
         _timer ??= new Timer(_ => _ui?.Post(_ => Check(), null));
         _timer.Change(Poll, Timeout.InfiniteTimeSpan);
     }
+
+    private void QuietFrom(long timestamp) => (_quietSince, _quietFrames, _quietAllocated) = (timestamp, _frames, _gc.Allocated);
+
+    /// <summary>After a round: what the pages shown allocate from here on is counted, off the UI thread, until it is worth another.</summary>
+    private void WatchOpenPages()
+    {
+        (_roundEnded, _allocated) = (Stopwatch.GetTimestamp(), _gc.Allocated);
+        if (!_gc.Concurrent)
+            return;
+        _watch = new Timer(_ =>
+        {
+            if (OpenPageDue())
+                _ui.Post(_ => CollectOpenPage(), null);
+        }, null, OpenPageWait / 6, OpenPageWait / 6);
+    }
+
+    private bool OpenPageDue()
+        => _gc.Allocated - _allocated >= OpenPageAllocation && Stopwatch.GetElapsedTime(_roundEnded) >= OpenPageWait;
+
+    private void CollectOpenPage()
+    {
+        // Posted before a page was shown or left, or a second time.
+        if (_watch == null || !OpenPageDue())
+            return;
+        _open = true;
+        Wait();
+    }
+
+    /// <summary>Whether a page left open is in use, animates or works, as far as its last <see cref="Quiet"/> shows.</summary>
+    private bool OpenPageBusy()
+        => _scripts?.AnyBusy == true || _frames - _quietFrames > MostFrames || _gc.Allocated - _quietAllocated > WorkingAllocation;
 
     /// <summary>The browser has ended: no collection follows the pages it leaves.</summary>
     public void Dispose()
@@ -128,6 +193,8 @@ public sealed class LeftPageCollector : IDisposable
         _disposed = true;
         _timer?.Dispose();
         _timer = null;
+        _watch?.Dispose();
+        _watch = null;
     }
 
     private void Check()
@@ -135,10 +202,11 @@ public sealed class LeftPageCollector : IDisposable
         if (_timer == null)
             return;
         long now = Stopwatch.GetTimestamp();
-        if (Navigating?.Invoke() == true || Stopwatch.GetElapsedTime(_since, now) < BusyWait && (_scripts?.AnyBusy == true || _afterSaving && _savingCode()))
-            _quietSince = now;
-        if (_scripts?.LastActivation is long activation && activation > _quietSince)
-            _quietSince = activation;
+        bool busy = _open ? OpenPageBusy() : Stopwatch.GetElapsedTime(_since, now) < BusyWait && (_scripts?.AnyBusy == true || _afterSaving && _savingCode());
+        if (busy || Navigating?.Invoke() == true)
+            QuietFrom(now);
+        if ((_open ? _scripts?.LastInput : _scripts?.LastActivation) is long input && input > _quietSince)
+            QuietFrom(input);
         if (Stopwatch.GetElapsedTime(_quietSince, now) < Quiet)
         {
             _timer.Change(Poll, Timeout.InfiniteTimeSpan);
@@ -156,13 +224,15 @@ public sealed class LeftPageCollector : IDisposable
         }
         _timer.Dispose();
         _timer = null;
-        bool saving = _gc.Concurrent && !_afterSaving && _savingCode();
+        bool saving = _gc.Concurrent && !_afterSaving && !_open && _savingCode();
         if (_collections > 0)
             EndRound();
-        (_left, _afterSaving) = (false, saving);
+        (_left, _afterSaving, _open) = (false, saving, false);
         _collections = 0;
         if (saving)
             Wait();
+        else
+            WatchOpenPages();
         ThreadPool.QueueUserWorkItem(static collector => collector.Trim(), this, preferLocal: false);
     }
 
@@ -202,7 +272,7 @@ public sealed class LeftPageCollector : IDisposable
     private void EndRound()
     {
         Rounds++;
-        string after = _left ? "a navigation" : _afterSaving ? "the code cache's saves" : "a load";
+        string after = _left ? "a navigation" : _afterSaving ? "the code cache's saves" : _open ? "a page left open allocated" : "a load";
         // A background collection's own heap size counts what it then swept; what is allocated now is what lives.
         long live = _gc.Live, committed = _gc.Committed;
         if (!_gc.Concurrent || !Pays(live, committed, _gc.LiveCap, _left))

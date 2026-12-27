@@ -52,6 +52,7 @@ public class KeptCodeImagesTests
         public bool Concurrent { get; init; } = true;
         public long Live => 0;
         public long Committed => 0;
+        public long Allocated => 0;
         public long LiveCap => 0;
         public void CollectFull() => Interlocked.Increment(ref Full);
         public void CollectAggressively() => Assert.Fail("a pause for the kept images");

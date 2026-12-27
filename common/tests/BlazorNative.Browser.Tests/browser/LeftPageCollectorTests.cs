@@ -100,13 +100,78 @@ public class LeftPageCollectorTests
     public async Task WithoutConcurrentCollectionOnlyThePageLeftIsCollectedOnce()
     {
         var gc = new RecordedCollector { Concurrent = false, Live = 100L << 20, Committed = 900L << 20 };
-        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc, NothingToSave);
+        using var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc, NothingToSave) { OpenPageWait = OpenPageWait };
         OnTheUiThread(collector.Showing);
         await Trimmed(collector);
         Assert.Empty(gc.Collections);
         LeftOnTheUiThread(collector);
         await Trimmed(collector, 2);
+        gc.Allocated += LeftPageCollector.OpenPageAllocation;
+        await Task.Delay(OpenPageWait + LeftPageCollector.Quiet + TimeSpan.FromSeconds(1));
         Assert.Equal(["full"], gc.Collections);
+    }
+
+    /// <summary>A page left open is collected each time it has allocated enough, by the rules of a load (Memory-Plan ME26).</summary>
+    [Fact]
+    public async Task APageLeftOpenIsCollectedAgainEachTimeItHasAllocatedEnough()
+    {
+        var gc = new RecordedCollector { Live = 200L << 20, Committed = 260L << 20 };
+        using LeftPageCollector collector = await CollectedOnce(gc);
+        gc.Allocated += LeftPageCollector.OpenPageAllocation - 1;
+        await Task.Delay(OpenPageWait + LeftPageCollector.Quiet + LeftPageCollector.Settle + TimeSpan.FromSeconds(1));
+        Assert.Equal(1, collector.Rounds);
+        for (int round = 2; round <= 3; round++)
+        {
+            gc.Allocated += LeftPageCollector.OpenPageAllocation;
+            await Trimmed(collector, round);
+            Assert.Equal(round, collector.Rounds);
+        }
+        Assert.Equal(["full", "aggressive", "full", "aggressive", "full", "aggressive"], gc.Collections);
+    }
+
+    /// <summary>A page left open that animates or works is not collected, however long it goes on; once it is idle it is.</summary>
+    [Theory]
+    [InlineData(LeftPageCollector.MostFrames, 0)]
+    [InlineData(0, LeftPageCollector.WorkingAllocation)]
+    public async Task NotWhileAnOpenPageAnimatesOrWorks(int frames, long allocated)
+    {
+        var gc = new RecordedCollector { Live = 200L << 20, Committed = 260L << 20 };
+        using LeftPageCollector collector = await CollectedOnce(gc);
+        gc.Allocated += LeftPageCollector.OpenPageAllocation;
+        for (int i = 0; i < 60; i++)
+        {
+            for (int frame = 0; frame < frames / 10; frame++)
+                collector.FrameDrawn();
+            gc.Allocated += allocated / 10;
+            await Task.Delay(100);
+        }
+        Assert.Equal(["full", "aggressive"], gc.Collections);
+        await Trimmed(collector, 2);
+        Assert.Equal(["full", "aggressive", "full", "aggressive"], gc.Collections);
+    }
+
+    /// <summary>A page left while an open one waits to be collected gets the collections of a page left.</summary>
+    [Fact]
+    public async Task APageLeftTakesOverFromAnOpenOnes()
+    {
+        var gc = new RecordedCollector { Live = 200L << 20, Committed = 260L << 20 };
+        using LeftPageCollector collector = await CollectedOnce(gc);
+        gc.Allocated += LeftPageCollector.OpenPageAllocation;
+        await Task.Delay(OpenPageWait + TimeSpan.FromSeconds(1));
+        LeftOnTheUiThread(collector);
+        await Trimmed(collector, 2);
+        Assert.Equal(["full", "aggressive", "full", "full", "aggressive"], gc.Collections);
+    }
+
+    private static readonly TimeSpan OpenPageWait = TimeSpan.FromSeconds(1);
+
+    /// <summary>A collector whose round after a tab's first load has ended.</summary>
+    private static async Task<LeftPageCollector> CollectedOnce(RecordedCollector gc)
+    {
+        var collector = new LeftPageCollector(new NoPageScripts(), enabled: true, gc, NothingToSave) { OpenPageWait = OpenPageWait };
+        OnTheUiThread(collector.Showing);
+        await Trimmed(collector);
+        return collector;
     }
 
     /// <summary>The probe reads the GC the process has: the tests' own runs concurrent collections unless told otherwise.</summary>
@@ -140,6 +205,7 @@ public class LeftPageCollectorTests
         public long Live { get => LiveAfter(Collections.Count); init => LiveAfter = _ => value; }
         public Func<int, long> LiveAfter { get; set; }
         public long Committed { get; init; }
+        public long Allocated { get; set; }
         public long LiveCap => 300L << 20;
         public List<string> Collections { get; } = [];
         public void CollectFull() => Collections.Add("full");

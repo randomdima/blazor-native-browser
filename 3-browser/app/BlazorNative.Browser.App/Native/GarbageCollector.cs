@@ -13,6 +13,9 @@ internal interface IGarbageCollector
 
     long Committed { get; }
 
+    /// <summary>All the process has allocated since it started.</summary>
+    long Allocated { get; }
+
     /// <summary>The most that may live for an aggressive collection to pause at most about 0.3 s.</summary>
     long LiveCap { get; }
 
@@ -34,6 +37,8 @@ internal sealed class ProcessGarbageCollector : IGarbageCollector
     public long Live => GC.GetTotalMemory(forceFullCollection: false);
 
     public long Committed => GC.GetGCMemoryInfo().TotalCommittedBytes;
+
+    public long Allocated => GC.GetTotalAllocatedBytes(precise: false);
 
     /// <remarks>About 1 ms a MiB with the workstation GC (Memory-Plan ME1); with the server GC, which compacts on several
     /// threads, 0.44 at the worst measured (ME20).</remarks>

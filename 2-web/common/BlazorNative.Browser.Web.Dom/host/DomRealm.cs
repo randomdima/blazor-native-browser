@@ -205,6 +205,9 @@ public sealed class DomRealm
     /// <summary>When the person last gave the page an activation-triggering input (HTML §6.4.1: a key, a press), in <see cref="System.Diagnostics.Stopwatch"/> ticks.</summary>
     internal long ActivatedAt = long.MinValue;
 
+    /// <summary>When the person last moved or pressed the pointer over the page, turned the wheel or used a key, in <see cref="System.Diagnostics.Stopwatch"/> ticks.</summary>
+    internal long InputAt = long.MinValue;
+
     /// <summary>HTML's transient activation: an activation within the last 5 s, Chromium's duration; what <c>execCommand</c>'s copy and cut ask for.</summary>
     internal bool HasTransientActivation => ActivatedAt != long.MinValue && System.Diagnostics.Stopwatch.GetElapsedTime(ActivatedAt).TotalSeconds < 5;
 

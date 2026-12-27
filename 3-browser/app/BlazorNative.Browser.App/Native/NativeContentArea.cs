@@ -396,6 +396,8 @@ public sealed class NativeContentAreas : IContentAreas, IDisposable
         Frames = _window.Page.Interaction.View.Frames;
         _before = Frames.Resolver;
         Frames.Resolver = Resolve;
+        if (Collector is { } collector)
+            _window.Page.Presented += _ => collector.FrameDrawn();
         _ready.TrySetResult();
     }
 

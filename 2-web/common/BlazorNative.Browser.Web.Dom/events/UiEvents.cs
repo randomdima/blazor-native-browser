@@ -44,6 +44,8 @@ public sealed class UiEvents(DomRealm dom) : IDocumentEventHost
     private bool DispatchNow(UiEventArgs e)
     {
         JsObject target = Host.WrapperOf(dom, e.Target);
+        if (e.Type is UiEventType.PointerDown or UiEventType.PointerUp or UiEventType.PointerMove or UiEventType.Wheel or UiEventType.KeyDown or UiEventType.KeyUp)
+            dom.InputAt = System.Diagnostics.Stopwatch.GetTimestamp();
         // Activation-triggering input (HTML §6.4.1): a key that is not Escape nor a modifier alone, a press.
         if (e.Type == UiEventType.PointerDown || e.Type == UiEventType.KeyDown && e.Key != UiKey.Escape && (e.Key != UiKey.Other || e.Text != 0))
             dom.ActivatedAt = System.Diagnostics.Stopwatch.GetTimestamp();

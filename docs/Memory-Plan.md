@@ -176,6 +176,7 @@ Release at the point of last use: the module source map's entries once the modul
 | ME23 | A `DynamicMethod`'s emit state let go once its delegate is made (§10; ME8's rest) | `1-javascript/compiler/emit/`, `api/` | YouTube 8–10, jsfiddle 5–6, GitHub 4 MiB | test262; Bench within noise |
 | ME24 | Closures carry less: `prototype` made on first use, constructor-only fields moved out of every function object (§10) | `1-javascript/common/…Runtime/functions/` | YouTube 10–14 MiB | test262 all passes; Bench, Speedometer within noise |
 | ME25 | The reflection caches and `ErrorStacks` tables bounded and released with a page (§10) | `1-javascript/`, `2-web/` | YouTube 6–7, jsfiddle 5, GitHub 3 MiB | Retention test |
+| ME26 | A page left open and idle collected again each time it has allocated about 150 MiB (§8, §9) | `3-browser/app/`, the last input in `2-web/` | YouTube 200–250 MiB of regrowth | Pauses within ME20's, none in a page in use; Speedometer and load times within noise |
 | ME27 | Kept code images released after a quiet while (§8, §9; closes Tech-Debt J51) | `1-javascript/compiler/cache/`, `3-browser/app/` | About 80 MiB after a session | Code cache gates; Speedometer within noise; a page loaded again after it |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
@@ -193,7 +194,7 @@ ME19 to ME25 come from the second profile (§10): ME19 and ME20 first, as they h
 - Taken: **C, not E** (ME7, by measurement, §9): the pre-parse tells arrows and methods apart for a scan 10–20 % longer on YouTube's app script, which has none, and builds no tree for an arrow or method never called; to keep their early errors at load the skeleton of before is parsed too, beside it. **The second parse stays** (the user, 2026-12-24): ES2025 wants early errors at load. Dropping it would have halved Monaco's load parse, at the price of early errors in arrows and methods reported at their first call, as plain functions' are (Tech-Debt J1), and 1,544 scenarios of test262's lazy pass.
 - **How often the browser collects** (the user, 2026-12-24): on the desktop also for less than half the heap, and after a tab's first load, both only while at most 300 MiB live, as the aggressive collection pauses about 1 ms for each (603 ms on YouTube without a cap). Above the cap ME1's rule stays: after a page left, when as much is free as lives. Where the GC has no concurrent collection, each page left is worth one full collection and nothing more. Which GC it is, is asked of .NET (os.net's OS-Plan D100), not of the system's name. Since ME20 the cap is 700 MiB with the server GC, for the same pause of about 0.3 s, and stays 300 with the workstation GC; a second round follows once the code cache has saved a load's images.
 - **Server GC on the desktop** (the user left it to the measurement, 2026-12-24): on, as Speedometer gains about 15 % for a moderate cost in memory (ME18). Blazor Native's Sdk goes on turning it off for other apps, and os.net keeps its own configuration.
-- **Open: a page left open collected again** (ME20): what an idle page allocates stays until something else collects it, up to the server GC's gen0 budget (200–250 MiB on YouTube). A round each time a page has allocated about 150 MiB would hold it, for a pause of 60–140 ms every half minute or so on a page someone may be reading or watching. It waits for the user.
+- **A page left open is collected again** (the user, 2026-12-27; ME26): what an idle page allocates stayed until something else collected it, up to the server GC's gen0 budget (200–250 MiB on YouTube). Another round, by the rules of one after a load, now follows once the process has allocated 150 MiB since the last, 30 s after it at the soonest, and never while a page loads, animates, works or is being used. Media that plays counts as use, as a pause then is worse than the memory; nothing plays any yet, and what does must hold the collections back (Tech-Debt W28).
 - **Kept code images go after a minute without use** (ME27; that they go, the user, 2026-12-27; the minute, the stage): the budget of 64 stays, but an image no page has used for a minute is let go, each by its own last use. A page's images count as used while it is open, so the minute starts once it is left and collected. A minute is some twelve of Speedometer's iterations, and covers a page left and soon returned to; past it a load reads the image from the disk and compiles again what it calls. When they go is the browser app's decision, like the rest of the GC policy (`KeptCodeImages`), and frees memory without a pause.
 - **This plan moved to `docs/`** (the user, 2026-12-24), the folder for plans that span layers, as the root holds its 15 files; a doc about one layer still sits beside it.
 
@@ -726,6 +727,37 @@ RSS as each page of a session was left, 19 s each:
 A first pass of two rounds was thrown out for its before half's navigations: that build's toolbar had lost its style sheet (Engineering-Notes, "Measuring memory"), so the clicks missed the address field and no page was left. Its single pages and Speedometer agree with the tables (Speedometer's end 1,029 and 1,055 before, 713 and 713 after; scores 13.9 and 13.9, 14.3 and 14.2).
 
 **Gates,** in a clean worktree of `065ccfd` with the packages of `ae63dc4`: `-t:Test` 541 of 541; `-t:Test262` at 8 threads eager, lazy, promote-at-1, and through the code cache before and after, each eager and lazy: no pass rate dropped in any of the seven; `-t:Sites` GitHub with 0 engine errors; `-t:Wpt` dropped one subtest of its 26 subsets, Tech-Debt W55's, which passes alone in 23 of 25 runs here and in 23 of 25 at `ce1ad69`. `-t:Bench`: every average within 3 % of ME24's where that stage gives one (richards 37.2 ms, splay 126, cdjs 61.0, binarytrees 327). Not every stage had run the code cache passes, though the emitter and `cache/` had changed; they found nothing. Not run on os.net's device (Tech-Debt J55, J56).
+
+### ME26: a page left open is collected again (2026-12-27)
+
+`LeftPageCollector` goes on after its last round (§8's decision). What the process has allocated since (`GC.GetTotalAllocatedBytes`) is looked at every 5 s off the UI thread; at 150 MiB, and at least 30 s after the last round, another starts by the rules of one after a load: one background collection, the aggressive one if at least 48 MiB is free under the cap, and the native heap's trim. `… after a page left open allocated` in the log is this round.
+
+- **When a page counts as idle** is stricter here than after a navigation, as the person may be at it. A page still loading or asking for animation frames holds it back however long, not 30 s. So does, within the last 2 s, any input (a pointer's move and the wheel, which are no activation: the web layer now keeps the last input's time, `PageScripting.LastInput`), more than 30 frames drawn (scrolling, a CSS animation) or more than 40 MiB allocated (a script at work between its frames, as Speedometer's, at hundreds of MiB/s; an idle YouTube allocates 17 MiB in one go every 5 s and draws nothing).
+- **Which collection:** each kind was forced on an idle YouTube, one run each. The aggressive one took RSS from 778 to 653 MiB in 41 ms. A background one paused about 2 ms and freed as much, but gave nothing back: 803 before, 797 after, then up to 851 in 15 s. A gen0 or gen1 collection paused 2 to 4 ms and gave nothing back either. So the round stays as it was, and the background collection in it tells what the aggressive one would free.
+- **Media:** nothing plays yet (Tech-Debt W28), so there is no playing video to measure. One is to hold the round back even if it draws no frames of the window's.
+- **os.net:** no collection is concurrent there, so nothing changes. Not run on the device.
+
+`2a77f39` against this stage, headless, 1280×800, server GC, a fresh profile a run, two runs each, alternated, the machine's heavy jobs held off by the lock but others' work on it (load averages of 1–2 in YouTube's first round, 5–15 after); RSS in MiB:
+
+| YouTube left open | at 60 s | at 90 s | at 180 s | mean, 60 to 180 s | highest, 60 to 180 s |
+|---|---|---|---|---|---|
+| before | 800, 799 | 953, 949 | 1,043, 1,055 | 985, 993 | 1,043, 1,055 |
+| after | 794, 787 | 722, 730 | 688, 688 | 730, 741 | 882, 869 |
+
+| | before | after |
+|---|---|---|
+| jsfiddle at 90 s | 484, 681 (its busy state) | 479, 469 |
+| GitHub at 45 s | 408, 465 | 421, 428 |
+| Speedometer 3.1's score (each run's own spread ±1.9–2.1) | 9.81, 10.6 | 9.88, 10.7 |
+| Speedometer's RSS at its end | 718, 740 | 797, 684 |
+| GitHub drawn, four more runs each (s) | 5.24, 4.50, 4.63, 4.53 | 4.51, 4.45, 4.49, 4.52 |
+
+- **YouTube** is collected about every 48 s, at 71, 119 and 167 s, for pauses of 43 to 62 ms. The longest pause of a run is still the first round's after the load (96–105 ms, the same before). At 60 s nothing has changed yet, as the 150 MiB are not reached.
+- **In use it waits:** with the wheel turned about twice a second from 40 to 100 s no round ran, RSS reaching 1,018 MiB; one followed within 4 s of the last turn, to 704 in 67 ms. A test page with a CSS animation and a timer allocating 8 MiB/s got none in its 60 s of animation and one 3 s after it.
+- **Speedometer** got none, so its scores differ by nothing of this stage's; they are lower than those of "The second round together" for the load on the machine, both sides alike.
+- **A quiet jsfiddle** allocates 0.1 MiB/s and is never due. Its busy state (§10), here once in a run before, draws 53 frames a second and allocates 4 MiB/s: it animates, so it is left alone, and what it regrows (about 200 MiB) stays. What makes it draw is still not known.
+
+**Gates.** On `2a77f39`: `-t:Test` 546 of 546; `-t:Test262` at 8 threads, eager and lazy, at their baselines; `-t:Sites` GitHub with 0 engine errors; `-t:Wpt`, as the web layer's input changed, dropped one subtest of its 26 subsets, `module/evaluation-error-3.html`'s, which passes in a run of its subset and in five alone (Tech-Debt C8); `-t:Bench`, slower than ME27's run of `2a77f39` by up to 16 % with Node up to 17 % slower in the same run: the engine's sources are the same, so that is the machine's load. With ME27 beneath it, `-t:Test` passed 550 of 550 in one of four whole runs; the other three failed on Tech-Debt C6's test, two of them on B6's too, both older and passing alone. Tech-Debt B12 was found on the way.
 
 ### ME27: kept code images released after a quiet while (2026-12-27)
 

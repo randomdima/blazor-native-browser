@@ -58,6 +58,20 @@ public class EditorInputTests
             """));
     }
 
+    /// <summary>A pointer's move and the wheel are the person's input, though no activation (Memory-Plan ME26).</summary>
+    [Fact]
+    public async Task AMoveAndTheWheelAreInputButNoActivation()
+    {
+        using TestPage page = await LaidOutAsync("<p>text</p>");
+        Assert.Equal(long.MinValue, page.Scripting.LastInput);
+        Input(page, i => i.PointerMove(5, 5));
+        long moved = page.Scripting.LastInput;
+        Assert.NotEqual(long.MinValue, moved);
+        Input(page, i => i.Wheel(0, 1, 5, 5));
+        Assert.True(page.Scripting.LastInput > moved);
+        Assert.Equal(long.MinValue, page.Scripting.LastActivation);
+    }
+
     [Fact]
     public async Task ARangeOfTextHasTheRectanglesOfItsGlyphs()
     {
