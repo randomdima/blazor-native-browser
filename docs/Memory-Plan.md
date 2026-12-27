@@ -556,6 +556,24 @@ Headless, 1280×800, a fresh profile, `ce1ad69` against this stage, alternated, 
 
 Speedometer was measured with ME21.
 
+### ME21: a quiet page allocates less (2026-12-27)
+
+The browser's part; `GridLayout`'s lists are Blazor Native's. Allocation of a page nobody touches, by `GCAllocationTick` events over 25 s from the 30th (sampled every 100 KB or so, with stacks):
+
+- **The event loop turned over nothing.** YouTube's idle turns were thousands a second. A .NET timer waits whole milliseconds and drops the fraction, so a wake-up set for 0.7 ms before a script's timer was due came at once, found nothing due and set itself again, until the time came. `EventLoop.ArmWake` now rounds the wait up; a timer runs at most about a millisecond later than before, and never early.
+- **A turn allocates nothing of its own.** The loops on a host and the agent's loops (`OnSameHost`, the checkpoint's copy) are arrays kept until a loop joins, leaves or is shown; the posted turn is one delegate a loop; a timer's task is made only once it is due.
+- **`Object.getOwnPropertyNames` and `getOwnPropertySymbols`** fill their array directly, and `OwnPropertyKeys` builds one list, of the right size, where it built four; the lists of indices and symbols are made only when there are any. `Reflect.ownKeys`, `Object.assign` and the others that list keys gain by the same.
+
+| YouTube, idle | before | after |
+|---|---|---|
+| Allocated (MiB/s), three runs | 5.00, 5.06, 5.44 | 3.69, 3.69, 3.69 |
+| CPU (of a core) | 12–16 % | 2–3 % |
+| RSS at 60 s (MiB), ME20 against ME21 | 944, 954 | 886, 860 |
+
+What is left on YouTube is its own script's, 97 % of it under one animation frame callback: iterator results, closures, strings and arrays. A quiet jsfiddle allocates 0.25–0.31 MiB/s instead of 0.38; its busy state is unchanged at 9.4–9.6, mostly layout's (§10). GitHub and Wikipedia allocate next to nothing.
+
+Speedometer 3.1's default run, `ce1ad69` against ME20 and ME21 together, two rounds alternated at load averages of about 2: scores 13.6 and 14.0 before, 13.6 and 13.8 after (each run's own spread ±2.5–2.6); RSS at the end 1,012 and 1,052 MiB before, 998 and 1,043 after.
+
 ### ME22: a never-called function's records slimmed (2026-12-26)
 
 YouTube makes 38,000 functions it never calls. Each keeps what its closure and its later parse need (a `FunctionInfo`, a `FunctionCode`, a `LazyFunction`), and kept more:

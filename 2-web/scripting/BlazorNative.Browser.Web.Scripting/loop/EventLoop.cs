@@ -42,6 +42,7 @@ public sealed class EventLoop : IDisposable
     private readonly PriorityQueue<TimerEntry, (long Due, long Order)> _due = new PriorityQueue<TimerEntry, (long, long)>();
     private readonly List<FrameCallback> _frames = new List<FrameCallback>();
     private EventLoopHost _host;
+    private Action _postedTurn;
     private bool _workSignaled, _frameRequested, _disposed, _renderingWanted, _noUpdates;
     private IDisposable _updates;
     private TaskCompletionSource _work;
@@ -57,7 +58,10 @@ public sealed class EventLoop : IDisposable
         _wake = _time.CreateTimer(static loop => ((EventLoop)loop).Wake(), this, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         _agent = agent?._agent ?? new ScriptAgent();
         lock (_agent.Loops)
+        {
             _agent.Loops.Add(this);
+            _agent.LoopsChanged();
+        }
     }
 
     /// <summary>
@@ -72,6 +76,15 @@ public sealed class EventLoop : IDisposable
         public int ScriptDepth;
         public bool Checkpointing;
         public readonly List<EventLoop> Loops = new List<EventLoop>();
+
+        /// <summary>Snapshots of <see cref="Loops"/> kept until it changes, as every turn and checkpoint walks one: all of
+        /// them, and those on <see cref="OnHostOf"/>. Under the lock of <see cref="Loops"/>.</summary>
+        public EventLoop[] All, OnHost;
+        public EventLoopHost OnHostOf;
+
+        /// <summary>A loop joined, left or was attached to its host.</summary>
+        public void LoopsChanged() => (All, OnHost, OnHostOf) = (null, null, null);
+
         public long Sequence, TimerOrder;
 
         /// <summary>
@@ -178,7 +191,7 @@ public sealed class EventLoop : IDisposable
             }
             EventLoop[] loops;
             lock (_agent.Loops)
-                loops = _agent.Loops.Count == 1 ? null : [.. _agent.Loops];
+                loops = _agent.Loops.Count == 1 ? null : _agent.All ??= [.. _agent.Loops];
             if (loops == null)
                 AfterCheckpoint?.Invoke();
             else
@@ -231,8 +244,12 @@ public sealed class EventLoop : IDisposable
     /// meanwhile joins that turn.</remarks>
     public void Attach(EventLoopHost host)
     {
+        ArgumentNullException.ThrowIfNull(host);
+        Action turn = () => PostedTurn(host);
         lock (_gate)
-            _host = host ?? throw new ArgumentNullException(nameof(host));
+            (_host, _postedTurn) = (host, turn);
+        lock (_agent.Loops)
+            _agent.LoopsChanged();
         if (_frames.Count > 0 || _renderingWanted)
             AskFrame();
         if (_renderingWanted)
@@ -242,17 +259,18 @@ public sealed class EventLoop : IDisposable
             if (!_agent.TurnPosted.Add(host))
                 return;
         }
-        host.Post(() => host.Post(() => PostedTurn(host)));
+        host.Post(() => host.Post(turn));
     }
 
     private void Wake()
     {
         EventLoopHost host;
+        Action turn;
         lock (_gate)
         {
             if (_disposed)
                 return;
-            host = _host;
+            (host, turn) = (_host, _postedTurn);
             if (host == null)
             {
                 _workSignaled = true;
@@ -267,7 +285,7 @@ public sealed class EventLoop : IDisposable
             if (!_agent.TurnPosted.Add(host))
                 return;
         }
-        host.Post(() => PostedTurn(host));
+        host.Post(turn);
     }
 
     private void PostedTurn(EventLoopHost host)
@@ -320,14 +338,14 @@ public sealed class EventLoop : IDisposable
         }
     }
 
-    /// <summary>The agent's loops that run on this loop's host now, this one included.</summary>
+    /// <summary>The agent's loops that run on this loop's host now, this one included; not to be changed.</summary>
     private EventLoop[] OnSameHost()
     {
         lock (_agent.Loops)
         {
-            if (_agent.Loops.Count == 1)
-                return [this];
-            return [.. _agent.Loops.Where(l => l == this || l._host == _host && !l._disposed)];
+            if (_agent.OnHost == null || _agent.OnHostOf != _host)
+                (_agent.OnHost, _agent.OnHostOf) = ([.. _agent.Loops.Where(l => l._host == _host && !l._disposed)], _host);
+            return _agent.OnHost;
         }
     }
 
@@ -368,7 +386,7 @@ public sealed class EventLoop : IDisposable
 
     // ---- timers (HTML §8.6)
 
-    private sealed class TimerEntry(int id, Action callback, int timeoutMs, bool repeat)
+    private sealed class TimerEntry(EventLoop loop, int id, Action callback, int timeoutMs, bool repeat)
     {
         public readonly int Id = id;
         public readonly Action Callback = callback;
@@ -378,6 +396,9 @@ public sealed class EventLoop : IDisposable
         public int Nesting;
         public long Due;
         public bool Cleared;
+
+        /// <summary>Its task.</summary>
+        public void Run() => loop.RunTimer(this);
     }
 
     /// <summary>
@@ -387,7 +408,7 @@ public sealed class EventLoop : IDisposable
     /// </summary>
     public int SetTimer(Action callback, int timeoutMs, bool repeat)
     {
-        var entry = new TimerEntry(++_nextTimerId, callback, Math.Max(0, timeoutMs), repeat);
+        var entry = new TimerEntry(this, ++_nextTimerId, callback, Math.Max(0, timeoutMs), repeat);
         _timers.Add(entry.Id, entry);
         Schedule(entry, _runningTimer?.Nesting ?? 0);
         return entry.Id;
@@ -435,7 +456,7 @@ public sealed class EventLoop : IDisposable
                 return;
             TimerEntry entry = first._due.Dequeue();
             lock (first._gate)
-                first._tasks.Enqueue((Interlocked.Increment(ref first._agent.Sequence), () => first.RunTimer(entry)));
+                first._tasks.Enqueue((Interlocked.Increment(ref first._agent.Sequence), entry.Run));
         }
     }
 
@@ -471,8 +492,10 @@ public sealed class EventLoop : IDisposable
             return;
         }
         _armedDue = key.Due;
-        TimeSpan wait = _time.GetElapsedTime(_time.GetTimestamp(), key.Due);
-        _wake.Change(wait > TimeSpan.Zero ? wait : TimeSpan.Zero, Timeout.InfiniteTimeSpan);
+        // A timer waits whole milliseconds and drops a fraction: rounded down, the turns before the last one's end would
+        // find nothing due and follow each other without a pause.
+        double wait = Math.Ceiling(_time.GetElapsedTime(_time.GetTimestamp(), key.Due).TotalMilliseconds);
+        _wake.Change(wait > 0 ? TimeSpan.FromMilliseconds(wait) : TimeSpan.Zero, Timeout.InfiniteTimeSpan);
     }
 
     // ---- animation frames (HTML §8.10.1)
@@ -628,6 +651,7 @@ public sealed class EventLoop : IDisposable
         lock (_agent.Loops)
         {
             _agent.Loops.Remove(this);
+            _agent.LoopsChanged();
             if (_agent.Loops.Count == 0)
                 _agent.Microtasks = new MicrotaskQueue();
         }

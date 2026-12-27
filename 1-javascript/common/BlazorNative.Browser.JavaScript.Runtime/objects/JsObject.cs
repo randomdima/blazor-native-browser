@@ -402,32 +402,33 @@ public class JsObject
     public virtual List<object> OwnPropertyKeys()
     {
         SettleClosure();
-        var indices = new List<uint>();
-        AddIndexKeys(indices);
-        var strings = new List<object>();
-        var symbols = new List<object>();
-        AddVirtualKeys(strings);
         Shape s = Shape;
+        var keys = new List<object>(s.IsDictionary ? s.Map.Count : s.Count);
+        List<uint> indices = null;
+        List<object> symbols = null;
+        if (!HasOrdinaryKeys)
+        {
+            AddIndexKeys(indices = []);
+            AddVirtualKeys(keys);
+        }
         if (s.IsDictionary)
         {
             for (int i = 0; i < s.Map.Capacity; i++)
                 if (s.Map.At(i).Key is { } key)
-                    Classify(key, indices, strings, symbols);
+                    Classify(key, ref indices, keys, ref symbols);
         }
         else
         {
             for (int i = 0; i < s.Count; i++)
-                Classify(s.KeyAt(i), indices, strings, symbols);
+                Classify(s.KeyAt(i), ref indices, keys, ref symbols);
         }
-        var keys = new List<object>(indices.Count + strings.Count + symbols.Count);
-        if (indices.Count > 0)
+        if (indices is { Count: > 0 })
         {
             indices.Sort();
-            foreach (uint i in indices)
-                keys.Add(Conversions.IndexToString(i));
+            keys.InsertRange(0, indices.ConvertAll<object>(Conversions.IndexToString));
         }
-        keys.AddRange(strings);
-        keys.AddRange(symbols);
+        if (symbols is not null)
+            keys.AddRange(symbols);
         return keys;
     }
 
@@ -464,17 +465,17 @@ public class JsObject
         return s.EnumerableOwnKeys;
     }
 
-    static void Classify(object key, List<uint> indices, List<object> strings, List<object> symbols)
+    static void Classify(object key, ref List<uint> indices, List<object> strings, ref List<object> symbols)
     {
         if (key is string s)
         {
             if (Conversions.TryGetArrayIndex(s, out uint index))
-                indices.Add(index);
+                (indices ??= []).Add(index);
             else
                 strings.Add(s);
         }
         else
-            symbols.Add(key);
+            (symbols ??= []).Add(key);
     }
 
     /// <summary>Exotic objects' element indices held outside the shape.</summary>

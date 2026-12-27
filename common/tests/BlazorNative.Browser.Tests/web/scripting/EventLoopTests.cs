@@ -215,6 +215,31 @@ public sealed class EventLoopTests
         Assert.True(ran);
     }
 
+    /// <summary>A wake-up waits out the last fraction of a millisecond before a timer is due, instead of turning over it (Memory-Plan ME21).</summary>
+    [Fact]
+    public async Task ATimerIsWaitedForInAFewTurns()
+    {
+        using var thread = new EventLoopThread();
+        using var page = new EventLoop();
+        const int Timers = 20;
+        var done = new TaskCompletionSource();
+        thread.Post(() =>
+        {
+            page.Attach(thread);
+            int left = Timers;
+            void Next()
+            {
+                if (left-- == 0)
+                    done.SetResult();
+                else
+                    page.SetTimer(Next, 5, repeat: false);
+            }
+            Next();
+        });
+        await done.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.InRange(page.Turns, Timers, 4 * Timers);
+    }
+
     /// <summary>A host whose posted work waits until <see cref="Drain"/> runs what was posted before it, as the UI thread's dispatcher does before a frame.</summary>
     private sealed class QueueHost : EventLoopHost
     {

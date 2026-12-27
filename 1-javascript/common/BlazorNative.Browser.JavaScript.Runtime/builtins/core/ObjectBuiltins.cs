@@ -67,9 +67,9 @@ static class ObjectBuiltins
             return result;
         });
         r.Method(ctor, "getOwnPropertyNames", 1, (_, a) =>
-            r.NewArray(Conversions.ToObject(Arg(a, 0)).OwnPropertyKeys().Where(k => k is string).Select(k => new JsValue(k))));
+            KeysOf(r, Conversions.ToObject(Arg(a, 0)), symbols: false));
         r.Method(ctor, "getOwnPropertySymbols", 1, (_, a) =>
-            r.NewArray(Conversions.ToObject(Arg(a, 0)).OwnPropertyKeys().Where(k => k is JsSymbol).Select(k => new JsValue(k))));
+            KeysOf(r, Conversions.ToObject(Arg(a, 0)), symbols: true));
         r.Method(ctor, "keys", 1, (_, a) =>
         {
             var o = Conversions.ToObject(Arg(a, 0));
@@ -208,6 +208,24 @@ static class ObjectBuiltins
             groups[i].Item2.Add(value);
         });
         return groups;
+    }
+
+    /// <summary>GetOwnPropertyKeys (§20.1.2.11.1): an array of the own string keys, or of the symbols.</summary>
+    static JsArray KeysOf(Realm r, JsObject o, bool symbols)
+    {
+        List<object> keys = o.OwnPropertyKeys();
+        int count = 0;
+        foreach (object key in keys)
+            if (Wanted(key))
+                count++;
+        var items = new JsValue[count];
+        int at = 0;
+        foreach (object key in keys)
+            if (Wanted(key))
+                items[at++] = new JsValue(key);
+        return r.NewArray(items);
+
+        bool Wanted(object key) => symbols ? key is JsSymbol : key is string;
     }
 
     public static IEnumerable<object> EnumerableOwn(JsObject o)
