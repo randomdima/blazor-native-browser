@@ -257,3 +257,16 @@ SM2 and SM3 are independent; SM4 needs both.
 - **Gates** (a worktree at `5d91681` with the change): `-t:Test` 512 of 512, and again with the docs 511, Tech-Debt W20's timer test failing and passing five runs of its class alone; test262 at 8 threads: lazy and promote-at-1 at their baselines, eager too but for Tech-Debt J15's `S7.8.5_A2.1_T2.js` (strict), a timeout in the whole run that passed three runs alone; `-t:Wpt` lost only W55's subtest, which passed twice alone, and gave `xhr/send-timeout-events.htm` a harness status of OK for TIMEOUT in every run (its subtest fails as before; not recorded, as what changed it is not known); `-t:Sites` GitHub with 0 engine errors; `-t:Bench` as the commit before in the same evening (nbody 13.6 and 13.5 times Node, richards 16.0 and 15.8, splay 7.8 and 8.1, hash-map 11.8 and 11.5, cdjs 6.5 and 6.6, the rest equal within 0.1).
 - **Seen once, not explained:** one of about forty runs of the new build, React-Redux under the sampler, showed the runner's page and never began its first suite, its thread idle; 16 short runs of each build, alternated, and the same profile again all completed (Tech-Debt W57).
 - **Left** (Tech-Debt J53): dictionary-mode objects, inline entries at keyed sites, and object spread, which still lists and defines key by key. **Never run on os.net.**
+
+**The tiering delay (2026-12-27): 100 ms stays.** A trace of the default run (`.tmp/tiering/`, not committed) found the runtime's call-counting delay (`TC_CallCountingDelayMs`, 100 ms) holding the background JIT idle for 29 of the first 45 s, as every first call of new code (ReadyToRun or quick-jitted) extends it; a method's median time from instrumented to tier 1 was 9.5 s, 2.3 s at delay 0. Delay 0 left the score flat (9.25 → 9.23) and slowed page loads (GitHub warm drawn 1709 → 2573 ms, Wikipedia cold 457 → 626), so 30 ms was rechecked against 100 on `2a77f39`, alternated under the exclusive lock, with the rule set beforehand: adopt only if the score improves and every page's median stays within +5 %.
+
+| | 100 ms | 30 ms |
+|---|---|---|
+| Default run, score (4 pairs, median) | 13.95 | 14.0 |
+| Iteration 1 / iterations 6–10 (ms) | 5,248 / 1,858 | 4,353 / 1,870 |
+| jQuery alone, score | 1.69 | 3.53 |
+| GitHub warm drawn (12 pairs, ms) | 1,794 | 2,044 (+14 %) |
+| Wikipedia cold drawn (12 pairs, ms) | 446 | 442 |
+| YouTube cold drawn (6 pairs, ms) | 4,899 | 4,907 |
+
+GitHub's warm load is bimodal at both delays; its cost grows with the machine's load (+2 to +6 % quiet, +11 to +49 % busy), which fits the background JIT competing with the load for cores (not traced). Both conditions failed, so the default stays (the user's rule, 2026-12-27). The setting, if ever taken, is `RuntimeHostConfigurationOption System.Runtime.TieredCompilation.CallCountingDelayMs` in the app's project file; os.net applies no app's runtime settings (its OS-Plan D100, Tech-Debt S31).
