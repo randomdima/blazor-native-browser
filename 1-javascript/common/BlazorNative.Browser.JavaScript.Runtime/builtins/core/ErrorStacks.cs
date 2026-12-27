@@ -44,7 +44,43 @@ public static class ErrorStacks
     /// <summary>Emitted types' methods by name: a stack frame's <see cref="MethodInfo"/> may be another instance than the
     /// one registered once reflection's cache of the type was dropped. Weak, as a cached image's type is shared by every
     /// realm that loads it (the latest one's code is found).</summary>
-    static readonly ConditionalWeakTable<Type, Dictionary<string, (WeakReference<FunctionCode> Code, bool Body)>> TypeMethods = [];
+    static readonly ConditionalWeakTable<Type, MethodCodes> TypeMethods = [];
+
+    /// <summary>One type's methods' codes: the first in fields, as nearly every tier-0 batch's type has one method and a
+    /// page makes thousands (Memory-Plan ME25).</summary>
+    sealed class MethodCodes
+    {
+        string name;
+        WeakReference<FunctionCode> code;
+        bool body;
+        Dictionary<string, (WeakReference<FunctionCode> Code, bool Body)> others;
+
+        public void Set(string method, FunctionCode of, bool isBody)
+        {
+            lock (this)
+            {
+                if (name is null || name == method)
+                    (name, code, body) = (method, new WeakReference<FunctionCode>(of), isBody);
+                else
+                    (others ??= new(StringComparer.Ordinal))[method] = (new WeakReference<FunctionCode>(of), isBody);
+            }
+        }
+
+        public bool TryFind(string method, out FunctionCode of, out bool isBody)
+        {
+            lock (this)
+            {
+                (WeakReference<FunctionCode> Code, bool Body) found = (code, body);
+                if (name == method || others is not null && others.TryGetValue(method, out found))
+                {
+                    isBody = found.Body;
+                    return found.Code.TryGetTarget(out of);
+                }
+            }
+            (of, isBody) = (null, false);
+            return false;
+        }
+    }
 
     /// <summary>Records that <paramref name="method"/> runs <paramref name="code"/> (its body method, for a generator or
     /// async function, when <paramref name="body"/>).</summary>
@@ -57,9 +93,7 @@ public static class ErrorStacks
         }
         if (method.DeclaringType is not { } type)
             return;
-        var methods = TypeMethods.GetValue(type, static _ => []);
-        lock (methods)
-            methods[method.Name] = (new WeakReference<FunctionCode>(code), body);
+        TypeMethods.GetValue(type, static _ => new MethodCodes()).Set(method.Name, code, body);
     }
 
     static bool TryFind(MethodBase method, out FunctionCode code, out bool body)
@@ -73,14 +107,7 @@ public static class ErrorStacks
             }
         }
         else if (method.DeclaringType is { } type && TypeMethods.TryGetValue(type, out var methods))
-        {
-            lock (methods)
-                if (methods.TryGetValue(method.Name, out var e) && e.Code.TryGetTarget(out code))
-                {
-                    body = e.Body;
-                    return true;
-                }
-        }
+            return methods.TryFind(method.Name, out code, out body);
         (code, body) = (null, false);
         return false;
     }

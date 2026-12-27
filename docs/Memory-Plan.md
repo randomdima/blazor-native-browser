@@ -608,6 +608,26 @@ The slower rows are what laziness costs: a closure that does need its properties
 
 **Gates** (ME24 and ME25 in one worktree, rebased on ME23): test262 at 8 threads, eager, lazy and promote-at-1, at their baselines; `-t:Test` 536 of 536; `-t:Sites` GitHub with 0 engine errors. The web layer is untouched, so no `-t:Wpt`. Never run on os.net (Tech-Debt J56).
 
+### ME25: the reflection caches and the error stacks' tables (2026-12-27)
+
+What grew with a page was two things, both one per tier-0 batch's emitted type, of which YouTube makes 8,300 and nearly all hold one method:
+
+- **`CompilationUnit.Flush` listed each type's methods** (`Type.GetMethods`), and the runtime's cache of a type keeps a `RuntimeMethodInfo` for every method listed, `object`'s seven too, for the type's life. A batch of up to 16 functions now asks for each method by its name, which caches that one alone; a larger one still lists them.
+- **`ErrorStacks` kept a `Dictionary` per type** to name a frame's function. The first method's entry is in fields now, and a dictionary is made only for a type's second.
+
+MiB in the same dumps as ME24's, with ME24 in both:
+
+| | YouTube before | after | jsfiddle before | after | GitHub before | after |
+|---|---|---|---|---|---|---|
+| `RuntimeMethodInfo` objects | 74,977 | 8,942 | 58,393 | 7,629 | 35,828 | 4,761 |
+| Reflection (methods, their lists, the types' caches) | 10.0 | 3.3 | 7.8 | 2.6 | 4.8 | 1.6 |
+| `ErrorStacks`' tables | 3.0 | 1.2 | 2.1 | 0.9 | 1.4 | 0.6 |
+| Live heap | 350 | 343 | 198 | 193 | 181 | 180 |
+
+**Neither outlives its page.** The caches hang on the emitted types and the tables hold them weakly, so both go when the realm's collectible assemblies do; `ErrorStackTests.TheMethodsOfARealmLeftAreCollected` holds that for a tier-0 type, a promoted function's `DynamicMethod` and a generator, after an error's stack was read. The code images kept for later loads (§8) keep theirs, one table each. The web layer has no reflection cache that grows with a page: its bindings are generated.
+
+Speed and gates are ME24's, run on both stages together.
+
 ## 10. The second profile (2026-12-26)
 
 A whole-process profile at `ce1ad69` with Blazor Native at `3059804`, after ME1 to ME18 and the speed work since: headless, Release, server GC, a fresh profile per page, `/proc` sampled each second, a heap dump per settled point read with ClrMD, the load average 1–3. The savings below come from forcing the operation in a running process or from counts in a dump; nothing was prototyped.

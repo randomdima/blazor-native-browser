@@ -1325,7 +1325,7 @@ sealed class CompilationUnit
         long t = Stopwatch.GetTimestamp();
         var asyncType = asyncTypeBuilder?.CreateType();
         asyncTypeBuilder = null;
-        Dictionary<string, MethodInfo> made = null;
+        Func<string, MethodInfo> made = null;
         if (batchType is not null)
         {
             long tc = Stopwatch.GetTimestamp();
@@ -1333,7 +1333,7 @@ sealed class CompilationUnit
             BatchPressure.Track(type, batchIl);
             batchIl = 0;
             Statistics.CreateTypeMs += ScriptCompiler.Elapsed(tc);
-            made = type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).ToDictionary(m => m.Name);
+            made = MethodsOf(type, unfinished.Count);
             batchType = null;
             batch = 0;
         }
@@ -1364,10 +1364,10 @@ sealed class CompilationUnit
         {
             if (f.Tier0)
             {
-                f.RuntimeMethod = made[f.Method.Name];
+                f.RuntimeMethod = made(f.Method.Name);
                 if (f.BodyMethod is not null)
                 {
-                    var tier0Body = made[f.BodyMethod.Name];
+                    var tier0Body = made(f.BodyMethod.Name);
                     f.Code.Body = tier0Body.CreateDelegate(typeof(CodeBody));
                     ErrorStacks.Register(tier0Body, f.Code, body: true);
                 }
@@ -1398,6 +1398,17 @@ sealed class CompilationUnit
         }
         unfinished.Clear();
         Statistics.FlushMs += ScriptCompiler.Elapsed(t);
+    }
+
+    /// <summary>The methods of a batch's type by name. A few are asked for one by one: listing a type's methods leaves
+    /// one reflection object for each, <see cref="object"/>'s own too, in the type's cache for its life (Memory-Plan ME25:
+    /// most batches hold one method, and a page makes thousands).</summary>
+    static Func<string, MethodInfo> MethodsOf(Type type, int functions)
+    {
+        const BindingFlags Declared = BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly;
+        return functions <= 16
+            ? name => type.GetMethod(name, Declared)
+            : type.GetMethods(Declared).ToDictionary(m => m.Name, StringComparer.Ordinal).GetValueOrDefault;
     }
 
     /// <summary>

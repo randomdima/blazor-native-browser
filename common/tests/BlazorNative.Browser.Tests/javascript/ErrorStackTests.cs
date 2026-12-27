@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using BlazorNative.Browser.JavaScript;
 using BlazorNative.Browser.JavaScript.Compiler;
 
@@ -220,5 +221,45 @@ public class ErrorStackTests
             var own = Object.getOwnPropertyDescriptor(e, "stack");
             [before, typeof d.get, typeof d.set, isString, e.stack, own.writable, String(d.get.call({})), String(Error.prototype.stack)].join("|");
             """, new CompileOptions()));
+    }
+
+    /// <summary>The tables naming a method's function, and reflection's caches of the emitted types, go with their realm
+    /// (Memory-Plan ME25).</summary>
+    [Fact]
+    public void TheMethodsOfARealmLeftAreCollected()
+    {
+        var left = RunAndLeave();
+        Assert.Contains(left, static l => l.What == "type");
+        Assert.Contains(left, static l => l.What == "dynamic method");
+        for (int i = 0; i < 10 && left.Any(static l => l.Kept.IsAlive); i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+        Assert.Empty(left.Where(static l => l.Kept.IsAlive).Select(static l => l.What));
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static List<(string What, WeakReference Kept)> RunAndLeave()
+    {
+        var options = new CompileOptions { Tier0 = true, Lazy = true, SourceName = "left.js", CodeCache = null, BackgroundPromotion = false };
+        var realm = NewRealm(options);
+        Assert.Contains("at cold (left.js:", Run(realm, """
+            function cold(o) { var k = 1; return o.missing.value + k; }
+            function hot(a) { var b = a + 1; return b; }
+            function run() { for (var i = 0; i < 100; i++) hot(i); }
+            function* gen() { yield 1; }
+            run(); run(); run();
+            [...gen()];
+            var stack; try { cold({}); } catch (e) { stack = e.stack; } stack;
+            """, options));
+        var left = new List<(string, WeakReference)> { ("realm", new(realm)) };
+        foreach (string name in (string[])["cold", "run", "gen"])
+        {
+            var code = ((ScriptFunction)realm.GlobalObject.Get(name).O).Code;
+            left.Add(("code", new(code)));
+            left.Add(code.Delegate.Method.DeclaringType is { } type ? ("type", new(type)) : ("dynamic method", new(code.Delegate)));
+        }
+        return left;
     }
 }
