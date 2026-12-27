@@ -55,7 +55,7 @@ sealed class CachedScript
 
     public static CachedScript Load(Realm realm, string source, CompileOptions options, byte[] data)
     {
-        var (table, image) = CodeImage.Open(data);
+        var (table, image) = CodeImage.Open(data, realm);
         return new CachedScript(realm, new ScriptSource(source, options.SourceShared), options, image, table, "fallback-" + CodeImage.IdOf(data).ToString("N"));
     }
 

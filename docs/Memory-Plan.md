@@ -176,6 +176,7 @@ Release at the point of last use: the module source map's entries once the modul
 | ME23 | A `DynamicMethod`'s emit state let go once its delegate is made (§10; ME8's rest) | `1-javascript/compiler/emit/`, `api/` | YouTube 8–10, jsfiddle 5–6, GitHub 4 MiB | test262; Bench within noise |
 | ME24 | Closures carry less: `prototype` made on first use, constructor-only fields moved out of every function object (§10) | `1-javascript/common/…Runtime/functions/` | YouTube 10–14 MiB | test262 all passes; Bench, Speedometer within noise |
 | ME25 | The reflection caches and `ErrorStacks` tables bounded and released with a page (§10) | `1-javascript/`, `2-web/` | YouTube 6–7, jsfiddle 5, GitHub 3 MiB | Retention test |
+| ME27 | Kept code images released after a quiet while (§8, §9; closes Tech-Debt J51) | `1-javascript/compiler/cache/`, `3-browser/app/` | About 80 MiB after a session | Code cache gates; Speedometer within noise; a page loaded again after it |
 
 ME1 and ME6 first (they bound what any page can hold), then ME2 to ME5 in any order, then ME7, ME8 and ME9. Together ME2 to ME8 cover criterion 3's 40 % on jsfiddle and YouTube by the estimates; the results decide whether ME9 is needed.
 
@@ -186,14 +187,14 @@ ME19 to ME25 come from the second profile (§10): ME19 and ME20 first, as they h
 - **The GC policy is the browser app's** (the user, 2026-12-24): when the browser collects, trims and what its process's GC is configured to be are decided in `3-browser/app` (`LeftPageCollector`, `NativeHeap`, the project file) and nowhere else: not in the engine or the web layer, nor in Blazor Native's host or its Sdk (its Memory-Plan ME2 is closed so). os.net has one GC configuration of its own, the system's, which no app's settings reach (its OS-Plan D100); the app reads what the GC does through .NET's API and adapts.
 - **The caches' budgets** (ME5; the user, 2026-12-24), each its own:
   - **No code image in memory that the disk holds.** Without a profile folder images stay in memory, 64 MiB at most, as before.
-  - **64 kept images** (`CodeImage.Keep`) stay: Speedometer's later iterations need them, and the review found little to gain with 8.
+  - **64 kept images** (`CodeImage.Keep`) stay: Speedometer's later iterations need them, and the review found little to gain with 8. Since ME27 only for as long as they are used (below).
   - **The HTTP cache holds 32 MiB,** half of before, a body at most 8: one YouTube load stores 13, the review's session of five sites 27–30, so a session still fits.
   - **A page's own copies of its images hold 16 MiB** (`PageImages`), least recently asked for out first; they had no limit. The reference pages' are far below it, so it bounds a page scrolled for long. An image asked for again after that comes from the HTTP cache or the network.
 - Taken: **C, not E** (ME7, by measurement, §9): the pre-parse tells arrows and methods apart for a scan 10–20 % longer on YouTube's app script, which has none, and builds no tree for an arrow or method never called; to keep their early errors at load the skeleton of before is parsed too, beside it. **The second parse stays** (the user, 2026-12-24): ES2025 wants early errors at load. Dropping it would have halved Monaco's load parse, at the price of early errors in arrows and methods reported at their first call, as plain functions' are (Tech-Debt J1), and 1,544 scenarios of test262's lazy pass.
 - **How often the browser collects** (the user, 2026-12-24): on the desktop also for less than half the heap, and after a tab's first load, both only while at most 300 MiB live, as the aggressive collection pauses about 1 ms for each (603 ms on YouTube without a cap). Above the cap ME1's rule stays: after a page left, when as much is free as lives. Where the GC has no concurrent collection, each page left is worth one full collection and nothing more. Which GC it is, is asked of .NET (os.net's OS-Plan D100), not of the system's name. Since ME20 the cap is 700 MiB with the server GC, for the same pause of about 0.3 s, and stays 300 with the workstation GC; a second round follows once the code cache has saved a load's images.
 - **Server GC on the desktop** (the user left it to the measurement, 2026-12-24): on, as Speedometer gains about 15 % for a moderate cost in memory (ME18). Blazor Native's Sdk goes on turning it off for other apps, and os.net keeps its own configuration.
 - **Open: a page left open collected again** (ME20): what an idle page allocates stays until something else collects it, up to the server GC's gen0 budget (200–250 MiB on YouTube). A round each time a page has allocated about 150 MiB would hold it, for a pause of 60–140 ms every half minute or so on a page someone may be reading or watching. It waits for the user.
-- **Open: kept code images released after a quiet while** (§10): about 80 MiB after a session, against the 64 kept images decided above; it waits for the user.
+- **Kept code images go after a minute without use** (ME27; that they go, the user, 2026-12-27; the minute, the stage): the budget of 64 stays, but an image no page has used for a minute is let go, each by its own last use. A page's images count as used while it is open, so the minute starts once it is left and collected. A minute is some twelve of Speedometer's iterations, and covers a page left and soon returned to; past it a load reads the image from the disk and compiles again what it calls. When they go is the browser app's decision, like the rest of the GC policy (`KeptCodeImages`), and frees memory without a pause.
 - **This plan moved to `docs/`** (the user, 2026-12-24), the folder for plans that span layers, as the root holds its 15 files; a doc about one layer still sits beside it.
 
 ## 9. Results
@@ -726,6 +727,37 @@ A first pass of two rounds was thrown out for its before half's navigations: tha
 
 **Gates,** in a clean worktree of `065ccfd` with the packages of `ae63dc4`: `-t:Test` 541 of 541; `-t:Test262` at 8 threads eager, lazy, promote-at-1, and through the code cache before and after, each eager and lazy: no pass rate dropped in any of the seven; `-t:Sites` GitHub with 0 engine errors; `-t:Wpt` dropped one subtest of its 26 subsets, Tech-Debt W55's, which passes alone in 23 of 25 runs here and in 23 of 25 at `ce1ad69`. `-t:Bench`: every average within 3 % of ME24's where that stage gives one (richards 37.2 ms, splay 126, cdjs 61.0, binarytrees 327). Not every stage had run the code cache passes, though the emitter and `cache/` had changed; they found nothing. Not run on os.net's device (Tech-Debt J55, J56).
 
+### ME27: kept code images released after a quiet while (2026-12-27)
+
+`CodeImage` remembers, weakly, the realms that loaded each kept image, and `ReleaseUnused` stops keeping those no living realm has used for a given time; the budget (64 images, 64 MiB) and the lookup of an image still loaded are as before. `KeptCodeImages` (`3-browser/app/…/Native/`) asks for it every 15 s with a minute (§8), on the thread pool, and when any went runs three background full collections a second apart and the C library's trim. It has a loop of its own, not `LeftPageCollector`'s: its collections pause nothing, so they need no idle page to wait for. Where the GC has no concurrent collection the images go with the next one. `--Browser:CollectLeftPages=false` turns it off too; it ends with the browser.
+
+**What a release frees.** Each image is a collectible `AssemblyLoadContext`. Nothing but `CodeImage.Keep` held them once their pages were gone, so letting go of them is enough and nothing calls `Unload`. A session with a warm profile, all 64 images let go by a startup hook 32 s into the home page, one background collection a second (RSS in MiB; "code" is what is resident of `/memfd:doublemapper`, the JIT's code and the loader heaps):
+
+| | before | 1st | 2nd | 3rd | 4th, 5th | code before | code after |
+|---|---|---|---|---|---|---|---|
+| let go | 437 | 411 | 411 | 394 | 394, 396 | 82 | 47 |
+| collected only | 479 | 477 | 477 | 477 | 477, 478 | 122 | 122 |
+
+The memory really goes back to the system, in the first and third collections. What stays, 47 MiB, is not the images': a session with a fresh profile, which loads none, ends at 54 to 58. That also answers Tech-Debt J51, whose heaps "of images no longer kept" are not there any more; its item is closed.
+
+**The five-site session,** jsfiddle, GitHub, YouTube, Wikipedia and home, 19 s each and then left at home, the profile warm (with a fresh one each page opened once only records images and loads none), `2a77f39` against this stage, the order turned in the second round, at load averages of 4–7 from other work on the machine. MiB:
+
+| | RSS at 95 s | 115 | 155 | 215 | code at 95 s | at 215 |
+|---|---|---|---|---|---|---|
+| before | 386, 458 | 388, 460 | 388, 460 | 388, 461 | 83, 129 | 84, 129 |
+| after | 391, 389 | 369, 368 | 358, 354 | 360, 354 | 72, 72 | 47, 47 |
+
+- **28 and 107 MiB less** at the end. The two runs before differ by 73 MiB, 45 of it code, so how much a session keeps varies; after, both end at the same 47 MiB of code. By the code heaps alone the gain is 37 and 82 MiB, about the profile's 80 at the most.
+- The images went in three steps in both runs: 45 at 93 s, 13 at 111 and 6 at 144, each site's a minute after its page was collected.
+
+**A page loaded again,** jsfiddle, home for 110 s, jsfiddle, home for 10 s, jsfiddle, one run each: after the minute its 21 images were let go (286 → 235 MiB) and the page loaded from the disk's, 64 hits and no load failure in the run, shown in 1,396 ms against 848 with them kept and 954 at the process's start. Within the minute it is shown as fast as before (604 ms against 660).
+
+**Speedometer 3.1's default run,** two rounds alternated on the same busy machine: 11.3 and 9.28 before, 11.3 and 10.1 after (each run's own spread ±1.7–2.2); RSS at the end 756 and 727 before, 728 and 820 after. No image was let go in either run after, as an iteration takes about 4 s.
+
+Tests: `CodeCacheTests.AKeptImageIsReleasedOnceNoRealmUsesIt` (kept while a realm lives past the time, unloaded after, loaded again) and `KeptCodeImagesTests`. On os.net nothing changes, as the code cache stores nothing there; not run on the device.
+
+**Gates,** the machine shared throughout: `-t:Test` 545 of 545 in the third whole run; the first two failed on Tech-Debt B6, on C6 ("the heap grew 21215 KiB"), and on a storage test that heard another test's `localStorage` keys (now it listens to its own only), all passing three runs alone. `-t:Test262` lazy, and lazy through the code cache before and after: no pass rate dropped. Eager, promote-at-1, and eager through the cache before and after: only Tech-Debt J15's two files timed out at 10 s (`S7.8.5_A2.1_T2.js` in all four, `S7.4_A6.js` in promote-at-1 and after); alone they pass 2 or 3 of their 4 scenarios at `2a77f39` as with this stage. The cache reported no load or store failure. `-t:Sites`: GitHub with 0 engine errors. `-t:Bench` against `2a77f39` run just before it: averages from 3 % faster to 8 % slower, Node's own moving by up to 12 %.
+
 ## 10. The second profile (2026-12-26)
 
 A whole-process profile at `ce1ad69` with Blazor Native at `3059804`, after ME1 to ME18 and the speed work since: headless, Release, server GC, a fresh profile per page, `/proc` sampled each second, a heap dump per settled point read with ClrMD, the load average 1–3. The savings below come from forcing the operation in a running process or from counts in a dump; nothing was prototyped.
@@ -743,4 +775,4 @@ A whole-process profile at `ce1ad69` with Blazor Native at `3059804`, after ME1 
 - **A page left:** YouTube to about:blank 1,189 → 335 MiB with no realm left; `--Browser:TabCycles` back to one realm after every cycle.
 - **The GC's settings:** workstation GC saves about 25 % of Speedometer's peak for about 19 % of its score (11.0–11.3 against 13.4–13.9), so server GC stays; a fixed `GCHeapCount` turns off the GC's own adaptation and costs 45–75 % more RSS; conserve-memory, a gen0 cap, an affinity mask and the target TCP moved little.
 - **The leads,** as ME19 to ME25 (§7): Blazor Native's `UiRenderer.RetireLive` waits for `Registered == false`, which SVG and canvas images never set, so 5,633 released images were held at Speedometer's end (ME19); `LeftPageCollector` runs before the code cache saves its recordings, and its 300 MiB cap was set for the workstation GC: one forced collection and trim gave back YouTube 400, jsfiddle 170, GitHub 140 MiB, and a light page after YouTube kept about 1,200 (ME20); a quiet YouTube allocates about 5 MiB/s and jsfiddle up to 10, regrowing 200–280 MiB, from LINQ on `EventLoop.OnSameHost` and `getOwnPropertyNames` and from `GridLayout`'s per-pass lists (ME21); never-called functions' records, `DynamicMethod` emit state, closures' fields and the reflection and `ErrorStacks` tables (ME22 to ME25).
-- **Not taken now:** the HTTP cache compressed (about 19 MiB after a session), ME9's tier-0 trees (up to 34 MiB on YouTube), and kept code images released after a quiet while (about 80 MiB after a session; §8, open).
+- **Not taken now:** the HTTP cache compressed (about 19 MiB after a session), ME9's tier-0 trees (up to 34 MiB on YouTube), and kept code images released after a quiet while (about 80 MiB after a session; taken since, ME27).

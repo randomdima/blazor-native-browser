@@ -16,6 +16,8 @@ foreach (var variable in builder.Configuration.GetSection("Environment").GetChil
 BrowserStartup.Configure(builder);
 int seconds = builder.Configuration.GetValue("Seconds", 0);
 int exit;
+// Compiled code kept for a page loaded again, let go after a while (Memory-Plan ME27).
+KeptCodeImages kept = builder.Configuration.GetValue("Browser:CollectLeftPages", true) ? new KeptCodeImages() : null;
 try
 {
     exit = builder.Build().Run(seconds);
@@ -23,6 +25,7 @@ try
 finally
 {
     // Where apps share a process (os.net) a thread or timer left would keep the browser loaded (Memory-Plan ME12).
+    kept?.Dispose();
     BlazorNative.Browser.JavaScript.Compiler.ScriptCompiler.StopBackgroundWork();
 }
 if (seconds > 0)

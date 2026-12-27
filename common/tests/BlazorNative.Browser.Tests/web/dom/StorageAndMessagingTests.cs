@@ -32,9 +32,9 @@ public sealed class StorageAndMessagingTests
             try { localStorage.setItem('big', 'x'.repeat(6 * 1024 * 1024)); } catch (e) { r.push(e.name); }
             r.join('|')
             """));
-        // clear() broadcasts only when the area held something, which other tests' leftovers decide.
-        await reader.WaitForAsync("seen.filter(s => !s.startsWith('null')).length >= 3");
-        Assert.Equal("wp5-a:null>v:true,9:null>9v:true,9:9v>null:true", reader.Text("seen.filter(s => !s.startsWith('null')).slice(0, 3).join()"));
+        // The area is shared with tests running beside this one: only this one's keys (clear() broadcasts a null key).
+        await reader.WaitForAsync("seen.filter(s => /^(wp5-a|9):/.test(s)).length >= 3");
+        Assert.Equal("wp5-a:null>v:true,9:null>9v:true,9:9v>null:true", reader.Text("seen.filter(s => /^(wp5-a|9):/.test(s)).slice(0, 3).join()"));
         writer.Evaluate("localStorage.clear()");
     }
 

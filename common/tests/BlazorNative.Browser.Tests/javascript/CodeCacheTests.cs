@@ -142,6 +142,59 @@ public class CodeCacheTests
         return assembly;
     }
 
+    /// <summary>An image is kept while a realm that loaded it lives, unloaded once none has used it for the time given,
+    /// and loaded again after that (Memory-Plan ME27).</summary>
+    [Fact]
+    public void AKeptImageIsReleasedOnceNoRealmUsesIt()
+    {
+        var cache = new MemoryCodeCache();
+        string source = Padded(Program + "\n// " + Guid.NewGuid());
+        var recorded = NewRealm(cache);
+        ScriptCompiler.Compile(recorded, source, new CompileOptions { CodeCache = cache }).Run();
+        ScriptCompiler.PersistCodeCache(recorded);
+
+        var assembly = UsedPastTheQuietTime(cache, source);
+        Collect(assembly);
+        Assert.True(assembly.IsAlive);
+        ScriptCompiler.ReleaseUnusedCodeImages(TimeSpan.Zero);
+        Collect(assembly);
+        Assert.False(assembly.IsAlive);
+        Assert.True(LoadedImage(cache, source).Assembly.IsAlive);
+    }
+
+    /// <summary>An image whose realm lives past the time after which an unused one is released, then is let go.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static WeakReference UsedPastTheQuietTime(ICodeCache cache, string source)
+    {
+        var (realm, assembly) = LoadedImage(cache, source);
+        Thread.Sleep(50);
+        ScriptCompiler.ReleaseUnusedCodeImages(TimeSpan.FromMilliseconds(40));
+        GC.KeepAlive(realm);
+        return assembly;
+    }
+
+    static void Collect(WeakReference until)
+    {
+        for (int i = 0; i < 10 && until.IsAlive; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+    }
+
+    /// <summary>A new realm that ran <paramref name="source"/> from its image, and the image's assembly.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static (Realm Realm, WeakReference Assembly) LoadedImage(ICodeCache cache, string source)
+    {
+        var realm = NewRealm(cache);
+        var options = new CompileOptions { CodeCache = cache };
+        var script = ScriptCompiler.Compile(realm, source, options);
+        Assert.True(script.FromCache);
+        script.Run();
+        var image = CodeImage.Open(cache.Load(CodeImage.Key(source, options, module: false)), realm).Image;
+        return (realm, new WeakReference(image.Method(0).Module.Assembly));
+    }
+
     /// <summary>A cache that keeps the keys stored in it.</summary>
     sealed class KeyedCache : ICodeCache
     {

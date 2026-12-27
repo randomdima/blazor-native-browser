@@ -288,6 +288,11 @@ public static class ScriptCompiler
     /// from is let go only then.</summary>
     public static bool CodeCachePending => CodeCaching.Pending;
 
+    /// <summary>Lets go of the code cache images kept loaded for a later load that no living realm has used for
+    /// <paramref name="quiet"/>, and returns how many: their compiled code and types are freed by the full collections that
+    /// follow, which are the caller's to start.</summary>
+    public static int ReleaseUnusedCodeImages(TimeSpan quiet) => CodeImage.ReleaseUnused(quiet);
+
     /// <summary>Ends the compiler's threads and the code cache's timer for good, at the end of the app whose scripts they
     /// compiled: scripts still run, with nothing promoted or compiled ahead any more. Waits a few seconds at most for
     /// the compilations in progress.</summary>

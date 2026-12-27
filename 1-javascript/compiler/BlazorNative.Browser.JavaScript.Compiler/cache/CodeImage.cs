@@ -72,8 +72,9 @@ sealed class CodeImage
     /// <summary>The container's identity, new at each store.</summary>
     public static Guid IdOf(byte[] data) => new(data.AsSpan(12, 16));
 
-    /// <summary>The table of a container, and its image loaded (or the one already loaded under the key).</summary>
-    public static (byte[] Table, CodeImage Image) Open(byte[] data)
+    /// <summary>The table of a container, and its image loaded for <paramref name="realm"/> (or the one already loaded
+    /// under the key).</summary>
+    public static (byte[] Table, CodeImage Image) Open(byte[] data, Realm realm)
     {
         if (data.Length < Header || BitConverter.ToInt32(data, 0) != Magic || BitConverter.ToInt32(data, 4) != Format)
             throw new InvalidDataException("not a code cache image");
@@ -85,7 +86,7 @@ sealed class CodeImage
         int bytes = data.Length - Header - tableLength;
         lock (Loaded)
             if (Loaded.TryGetValue(id, out var weak) && weak.TryGetTarget(out var shared))
-                return (table, Keep(shared, bytes));
+                return (table, Keep(shared, bytes, realm));
         // Loaded outside the lock, so threads loading different images do not wait on each other (test262's 16); two
         // loading the same one both load it, and the first kept is shared from then on.
         var assembly = new ImageContext().LoadFromStream(new MemoryStream(data, Header + tableLength, bytes, writable: false));
@@ -93,18 +94,18 @@ sealed class CodeImage
         lock (Loaded)
         {
             if (Loaded.TryGetValue(id, out var weak) && weak.TryGetTarget(out var first))
-                return (table, Keep(first, bytes));
+                return (table, Keep(first, bytes, realm));
             Loaded[id] = new WeakReference<CodeImage>(image);
             if (Loaded.Count > 256)
                 foreach (var (k, w) in Loaded.ToArray())
                     if (!w.TryGetTarget(out _))
                         Loaded.Remove(k);
-            return (table, Keep(image, bytes));
+            return (table, Keep(image, bytes, realm));
         }
     }
 
     /// <summary>The images opened last, newest at the end, kept loaded though no realm uses them any more, up to
-    /// <see cref="RecentCount"/> images and <see cref="RecentBytes"/> of them.</summary>
+    /// <see cref="RecentCount"/> images and <see cref="RecentBytes"/> of them, until <see cref="ReleaseUnused"/>.</summary>
     /// <remarks>A document loaded again (a frame navigated back to the same page, as Speedometer's iterations do, or a site
     /// revisited) then takes the methods the JIT already compiled. Once the realms left were no longer kept alive by
     /// mistake, an image no realm used for a few seconds was collected and its methods compiled again at its next load:
@@ -115,9 +116,16 @@ sealed class CodeImage
     const long RecentBytes = 64L << 20;
     static long recentBytes;
 
+    /// <summary>The realms that loaded the image, and when one was last seen alive; under <see cref="Loaded"/>'s lock.</summary>
+    readonly List<WeakReference<Realm>> realms = [];
+    long lastUsed;
+
     /// <remarks>Called under <see cref="Loaded"/>'s lock.</remarks>
-    static CodeImage Keep(CodeImage image, int bytes)
+    static CodeImage Keep(CodeImage image, int bytes, Realm realm)
     {
+        image.lastUsed = Stopwatch.GetTimestamp();
+        image.realms.RemoveAll(static w => !w.TryGetTarget(out _));
+        image.realms.Add(new WeakReference<Realm>(realm));
         int i = Recent.FindIndex(r => r.Image == image);
         if (i >= 0)
             Recent.RemoveAt(i);
@@ -130,6 +138,27 @@ sealed class CodeImage
             Recent.RemoveAt(0);
         }
         return image;
+    }
+
+    /// <summary>Stops keeping the images no living realm has used for <paramref name="quiet"/>, and returns how many.</summary>
+    /// <remarks>A realm counts as living until it is collected, so a page's images are kept for as long as it is open and
+    /// <paramref name="quiet"/> from the first call after that. The next collections unload what is released; until then a
+    /// load finds it again.</remarks>
+    public static int ReleaseUnused(TimeSpan quiet)
+    {
+        lock (Loaded)
+        {
+            long now = Stopwatch.GetTimestamp();
+            return Recent.RemoveAll(r =>
+            {
+                if (r.Image.realms.Exists(static w => w.TryGetTarget(out _)))
+                    r.Image.lastUsed = now;
+                if (Stopwatch.GetElapsedTime(r.Image.lastUsed, now) < quiet)
+                    return false;
+                recentBytes -= r.Bytes;
+                return true;
+            });
+        }
     }
 
     /// <summary>One image's context: collectible, its references resolved where the compiler's own are.</summary>
